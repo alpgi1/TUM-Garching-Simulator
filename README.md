@@ -6,11 +6,7 @@ paths and lawns from OpenStreetMap.
 
 This is a fan project. It is not made or endorsed by the Technical University of Munich.
 
-![An entrance with a canopy, bicycle stands and grass](docs/shots/b3-07-entrance-with-canopy.jpg)
-
-![The MW facade up close](docs/shots/b2-07-facade-near.jpg)
-
-![MI and the campus from 230 m](docs/shots/b2-03-mi-aerial.jpg)
+![U6 exit A, looking towards MW](docs/shots/b1-03-mi-aerial.jpg)
 
 ## Run it
 
