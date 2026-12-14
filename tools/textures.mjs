@@ -54,6 +54,7 @@ export const SETS = {
       { name: 'bitumen', src: ['polyhaven', 'bitumen'], tile: 4.0 },
       { name: 'sedum', src: ['ambientcg', 'Moss001'], tile: 0.9 },
       { name: 'tiles', src: ['ambientcg', 'RoofingTiles014A'], tile: 2.9 },
+      { name: 'timber', src: ['polyhaven', 'plywood'], tile: 1.0 },          // veneer panels (the Mensa's Kerto), boards
     ],
   },
   bark: {

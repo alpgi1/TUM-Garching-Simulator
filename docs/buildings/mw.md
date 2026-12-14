@@ -37,7 +37,8 @@ World metres: x east, z south, y above 470 m. Angles are compass degrees around 
 - Window pairs above, y 13.86-16.81, dark grey frames: 55.4-51.5 and 49.3-45.4; 37.6-33.7 and 31.6-27.6; 19.8-15.8 and
   13.6-9.8 degrees.
 - Lettering, dark grey, y 20.0-20.6, from 55.4 to 5.9 degrees: "TECHNISCHE UNIVERSITÄT MÜNCHEN · FAKULTÄT FÜR
-  MASCHINENWESEN · EBERHARD-VON-KUENHEIM-BAU".
+  MASCHINENWESEN · EBERHARD-VON-KUENHEIM-BAU". "FAKULTÄT FÜR MASCHINENWESEN" is set bolder (strokes 10 cm instead of 6 cm),
+  as in the photo; its span there, about 56 to 39 degrees, matches the model's 55.4 to 37.4.
 
 **Outer shell.** Grey metal panels leaning outwards by about 0.7 m. Centre (200.2, -250.9), radius 24.9 at the foot and 25.6
 at the top, from 60 degrees (tip (221.8, -263.8)) clockwise to 199 degrees ((191.5, -227)). Foot 4.8-5.9, top 17.6, terrace
@@ -89,7 +90,8 @@ bars about 43 cm high and 40 cm deep.
 | on the plateau, on two feet | 226.48 | -274.3 to -270.35 | 6.52 | 10.47 |
 | by the U6, on the ground | 251.62 | -274.25 to -270.3 | 5.2 | 9.15 |
 
-Upright red and white stripes; 8.7 cm is Buren's usual width. A photo estimate gave 12-15 cm, **not settled**.
+Upright red and white stripes, 8.7 cm wide, Buren's usual width: the Commons photo shows 43-44 stripes along a 3.95 m bar (counted
+along the top bar, 2026-12-14), which gives about 9 cm per stripe; part of a stripe at each end is not counted. The earlier estimate of 12-15 cm was wrong.
 
 ## Left out or unsure
 

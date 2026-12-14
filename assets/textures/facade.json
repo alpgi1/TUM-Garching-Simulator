@@ -80,6 +80,16 @@
     0.0567
    ],
    "source": "ambientcg:RoofingTiles014A"
+  },
+  {
+   "name": "timber",
+   "tile": 1,
+   "mean": [
+    0.2098,
+    0.1195,
+    0.052
+   ],
+   "source": "polyhaven:plywood"
   }
  ]
 }
