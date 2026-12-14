@@ -57,7 +57,7 @@ export const KIT = [
   // rails, glass in 2.61 m bays, fabric screens, the light roof membrane, the red lit signs, the soffit of wood-wool panels
   // over the passage, hall and arcade, the slatted tops and seats of the outdoor furniture, its galvanised steel, the
   // weathering-steel sculpture
-  { name: 'mensaTimber', color: '#a39889', rough: 0.85, tex: ['timber', 1.2, 0.9, 1], pattern: 'panel', p: [1.3035, 3.1, 0.012], vary: 0.4 },
+  { name: 'mensaTimber', color: '#a39889', rough: 0.85, tex: ['timber', 1.0, 0.9], pattern: 'panel', p: [1.3035, 3.1, 0.012], vary: 0.4 },
   { name: 'mensaAlu', color: '#c5c9cb', rough: 0.4, metal: 0.6 },
   { name: 'mensaGlass', color: '#20262b', color2: '#bfc3c5', rough: 0.05, pattern: 'glass', p: [2.607, 6, 0.07, 5.6] },
   { name: 'mensaGlassLow', color: '#20262b', color2: '#bfc3c5', rough: 0.05, pattern: 'glass', p: [1.3035, 2.45, 0.07, 3.2] },

@@ -353,11 +353,11 @@ function letters(text, a, b, y, h, mat) {
 
 // ---------------------------------------------------------------- the paved square in front of the east end
 // Grey granite setts with light bands of slabs that run along the hall, about 9 m apart (aerial photo 2025, drone
-// photos 2016). There is no class for the setts' dark grey yet: the lighter 'sett' stands in.
+// photos 2016).
 // The grove of small trees north of it, the lawn along the fifth finger and the trees to the east keep their ground.
 {
   const areas = [[101, -45, 123, 104], [57, 52, 101, 104]];
-  for (const [x0, z0, x1, z1] of areas) m.ground.push({ cls: 'sett', poly: [[x0, z0], [x1, z0], [x1, z1], [x0, z1]] });
+  for (const [x0, z0, x1, z1] of areas) m.ground.push({ cls: 'darksett', poly: [[x0, z0], [x1, z0], [x1, z1], [x0, z1]] });
   for (let v = -150; v <= 30; v += 9) for (const [x0, z0, x1, z1] of areas) {
     // the band's line u -> NF.w(u, v), clipped to the rectangle
     let lo = -Infinity, hi = Infinity;

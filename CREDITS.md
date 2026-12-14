@@ -46,23 +46,26 @@ nothing that needs an account to download). Textures are fetched and resized by 
 | Ground: meadow | [ambientCG Ground037](https://ambientcg.com/view?id=Ground037) | CC0 1.0 |
 | Ground: field soil | [Poly Haven farm_soil](https://polyhaven.com/a/farm_soil) | CC0 1.0 |
 | Ground: woodland floor | [Poly Haven forest_floor](https://polyhaven.com/a/forest_floor) | CC0 1.0 |
-| Ground: paving slabs | [Poly Haven concrete_tiles_02](https://polyhaven.com/a/concrete_tiles_02) | CC0 1.0 |
-| Ground: setts, concrete blocks, large slabs, asphalt | made for this project (`tools/made.mjs`) | same as the code |
+| Ground: paving slabs (in the set, not drawn at the moment) | [Poly Haven concrete_tiles_02](https://polyhaven.com/a/concrete_tiles_02) | CC0 1.0 |
+| Ground: granite setts (light and dark grey), concrete blocks, large slabs | made for this project (`tools/made.mjs`) | same as the code |
+| Ground: asphalt | [ambientCG Asphalt015](https://ambientcg.com/view?id=Asphalt015) | CC0 1.0 |
 | Ground: gravel, rail beds | [Poly Haven gravel_floor](https://polyhaven.com/a/gravel_floor) | CC0 1.0 |
 | Ground: dirt | [Poly Haven park_dirt](https://polyhaven.com/a/park_dirt) | CC0 1.0 |
 | Ground: running track | [Poly Haven rubberized_track](https://polyhaven.com/a/rubberized_track) | CC0 1.0 |
-| Walls: plaster | [Poly Haven white_plaster_rough_01](https://polyhaven.com/a/white_plaster_rough_01) | CC0 1.0 |
-| Walls: concrete | [Poly Haven concrete_slab_wall](https://polyhaven.com/a/concrete_slab_wall) | CC0 1.0 |
+| Walls: plaster | [Poly Haven white_stucco_02](https://polyhaven.com/a/white_stucco_02) | CC0 1.0 |
+| Walls: concrete slabs | [Poly Haven concrete_slab_wall](https://polyhaven.com/a/concrete_slab_wall) | CC0 1.0 |
+| Walls: fair-faced (formwork) concrete | [Poly Haven concrete_wall_008](https://polyhaven.com/a/concrete_wall_008) | CC0 1.0 |
 | Walls and roofs: metal | [Poly Haven painted_metal_shutter](https://polyhaven.com/a/painted_metal_shutter) | CC0 1.0 |
 | Walls: brick | [Poly Haven large_red_bricks](https://polyhaven.com/a/large_red_bricks) | CC0 1.0 |
 | Flat roofs: gravel | [Poly Haven clean_pebbles](https://polyhaven.com/a/clean_pebbles) | CC0 1.0 |
 | Flat roofs: membrane | [Poly Haven bitumen](https://polyhaven.com/a/bitumen) | CC0 1.0 |
 | Green roofs | [ambientCG Moss001](https://ambientcg.com/view?id=Moss001) | CC0 1.0 |
 | Pitched roofs | [ambientCG RoofingTiles014A](https://ambientcg.com/view?id=RoofingTiles014A) | CC0 1.0 |
-| Timber cladding and veneer panels | [Poly Haven plywood](https://polyhaven.com/a/plywood) | CC0 1.0 |
+| Timber cladding and veneer panels | [Poly Haven okoume_veneer](https://polyhaven.com/a/okoume_veneer) | CC0 1.0 |
 | Bark: broadleaf | [Poly Haven bark_brown_02](https://polyhaven.com/a/bark_brown_02) | CC0 1.0 |
 | Bark: pine | [Poly Haven pine_bark](https://polyhaven.com/a/pine_bark) | CC0 1.0 |
 | Bark: aspen, birch-like | [Poly Haven bark_platanus](https://polyhaven.com/a/bark_platanus) | CC0 1.0 |
+| Bark: hornbeam, smooth | [ambientCG Bark005](https://ambientcg.com/view?id=Bark005) | CC0 1.0 |
 
 ### Buildings
 

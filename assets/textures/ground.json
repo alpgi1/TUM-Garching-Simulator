@@ -55,45 +55,57 @@
    "name": "plate",
    "tile": 2,
    "mean": [
-    0.3978,
-    0.3983,
-    0.3988
+    0.401,
+    0.3999,
+    0.3986
    ],
-   "source": "made:plate"
+   "source": "made:plate",
+   "laid": [
+    4,
+    4
+   ]
   },
   {
    "name": "sett",
    "tile": 1.6,
    "mean": [
-    0.3318,
-    0.3321,
-    0.3323
+    0.3422,
+    0.3361,
+    0.3291
    ],
-   "source": "made:sett"
+   "source": "made:sett",
+   "laid": [
+    16,
+    16
+   ]
   },
   {
    "name": "block",
    "tile": 1.6,
    "mean": [
-    0.3766,
-    0.3766,
-    0.3766
+    0.38,
+    0.3772,
+    0.3742
    ],
-   "source": "made:block"
+   "source": "made:block",
+   "laid": [
+    8,
+    16
+   ]
   },
   {
    "name": "asphalt",
-   "tile": 2.4,
+   "tile": 1.25,
    "mean": [
-    0.362,
-    0.3618,
-    0.3616
+    0.1673,
+    0.1693,
+    0.1734
    ],
-   "source": "made:tar"
+   "source": "ambientcg:Asphalt015"
   },
   {
    "name": "gravel",
-   "tile": 1.5,
+   "tile": 2.25,
    "mean": [
     0.3615,
     0.2371,
@@ -103,7 +115,7 @@
   },
   {
    "name": "dirt",
-   "tile": 1.4,
+   "tile": 3,
    "mean": [
     0.1917,
     0.1283,
@@ -120,6 +132,20 @@
     0.0361
    ],
    "source": "polyhaven:rubberized_track"
+  },
+  {
+   "name": "darksett",
+   "tile": 1.6,
+   "mean": [
+    0.1934,
+    0.1919,
+    0.1903
+   ],
+   "source": "made:darksett",
+   "laid": [
+    16,
+    16
+   ]
   }
  ]
 }

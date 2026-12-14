@@ -117,7 +117,7 @@ from the photos.
 - The photo from the south-west fits the MI corners (rms 5.3 px) but not the LRZ beside it, and the camera height of
   13 m is odd; the reading that the library's west side is silver and not black rests on it.
 - Colours: the drum and the hall's glass are darker in the software render than in the photos; the facade's blue is
-  approximate. The square's setts are darker grey in the photos than the 'sett' class.
+  approximate. The square's setts use the dark 'darksett' class (added after the model).
 - The roof strips' long sides are drawn white; the photo from the south-west shows a darker recessed band under the
   eaves on the hall side.
 - Interior courts of the north wing (lawns, trees) and the grove keep the baked ground and trees.

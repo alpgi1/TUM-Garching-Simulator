@@ -7,7 +7,7 @@
 import * as THREE from 'three/webgpu';
 import {
   Fn, If, attribute, uniformArray, float, vec2, vec3, vec4, int, texture, floor, fract, mix, smoothstep, step, clamp, max, min, abs, sin, cos, select,
-  dFdx, dFdy, fwidth, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix, normalize, dot, pow, hash, property,
+  dFdx, dFdy, fwidth, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix, normalize, dot, pow, hash, property, sqrt,
 } from 'three/tsl';
 import { KIT } from './kitmaterials.js';
 import { facadeUniforms } from './facade.js';
@@ -48,7 +48,11 @@ export function kitMaterial(facade, ground) {
     return { T: normalize(select(ok, T, vec3(N.z, 1e-3, N.x.negate()))), B: normalize(select(ok, Bt, vec3(1e-3, 1, 0))) };
   };
   const turned = k.z.greaterThan(1.5), lawn = k.z.sub(floor(k.z.mul(0.5)).mul(2)).greaterThan(0.5);
-  const texUv = select(turned, vec2(uv.y, uv.x), vec2(uv.x, uv.y.negate())).mul(tx.y);
+  // Panels are separate sheets: each takes its own part of the texture (veneer, plaster), so neighbouring sheets never
+  // show the same figure. The jump in coordinates sits under the joint; derivatives come from the unshifted ones.
+  const texUv0 = select(turned, vec2(uv.y, uv.x), vec2(uv.x, uv.y.negate())).mul(tx.y), sheet = floor(uv.div(p.xy)), isPanel = k.x.greaterThan(0.5).and(k.x.lessThan(1.5));
+  const texUv = texUv0.add(select(isPanel, vec2(hash(sheet.x.mul(7.1).add(sheet.y.mul(131)).add(65536)), hash(sheet.x.mul(3.3).add(sheet.y.mul(57)).add(99001))).mul(9.7), vec2(0)));
+  const texAt = (map, li) => texture(map, texUv).grad(dFdx(texUv0), dFdy(texUv0)).depth(li);
 
   const outRough = property('float', 'kitRough'), outMetal = property('float', 'kitMetal'), outIor = property('float', 'kitIor');
   const outGlow = property('vec3', 'kitGlow'), outAo = property('float', 'kitAo');
@@ -58,7 +62,7 @@ export function kitMaterial(facade, ground) {
   mat.colorNode = Fn(() => {
     const kind = k.x, w = fwidth(uv).max(1e-4).toVar(), tb = frame(), T = tb.T.toVar(), Bt = tb.B.toVar();
     const li = int(tx.x), src = tx.w;
-    const cF = texture(facade.color, texUv).depth(li).rgb.toVar(), oF = texture(facade.orm, texUv).depth(li).rgb.toVar();
+    const cF = texAt(facade.color, li).rgb.toVar(), oF = texAt(facade.orm, li).rg.toVar();
     const gUv = vec2(uv.x, uv.y).mul(tx.y), cG = texture(ground.color, gUv).depth(li).rgb.toVar();
     const c = select(src.greaterThan(1.5), cG, cF), ratio = clamp(c.div(M.element(id).rgb), 0, 2.6);
     const base = a.rgb.mul(mix(vec3(1), ratio, select(src.greaterThan(0.5), tx.z, float(0)))).toVar();
@@ -119,7 +123,8 @@ export function kitMaterial(facade, ground) {
   mat.aoNode = outAo;
   mat.normalNode = Fn(() => {
     const tb = frame(), n = N.toVar(), w = fwidth(uv).max(1e-4);
-    const nT = texture(facade.normal, texUv).depth(int(tx.x)).rgb.mul(2).sub(1).toVar();
+    const nxy = texAt(facade.normal, int(tx.x)).rg.mul(2).sub(1);
+    const nT = vec3(nxy, sqrt(max(float(1).sub(dot(nxy, nxy)), 0.04))).toVar();     // two channels (texarray.js)
     const tA = select(turned, tb.B, tb.T), tB = select(turned, tb.T.negate(), tb.B);   // the texture's x and y on the face
     If(tx.w.greaterThan(0.5).and(tx.w.lessThan(1.5)), () => { n.assign(normalize(tA.mul(nT.x).sub(tB.mul(nT.y)).mul(tx.z.mul(0.8).add(0.2)).add(N.mul(max(nT.z, 0.2))))); });
     If(k.x.greaterThan(1.5).and(k.x.lessThan(2.5)), () => {
