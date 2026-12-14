@@ -37,13 +37,23 @@ export const SOURCES = {
     metalink: `https://geodaten.bayern.de/odd/a/dgm/dgm1/meta/metalink/${GARCHING}.meta4`,
     files: ['697_5348.tif', '698_5348.tif', '697_5349.tif', '698_5349.tif'],
   },
+  // Aerial photo, 20 cm per pixel: path edges, markings, paving and roofs are measured on it. Laser points: the real
+  // shape of roofs that LoD2 simplifies away. Both are only used to measure, neither is shipped.
+  dop20: {
+    metalink: `https://geodaten.bayern.de/odd/a/dop20/meta/metalink/${GARCHING}.meta4`,
+    files: ['32697_5348.tif', '32698_5348.tif', '32697_5349.tif', '32698_5349.tif'],
+  },
+  laser: {
+    metalink: `https://geodaten.bayern.de/odd/a/laser/meta/metalink/${GARCHING}.meta4`,
+    files: ['697_5348.laz', '698_5348.laz', '697_5349.laz', '698_5349.laz'],
+  },
   // No metalink for these two: the size and SHA-256 are recorded in data/raw/manifest.json after the first fetch.
   landuse: { url: 'https://download1.bayernwolke.de/a/tn/lkr/tn_09184.zip', file: 'tn_09184.zip' },
   trees: { url: 'https://geodaten.bayern.de/odd/m/8/baeume3d/data/124023_baeume.gpkg', file: '124023_baeume.gpkg' },
 };
 
 export const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
-export const USER_AGENT = 'tum-garching-simulator-bake/0.1 (open-source campus model)';
+export const USER_AGENT = 'campus-sim-data-tool/1.0';
 
 export const CREDITS = [
   'Bayerische Vermessungsverwaltung – www.geodaten.bayern.de (CC BY 4.0, Daten verändert)',

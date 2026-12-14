@@ -146,3 +146,24 @@ Not checked: holding the mouse (pointer lock) by hand, WebGL 2 fallback, other m
 
 Known gaps: building interiors and passages under buildings (Galileo, Mensa, StudiTUM) are closed, for the landmarks
 batch. The camera does not avoid tree crowns. Door glass still reads as black.
+
+## Batch 5a: the real MW, the U6 entrances, new streets (started 2026-12-14, not finished)
+
+What works:
+
+- **Survey tools.** `npm run fetch` also gets the aerial photo (DOP20, 268 MB) and the laser points (442 MB).
+  `tools/survey.mjs` cuts photos, height maps and sections out of them; `tools/survey/points.mjs` draws raw points from the
+  side, `tools/survey/pose.mjs` finds where a photo was taken. Findings and sources per building: `docs/buildings/`.
+- **Ground.** The raster is now 0.5 m with the distance to the edge of each cover in a second channel, so every edge is
+  straight and sharp at any angle. 20 covers instead of 16, with setts, slabs, red and dark paving. 142 road widths measured
+  on the aerial photo. 34 km of kerbs, dropped at crossings, and road markings (`src/world/street.js`).
+- **Forecourt and Boltzmannstraße** drawn by hand from the aerial photo (`tools/sites/forecourt.mjs`), with columnar
+  hornbeams in the strips along the kerb.
+- **Hand-made models** (`tools/models`, 23,095 triangles, 0.3 MB): MW, the three U6 roofs with stairs, Daniel Buren's frames,
+  flags, seats, the bus stop. They take the place of 14 LoD2 buildings. One material for all of them (`src/look/kit.js`).
+- The walk starts in front of exit A at 11:00, with the sun on the forecourt; the light in the shade is less blue.
+
+Screenshots so far: `docs/shots/b5-01` to `b5-04` (1600x1000, pixel ratio 1).
+
+Not done: see "Open points" in `docs/buildings/next-steps.md`. In particular **no frame time has been measured**, and the player has
+not been tested against the new models.

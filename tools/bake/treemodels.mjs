@@ -25,6 +25,20 @@ export const ARCHETYPES = [
   { id: 'bush', preset: 'Bush 1', kind: 0, bark: 'brown' },
   { id: 'pine-m', preset: 'Pine Medium', kind: 1, bark: 'pine' },
   { id: 'pine-l', preset: 'Pine Large', kind: 1, bark: 'pine' },
+  // the columnar hornbeams along Boltzmannstraße: many short, steep branches from near the ground to the top
+  { id: 'column', preset: 'Ash Medium', kind: 2, bark: 'brown', leafTint: 0xb9cf9a, tweak: o => {
+    const b = o.branch;
+    b.levels = 2;
+    Object.assign(b.angle, { 1: 24, 2: 32 });
+    Object.assign(b.start, { 1: 0.1, 2: 0.12 });
+    Object.assign(b.children, { 0: 34, 1: 5 });
+    Object.assign(b.length, { 0: 42, 1: 10, 2: 5 });
+    Object.assign(b.radius, { 0: 0.5, 1: 0.4, 2: 0.4 });
+    Object.assign(b.segments, { 0: 6, 1: 3, 2: 3 });
+    Object.assign(b.gnarliness, { 0: 0.02, 1: 0.06, 2: 0.1 });
+    b.force.strength = 0.012;
+    Object.assign(o.leaves, { count: 10, size: 3.2, start: 0.05, angle: 45 });
+  } },
 ];
 
 // Quantisation (the browser divides by the same factors; see src/world/trees.js)
@@ -50,7 +64,8 @@ function grow(Tree, a, lod) {
   const tree = new Tree();
   tree.loadPreset(a.preset);
   const opts = JSON.parse(JSON.stringify(tree.options));
-  if (lod > 0) { tree.loadFromJson(lodOptions(opts, lod)); }
+  a.tweak?.(opts);
+  if (lod > 0 || a.tweak) tree.loadFromJson(lodOptions(opts, lod));
   const bg = tree.branchesMesh.geometry, lg = tree.leavesMesh.geometry;
   bg.computeBoundingBox(); lg.computeBoundingBox();
   const box = bg.boundingBox.clone().union(lg.boundingBox);
@@ -99,7 +114,8 @@ export async function bakeTreeModels(texDir) {
       lods.push(g.meta);
       leaves.add(g.meta.leaf);
     }
-    meta.archetypes.push({ ...a, lods });
+    const { tweak, ...rest } = a;
+    meta.archetypes.push({ ...rest, lods });
   }
   // leaf textures, straight from the EZ-Tree package (MIT)
   const require = createRequire(import.meta.url);
