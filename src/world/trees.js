@@ -326,6 +326,21 @@ export class Forest {
     }
   }
 
+  /** Trunks for collision: calls add(x, y, z, radius, height) for every tree. The radius is the model's, at knee height. */
+  eachTrunk(add) {
+    const unit = this.archetypes.map(a => {
+      const p = a.geo[0].branches.attributes.position, r = [];
+      for (let i = 0; i < p.count; i++) if (p.getY(i) > 0.02 && p.getY(i) < 0.09) r.push(Math.hypot(p.getX(i), p.getZ(i)));
+      r.sort((x, y) => x - y);
+      return r[r.length >> 1] || 0.015;
+    });
+    const t = this.inst;
+    for (let i = 0; i < this.arch.length; i++) {
+      const k = i * 8, h = t[k + 3], r = unit[this.arch[i]] * h * t[k + 5];
+      add(t[k], t[k + 1], t[k + 2], Math.min(Math.max(r, 0.06), 0.6), h);
+    }
+  }
+
   /**
    * Sort the trees into the three levels and drop those that can't be seen: a tree is kept if its crown, or the
    * shadow it throws on the ground, is inside the view. Instanced meshes draw every instance in every pass (main,

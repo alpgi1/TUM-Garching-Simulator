@@ -1,6 +1,8 @@
 // debug.js: handles on window.sim for checking the world by hand or from an agent.
 //
-//   sim.go('mw')                    teleport to a place id (from the manifest), or sim.go([x, z]) / sim.go([x, y, z])
+//   sim.play('mw', { yaw })         put the player at the free spot nearest to a place id or [x, z], camera behind
+//   sim.drive(seconds, { x, y, run }, { jump })   hold the controls for a while in simulated time (no rendering)
+//   sim.go('mw')                    fly the free camera to a place id (from the manifest), or sim.go([x, z]) / sim.go([x, y, z])
 //   sim.go('u6-a', { h: 60 })       ...at 60 m above the ground
 //   sim.look(yaw, pitch)            degrees; yaw 0 = north, 90 = east
 //   sim.where()                     position, yaw, pitch, lat/lon-free world coordinates
@@ -24,24 +26,43 @@ export function installDebug(app) {
     renderer.setAnimationLoop(null);
     try { return await fn(); } finally { renderer.setAnimationLoop(loop); }
   };
+  const DEG = Math.PI / 180;
+  const spot = target => {
+    if (typeof target !== 'string') return target.length === 2 ? [target[0], undefined, target[1]] : target;
+    const p = app.places.find(pl => pl.id === target);
+    if (!p) throw new Error(`unknown place ${target}; try ${app.places.map(pl => pl.id).join(', ')}`);
+    return [p.x, undefined, p.z];
+  };
   const sim = {
     app,
     go(target, { h = 1.7, yaw, pitch } = {}) {
-      let x, z, y;
-      if (typeof target === 'string') {
-        const p = app.places.find(pl => pl.id === target);
-        if (!p) throw new Error(`unknown place ${target}; try ${app.places.map(pl => pl.id).join(', ')}`);
-        [x, z] = [p.x, p.z];
-      } else [x, y, z] = target.length === 2 ? [target[0], undefined, target[1]] : target;
-      app.player.teleport(x, z, y ?? app.terrain.heightAt(x, z) + h);
-      if (yaw !== undefined) sim.look(yaw, pitch ?? 0);
+      const [x, y, z] = spot(target);
+      app.player.fly(x, y ?? app.terrain.heightAt(x, z) + h, z, yaw === undefined ? undefined : yaw * DEG, yaw === undefined ? undefined : (pitch ?? 0) * DEG);
       return sim.where();
     },
-    look(yaw, pitch = 0) { app.player.setView(yaw * Math.PI / 180, pitch * Math.PI / 180); return sim.where(); },
+    play(target = app.manifest.spawn.place, { yaw, pitch } = {}) {
+      const [x, , z] = spot(target);
+      app.player.place(x, z, yaw === undefined ? undefined : yaw * DEG, pitch === undefined ? undefined : pitch * DEG);
+      return sim.where();
+    },
+    drive(seconds, move = { y: 1 }, { jump = false, fps = 60 } = {}) {
+      const { input } = app.player;
+      input.override = move;
+      if (jump) input.press('jump');
+      for (let i = 0; i < Math.round(seconds * fps); i++) app.update(1 / fps);
+      input.override = null;
+      return sim.where();
+    },
+    look(yaw, pitch = 0) {
+      const v = app.player.view;
+      if (app.player.free) v.set(yaw * DEG, pitch * DEG); else { v.yaw = yaw * DEG; v.pitch = pitch * DEG; v.idle = 0; }
+      return sim.where();
+    },
     where() {
-      const p = camera.position, pl = app.player;
-      return { x: +p.x.toFixed(1), y: +p.y.toFixed(1), z: +p.z.toFixed(1), ground: +app.terrain.heightAt(p.x, p.z).toFixed(2),
-        yaw: +(pl.yaw * 180 / Math.PI).toFixed(1), pitch: +(pl.pitch * 180 / Math.PI).toFixed(1) };
+      const { free, view, body } = app.player, p = free ? camera.position : body.pos;
+      return { x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), ground: +app.terrain.surfaceAt(p.x, p.z).toFixed(2),
+        yaw: +(view.yaw / DEG).toFixed(1), pitch: +(view.pitch / DEG).toFixed(1),
+        ...(!free && { facing: +(body.yaw / DEG).toFixed(1), speed: +body.speed.toFixed(2), grounded: body.grounded, camera: +view.dist.toFixed(2) }) };
     },
     step(n = 1) { for (let i = 0; i < n; i++) app.update(1 / 60); return sim.where(); },
     async snap(name = `snap-${Date.now()}`) {
