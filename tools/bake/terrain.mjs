@@ -34,7 +34,12 @@ export async function loadDgm(paths) {
 }
 
 /** Resample onto the local grid. bounds: { x0, x1, z0, z1 } in local metres; cell in metres. */
-export function makeGrid(dgm, { x0, x1, z0, z1 }, cell) {
+/**
+ * flatten: rectangles { x0, x1, z0, z1 } where a hand-made model brings its own pit (the U6 stairs): the laser-derived
+ * ground dips into the real one there, so inside the rectangle and `margin` metres round it the ground is set to the
+ * median height of a ring just outside, and the player walks level up to the model's first step.
+ */
+export function makeGrid(dgm, { x0, x1, z0, z1 }, cell, { flatten = [], margin = 2.5 } = {}) {
   const nx = Math.round((x1 - x0) / cell) + 1, nz = Math.round((z1 - z0) / cell) + 1;
   const h = new Float32Array(nx * nz);
   let min = Infinity, max = -Infinity, holes = 0;
@@ -54,6 +59,13 @@ export function makeGrid(dgm, { x0, x1, z0, z1 }, cell) {
       const c = [[i - r, j], [i + r, j], [i, j - r], [i, j + r]].find(([a, b]) => a >= 0 && b >= 0 && a < nx && b < nz && !Number.isNaN(h[b * nx + a]));
       if (c) { h[k] = h[c[1] * nx + c[0]]; break; }
     }
+  }
+  for (const r of flatten) {
+    const cells = (pad, keep) => { const out = []; for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = x0 + i * cell, z = z0 + j * cell; if (x > r.x0 - pad && x < r.x1 + pad && z > r.z0 - pad && z < r.z1 + pad && keep(x, z)) out.push(j * nx + i); } return out; };
+    const inside = (pad) => (x, z) => x > r.x0 - pad && x < r.x1 + pad && z > r.z0 - pad && z < r.z1 + pad;
+    const ring = cells(margin + 2.5, (x, z) => !inside(margin + 0.5)(x, z)).map(k => h[k]).sort((a, b) => a - b);
+    const level = ring[ring.length >> 1];
+    for (const k of cells(margin, () => true)) h[k] = level;
   }
   for (const v of h) { min = Math.min(min, v); max = Math.max(max, v); }
   // Heights in 5 cm steps (DGM1 itself is good to about 15 cm), stored as the error of a 2-D predictor
