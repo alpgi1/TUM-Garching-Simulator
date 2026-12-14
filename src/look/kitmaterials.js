@@ -49,5 +49,18 @@ export const KIT = [
   { name: 'green', color: '#2f7d4f', rough: 0.55 },
   { name: 'railGlass', color: '#9fb4b4', rough: 0.08, pattern: 'panel', p: [1, 1, 0.01] },
   { name: 'rubber', color: '#26282a', rough: 0.95, pattern: 'rib', p: [0.04, 0.4] },
+  // mathematics and informatics (MI): silver aluminium panels, window bands with white frames, the hall's glass, the black
+  // library, the polished steel drum of lecture hall 1, the red porches
+  { name: 'miPanel', color: '#a3afbd', rough: 0.4, metal: 0.3, pattern: 'panel', p: [1.8, 0.9125, 0.01] },
+  { name: 'miAlu', color: '#b9bec4', rough: 0.35, metal: 0.5 },
+  { name: 'miBand', color: '#20262b', color2: '#e4e7e8', rough: 0.05, pattern: 'glass', p: [1.8, 1.5, 0.07, 3.65] },
+  { name: 'miBandTall', color: '#20262b', color2: '#e4e7e8', rough: 0.05, pattern: 'glass', p: [1.8, 1.95, 0.07, 4.5] },
+  { name: 'miStair', color: '#20262b', color2: '#e4e7e8', rough: 0.05, pattern: 'glass', p: [1.4, 1.8, 0.07, 3.65] },
+  { name: 'miHallGlass', color: '#2c363e', color2: '#c3c8cb', rough: 0.05, pattern: 'glass', p: [2.6, 1.3, 0.09, 16] },
+  { name: 'miRoofGlass', color: '#4a5d6c', color2: '#c3c8cb', rough: 0.05, pattern: 'glass', p: [1.73, 1.25, 0.06, 16] },
+  { name: 'miMirror', color: '#8d8984', rough: 0.07, metal: 1.0, pattern: 'panel', p: [1.5, 6.3, 0.006] },
+  { name: 'miLib', color: '#2a2d31', rough: 0.18, metal: 0.3, pattern: 'panel', p: [1.8, 2.8, 0.01] },
+  { name: 'miLibBand', color: '#20262b', color2: '#e8eae8', rough: 0.05, pattern: 'glass', p: [2.9, 1.1, 0.05, 2.8] },
+  { name: 'miRed', color: '#a5313a', rough: 0.45, pattern: 'panel', p: [1.2, 3.3, 0.008] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
