@@ -63,4 +63,43 @@ m.thin(() => { for (const [dy, w, h] of [[0.4, 0.26, 0.07], [0.22, 0.6, 0.06], [
     m.box([hx, y + 1.5, hz], [0.05, 0.75, 0.5], 'white'); });
   void bar;
 }
+// East of exit A, in front of MW: a flight of stairs that goes down eastwards in an open pit, with railings, and the glass
+// box of a lift. Both from the laser points (2022): the pit 6.5 x 6.5 m, its floor 3.5 m down; the box 3.9 m high.
+{
+  const x0 = 274.5, x1 = 281.2, z0 = -268.3, z1 = -261.8, y0 = 5.17, steps = 20, rise = 0.1725, tread = 0.3, floor = y0 - steps * rise;
+  const sub = (a, b) => a.map((v, i) => v - b[i]);
+  /** A quad turned so that its front faces `want`. */
+  const quad = (q, mat, want, uv) => {
+    const u = sub(q[1], q[0]), v = sub(q[2], q[0]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+    n[0] * want[0] + n[1] * want[1] + n[2] * want[2] >= 0 ? m.face(q, mat, uv) : m.face(q.slice().reverse(), mat, uv?.slice().reverse());
+  };
+  for (let i = 0; i < steps; i++) {
+    const xa = x0 + i * tread, xb = xa + tread, y = y0 - i * rise, yl = y - rise;
+    quad([[xa, yl, z0], [xa, yl, z1], [xa, y, z1], [xa, y, z0]], 'concrete', [-1, 0, 0], [[z0, yl], [z1, yl], [z1, y], [z0, y]]);
+    quad([[xa, yl, z0], [xb, yl, z0], [xb, yl, z1], [xa, yl, z1]], 'plate', [0, 1, 0], [[xa, z0], [xb, z0], [xb, z1], [xa, z1]]);
+  }
+  const xl = x0 + steps * tread;
+  m.slab([[xl, z0], [x1, z0], [x1, z1], [xl, z1]], floor, 'plate');
+  // side walls and the dark door at the bottom
+  quad([[x0, floor - 0.3, z0], [x1, floor - 0.3, z0], [x1, y0 + 0.02, z0], [x0, y0 + 0.02, z0]], 'concrete', [0, 0, 1], [[x0, 0], [x1, 0], [x1, 3.8], [x0, 3.8]]);
+  quad([[x0, floor - 0.3, z1], [x1, floor - 0.3, z1], [x1, y0 + 0.02, z1], [x0, y0 + 0.02, z1]], 'concrete', [0, 0, -1], [[x0, 0], [x1, 0], [x1, 3.8], [x0, 3.8]]);
+  quad([[x1, floor, z0], [x1, floor, z1], [x1, y0 + 0.02, z1], [x1, y0 + 0.02, z0]], 'darkConcrete', [-1, 0, 0], [[z0, 0], [z1, 0], [z1, 3.5], [z0, 3.5]]);
+  m.thin(() => m.box([x1 - 0.03, floor + 1.1, (z0 + z1) / 2], [0.06, 2.2, 2.4], 'glassDoor'));
+  // railings: steel rail on posts with glass below, open to the west where the stairs start
+  for (const [[ax, az], [bx, bz]] of [[[x0, z0], [x1, z0]], [[x1, z0], [x1, z1]], [[x1, z1], [x0, z1]]]) {
+    m.beam([ax, y0 + 1.05, az], [bx, y0 + 1.05, bz], 0.07, 0.05, 'greySteel');
+    const q = [[ax, y0, az], [bx, y0, bz], [bx, y0 + 0.98, bz], [ax, y0 + 0.98, az]], uv = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    m.face(q, 'railGlass', uv); m.face(q.slice().reverse(), 'railGlass', uv);
+    const K = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 1.6));
+    for (let i = 0; i <= K; i++) m.beam([ax + (bx - ax) * i / K, y0 - 0.1, az + (bz - az) * i / K], [ax + (bx - ax) * i / K, y0 + 1.05, az + (bz - az) * i / K], 0.05, 0.05, 'greySteel', { ends: false });
+  }
+  // a handrail down the middle of the flight
+  m.thin(() => m.tube([x0 + 0.2, y0 + 0.9, (z0 + z1) / 2], [xl, floor + 0.9, (z0 + z1) / 2], 0.03, 'greySteel', 6));
+  m.holes.push({ poly: [[x0, z0], [x1, z0], [x1, z1], [x0, z1]], floor });
+
+  // the lift: a glass box on a dark frame
+  const L = [[276, -256], [278.5, -256], [278.5, -252.5], [276, -252.5]];
+  m.block(L, 5.1, 9.0, { side: 'glassBlue', top: 'darkSteel' });
+  m.thin(() => { for (const [x, z] of L) m.column(x, z, 0.06, 5.1, 9.05, 'darkSteel', 6); });
+}
 export default m;
