@@ -1,14 +1,17 @@
 // walk.mjs: walks the player over the baked campus in Node, without a GPU, and reports where it goes wrong.
 //
-//   node tools/check/walk.mjs [stairs] [approach] [random] [--runs 400] [--seed 1]
+//   node tools/check/walk.mjs [stairs] [approach] [random] [--runs 400] [--seed 1] [--model id] [--campus]
 //
 // The same Body and CollisionWorld as in the browser, fed from data/pack. Tree trunks are left out (the forest needs a
 // renderer to be built); everything else that stops the player is there: LoD2 chunks, the hand-made models' solid
 // parts, street furniture, hedges and walls, water, the stair pits.
 //
-//   stairs     down every flight of every stair pit (U6 and east of exit A) to the landing and back up again
+//   stairs     down every flight of every stair pit to the landing and back up again; a pit that gives `routes` is
+//              walked along them, others along z (U6) or x
 //   approach   straight at every hand-made model from 48 directions
-//   random     runs of 16 s with random turns, runs and jumps around the models (as in batch 4a); --campus: anywhere
+//   random     runs of 16 s with random turns, runs and jumps, each around a model picked at random (as in batch 4a);
+//              --campus: anywhere
+//   --model    approach and random runs at this model only
 //
 // A run fails when the player ends up indoors, under a solid part, in water, below the ground, or cannot walk away.
 import { readFileSync } from 'node:fs';
@@ -25,7 +28,8 @@ import { Body } from '../../src/player/body.js';
 const PACK = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'pack');
 const load = f => decodePack(new Uint8Array(gunzipSync(readFileSync(join(PACK, f)))).buffer);
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : +args[i + 1]; };
-const tests = args.filter(a => !a.startsWith('--') && isNaN(+a));
+const tests = args.filter((a, i) => !a.startsWith('--') && !(i && args[i - 1].startsWith('--') && args[i - 1] !== '--campus'));
+const only = args.includes('--model') ? args[args.indexOf('--model') + 1] : null;
 const want = t => !tests.length || tests.includes(t), tracing = tests.includes('trace') || tests.includes('probe');
 
 // ------------------------------------------------------------------ the world, as src/main.js builds it
@@ -73,7 +77,7 @@ function wrong(b) {
   const up = world.headroom(x, y + 0.05, z, 0.6);
   if (b.grounded && up > 0.1 && up < 0.6 && world.hitNormal.y > 0) return `inside a solid part (${(up + 0.05).toFixed(2)} m)`;
   // standing on something: what is under the feet must be there
-  if (b.grounded && world.support(x, z, y + 0.05) < y - 0.3) return 'standing on air';
+  if (b.grounded && b.floor(x, z, y + 0.05) < y - 0.3) return 'standing on air';
   return null;
 }
 
@@ -114,8 +118,36 @@ if (tests.includes('probe')) {                          // what is hit from a po
 
 // ------------------------------------------------------------------ stairs
 
+/**
+ * A pit's own way down, as the model gives it: `{ name, path: [[x, z], ...] }` from a point outside on the ground, over
+ * the steps, to a point on the landing. Walk it down, then back up to the start.
+ */
+function walkRoute(m, h, { name, path }) {
+  const test = `${m.id} ${name}`, [sx, sz] = path[0], b = new Body(world);
+  b.place(sx, world.support(sx, sz, terrain.surfaceAt(sx, sz) + 1), sz, 0);
+  const y0 = b.pos.y;
+  const follow = (pts, run) => {
+    let i = 0, bad = null, t = 0;
+    for (; t < 40 && i < pts.length; t += 1 / 60) {
+      const dx = pts[i][0] - b.pos.x, dz = pts[i][1] - b.pos.z, d = Math.hypot(dx, dz);
+      if (d < (i < pts.length - 1 ? 0.4 : 0.2)) { i++; continue; }   // the last point exactly: the feet must be off the steps
+      b.update(1 / 60, { x: dx / d, z: dz / d, run, jump: false });
+      bad ??= wrong(b);
+    }
+    return { bad, reached: i === pts.length };
+  };
+  const down = follow(path.slice(1), false), low = b.pos.y;
+  if (down.bad) report(test, `going down: ${down.bad}`, b);
+  if (!down.reached || Math.abs(low - h.floor) > 0.05) report(test, `ended at ${low.toFixed(2)}, the landing is at ${h.floor.toFixed(2)}`, b);
+  const up = follow(path.slice(0, -1).reverse(), true);
+  if (up.bad) report(test, `going up: ${up.bad}`, b);
+  if (!up.reached || Math.abs(b.pos.y - y0) > 0.3) report(test, 'did not come back up', b);
+  console.log(`${test.padEnd(24)} down to ${low.toFixed(2)} (landing ${h.floor.toFixed(2)})  ${up.reached ? `up again to ${b.pos.y.toFixed(2)}` : 'STUCK'}${down.bad || up.bad ? `  ${down.bad || up.bad}` : ''}`);
+}
+
 if (want('stairs') && !tracing) {
   for (const m of models) for (const h of m.holes) {
+    if (h.routes) { for (const r of h.routes) walkRoute(m, h, r); continue; }
     const xs = h.poly.map(p => p[0]), zs = h.poly.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs);
     // the open end is the side without a railing: the end nearer to the roof's open end is where the steps start
     // (u6.mjs: dir +1 starts at the north end of the pit). Find it by trying both.
@@ -163,9 +195,11 @@ if (want('stairs') && !tracing) {
 
 // ------------------------------------------------------------------ approach
 
+const focus = models.filter(m => !only || m.id === only);
+if (only && !focus.length) throw new Error(`no model ${only}; try ${models.map(m => m.id).join(', ')}`);
 if (want('approach') && !tracing) {
   let n = 0;
-  for (const m of models) {
+  for (const m of focus) {
     const cx = (m.box.min.x + m.box.max.x) / 2, cz = (m.box.min.z + m.box.max.z) / 2, R = Math.hypot(m.box.max.x - m.box.min.x, m.box.max.z - m.box.min.z) / 2 + 8;
     for (let k = 0; k < 48; k++, n++) {
       const a = k / 48 * Math.PI * 2, s = world.freeSpot(cx + Math.sin(a) * R, cz - Math.cos(a) * R);
@@ -188,12 +222,10 @@ if (want('approach') && !tracing) {
 
 if (want('random') && !tracing) {
   const runs = opt('--runs', 400);
-  let box = null;
-  for (const m of models) box = box ? box.union(m.box) : m.box.clone();
-  box.expandByVector(new THREE.Vector3(15, 0, 15));
-  if (args.includes('--campus')) { const c = manifest.campus; box = new THREE.Box3(new THREE.Vector3(c.x0 + 20, 0, c.z0 + 20), new THREE.Vector3(c.x1 - 20, 0, c.z1 - 20)); }
+  const c = manifest.campus, campus = new THREE.Box3(new THREE.Vector3(c.x0 + 20, 0, c.z0 + 20), new THREE.Vector3(c.x1 - 20, 0, c.z1 - 20));
   let updates = 0;
   for (let r = 0; r < runs; r++) {
+    const box = args.includes('--campus') ? campus : focus[Math.floor(random() * focus.length)].box.clone().expandByVector(new THREE.Vector3(15, 0, 15));
     const s = world.freeSpot(box.min.x + random() * (box.max.x - box.min.x), box.min.z + random() * (box.max.z - box.min.z));
     const b = new Body(world);
     b.place(s.x, s.y, s.z, random() * Math.PI * 2);

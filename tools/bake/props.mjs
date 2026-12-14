@@ -3,14 +3,17 @@
 // Points (one record each): x, y, z, angle (radians about +y, 0 = facing +z), kind:
 //   0 street lamp (its arm points at the nearest path), 1 bench (its seat faces the nearest path), 2 waste bin,
 //   3 bicycle stand (Sheffield stand; a parking spot becomes a row of them along the nearest path), 4 picnic table,
-//   5 bollard-like block.
+//   5 bollard-like block, 6 bench with a backrest (backrest=yes), 7 bench of bare concrete or stone (material=concrete
+//   or stone without a backrest). Kind 1 is the campus's usual bench: timber slats on a concrete beam, no backrest.
 // Lines (hedges and low walls): x0, z0, x1, z1, y0, y1, kind (0 hedge, 1 wall), height.
 // Entrances: x, y, z, angle (the door's outward normal), kind (0 door, 1 main entrance with a canopy), width.
 //
 // Entrances are moved onto the nearest LoD2 footprint edge (OSM entrance nodes sit on the OSM outline, which is
 // often a metre or two off) and turned to face out of it.
 
-const KIND = { lamp: 0, bench: 1, bin: 2, bike: 3, picnic: 4, block: 5 };
+const KIND = { lamp: 0, bench: 1, bin: 2, bike: 3, picnic: 4, block: 5, benchBack: 6, benchBlock: 7 };
+/** Which bench a bench's tags describe (OSM: 176 without a backrest, 80 with; 171 of wood, 36 of concrete or stone). */
+const benchKind = (t = {}) => t.backrest === 'yes' ? 'benchBack' : /^(concrete|stone)$/.test(t.material) ? 'benchBlock' : 'bench';
 const PATHS = new Set(['footway', 'path', 'pedestrian', 'cycleway', 'service', 'living_street', 'residential', 'unclassified', 'steps', 'track']);
 
 /** Nearest point on a set of polylines: { d, x, z, dx, dz } with (dx, dz) the unit direction of that segment. */
@@ -70,7 +73,7 @@ export function bakeProps({ osm, buildings, heightAt, clsAt, underCanopy, CLASSE
     } else if (t.amenity === 'bench') {
       const n = nearPath(p.x, p.z, 12);
       // the seat looks at the path; with no path nearby, along a hashed direction
-      add('bench', p.x, p.z, n.d < 12 && n.d > 0.05 ? facing(n.x - p.x, n.z - p.z) : hash(`b${p.osm}`) * 6.28);
+      add(benchKind(t), p.x, p.z, n.d < 12 && n.d > 0.05 ? facing(n.x - p.x, n.z - p.z) : hash(`b${p.osm}`) * 6.28);
     } else if (t.amenity === 'waste_basket') {
       add('bin', p.x, p.z, hash(`w${p.osm}`) * 6.28);
     } else if (t.amenity === 'bicycle_parking') {
@@ -93,7 +96,7 @@ export function bakeProps({ osm, buildings, heightAt, clsAt, underCanopy, CLASSE
     let lx = 0, lz = 0, best = 0, cx = 0, cz = 0;
     for (let i = 0; i + 1 < r.length; i++) { const dx = r[i + 1][0] - r[i][0], dz = r[i + 1][1] - r[i][1], L = Math.hypot(dx, dz); if (L > best) { best = L; lx = dx / L; lz = dz / L; } cx += r[i][0]; cz += r[i][1]; }
     cx /= r.length - 1; cz /= r.length - 1;
-    if (t.amenity === 'bench') { add('bench', cx, cz, facing(-lz, lx)); continue; }
+    if (t.amenity === 'bench') { add(benchKind(t), cx, cz, facing(-lz, lx)); continue; }
     const stands = Math.max(2, Math.min(30, Math.floor(best / 0.9)));
     for (let i = 0; i < stands; i++) { const s = (i - (stands - 1) / 2) * 0.9; add('bike', cx + lx * s, cz + lz * s, facing(lx, lz)); }
   }
@@ -139,7 +142,7 @@ export function bakeProps({ osm, buildings, heightAt, clsAt, underCanopy, CLASSE
       const px = A[0] + ex * s, pz = A[1] + ez * s, d = Math.hypot(p.x - px, p.z - pz);
       if (d < bd) { bd = d; best = { px, pz, ex, ez, L: Math.sqrt(L2), bld }; }
     }
-    if (!best) continue;
+    if (!best || best.bld.modelled) continue;                          // a hand-made model draws its own doors
     if (seen.some(([x, z]) => Math.hypot(x - best.px, z - best.pz) < 2)) continue;
     seen.push([best.px, best.pz]);
     // outward normal: the side of the edge that is not inside the footprint

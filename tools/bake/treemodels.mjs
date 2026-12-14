@@ -26,7 +26,7 @@ export const ARCHETYPES = [
   { id: 'pine-m', preset: 'Pine Medium', kind: 1, bark: 'pine' },
   { id: 'pine-l', preset: 'Pine Large', kind: 1, bark: 'pine' },
   // the columnar hornbeams along Boltzmannstraße: many short, steep branches from near the ground to the top
-  { id: 'column', preset: 'Ash Medium', kind: 2, bark: 'brown', leafTint: 0xb9cf9a, tweak: o => {
+  { id: 'column', preset: 'Ash Medium', kind: 2, bark: 'smooth', leafTint: 0xb9cf9a, tweak: o => {
     const b = o.branch;
     b.levels = 2;
     Object.assign(b.angle, { 1: 24, 2: 32 });

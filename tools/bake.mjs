@@ -281,7 +281,8 @@ for (const t of treeSrc.trees) {
   if (c === CLS.building || c === CLS.water || underCanopy(x, z) || inSite(x, z)) continue;
   if (c === CLS.asphalt && raster.edgeAt(x, z) > 0.4) continue;       // a lamp post or a crane, not a tree
   const r = hash(`${t.e.toFixed(1)},${t.n.toFixed(1)}`);
-  const conifer = c === CLASSES.indexOf('wood') ? r < 0.55 : r < 0.08;
+  const set = MODELS.flatMap(m => m.trees).find(k => Math.hypot(k.at[0] - x, k.at[1] - z) < (k.r ?? 3));   // known from photos
+  const conifer = set ? set.kind === 'conifer' : c === CLASSES.indexOf('wood') ? r < 0.55 : r < 0.08;
   treeList.push({ x, z, y: heightAt(x, z), h, kind: conifer ? 1 : 0 });
 }
 const cellKey = (x, z) => `${Math.floor(x / 4)},${Math.floor(z / 4)}`;
