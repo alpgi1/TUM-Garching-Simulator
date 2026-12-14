@@ -5,15 +5,15 @@
    "name": "brown",
    "tile": 1,
    "mean": [
-    0.1139,
-    0.0928,
-    0.0507
+    0.1096,
+    0.0931,
+    0.0603
    ],
    "source": "polyhaven:bark_brown_02"
   },
   {
    "name": "pine",
-   "tile": 1,
+   "tile": 2,
    "mean": [
     0.1343,
     0.0864,
@@ -23,13 +23,23 @@
   },
   {
    "name": "plane",
-   "tile": 1,
+   "tile": 1.5,
    "mean": [
     0.0932,
     0.0637,
     0.0449
    ],
    "source": "polyhaven:bark_platanus"
+  },
+  {
+   "name": "smooth",
+   "tile": 0.8,
+   "mean": [
+    0.19,
+    0.1924,
+    0.1689
+   ],
+   "source": "ambientcg:Bark005"
   }
  ]
 }

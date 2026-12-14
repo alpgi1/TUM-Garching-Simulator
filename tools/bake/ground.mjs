@@ -8,9 +8,10 @@
 // it really runs (src/look/ground.js): straight at any angle, to a centimetre or two, on cells of half a metre.
 import * as shapefile from 'shapefile';
 
-// Keep in step with src/look/palette.js GROUND.
+// Keep in step with src/look/palette.js GROUND. New classes go at the end, so earlier packs keep their meaning.
 export const CLASSES = ['field', 'lawn', 'meadow', 'wood', 'paving', 'asphalt', 'path', 'parking',
-  'pitch', 'water', 'gravel', 'building', 'rail', 'tartan', 'dirt', 'scrub', 'sett', 'slab', 'redpaver', 'darkpaver'];
+  'pitch', 'water', 'gravel', 'building', 'rail', 'tartan', 'dirt', 'scrub', 'sett', 'slab', 'redpaver', 'darkpaver',
+  'darksett'];
 const C = Object.fromEntries(CLASSES.map((n, i) => [n, i]));
 
 /** ALKIS 'Tatsächliche Nutzung' (nutzart, bez) -> class. */

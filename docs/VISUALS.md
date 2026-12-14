@@ -305,3 +305,33 @@ Shots: `docs/shots/b3-*.jpg`.
 - **A headless browser can check the look.** Chromium without a GPU loses the WebGPU device, but `?webgl` renders in software,
   slowly but faithfully enough to compare shapes, ground covers and materials with photos. It says nothing about frame time.
 - **Cost: not measured yet** (see `docs/buildings/next-steps.md`).
+
+## 10. Outdoor textures at player height
+
+What was wrong, seen from 1.7 m: the made setts, blocks and slabs were clean and identical, with even joints and no
+stone grain; asphalt was a flat grey felt; the plaster source was in fact mossy dirt; the concrete repeated its rust
+spots every 2 m; the timber was plywood stretched to 2.4 times its size; bark was stretched and mirrored by EZ-Tree's
+texture coordinates, so trunks looked like wood grain; several layers were at the wrong scale; the loose-ground
+anti-tiling changed only per 14 m region, and laid stones had none.
+
+- **Real sizes.** Every layer's `tile` is the size Poly Haven or ambientCG gives for the scan: gravel 2.25 m, park dirt 3 m,
+  concrete 2.3 m, asphalt 1.25 m, plaster 1.8 m, timber 1 m. Bark repeats at the scan's size along the branch and a
+  whole number of times around it (`src/world/trees.js`, `barkCoords` rebuilds the coordinates from the ring geometry).
+  At real size the furrows are fine, so the bark normal is doubled; most trunks stand in their crown's shade.
+- **New sources (CC0):** ambientCG Asphalt015, Poly Haven white_stucco_02 (plaster), okoume_veneer (timber, turned so the
+  grain runs up), concrete_wall_008 (fair-faced concrete, used for LoD2 concrete walls), ambientCG Bark005 (hornbeams).
+  `tools/textures.mjs` gained `turn` (90 degrees), `sat` and `light` (saturation and lightness) per layer; the
+  hornbeam bark is desaturated and lightened to its silver grey.
+- **Made stones** (`tools/made.mjs`): each stone has its own tilt, uneven top, chipped edges, worn lighter rims and
+  granite or concrete grain; joints hold sand, grit and some moss. `darksett` is a dark grey granite sett for the MI
+  square and Galileo's court: a new ground class (index 20) and texture layer, both appended at the end.
+- **Anti-tiling** (`src/look/ground.js`): loose covers mix a second sample turned by 1.07 rad and scaled by 0.83, blended
+  by slow noise in a way that keeps the contrast; laid stones give every row of stones a random row of the texture,
+  shifted by whole stones, so the bond stays right. Samples use explicit gradients so the shuffle leaves no seams in the
+  mip level. Asphalt, parking and paths darken a little along their edges (gutters), and hard ground gets broad stains.
+  Kit panels (`src/look/kit.js`) shift the texture per panel, so veneer panels no longer repeat one figure.
+- **Memory:** normal and ORM arrays are two-channel (RG8, z rebuilt in the shader; ORM's blue was unused), which saves
+  more than the two new layers cost: ground and facade arrays 336 to 245 MiB with mipmaps, all textures with bark
+  384 to about 309 MiB. Download 16.9 to 18.8 MB. 2048-pixel layers would help only within about 2 m, at four times the memory.
+- **Cost not measured.** The ground keeps two fetches per map but adds rotation, a hash per stone row and one more noise
+  fetch for the stains; check the frame time on a real GPU.
