@@ -28,7 +28,7 @@ function rng(seed) {
 }
 
 /** Even-odd point-in-polygon on x/z for a polygon given as rings of xyz. */
-function insideXZ(rings, x, z) {
+export function insideXZ(rings, x, z) {
   let inside = false;
   for (const r of rings) {
     const n = r.length / 3;
@@ -41,7 +41,7 @@ function insideXZ(rings, x, z) {
 }
 
 /** Ring without the closing repeat and without consecutive duplicates, as [[x, y, z], ...]. */
-function ringPoints(r) {
+export function ringPoints(r) {
   const pts = [];
   for (let i = 0; i < r.length; i += 3) {
     const p = [r[i], r[i + 1], r[i + 2]], q = pts[pts.length - 1];
@@ -51,7 +51,7 @@ function ringPoints(r) {
   return pts;
 }
 
-function newell(r) { // polygon normal (unnormalised area-weighted) of a flat xyz ring
+export function newell(r) { // polygon normal (unnormalised area-weighted) of a flat xyz ring
   let nx = 0, ny = 0, nz = 0;
   const n = r.length / 3;
   for (let i = 0; i < n; i++) {
@@ -65,7 +65,7 @@ function newell(r) { // polygon normal (unnormalised area-weighted) of a flat xy
 }
 
 /** UTM/DHHN ring -> local x, y, z (three.js axes). */
-function localise(ring) {
+export function localise(ring) {
   const out = new Float64Array(ring.length);
   for (let i = 0; i < ring.length; i += 3) {
     out[i] = ring[i] - ORIGIN.e;
@@ -76,7 +76,7 @@ function localise(ring) {
 }
 
 /** Triangulate one (possibly holed) planar polygon. Returns index triples into the concatenated ring vertices. */
-function triangulate(rings, n) {
+export function triangulate(rings, n) {
   // drop the axis the plane faces most, triangulate in the other two
   const ax = Math.abs(n[0]), ay = Math.abs(n[1]), az = Math.abs(n[2]);
   const [i0, i1] = ax >= ay && ax >= az ? [1, 2] : ay >= az ? [0, 2] : [0, 1];
@@ -99,8 +99,13 @@ function triangulate(rings, n) {
   return { tri, all };
 }
 
-/** Build the drawable geometry and the footprint of one building. */
-export function buildBuilding(rec) {
+/**
+ * Build the drawable geometry and the footprint of one building.
+ * @param {(x, z) => number} heightAt   the ground, which walls must reach
+ * @param {(a, b) => boolean} [entered] bridges only: whether a road runs over the deck's edge from a to b ([x, y, z]).
+ *   Such an edge gets a ramp down to the road in place of the parapet, and a bridge carries no rooftop plant.
+ */
+export function buildBuilding(rec, heightAt, entered = null) {
   const groundH = parseFloat(rec.attrs.HoeheGrund);
   const roofH = parseFloat(rec.attrs.HoeheDach);
   const eaveH = parseFloat(rec.attrs.NiedrigsteTraufeDesGebaeudes);
@@ -124,7 +129,8 @@ export function buildBuilding(rec) {
     if (kind === 1) {
       walls++;
       n[1] = 0; const L = Math.hypot(n[0], n[2]) || 1; n[0] /= L; n[2] /= L; // walls are vertical
-      for (const r of p.rings) for (let i = 1; i < r.length; i += 3) if (r[i] < minY + 0.05) r[i] = minY - SKIRT;
+      // (a ramp or a sunken yard can lie further below the building's ground than the skirt reaches)
+      for (const r of p.rings) for (let i = 1; i < r.length; i += 3) if (r[i] < minY + 0.05) r[i] = Math.min(minY - SKIRT, heightAt(r[i - 1], r[i + 1]) - 0.5);
     }
     const { tri, all } = triangulate(p.rings, nn);
     if (!tri.length) continue;
@@ -160,7 +166,7 @@ export function buildBuilding(rec) {
     if (cx * n[0] + cy * n[1] + cz * n[2] >= 0) idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
     else idx.push(base, base + 2, base + 1, base, base + 3, base + 2);
   };
-  const roofs = polys.filter(p => p.type === 'RoofSurface');
+  const roofs = polys.filter(p => p.type === 'RoofSurface'), topY0 = (a, b) => Math.max(a[1], b[1]);
   // edges shared by two roof polygons (steps between roof levels, splits of one roof) get no parapet
   const key = (p, q) => { const a = `${p[0].toFixed(1)},${p[2].toFixed(1)}`, b = `${q[0].toFixed(1)},${q[2].toFixed(1)}`; return a < b ? a + '|' + b : b + '|' + a; };
   const edgeUse = new Map();
@@ -193,6 +199,16 @@ export function buildBuilding(rec) {
         if (len < 0.3) continue;
         const [ix, iz] = inward[i], out = [-ix, 0, -iz], H = PARAPET.h;
         const at = (q, dy) => [q[0], q[1] + dy, q[2]];
+        if (entered?.(a, b)) {
+          const run = Math.max(1.5, Math.min(6, 7 * (Math.max(a[1], b[1]) - heightAt((a[0] + b[0]) / 2 - ix * 2, (a[2] + b[2]) / 2 - iz * 2))));
+          const [ao, bo] = [a, b].map(q => { const x = q[0] - ix * run, z = q[2] - iz * run; return [x, heightAt(x, z) - 0.03, z]; });
+          const up = newell(Float64Array.from([...a, ...b, ...bo, ...ao])).slice(0, 3).map((v, _, n) => n[1] < 0 ? -v : v), flat = [[0, 0], [0, 0], [0, 0], [0, 0]];
+          pushQuad([a, b, bo, ao], up, 0, flat, topY0(a, b));
+          const ex = (b[0] - a[0]) / len, ez = (b[2] - a[2]) / len;
+          pushQuad([a, ao, at(ao, -0.5), at(a, -1.5)], [-ex, 0, -ez], 3, flat, topY0(a, b));
+          pushQuad([b, bo, at(bo, -0.5), at(b, -1.5)], [ex, 0, ez], 3, flat, topY0(a, b));
+          continue;
+        }
         const ai = inner[i], bi = inner[j], topY = Math.max(a[1], b[1]) + H;
         pushQuad([a, b, at(b, H), at(a, H)], out, 2, [[0, len], [len, len], [len, len], [0, len]], topY);     // outer face
         pushQuad([at(a, H), at(b, H), at(bi, H), at(ai, H)], [0, 1, 0], 3, [[0, len], [len, len], [len, len], [0, len]], topY); // coping
@@ -222,7 +238,7 @@ export function buildBuilding(rec) {
   };
   const rand = rng(rec.id || String(ground));
   let gear = 0;
-  for (const p of roofs) {
+  if (!entered) for (const p of roofs) {
     const nn = newell(p.rings[0]);
     if (!nn || Math.abs(nn[1]) < PARAPET.flat || nn[3] < GEAR.minArea) continue;
     const pts = ringPoints(p.rings[0]);

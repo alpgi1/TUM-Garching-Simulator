@@ -1,7 +1,7 @@
 // ground.mjs: ground cover as one class per square metre.
 //
 // Layers, each painted over the last: ALKIS land use (complete, coarse) -> OSM areas (lawns, parking, pitches,
-// plazas) -> OSM paths and roads (buffered by width) -> LoD2 building footprints.
+// plazas) -> OSM paths and roads (buffered by width) -> LoD2 building footprints (canopies only pave the green under them).
 import * as shapefile from 'shapefile';
 
 // Keep in step with src/look/palette.js GROUND.
@@ -41,8 +41,8 @@ export class GroundRaster {
     Object.assign(this, { x0, z0, res, nx, nz, cls: new Uint8Array(nx * nz).fill(C.field) });
   }
 
-  /** Even-odd scanline fill of one polygon given as rings of [x, z] in local metres. */
-  fillPolygon(rings, value) {
+  /** Even-odd scanline fill of one polygon given as rings of [x, z] in local metres. only: repaint just these classes. */
+  fillPolygon(rings, value, only = null) {
     let z0 = Infinity, z1 = -Infinity, x0 = Infinity, x1 = -Infinity;
     for (const r of rings) for (const [x, z] of r) { z0 = Math.min(z0, z); z1 = Math.max(z1, z); x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
     const j0 = Math.max(0, Math.floor((z0 - this.z0) / this.res - 0.5)), j1 = Math.min(this.nz - 1, Math.ceil((z1 - this.z0) / this.res - 0.5));
@@ -58,7 +58,10 @@ export class GroundRaster {
       xs.sort((p, q) => p - q);
       for (let k = 0; k + 1 < xs.length; k += 2) {
         const i0 = Math.max(0, Math.ceil((xs[k] - this.x0) / this.res - 0.5)), i1 = Math.min(this.nx - 1, Math.floor((xs[k + 1] - this.x0) / this.res - 0.5));
-        if (i1 >= i0) this.cls.fill(value, j * this.nx + i0, j * this.nx + i1 + 1);
+        if (i1 < i0) continue;
+        const a = j * this.nx + i0, b = j * this.nx + i1 + 1;
+        if (!only) this.cls.fill(value, a, b);
+        else for (let c = a; c < b; c++) if (only.has(this.cls[c])) this.cls[c] = value;
       }
     }
   }
@@ -120,12 +123,19 @@ export function paintOsm(raster, osm) {
   }
   const isPath = r => !VEHICLE.has(r.kind) && !r.kind.startsWith('water_') && !r.kind.startsWith('rail_') && !r.kind.startsWith('barrier_');
   const asphalt = r => /asphalt|concrete/.test(r.surface || '');
-  for (const r of osm.roads) if (!r.tunnel && isPath(r)) raster.strokeLine(r.pts, r.w, asphalt(r) && r.kind !== 'footway' ? C.asphalt : /gravel|fine_gravel|compacted|dirt|ground/.test(r.surface || '') ? C.gravel : C.path);
+  // streams before paths: where a path crosses one it is a bridge or a culvert, and water stops the player
   for (const r of osm.roads) if (!r.tunnel && r.kind.startsWith('water_') && r.kind !== 'water_ditch') raster.strokeLine(r.pts, r.w, C.water);
+  for (const r of osm.roads) if (!r.tunnel && isPath(r)) raster.strokeLine(r.pts, r.w, asphalt(r) && r.kind !== 'footway' ? C.asphalt : /gravel|fine_gravel|compacted|dirt|ground/.test(r.surface || '') ? C.gravel : C.path);
   for (const r of osm.roads) if (!r.tunnel && r.kind.startsWith('rail_') && !/subway|abandoned|disused/.test(r.kind)) raster.strokeLine(r.pts, 4, C.rail);
   for (const r of osm.roads) if (!r.tunnel && VEHICLE.has(r.kind)) raster.strokeLine(r.pts, r.w, C.asphalt);
 }
 
 export function paintFootprints(raster, footprints) {
   for (const f of footprints) for (const poly of f) raster.fillPolygon(poly, C.building);
+}
+
+/** Canopies stand on posts, so the ground under them is open: paths and roads keep their surface, green becomes paving. */
+export function paintUnderCanopies(raster, footprints) {
+  const soft = new Set([C.field, C.lawn, C.meadow, C.wood, C.scrub, C.dirt]);
+  for (const f of footprints) for (const poly of f) raster.fillPolygon(poly, C.paving, soft);
 }

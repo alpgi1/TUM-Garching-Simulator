@@ -16,7 +16,10 @@ import { AutoQuality } from './look/quality.js';
 import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
 import { munichTime, sunPosition } from './look/sun.js';
 import { GROUND } from './look/palette.js';
-import { Walker } from './player/walker.js';
+import { CollisionWorld } from './player/collision.js';
+import { Avatar } from './player/avatar.js';
+import { Player } from './player/index.js';
+import { FOV, RUN_FOV } from './player/camera.js';
 import { installDebug } from './debug.js';
 
 const DATA = './data/pack/', TEXTURES = './assets/textures/';
@@ -25,6 +28,7 @@ const ui = {
   loading: document.getElementById('loading'),
   bar: document.querySelector('#loading .bar > i'),
   status: document.querySelector('#loading .status'),
+  hint: document.getElementById('hint'),
   hud: document.getElementById('hud'),
 };
 const progress = (f, text) => { ui.bar.style.width = `${(100 * f).toFixed(1)}%`; if (text) ui.status.textContent = text; };
@@ -46,7 +50,7 @@ async function main() {
   await renderer.init();
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.3, 9000);
+  const camera = new THREE.PerspectiveCamera(FOV, innerWidth / innerHeight, 0.2, 9000);
 
   // --- data
   progress(0, 'Reading the campus index');
@@ -54,7 +58,8 @@ async function main() {
   const total = manifest.files.reduce((a, f) => a + f.bytes, 0);
   let got = 0;
   const onBytes = n => { got += n; progress(Math.min(got / total, 1), `Loading the campus · ${(got / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`); };
-  const [groundSet, facadeSet, alpsPack, propsPack, heights, ground, treePack, treeModels, info, ...chunks] = await Promise.all([
+  const [avatar, groundSet, facadeSet, alpsPack, propsPack, heights, ground, treePack, treeModels, info, ...chunks] = await Promise.all([
+    Avatar.load(),
     loadTextureSet(TEXTURES, 'ground'),
     loadTextureSet(TEXTURES, 'facade'),
     loadPack(DATA + manifest.alps, onBytes),
@@ -106,17 +111,34 @@ async function main() {
   const centre = new THREE.Vector3((manifest.bounds.x0 + manifest.bounds.x1) / 2, 10, (manifest.bounds.z0 + manifest.bounds.z1) / 2);
   sun.position.copy(centre).addScaledVector(sunDir, 2000);
   sun.target.position.copy(centre);
-  // Cascaded shadows: crisp near the player (trees, props, the player), still covering distant buildings from the air.
+  // Cascaded shadows: the first cascade is for the player and what stands around them (about 3 cm per texel), the last
+  // still covers distant buildings from the air.
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.near = 1;
   sun.shadow.camera.far = 5000;
-  sun.shadow.bias = -0.0002;
-  sun.shadow.normalBias = 0.25;
-  const csm = new CSMShadowNode(sun, { cascades: 4, maxFar: 1800, mode: 'practical', lightMargin: 400 });
+  const csm = new CSMShadowNode(sun, {
+    cascades: 4, maxFar: 1800, lightMargin: 400, mode: 'custom',
+    customSplitsCallback: (n, near, far, breaks) => breaks.push(22 / far, 90 / far, 380 / far, 1),
+  });
   csm.fade = true;
   sun.shadow.shadowNode = csm;
   scene.add(sun, sun.target);
+  // The cascades are cut to the camera's view. Running widens it, so they are cut for the widest view once (and again
+  // when the window changes shape) instead of on every frame of a sprint.
+  const fitShadows = () => {
+    if (!csm.camera) return;
+    const fov = camera.fov;
+    camera.fov = RUN_FOV; camera.updateProjectionMatrix();
+    csm.updateFrustums();
+    camera.fov = fov; camera.updateProjectionMatrix();
+    // Each cascade is biased by its own texel size: one bias for all would cut the feet off the player's shadow.
+    for (const { shadow } of csm.lights) {
+      const c = shadow.camera, texel = (c.right - c.left) / shadow.mapSize.x;
+      shadow.normalBias = texel * 1.6;
+      shadow.bias = -texel * 0.6 / (c.far - c.near);
+    }
+  };
 
   // --- post
   const post = createPipeline(renderer, scene, camera, {
@@ -124,22 +146,26 @@ async function main() {
   });
 
   // --- player
-  const player = new Walker(camera, terrain, renderer.domElement);
   const places = manifest.places;
+  const world = new CollisionWorld({ terrain, ground: groundTex, chunks: buildings.children, props: propsPack, forest, campus: manifest.campus });
+  scene.add(avatar.group);
+  const player = new Player({ camera, dom: renderer.domElement, world, avatar, debug: params.has('debug') });
   const app = {
-    renderer, scene, camera, terrain, places, manifest, player, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props,
+    renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props,
     update(dt) { player.update(dt); },
     render() { sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); post.pipeline.render(); },
   };
   const sim = installDebug(app);
   const at = params.get('at')?.split(',').map(Number);
-  if (at?.length >= 2) sim.go([at[0], at[1]], { yaw: at[2] ?? 0, pitch: at[3] ?? 0, h: at[4] ?? 1.7 });
-  else sim.go(manifest.spawn.place, { yaw: manifest.spawn.yaw, pitch: manifest.spawn.pitch ?? 0 });
+  if (at?.length > 4) sim.go([at[0], at[1]], { yaw: at[2], pitch: at[3], h: at[4] });        // a height: the free camera
+  else if (at?.length >= 2) sim.play([at[0], at[1]], { yaw: at[2] ?? 0, pitch: at[3] });
+  else sim.play(manifest.spawn.place, { yaw: manifest.spawn.yaw });
 
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(innerWidth, innerHeight);
+    fitShadows();
   });
 
   const quality = new AutoQuality(renderer, { maxDpr, enabled: params.get('quality') !== 'fixed' });
@@ -161,8 +187,16 @@ async function main() {
       }
     }
   });
+  requestAnimationFrame(() => requestAnimationFrame(fitShadows));       // the cascades exist after the first frame
   ui.loading.classList.add('done');
   setTimeout(() => ui.loading.remove(), 800);
+  const walked = () => {                                                 // the controls are explained until they are used
+    const { x, y } = player.input.move;
+    if (!x && !y) return;
+    removeEventListener('keydown', walked);
+    setTimeout(() => ui.hint.classList.add('done'), 2500);
+  };
+  addEventListener('keydown', walked);
 }
 
 main().catch(err => {

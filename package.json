@@ -11,6 +11,7 @@
   "scripts": {
     "fetch": "node tools/fetch.mjs",
     "bake": "node --no-warnings tools/bake.mjs",
+    "character": "node tools/character.mjs",
     "data": "npm run fetch && npm run textures && npm run bake",
     "dev": "node tools/serve.mjs 5391",
     "textures": "node tools/textures.mjs"

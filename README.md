@@ -6,7 +6,11 @@ paths and lawns from OpenStreetMap.
 
 This is a fan project. It is not made or endorsed by the Technical University of Munich.
 
-![U6 exit A, looking towards MW](docs/shots/b1-03-mi-aerial.jpg)
+![An entrance with a canopy, bicycle stands and grass](docs/shots/b3-07-entrance-with-canopy.jpg)
+
+![The MW facade up close](docs/shots/b2-07-facade-near.jpg)
+
+![MI and the campus from 230 m](docs/shots/b2-03-mi-aerial.jpg)
 
 ## Run it
 
@@ -17,8 +21,10 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5391. Click to look around, WASD to walk, Shift to run, F to fly (Space and C to go up
-and down). Add `?debug` to the URL for a frame counter.
+Then open http://localhost:5391. WASD or the arrow keys walk, Shift runs, Space jumps, a click holds the mouse to look
+around (Esc lets it go), and the wheel moves the camera closer or further away. Add `?debug` to the URL for a frame
+counter and a free camera: F lets go of the player and flies (Space and C go up and down), F again puts the player
+down there. `?at=x,z,yaw` starts somewhere else.
 
 The app lowers its resolution when frames take too long and raises it again when there is room (between 0.75 and
 1.5 times the screen's pixel ratio). URL options: `?dpr=2` sets the upper limit, `?quality=fixed` turns the
@@ -32,6 +38,7 @@ to run the app.
 ```bash
 npm run fetch      # about 250 MB of open data into data/raw/ (not committed)
 npm run textures   # CC0 textures from Poly Haven and ambientCG -> assets/textures/
+npm run character  # the student: a CC0 model, reduced and dressed -> assets/character/
 npm run bake       # data/raw/ -> data/pack/, about 10 seconds (the first run also fetches 35 elevation tiles for the Alps)
 ```
 
@@ -44,14 +51,15 @@ asks again, and `node tools/bake.mjs --no-osm` makes a quick bake without it.
 | Path | What it does |
 |---|---|
 | `tools/fetch.mjs` | Downloads the raw data |
-| `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation (with parapets and roof plant), terrain grid, ground cover raster, trees and tree models, the Alps skyline, street furniture and entrances from OSM, names, binary packs |
+| `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation (with parapets and roof plant), terrain grid, ground cover raster, canopies on posts, bridges, trees and tree models, the Alps skyline, street furniture and entrances from OSM, names, binary packs |
 | `tools/textures.mjs` | Downloads, resizes and packs the CC0 textures |
+| `tools/character.mjs`, `tools/character/` | Downloads the character model, keeps the needed clips, adds the hood and draws the hoodie's prints |
 | `data/places.json` | Hand-curated places (faculties, research centres, landmarks) with sources |
 | `src/main.js` | Loads the packs and builds the scene |
 | `src/world/` | Terrain, building chunks, trees, street furniture, hedges and entrances, grass |
 | `src/look/` | Palette, facades and ground (node materials on texture arrays), sky and haze, the Alps, post-processing, sun position, tiling noise, automatic quality |
-| `src/player/` | Controls (a placeholder for now) |
-| `src/debug.js` | `window.sim`: `go`, `look`, `where`, `snap`, `step`, `bench`, `fps` |
+| `src/player/` | The player: input, body (walk, run, jump), collision with buildings, ground and street furniture, the animated student, follow and free cameras |
+| `src/debug.js` | `window.sim`: `play`, `drive`, `go`, `look`, `where`, `snap`, `step`, `bench`, `fps` |
 | `docs/LOG.md` | Progress, screenshots and measured frame times |
 | `docs/VISUALS.md` | How the look is made, what it costs, and what is next |
 

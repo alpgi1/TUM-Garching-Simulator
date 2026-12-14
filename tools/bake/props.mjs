@@ -42,9 +42,9 @@ function segmentGrid(lines, cell = 40) {
 }
 
 /**
- * @param {object} o  { osm (parseOsm result), buildings (with foot and g.ground), heightAt, clsAt, CLASSES, WORLD, hash }
+ * @param {object} o  { osm (parseOsm result), buildings (with foot and g.ground; no canopies), heightAt, clsAt, underCanopy, CLASSES, WORLD, hash }
  */
-export function bakeProps({ osm, buildings, heightAt, clsAt, CLASSES, WORLD, hash }) {
+export function bakeProps({ osm, buildings, heightAt, clsAt, underCanopy, CLASSES, WORLD, hash }) {
   const inWorld = (x, z) => x > WORLD.x0 && x < WORLD.x1 && z > WORLD.z0 && z < WORLD.z1;
   const nearPath = segmentGrid(osm.roads.filter(r => PATHS.has(r.kind) && !r.tunnel).map(r => r.pts));
   const BUILDING = CLASSES.indexOf('building'), WATER = CLASSES.indexOf('water');
@@ -52,7 +52,7 @@ export function bakeProps({ osm, buildings, heightAt, clsAt, CLASSES, WORLD, has
   const add = (kind, x, z, angle) => {
     if (!inWorld(x, z)) return;
     const c = clsAt(x, z);
-    if (c === BUILDING || c === WATER) return;
+    if (c === BUILDING || c === WATER || (kind === 'lamp' && underCanopy(x, z))) return;   // a lamp would go through the roof
     points.push(x, heightAt(x, z), z, angle, KIND[kind]);
     counts[kind] = (counts[kind] || 0) + 1;
   };
