@@ -3,14 +3,16 @@
 //
 // Patterns (panel joints, ribs, stripes, panes) are drawn from u and v with edges as wide as a pixel, and lines thinner
 // than a pixel fade instead of breaking up. Glass shows a room behind it, traced like the facades' windows
-// (facade.js), in the pane's own frame, so it works on leaning and lying glass too.
+// (facade.js), in the pane's own frame, so it works on leaning and lying glass too, and the sky in front of it: the
+// environment light is a pale, half-grey sky, too dull for the mirror of coated glass.
 import * as THREE from 'three/webgpu';
 import {
   Fn, If, attribute, uniformArray, float, vec2, vec3, vec4, int, texture, floor, fract, mix, smoothstep, step, clamp, max, min, abs, sin, cos, select,
-  dFdx, dFdy, fwidth, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix, normalize, dot, pow, hash, property, sqrt,
+  dFdx, dFdy, fwidth, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix, normalize, dot, pow, hash, property, sqrt, reflect,
 } from 'three/tsl';
 import { KIT } from './kitmaterials.js';
 import { facadeUniforms } from './facade.js';
+import { skyRadiance } from './sky.js';
 import { GROUND, color } from './palette.js';
 import { tnoise } from './noise.js';
 
@@ -33,7 +35,9 @@ export function kitMaterial(facade, ground) {
   const B = v4(KIT.map(m => [...rgb(m.color2 ?? m.color), m.metal ?? 0]));
   const P = v4(KIT.map(m => [0, 1, 2, 3].map(i => m.p?.[i] ?? 1)));
   // K: pattern, glow, flags (1 lawn, 2 texture turned a quarter: its grain runs along v), how much panels differ in shade
-  const X = v4(KIT.map(texOf)), M = v4(KIT.map(meanOf)), K = v4(KIT.map(m => [PATTERN[m.pattern ?? 'none'], m.glow ?? 0, (m.name === 'lawn' ? 1 : 0) + (m.tex?.[3] ? 2 : 0), m.vary ?? 0.05]));
+  // (glass: how much of the sky it mirrors)
+  const fourth = m => (m.pattern === 'glass' ? m.mirror ?? 0.14 : m.vary ?? 0.05);
+  const X = v4(KIT.map(texOf)), M = v4(KIT.map(meanOf)), K = v4(KIT.map(m => [PATTERN[m.pattern ?? 'none'], m.glow ?? 0, (m.name === 'lawn' ? 1 : 0) + (m.tex?.[3] ? 2 : 0), fourth(m)]));
 
   const kit = attribute('aKit', 'vec4'), id = int(kit.z.add(0.5)), uv = kit.xy;
   const a = A.element(id), b = B.element(id), p = P.element(id), tx = X.element(id), k = K.element(id);
@@ -102,7 +106,10 @@ export function kitMaterial(facade, ground) {
       const inside = mix(room.mul(mix(1, 0.5, clamp(h.z.negate().div(depth), 0, 1))).mul(mix(0.6, 1.15, h1)), vec3(0.3, 0.3, 0.29), fade);
       const f0 = fu.glassF0, fres = f0.add(f0.oneMinus().mul(pow(d.z.add(1).clamp(0, 1), 5)));
       const tint = mix(vec3(0.84, 0.89, 0.91), a.rgb.mul(3.2).add(0.1), step(0.1, a.b));
-      glow.assign(inside.mul(fu.interior).mul(fres.oneMinus()).mul(tint).mul(bar.oneMinus()));
+      // the sky it mirrors, darker towards and below the horizon where trees and buildings stand
+      const R = reflect(V, N), env = skyRadiance(normalize(vec3(R.x, max(R.y, 0.02), R.z)), float(0)).mul(mix(0.28, 1, smoothstep(-0.12, 0.3, R.y)));
+      const coat = k.w.mul(fres.oneMinus());
+      glow.assign(inside.mul(fu.interior).mul(fres.oneMinus()).mul(coat.oneMinus()).mul(tint).add(env.mul(coat)).mul(bar.oneMinus()));
       base.assign(mix(select(a.b.greaterThan(0.1), a.rgb.mul(0.55), vec3(0)), b.rgb, bar));
       rough.assign(mix(a.w, float(0.45), bar)); metal.assign(bar.mul(0.3)); ior.assign(mix(glassIor, float(1.5), bar));
     });
