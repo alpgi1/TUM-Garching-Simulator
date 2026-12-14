@@ -139,7 +139,7 @@ export function bakeProps({ osm, buildings, heightAt, clsAt, underCanopy, CLASSE
       const px = A[0] + ex * s, pz = A[1] + ez * s, d = Math.hypot(p.x - px, p.z - pz);
       if (d < bd) { bd = d; best = { px, pz, ex, ez, L: Math.sqrt(L2), bld }; }
     }
-    if (!best) continue;
+    if (!best || best.bld.modelled) continue;                          // a hand-made model draws its own doors
     if (seen.some(([x, z]) => Math.hypot(x - best.px, z - best.pz) < 2)) continue;
     seen.push([best.px, best.pz]);
     // outward normal: the side of the edge that is not inside the footprint

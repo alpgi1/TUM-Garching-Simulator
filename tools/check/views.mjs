@@ -26,6 +26,7 @@ const views = JSON.parse(existsSync(spec) ? readFileSync(spec, 'utf8') : spec);
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: w, height: h } });
+page.setDefaultTimeout(300000);                              // software rendering is slow when the machine is busy
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
