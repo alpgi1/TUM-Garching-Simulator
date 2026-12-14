@@ -65,11 +65,12 @@ export const KIT = [
   { name: 'mensaRoof', color: '#c9c8c2', rough: 0.9, tex: ['bitumen', 4, 0.25] },
   { name: 'mensaLed', color: '#e2553f', rough: 0.6, glow: 1.2 },
   { name: 'mensaSoffit', color: '#b8aea9', rough: 0.95, tex: ['plaster', 1.2, 0.5], pattern: 'panel', p: [2.4, 1.2, 0.01] },
-  // Galileo: white panels; tall windows whose frame colour is the dark grey strip beside many of them (the model sets u so
-  // that a 0.6 m frame line at u = 0 or 40 shows half its width at one end); glass ground floors; light soffits
+  // Galileo: white panels; tall windows whose frame colour is the dark grey strip beside nearly all of them (the model
+  // sets u so that a 0.9 m frame line at u = 0 or 40 shows up to half its width at one end); light grey-blue glass as in
+  // daylight photos; 12 m tall rooms, so the street sees dim back walls, not ceilings; glass ground floors
   { name: 'galileoPanel', color: '#dcdddb', rough: 0.45, pattern: 'panel', p: [1.2, 100, 0.014] },
-  { name: 'galileoWindow', color: '#5b7fa3', color2: '#7a756e', rough: 0.05, pattern: 'glass', p: [40, 100, 0.6, 3.9] },
-  { name: 'galileoHotel', color: '#5b7fa3', color2: '#7a756e', rough: 0.05, pattern: 'glass', p: [40, 100, 0.6, 3.2] },
+  { name: 'galileoWindow', color: '#819bb8', color2: '#7a756e', rough: 0.05, pattern: 'glass', p: [40, 100, 0.9, 12] },
+  { name: 'galileoHotel', color: '#819bb8', color2: '#7a756e', rough: 0.05, pattern: 'glass', p: [40, 100, 0.9, 12] },
   { name: 'galileoCurtain', color: '#20262b', color2: '#3d4044', rough: 0.05, pattern: 'glass', p: [1.5, 4.55, 0.07, 4.55] },
   { name: 'galileoSoffit', color: '#d6d5d0', rough: 0.6, pattern: 'panel', p: [2.5, 1.25, 0.01] },
   { name: 'galileoRoof', color: '#7b7262', rough: 0.95, tex: ['sedum', 0.9, 0.5] },
