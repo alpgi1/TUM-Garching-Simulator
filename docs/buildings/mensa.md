@@ -79,7 +79,7 @@ All three are shift-corrected (vertical lines upright), so the renders use pitch
 
 ## Surfaces
 
-- `mensaTimber`: the `timber` texture (plywood veneer, 1.2 m tile, turned so that its grain runs up the panels) under panel
+- `mensaTimber`: the `timber` texture (okoume veneer, 1 m tile, its grain up the panels) under panel
   joints (1.30 m × 3.1 m, joints at 7.4, 10.5, 13.6). The colour is the weathered state of the photo from the north-west (2023):
   a pale greyish beige. The panels of the architects' photos (2019) and of the Commons photo (2020) are golden because the wood
   was new and the sun low. The panels weathered unevenly (single panels differ by up to a quarter in brightness in the photos

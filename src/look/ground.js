@@ -4,13 +4,19 @@
 //
 // Per pixel: the distances of the four nearest cells, interpolated, give the two classes that meet here and how far
 // the line between them is, so edges are straight and sharp at any angle. Paving meets paving in a clean joint, grass
-// creeps a little over paving and paths have an edging stone, lawn and field run into each other. Surfaces without
-// laid stones are sampled twice with offsets chosen by a slow noise so their repeat can't be seen, and a broad noise
-// adds the patchiness of real lawns and fields. Water gets its own moving normals and a mirror-like finish.
+// creeps a little over paving and paths have an edging stone, lawn and field run into each other.
+//
+// Hiding the repeat: loose surfaces (lawn, asphalt, gravel, ...) are sampled twice, the second time turned and
+// scaled, and the two are mixed by a slow noise with their contrast kept (a variance-preserving blend), so no two
+// metres look alike. Laid stones cannot be blended with themselves; instead every row of stones in the world takes
+// a random row of the texture, shifted by whole stones (the bond is kept), so the pattern never repeats either. Broad
+// noise adds the patchiness of real lawns and fields, stains on paving and a darker gutter along kerbs. Water gets its
+// own moving normals and a mirror-like finish.
 import * as THREE from 'three/webgpu';
 import {
   Fn, If, float, vec2, vec3, vec4, int, uniform, uniformArray, positionWorld, textureLoad, texture, ivec2, clamp, floor,
   fract, fwidth, abs, smoothstep, mix, select, max, min, normalize, cameraViewMatrix, cameraPosition, length, time, sin, dot, property,
+  dFdx, dFdy, hash, sqrt,
 } from 'three/tsl';
 import { tnoise, tnoise4 } from './noise.js';
 import { GROUND, colors } from './palette.js';
@@ -21,11 +27,11 @@ const CLASS_SURFACE = {
   asphalt: ['asphalt', 1, 0.8], path: ['asphalt', 1, 0.7], parking: ['asphalt', 1.05, 0.8], pitch: ['lawn', 1, 0.8],
   water: ['asphalt', 1, 0], gravel: ['gravel', 1, 1], building: ['plate', 1, 1], rail: ['gravel', 0.75, 1],
   tartan: ['tartan', 1, 0.7], dirt: ['dirt', 1, 1], scrub: ['forest', 1, 0.8],
-  sett: ['sett', 1, 1], slab: ['plate', 1, 1], redpaver: ['block', 1, 1], darkpaver: ['block', 1, 1],
+  sett: ['sett', 1, 1], slab: ['plate', 1, 1], redpaver: ['block', 1, 1], darkpaver: ['block', 1, 1], darksett: ['darksett', 1, 1],
 };
 const SOFT = new Set(['field', 'lawn', 'meadow', 'wood', 'pitch', 'dirt', 'scrub', 'gravel']);
-const EDGED = new Set(['paving', 'path', 'sett', 'slab', 'redpaver', 'darkpaver']);      // laid with an edging stone to the green
-const LAID = new Set(['plate', 'sett', 'block', 'slabs']);                               // stones: never blended with themselves
+const EDGED = new Set(['paving', 'path', 'sett', 'slab', 'redpaver', 'darkpaver', 'darksett']);     // laid with an edging stone to the green
+const GUTTER = new Set(['asphalt', 'parking', 'path']);                                  // dirt gathers along the kerb
 const WATER = GROUND.findIndex(g => g[0] === 'water');
 const PITCH = GROUND.findIndex(g => g[0] === 'pitch');
 const FIELD = GROUND.findIndex(g => g[0] === 'field');
@@ -83,42 +89,71 @@ export function groundMaterial(classTex, set) {
   const tile = uniformArray(set.meta.layers.map(l => 1 / l.tile), 'float');
   const mean = uniformArray(set.meta.layers.map(l => new THREE.Color(...l.mean)), 'color');
 
-  const laid = uniformArray(GROUND.map(([name]) => LAID.has(CLASS_SURFACE[name][0]) ? 1 : 0), 'float');
+  // laid stones: [stones across, rows] per repeat (tools/made.mjs); 0 for loose surfaces
+  const laidOf = uniformArray(set.meta.layers.map(l => new THREE.Vector2(...(l.laid ?? [0, 0]))), 'vec2');
+  const gutter = uniformArray(GROUND.map(([name]) => GUTTER.has(name) ? 1 : 0), 'float');
+  const TURN = 1.07, SCALE = 0.83, cT = Math.cos(TURN), sT = Math.sin(TURN);
 
-  /** The cover at the pixel, and the slow noise that picks the anti-repeat offsets. */
+  /** The cover at the pixel, the slow noises that move and mix the samples, and the screen derivatives of p. */
   const cells = () => {
     const p = positionWorld.xz, g = groundAt(classTex, p), kn = tnoise(p.mul(0.07), 2).mul(6);
-    return { p, ...g, pix: max(fwidth(p.x), fwidth(p.y)), k: floor(kn), f: smoothstep(0.3, 0.7, fract(kn)) };
+    return { p, ...g, pix: max(fwidth(p.x), fwidth(p.y)), k: floor(kn), mixB: smoothstep(0.22, 0.78, tnoise(p.mul(0.31), 3)), dx: dFdx(p), dy: dFdy(p) };
   };
 
-  /** One map of one surface, sampled twice with offsets that change slowly across the world (no visible repeat). */
-  const sample = (map, cls, p, k0, f0) => {
-    const li = int(layer.element(cls)), stones = laid.element(int(cls)).greaterThan(0.5);
-    const uv = p.mul(tile.element(li)), k = select(stones, float(0), k0), f = select(stones, float(0), f0);
-    const oa = vec2(fract(k.mul(0.618)), fract(k.mul(0.382))).mul(17.0);
-    const ob = vec2(fract(k.add(1).mul(0.618)), fract(k.add(1).mul(0.382))).mul(17.0);
-    return mix(texture(map, uv.add(oa)).depth(li).rgb, texture(map, uv.add(ob)).depth(li).rgb, f);
+  /**
+   * Where one surface is sampled at p: coordinates a and b with their derivatives, and the weight w of b. Loose
+   * surfaces: a moves with the slow region index k, b is turned by TURN and scaled. Laid stones: both are the same
+   * shuffled row (w = 0). Derivatives are passed on because the shuffled coordinates jump between rows, where the
+   * hardware would otherwise pick the smallest mip level.
+   */
+  const place = (cls, cl) => {
+    const li = int(layer.element(cls)), t = tile.element(li), L = laidOf.element(li), stones = L.y.greaterThan(0.5);
+    const uv = cl.p.mul(t), dx = cl.dx.mul(t), dy = cl.dy.mul(t);
+    const row = floor(uv.y.mul(L.y)).add(layer.element(cls).mul(4099)).add(65536);
+    const shuffled = uv.add(vec2(floor(hash(row).mul(L.x)).div(max(L.x, 1)), floor(hash(row.add(7919)).mul(L.y).mul(0.5)).mul(2).div(max(L.y, 1))));
+    const oa = vec2(fract(cl.k.mul(0.618)), fract(cl.k.mul(0.382))).mul(17.0);
+    const turn = q => vec2(q.x.mul(cT).sub(q.y.mul(sT)), q.x.mul(sT).add(q.y.mul(cT))).mul(SCALE);
+    return {
+      li, stones, a: select(stones, shuffled, uv.add(oa)), b: select(stones, shuffled, turn(uv).add(vec2(5.3, 11.9))),
+      dxB: select(stones, dx, turn(dx)), dyB: select(stones, dy, turn(dy)), dx, dy, w: select(stones, float(0), cl.mixB),
+    };
+  };
+  const fetch2 = (map, pl) => [texture(map, pl.a).grad(pl.dx, pl.dy).depth(pl.li), texture(map, pl.b).grad(pl.dxB, pl.dyB).depth(pl.li)];
+  /** Colour of one surface: the two samples mixed with their contrast kept around the layer's mean. */
+  const colourOf = (pl) => {
+    const [a, b] = fetch2(set.color, pl), m = mean.element(pl.li), w = pl.w;
+    const keepC = float(1).div(sqrt(w.mul(w).add(w.oneMinus().mul(w.oneMinus()))));
+    return max(m.add(mix(a.rgb, b.rgb, w).sub(m).mul(keepC)), vec3(0));
+  };
+  /** Ambient occlusion and roughness (x, y) of one surface. */
+  const ormOf = pl => { const [a, b] = fetch2(set.orm, pl); return mix(a.rg, b.rg, pl.w); };
+  /** Tangent-space normal of one surface (x along +x, y along +z); the turned sample's normal turned back. */
+  const normalOf = pl => {
+    const [a, b] = fetch2(set.normal, pl), na = a.rg.mul(2).sub(1), nb0 = b.rg.mul(2).sub(1);
+    const nb = vec2(nb0.x.mul(cT).add(nb0.y.mul(sT)), nb0.y.mul(cT).sub(nb0.x.mul(sT)));
+    const w = pl.w, xy = mix(na, nb, w).mul(float(1).div(sqrt(w.mul(w).add(w.oneMinus().mul(w.oneMinus())))));
+    return vec3(xy, sqrt(max(float(1).sub(dot(xy, xy)), 0.04)));
   };
   /** Albedo: the palette colour, with the texture's variation around its own mean. */
-  const albedoOf = (cls, p, k, f) => {
-    const col = sample(set.color, cls, p, k, f);
-    const ratio = clamp(col.div(mean.element(int(layer.element(cls)))), 0, 2.6);
+  const albedoOf = (cls, cl) => {
+    const pl = place(cls, cl), col = colourOf(pl);
+    const ratio = clamp(col.div(mean.element(pl.li)), 0, 2.6);
     return { rgb: palette.element(cls).mul(mix(vec3(1), ratio, groundUniforms.detail.mul(keep.element(cls)))), h: col.g };
   };
 
   // Built once and shared by colour, roughness and AO (the shader computes a node used in several places only once).
   const cl = cells();
-  const orm = sample(set.orm, cl.c, cl.p, cl.k, cl.f);
+  const orm = ormOf(place(cl.c, cl));
 
   mat.colorNode = Fn(() => {
-    const { p, c, c2, s, pix, k, f } = cl;
+    const { p, c, c2, s, pix } = cl;
     // evaluate the shared values here, before the branches below, so every later use finds them computed
-    outRough.assign(select(c.equal(WATER), float(0.1), max(orm.g, 0.82)));
-    outAo.assign(select(c.equal(WATER), float(1), mix(float(1), orm.r, 0.8)));
+    outRough.assign(select(c.equal(WATER), float(0.1), max(orm.y, 0.82)));
+    outAo.assign(select(c.equal(WATER), float(1), mix(float(1), orm.x, 0.8)));
     const near = pix.mul(0.75).add(0.006).toVar(), dist = s.toVar(), ca = c.toVar(), cb = c2.toVar();
-    const here = albedoOf(ca, p, k, f), albedo = here.rgb.toVar();
+    const here = albedoOf(ca, cl), albedo = here.rgb.toVar();
     If(ca.notEqual(cb).and(dist.lessThan(near.add(0.11))), () => {
-      const there = albedoOf(cb, p, k, f), softA = soft.element(int(ca)), softB = soft.element(int(cb));
+      const there = albedoOf(cb, cl), softA = soft.element(int(ca)), softB = soft.element(int(cb));
       // the higher of two surfaces wins next to the edge, but only where one of them is loose
       const lift = here.h.sub(there.h).mul(max(softA, softB)).mul(0.07);
       albedo.assign(mix(there.rgb, here.rgb, smoothstep(near.negate(), near, dist.add(lift))));
@@ -126,9 +161,13 @@ export function groundMaterial(classTex, set) {
       const stone = edged.element(int(ca)).mul(softB).mul(smoothstep(near.add(0.08), near.negate().add(0.08), dist)).mul(clamp(float(0.1).div(near), 0, 1));
       albedo.assign(mix(albedo, vec3(0.5, 0.49, 0.46).mul(here.h.mul(0.3).add(0.85)), stone.mul(0.85)));
     });
-    // broad patchiness on soft ground (drier and lusher patches), a little on hard ground
-    const n1 = tnoise(p.mul(0.035), 3), n2 = tnoise(p.mul(0.21), 1);
-    albedo.mulAssign(select(soft.element(int(c)).greaterThan(0.5), vec3(n1.mul(0.3).add(0.82), n1.mul(0.22).add(0.86), n1.mul(0.1).add(0.92)).mul(n2.mul(0.12).add(0.94)), vec3(n2.mul(0.08).add(0.96))));
+    // broad patchiness on soft ground (drier and lusher patches); on hard ground a little, with darker stains
+    const n1 = tnoise(p.mul(0.035), 3), n2 = tnoise(p.mul(0.21), 1), n3 = tnoise4(p.mul(0.55), 4);
+    const stain = smoothstep(0.6, 0.78, n3.x).mul(0.1).add(smoothstep(0.66, 0.8, n3.y).mul(smoothstep(0.4, 0.6, n1)).mul(0.08));
+    const hard = vec3(n2.mul(0.08).add(0.96).mul(n1.mul(0.1).add(0.95)).mul(float(1).sub(stain)));
+    albedo.mulAssign(select(soft.element(int(c)).greaterThan(0.5), vec3(n1.mul(0.3).add(0.82), n1.mul(0.22).add(0.86), n1.mul(0.1).add(0.92)).mul(n2.mul(0.12).add(0.94)), hard));
+    // roads and paths: grit and dirt gather in the last half metre along a kerb or an edge
+    albedo.mulAssign(mix(float(1), smoothstep(0.02, 0.45, s).mul(0.14).add(0.86), gutter.element(int(c)).mul(select(c.notEqual(c2), float(1), float(0)))));
     // mowing stripes on pitches, crop rows in fields
     albedo.mulAssign(select(c.equal(PITCH), sin(p.x.mul(0.6)).sign().mul(0.05).add(1), float(1)));
     albedo.mulAssign(select(c.equal(FIELD), sin(dot(p, vec2(0.83, 0.55)).mul(9)).mul(0.06).add(1), float(1)));
@@ -143,8 +182,8 @@ export function groundMaterial(classTex, set) {
   mat.aoNode = outAo;
 
   mat.normalNode = Fn(() => {
-    const { p, c, k, f } = cl;
-    const nT = sample(set.normal, c, p, k, f).mul(2).sub(1).toVar();
+    const { p, c } = cl;
+    const nT = normalOf(place(c, cl)).toVar();
     // water: small moving waves
     If(c.equal(WATER), () => {
       const q = p.mul(0.9), tt = time.mul(0.6);

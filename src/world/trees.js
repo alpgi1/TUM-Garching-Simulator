@@ -12,7 +12,7 @@
 import * as THREE from 'three/webgpu';
 import {
   texture, uniform, attribute, positionLocal, positionPrevious, normalLocal, normalViewGeometry, vec3, sin, cos, dot, pow,
-  max, mix, time, hash, normalize, positionWorld, positionView, cameraPosition, smoothstep, select,
+  max, mix, time, hash, normalize, positionWorld, positionView, cameraPosition, smoothstep, select, uv, vec2, float, round, normalMap,
 } from 'three/tsl';
 import { skyUniforms } from '../look/sky.js';
 
@@ -26,15 +26,62 @@ export const treeUniforms = {
 
 // ---------------------------------------------------------------- geometry from the pack
 
-function branchGeometry(arrays, key, q, barkScale) {
+/**
+ * Branches, with bark coordinates measured on the tree. EZ-Tree stretches one texture around every ring, whatever its
+ * size, and runs one mirrored repeat along every section, which drew the bark as long streaks. Here uv is
+ * (distance around, distance along the branch) in tree units (height = 1), and aBarkR the radius at the branch's
+ * foot; the bark material scales them by the tree's real size and the bark's real size (see barkMaterial).
+ */
+function branchGeometry(arrays, key, q) {
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(arrays[`${key}.bPos`], v => v / q.pos), 3));
+  const pos = Float32Array.from(arrays[`${key}.bPos`], v => v / q.pos), raw = arrays[`${key}.bUv`], index = arrays[`${key}.bIdx`];
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(arrays[`${key}.bNrm`], 3, true));
-  const uv = Float32Array.from(arrays[`${key}.bUv`], v => v / q.uv);
-  for (let i = 0; i < uv.length; i += 2) { uv[i] *= barkScale[0]; uv[i + 1] /= barkScale[1]; }   // EZ-Tree's texture repeat
+  const { uv, foot } = barkCoords(pos, Float32Array.from(raw, v => v / q.uv), index);
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
-  g.setIndex(new THREE.BufferAttribute(arrays[`${key}.bIdx`], 1));
+  g.setAttribute('aBarkR', new THREE.BufferAttribute(foot, 1));
+  g.setIndex(new THREE.BufferAttribute(index, 1));
   return g;
+}
+
+/**
+ * EZ-Tree writes each branch as rings of vertices, u running 0..1 round a ring (its first vertex again at u = 1), the
+ * rings of one branch one after another, joined by triangles. From that: each ring's centre and radius, which rings
+ * belong to one branch, and so the distance along it.
+ */
+function barkCoords(pos, uv0, index) {
+  const n = pos.length / 3, ringOf = new Int32Array(n), starts = [0];
+  for (let i = 0; i < n; i++) { ringOf[i] = starts.length - 1; if (uv0[i * 2] > 0.999 && i + 1 < n) starts.push(i + 1); }
+  const rings = starts.length, cx = new Float32Array(rings), cy = new Float32Array(rings), cz = new Float32Array(rings), rad = new Float32Array(rings);
+  for (let r = 0; r < rings; r++) {
+    const a = starts[r], b = (r + 1 < rings ? starts[r + 1] : n) - 1;          // the last vertex repeats the first
+    let x = 0, y = 0, z = 0;
+    for (let i = a; i < b; i++) { x += pos[i * 3]; y += pos[i * 3 + 1]; z += pos[i * 3 + 2]; }
+    const k = Math.max(1, b - a); cx[r] = x / k; cy[r] = y / k; cz[r] = z / k;
+    let d = 0;
+    for (let i = a; i < b; i++) d += Math.hypot(pos[i * 3] - cx[r], pos[i * 3 + 1] - cy[r], pos[i * 3 + 2] - cz[r]);
+    rad[r] = d / k;
+  }
+  const joined = new Uint8Array(rings);                                         // ring r and r + 1 share triangles
+  for (let t = 0; t < index.length; t += 3) {
+    const a = ringOf[index[t]], b = ringOf[index[t + 1]], c = ringOf[index[t + 2]], lo = Math.min(a, b, c);
+    if (Math.max(a, b, c) === lo + 1) joined[lo] = 1;
+  }
+  const along = new Float32Array(rings), footR = new Float32Array(rings);
+  for (let r = 0; r < rings; r++) {
+    if (r > 0 && joined[r - 1]) {
+      along[r] = along[r - 1] + Math.hypot(cx[r] - cx[r - 1], cy[r] - cy[r - 1], cz[r] - cz[r - 1]);
+      footR[r] = footR[r - 1];
+    } else { along[r] = ((r * 0.6180339) % 1) * 0.37; footR[r] = Math.max(rad[r], 1e-4); }   // each branch starts elsewhere
+  }
+  const uv = new Float32Array(n * 2), foot = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const r = ringOf[i];
+    uv[i * 2] = uv0[i * 2] * Math.PI * 2 * footR[r];
+    uv[i * 2 + 1] = along[r];
+    foot[i] = footR[r];
+  }
+  return { uv, foot };
 }
 
 /** Leaves come as quad corners in EZ-Tree's order; rebuild uvs, indices, crown normals and how far out each sits. */
@@ -141,10 +188,19 @@ function windOffset(reach) {
   return vec3(sway.mul(0.02).mul(r2).add(flutter.mul(0.004).mul(reach)), flutter.mul(0.003).mul(reach), sway.mul(0.014).mul(r2)).mul(w);
 }
 
-function barkMaterial(tex, color) {
-  const m = new THREE.MeshStandardNodeMaterial({
-    color: new THREE.Color(color), roughness: 1, map: tex.color, normalMap: tex.normal, roughnessMap: tex.orm, aoMap: tex.orm,
-  });
+/**
+ * Bark at its real size: one repeat of the texture covers `tile` metres along the branch, and a whole number of
+ * repeats goes round it (at least one), counted from the radius at the branch's foot, so the seam closes.
+ */
+function barkMaterial(tex, color, tile) {
+  const m = new THREE.MeshStandardNodeMaterial({ color: new THREE.Color(color), roughness: 1, map: tex.color });
+  const h = iA.w, r0 = attribute('aBarkR', 'float'), around = r0.mul(Math.PI * 2).mul(h).mul(iB.y);
+  const q = vec2(uv().x.div(r0.mul(Math.PI * 2)).mul(max(round(around.div(tile)), 1)), uv().y.mul(h).div(tile));
+  const orm = texture(tex.orm, q);
+  m.colorNode = texture(tex.color, q).rgb.mul(m.color);
+  m.roughnessNode = orm.g;
+  m.aoNode = orm.r;
+  m.normalNode = normalMap(texture(tex.normal, q), vec2(2));
   return placeTree(m);
 }
 
@@ -241,11 +297,12 @@ export class Forest {
   static async create(renderer, models, points, assetBase = './assets/') {
     const loader = new THREE.TextureLoader(), m = models.meta;
     const bark = {}, leaf = {};
+    const barkSet = await (await fetch(`${assetBase}textures/bark.json`)).json(), barkTiles = Object.fromEntries(barkSet.layers.map(l => [l.name, l.tile]));
     await Promise.all([
       ...[...new Set(m.archetypes.map(a => a.lods[0].bark))].map(async b => {
         const [color, normal, orm] = await Promise.all(['color', 'normal', 'orm'].map(k =>
           loadTex(loader, `${assetBase}textures/bark/${b}_${k}.jpg`, k === 'color')));
-        bark[b] = { color, normal, orm };
+        bark[b] = { color, normal, orm, tile: barkTiles[b] ?? 1 };
       }),
       ...m.textures.leaves.map(async l => { leaf[l] = await loadTex(loader, `${assetBase}trees/leaf_${l}.png`, true); }),
     ]);
@@ -261,10 +318,10 @@ export class Forest {
     this.archetypes = models.meta.archetypes.map(a => {
       const l0 = a.lods[0];
       const geo = [0, 1].map(lod => ({
-        branches: branchGeometry(models.arrays, `${a.id}.${lod}`, q, a.lods[lod].barkScale),
+        branches: branchGeometry(models.arrays, `${a.id}.${lod}`, q),
         leaves: leafGeometry(models.arrays, `${a.id}.${lod}`, q, a.lods[lod].crown),
       }));
-      return { ...a, geo, barkMat: barkMaterial(bark[l0.bark], l0.barkTint), leafMat: leafMaterial(leaf[l0.leaf], l0.leafTint, l0.alphaTest) };
+      return { ...a, geo, barkMat: barkMaterial(bark[l0.bark], l0.barkTint, bark[l0.bark].tile), leafMat: leafMaterial(leaf[l0.leaf], l0.leafTint, l0.alphaTest) };
     });
     this.renderer = renderer;
     this.points = points;
