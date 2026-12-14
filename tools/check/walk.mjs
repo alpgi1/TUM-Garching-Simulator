@@ -6,7 +6,8 @@
 // renderer to be built); everything else that stops the player is there: LoD2 chunks, the hand-made models' solid
 // parts, street furniture, hedges and walls, water, the stair pits.
 //
-//   stairs     down every flight of every stair pit (U6 and east of exit A) to the landing and back up again
+//   stairs     down every flight of every stair pit to the landing and back up again; a pit that gives `routes` is
+//              walked along them, others along z (U6) or x
 //   approach   straight at every hand-made model from 48 directions
 //   random     runs of 16 s with random turns, runs and jumps, each around a model picked at random (as in batch 4a);
 //              --campus: anywhere
@@ -117,8 +118,36 @@ if (tests.includes('probe')) {                          // what is hit from a po
 
 // ------------------------------------------------------------------ stairs
 
+/**
+ * A pit's own way down, as the model gives it: `{ name, path: [[x, z], ...] }` from a point outside on the ground, over
+ * the steps, to a point on the landing. Walk it down, then back up to the start.
+ */
+function walkRoute(m, h, { name, path }) {
+  const test = `${m.id} ${name}`, [sx, sz] = path[0], b = new Body(world);
+  b.place(sx, world.support(sx, sz, terrain.surfaceAt(sx, sz) + 1), sz, 0);
+  const y0 = b.pos.y;
+  const follow = (pts, run) => {
+    let i = 0, bad = null, t = 0;
+    for (; t < 40 && i < pts.length; t += 1 / 60) {
+      const dx = pts[i][0] - b.pos.x, dz = pts[i][1] - b.pos.z, d = Math.hypot(dx, dz);
+      if (d < (i < pts.length - 1 ? 0.4 : 0.2)) { i++; continue; }   // the last point exactly: the feet must be off the steps
+      b.update(1 / 60, { x: dx / d, z: dz / d, run, jump: false });
+      bad ??= wrong(b);
+    }
+    return { bad, reached: i === pts.length };
+  };
+  const down = follow(path.slice(1), false), low = b.pos.y;
+  if (down.bad) report(test, `going down: ${down.bad}`, b);
+  if (!down.reached || Math.abs(low - h.floor) > 0.05) report(test, `ended at ${low.toFixed(2)}, the landing is at ${h.floor.toFixed(2)}`, b);
+  const up = follow(path.slice(0, -1).reverse(), true);
+  if (up.bad) report(test, `going up: ${up.bad}`, b);
+  if (!up.reached || Math.abs(b.pos.y - y0) > 0.3) report(test, 'did not come back up', b);
+  console.log(`${test.padEnd(24)} down to ${low.toFixed(2)} (landing ${h.floor.toFixed(2)})  ${up.reached ? `up again to ${b.pos.y.toFixed(2)}` : 'STUCK'}${down.bad || up.bad ? `  ${down.bad || up.bad}` : ''}`);
+}
+
 if (want('stairs') && !tracing) {
   for (const m of models) for (const h of m.holes) {
+    if (h.routes) { for (const r of h.routes) walkRoute(m, h, r); continue; }
     const xs = h.poly.map(p => p[0]), zs = h.poly.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs);
     // the open end is the side without a railing: the end nearer to the roof's open end is where the steps start
     // (u6.mjs: dir +1 starts at the north end of the pit). Find it by trying both.

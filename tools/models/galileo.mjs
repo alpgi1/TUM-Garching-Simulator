@@ -14,6 +14,8 @@ const TH = 8.42 * Math.PI / 180, AU = [Math.sin(TH), -Math.cos(TH)], AV = [Math.
 const W = (u, v) => [O[0] + u * AU[0] + v * AV[0], O[1] + u * AU[1] + v * AV[1]];
 const P3 = (u, y, v) => { const [x, z] = W(u, v); return [x, y, z]; };
 const rect = (u0, v0, u1, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+/** A way down a pit for the walk check (tools/check/walk.mjs), from (u, v) points to world. */
+const route = (name, ...uv) => ({ name, path: uv.map(([u, v]) => W(u, v).map(c => +c.toFixed(2))) });
 const world = poly => poly.map(([u, v]) => W(u, v));
 const inside = (poly, u, v) => {
   let c = false;
@@ -299,8 +301,8 @@ function rail(path, y, h = 1.05) {
  * A pit open to the sky, rectangular in (u, v). The bake cuts the ground over its bounding box along the world axes and
  * levels the ground round it, so the rest of that box is closed again with paving at `fill`.
  */
-function pit(u0, u1, v0, v1, floor, fill) {
-  m.holes.push({ poly: world(rect(u0, v0, u1, v1)), floor });
+function pit(u0, u1, v0, v1, floor, fill, routes) {
+  m.holes.push({ poly: world(rect(u0, v0, u1, v1)), floor, routes });
   m.slab(box3(u0, u1, v0, v1), fill, 'plate', { holes: [world(rect(u0, v0, u1, v1))] });
   m.slab(world(rect(u0, v0, u1, v1)), floor, 'plate');
   // inner faces, facing into the pit: south, east, north, west
@@ -311,7 +313,7 @@ function pit(u0, u1, v0, v1, floor, fill) {
 // courtyard 4: a sunken light well with a stair, railings round it with a gap at the top of the stair
 {
   const u0 = 132.7, u1 = 140.5, v0 = 18.3, v1 = 22.4, floor = 0.6;
-  pit(u0, u1, v0, v1, floor, G);
+  pit(u0, u1, v0, v1, floor, G, [route('courtyard 4 stair', [u0 - 3, 19.1], [u0 + 0.3, 19.1], [140.0, 19.1])]);
   flight('u', u0, u0 + 7.0, v0, v0 + 1.6, G, floor);
   rail([[u0, v0 + 1.6], [u0, v1], [u1, v1], [u1, v0], [u0 + 1.6, v0]], G);
   const L = line([u1, v1], [u1, v0]);
@@ -320,7 +322,7 @@ function pit(u0, u1, v0, v1, floor, fill) {
 // courtyard 5: two escalators and a stair down to the basement entrance (OpenStreetMap: escalators up from u 165.1 to 172.1)
 {
   const u0 = 164.2, u1 = 172.1, v0 = 18.7, v1 = 23.2, floor = 0.9;
-  pit(u0, u1, v0, v1, floor, G);
+  pit(u0, u1, v0, v1, floor, G, [['stair', 19.4], ['escalator 1', 20.65], ['escalator 2', 21.75]].map(([n, v]) => route(`courtyard 5 ${n}`, [u1 + 3, v], [u1 - 0.3, v], [u0 + 0.6, v])));
   flight('u', u1, u0 + 1.0, v0, v0 + 1.4, G, floor);
   for (const [a, b] of [[20.1, 21.2], [21.2, 22.3]]) flight('u', u1, u0 + 0.9, a, b, G, floor, 'darkSteel');
   m.thin(() => { for (const a of [20.1, 21.2, 22.3]) { const p = P3(u1 + 0.3, G + 0.95, a), q = P3(u0 + 0.9, floor + 0.95, a); m.beam(p, q, 0.12, 0.9, 'railGlass'); } });
@@ -334,7 +336,7 @@ function pit(u0, u1, v0, v1, floor, fill) {
 // between the outer wall and a second wall; raised beds; the basement storey of the north bar glazed behind it.
 {
   const u0 = LEN, u1 = 222.6, v0 = -0.15, v1 = 21.3, floor = 0.6, fill = 4.85, top = 5.9;
-  m.holes.push({ poly: world(rect(u0, v0, u1, v1)), floor });
+  m.holes.push({ poly: world(rect(u0, v0, u1, v1)), floor, routes: [route('north court stair', [u1 + 3, 1.5], [u1 - 0.3, 1.5], [203, 1.5])] });
   m.slab(box3(u0, u1, v0, v1), fill, 'plate', { holes: [world(rect(u0, v0, u1, v1))] });
   m.slab(world(rect(u0, 0.15, u1 - 0.3, v1 - 0.3)), floor, 'plate');
   // walls: west and east 0.3 m thick along the long sides, north across the end, and the wall between stair and court
