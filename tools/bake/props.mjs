@@ -42,15 +42,18 @@ function segmentGrid(lines, cell = 40) {
 }
 
 /**
- * @param {object} o  { osm (parseOsm result), buildings (with foot and g.ground; no canopies), heightAt, clsAt, underCanopy, CLASSES, WORLD, hash }
+ * @param {object} o  { osm (parseOsm result), buildings (with foot and g.ground; no canopies), heightAt, clsAt, underCanopy, CLASSES, WORLD, hash,
+ *   holes (where the hand-made models open the ground: the U6 stair pits, as { poly } rectangles) }
  */
-export function bakeProps({ osm, buildings, heightAt, clsAt, underCanopy, CLASSES, WORLD, hash }) {
+export function bakeProps({ osm, buildings, heightAt, clsAt, underCanopy, CLASSES, WORLD, hash, holes = [] }) {
   const inWorld = (x, z) => x > WORLD.x0 && x < WORLD.x1 && z > WORLD.z0 && z < WORLD.z1;
   const nearPath = segmentGrid(osm.roads.filter(r => PATHS.has(r.kind) && !r.tunnel).map(r => r.pts));
   const BUILDING = CLASSES.indexOf('building'), WATER = CLASSES.indexOf('water');
   const points = [], counts = {};
+  // a metre round each pit: OSM puts bicycle parking and bins where the stairs go down
+  const pits = holes.map(({ poly }) => { const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]); return [Math.min(...xs) - 1, Math.max(...xs) + 1, Math.min(...zs) - 1, Math.max(...zs) + 1]; });
   const add = (kind, x, z, angle) => {
-    if (!inWorld(x, z)) return;
+    if (!inWorld(x, z) || pits.some(([x0, x1, z0, z1]) => x > x0 && x < x1 && z > z0 && z < z1)) return;
     const c = clsAt(x, z);
     if (c === BUILDING || c === WATER || (kind === 'lamp' && underCanopy(x, z))) return;   // a lamp would go through the roof
     points.push(x, heightAt(x, z), z, angle, KIND[kind]);

@@ -51,11 +51,16 @@ function shell(id, replaces, west, east, pit, { sign }) {
     const p = ring[k][s], q = ring[k + 1][s], e = [p, q, [q[0], q[1] - 0.07, q[2]], [p[0], p[1] - 0.07, p[2]]];
     m.face(f ? e.reverse() : e, 'concrete');
   }
-  // slanting flat piers under the valley and near both folds
+  // flat piers
   const deck = (k, t, s) => { const p = mix(ring[k][`${s}3`], ring[k + 1][`${s}3`], t); return [p[0], p[1] - 0.05, p[2]]; };
-  const ground = 4.2, d = south ? 1 : -1;
-  for (const s of ['w', 'e']) for (const [k, t, slant] of [[0, 0.16, 1.5], [0, 0.94, -1.3], [1, 0.12, 1.3], [1, 0.92, -1.2]]) {
+  // (none where it would stand in the stair pit)
+  const ground = 4.2, d = south ? 1 : -1, pz = [pit.top, pit.top + pit.dir * (18 * 0.29 + pit.land)];
+  const inPit = (x, z) => x > pit.x0 - 0.8 && x < pit.x1 + 0.8 && z > Math.min(...pz) - 0.8 && z < Math.max(...pz) + 0.8;
+  // Three a side, nearly upright (Commons photos of A, B and C): near the open end, its foot a little towards the open end,
+  // under the valley, and under the ridge.
+  for (const s of ['w', 'e']) for (const [k, t, slant] of [[0, 0.16, -0.4], [1, 0, 0], [1, 0.92, 0.15]]) {
     const top = deck(k, t, s), foot = [top[0], ground, top[2] + slant * d];
+    if (inPit(foot[0], foot[2]) || inPit(top[0], top[2])) continue;
     m.beam(foot, top, 0.38, 1.25, 'concrete', { ends: false });
   }
   // railing on top, along the fold above the open side
@@ -66,7 +71,7 @@ function shell(id, replaces, west, east, pit, { sign }) {
   });
 
   // stairs, escalators, landing
-  const { x0, x1, top, dir, land } = pit, y0 = 5.08, steps = 18, rise = 0.152, tread = 0.29, run = steps * tread, floor = y0 - steps * rise, end = top + dir * (run + land), Z = s => top + dir * s;
+  const { x0, x1, top, dir, land, glass = 0.98 } = pit, y0 = 5.08, steps = 18, rise = 0.152, tread = 0.29, run = steps * tread, floor = y0 - steps * rise, end = top + dir * (run + land), Z = s => top + dir * s;
   const face = (q, mat, uv) => { dir > 0 ? m.face(q, mat, uv) : m.face(q.slice().reverse(), mat, uv?.slice().reverse()); };
   const flights = [[x0 + 0.25, x1 - 3.1, 'plate'], [x1 - 2.75, x1 - 1.75, 'rubber'], [x1 - 1.35, x1 - 0.35, 'rubber']];
   for (const [a0, a1, mat] of flights) for (let i = 0; i < steps; i++) {
@@ -93,14 +98,14 @@ function shell(id, replaces, west, east, pit, { sign }) {
   m.beam([x0, floor + 2.5, end - dir * 0.12], [x1, floor + 2.5, end - dir * 0.12], 0.2, 0.3, 'greySteel');
   m.box([(x0 + x1) / 2, floor + 2.5, end - dir * 0.24], [2.6, 0.26, 0.04], 'blue');
   m.thin(() => { for (let x = x0 + 0.1; x < x1; x += 0.16) m.beam([x, floor, end - dir * 0.12], [x, floor + 2.4, end - dir * 0.12], 0.03, 0.03, 'greySteel', { ends: false }); });
-  // railing round the pit, glass below a steel rail
-  const guard = [[[x0, top], [x0, end]], [[x0, end], [x1, end]], [[x1, end], [x1, top]]];
+  // round the pit: glass below a steel rail, at B a glass wall taller than a person (pit.glass, its height)
+  const guard = [[[x0, top], [x0, end]], [[x0, end], [x1, end]], [[x1, end], [x1, top]]], railTop = glass + 0.07;
   for (const [[ax, az], [bx, bz]] of guard) {
-    m.beam([ax, y0 + 1.05, az], [bx, y0 + 1.05, bz], 0.07, 0.05, 'greySteel');
-    const q = [[ax, y0, az], [bx, y0, bz], [bx, y0 + 0.98, bz], [ax, y0 + 0.98, az]], uv = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    m.beam([ax, y0 + railTop, az], [bx, y0 + railTop, bz], 0.07, 0.05, 'greySteel');
+    const q = [[ax, y0, az], [bx, y0, bz], [bx, y0 + glass, bz], [ax, y0 + glass, az]], uv = [[0, 0], [1, 0], [1, 1], [0, 1]];
     m.face(q, 'railGlass', uv); m.face(q.slice().reverse(), 'railGlass', uv);
-    const K = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / 1.6));
-    for (let i = 0; i <= K; i++) m.beam([ax + (bx - ax) * i / K, y0 - 0.1, az + (bz - az) * i / K], [ax + (bx - ax) * i / K, y0 + 1.05, az + (bz - az) * i / K], 0.05, 0.05, 'greySteel', { ends: false });
+    const K = Math.max(1, Math.round(Math.hypot(bx - ax, bz - az) / (glass > 1.5 ? 1.25 : 1.6)));
+    for (let i = 0; i <= K; i++) m.beam([ax + (bx - ax) * i / K, y0 - 0.1, az + (bz - az) * i / K], [ax + (bx - ax) * i / K, y0 + railTop, az + (bz - az) * i / K], 0.05, 0.05, 'greySteel', { ends: false });
   }
   m.holes.push({ poly: [[x0, zs[0]], [x1, zs[0]], [x1, zs[1]], [x0, zs[1]]], floor: floor });
 
@@ -131,7 +136,7 @@ function uSign(m, x, y, z) {
 export const shellB = shell('u6-b', ['DEBY_LOD2_5284521', 'DEBY_LOD2_5284523'],
   [[[236.3, -205.4], 12.0], [[236.2, -186.3], 10.25], [[236, -175.2], 12.45], [[236.9, -158.6], 4.95]],
   [[[252.9, -202], 12.05], [[253.1, -182.8], 10.25], [[252.9, -172], 12.45], [[251.6, -155.4], 5.05]],
-  { x0: 241, x1: 249, top: -178.5, dir: 1, land: 6 }, { sign: [239.2, -208] });
+  { x0: 241, x1: 249, top: -178.5, dir: 1, land: 6, glass: 2.6 }, { sign: [239.2, -208] });
 export const shellA = shell('u6-a', ['DEBY_LOD2_104552957'],
   [[[256.2, -265.3], 10.4], [[256, -255.5], 8.5], [[256, -251.5], 9.3], [[256.6, -238.4], 4.95]],
   [[[269, -262.5], 10.4], [[269.1, -252.7], 8.5], [[269, -248.7], 9.3], [[268.3, -235.4], 5.05]],
@@ -139,4 +144,4 @@ export const shellA = shell('u6-a', ['DEBY_LOD2_104552957'],
 export const shellC = shell('u6-c', ['DEBY_LOD2_104553085'],
   [[[218.6, -82.6], 10.2], [[220, -91], 8.35], [[220.9, -97.2], 8.95], [[222.4, -104.8], 4.95]],
   [[[233.7, -80.3], 10.2], [[233.5, -88.8], 8.35], [[233.3, -95], 8.95], [[232.2, -102.6], 4.95]],
-  { x0: 221.2, x1: 228.4, top: -85.2, dir: -1, land: 5 }, { sign: [235.4, -76] });
+  { x0: 218.3, x1: 225.5, top: -81.8, dir: -1, land: 9 }, { sign: [235.4, -76] });

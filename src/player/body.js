@@ -11,6 +11,8 @@ const GRAVITY = 10.5, JUMP = 3.65;                     // a hop of 0.63 m: onto 
 const REACH = 0.35;                                    // highest kerb taken in stride
 const DROP = 0.4;                                      // deepest step down that keeps the feet on the ground
 const COYOTE = 0.1;                                    // a jump still counts this long after leaving an edge
+const FEET = 0.18;                                     // it stands on the highest point under a disc this wide (radius)
+const RING = Array.from({ length: 6 }, (_, i) => [Math.sin(i * Math.PI / 3) * FEET, Math.cos(i * Math.PI / 3) * FEET]);
 
 export class Body {
   constructor(world) {
@@ -92,7 +94,7 @@ export class Body {
     // --- up and down
     if (jump && (this.grounded || this.airTime < COYOTE) && vel.y <= 0) { vel.y = JUMP; this.grounded = false; this.airTime = COYOTE; }
     if (this.grounded) {
-      const floor = world.support(pos.x, pos.z, pos.y + REACH);
+      const floor = this.floor(pos.x, pos.z, pos.y + REACH);
       const rise = floor - pos.y;
       if (rise < -DROP) { this.grounded = false; this.airTime = 0; vel.y = 0; }
       else { if (Math.abs(rise) > 0.04) this.lift += rise; pos.y = floor; }
@@ -101,7 +103,7 @@ export class Body {
       vel.y -= GRAVITY * H;
       if (vel.y > 0 && world.headroom(pos.x, pos.y + 1, pos.z, HEIGHT - 0.9) < HEIGHT - 0.95) vel.y = 0;
       pos.y += vel.y * H;
-      const floor = world.support(pos.x, pos.z, pos.y + (vel.y > 0 ? 0.02 : 0.3));
+      const floor = this.floor(pos.x, pos.z, pos.y + (vel.y > 0 ? 0.02 : 0.3));
       if (vel.y > 0) pos.y = Math.max(pos.y, floor);          // jumping up a slope
       else if (pos.y <= floor) {
         if (floor - pos.y > 0.04) this.lift += floor - pos.y;
@@ -117,6 +119,16 @@ export class Body {
       this.yaw += d * (1 - Math.exp(-(this.grounded ? 11 : 4) * H));
     }
     this.turn += ((this.yaw - was) / H - this.turn) * (1 - Math.exp(-10 * H));
+  }
+
+  /**
+   * The floor under the feet: the highest support under a small disc, not only under the middle. Pushed off a wall onto
+   * a low ledge beside it, or into a gap narrower than the body, the feet still find the edge they overlap.
+   */
+  floor(x, z, reach) {
+    let y = this.world.support(x, z, reach);
+    for (const [dx, dz] of RING) y = Math.max(y, this.world.support(x + dx, z + dz, reach));
+    return y;
   }
 
   #wet(x, z) {
