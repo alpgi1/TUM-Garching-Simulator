@@ -34,10 +34,11 @@ Needs that came up in more than one building, not done yet:
 - **Glass from outside.** The kit's glass shows a room behind it but no reflection of the sky; large glass walls (MI's hall,
   Galileo's ground floors, the Exzellenzzentrum) read as dark grey where the photos show sky and trees.
 - **See-through metal.** Expanded metal and mesh (StudiTUM's screen) need a cut-out material; they are opaque now.
-- **Ground.** A dark grey granite sett (MI's square, Galileo's sunken court) and light chippings (the Mensa's courtyard, now
-  `asphalt`); a dark gravel for tree beds (now `rail`).
+- **Ground.** The dark grey granite sett is the ground class `darksett` (MI's square); Galileo's sunken court still uses a kit
+  surface. Light chippings (the Mensa's courtyard, now `asphalt`) and a dark gravel for tree beds (now `rail`) are missing.
 - **Trees.** Pines bare in their lower half (the Mensa's courtyard); a way to keep trees on a model's ground (MI's grove).
-- **Props.** OSM benches and lamps are placed without knowing the models: one bench touches the Physics planter.
+- **Props.** OSM benches and lamps are placed without knowing the models: one bench touches the Physics planter. Doors are
+  handled: a hand-made model draws its own, so the bake puts no entrance prop on it.
 - **Lettering and art** left out or simplified: Galileo's hotel and congress signs, the Kopffüßler sculpture at Chemistry.
 - **Panels** can now differ in shade (`vary`) and textures can be turned (`tex[3]`); joints are still in level rows.
 
