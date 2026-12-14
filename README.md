@@ -45,13 +45,16 @@ npm run bake       # data/raw/ -> data/pack/, about a minute (the first run also
 `fetch` checks the LoD2 and terrain tiles against the SHA-256 values in the official Bavarian metalinks. `bake`
 asks Overpass for OpenStreetMap data once and caches it in `data/cache/osm.json`; `npm run bake -- --refresh-osm`
 asks again, and `node tools/bake.mjs --no-osm` makes a quick bake without it. `npm run bake:models` rebuilds only the hand-made
-buildings and needs no raw data.
+buildings and needs no raw data. `npm run check:walk` walks the player over the baked campus in Node, without a browser: down
+every stair pit and back, at every hand-made model from 48 directions, and 400 random runs (`-- random --campus --runs 400
+--seed 2` for the whole campus). It reports any place where the player ends up indoors, inside a solid, below ground or stuck.
 
 ## How it is put together
 
 | Path | What it does |
 |---|---|
 | `tools/fetch.mjs` | Downloads the raw data |
+| `tools/check/walk.mjs` | Collision check of the baked campus without a GPU |
 | `tools/survey.mjs`, `tools/survey/` | Measuring: crops, height maps and sections from the aerial photo and the laser points, camera poses of photos |
 | `tools/models/`, `tools/sites/` | Buildings modelled by hand and places drawn by hand; what they are based on is in `docs/buildings/` |
 | `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation (with parapets and roof plant), terrain grid, ground cover raster, canopies on posts, bridges, trees and tree models, the Alps skyline, street furniture and entrances from OSM, names, binary packs |
