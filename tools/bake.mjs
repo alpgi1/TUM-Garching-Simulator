@@ -45,7 +45,8 @@ for (const p of places) [p.x, p.z] = latLonToWorld(p.lat, p.lon);
 // ---------------------------------------------------------------- terrain
 log('terrain: reading DGM1');
 const dgm = await loadDgm(SOURCES.dgm1.files.map(f => join(RAW, 'dgm1', f)));
-const grid = makeGrid(dgm, WORLD, 2);
+const pits = MODELS.flatMap(m => m.holes).map(({ poly }) => { const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; });
+const grid = makeGrid(dgm, WORLD, 2, { flatten: pits });
 const heightAt = (x, z) => {
   const m = grid.meta;
   const fx = Math.min(Math.max((x - m.x0) / m.cell, 0), m.nx - 1.001), fz = Math.min(Math.max((z - m.z0) / m.cell, 0), m.nz - 1.001);
@@ -199,6 +200,7 @@ paintOsm(raster, osm, { fillets, gaps: pavedGaps(osm.roads, WORLD) });
 // places drawn by hand, over everything else
 const SITES = [forecourt], CLS = Object.fromEntries(CLASSES.map((n, i) => [n, i]));
 for (const s of SITES) {
+  for (const r of s.retint ?? []) raster.fillPolygon([r.poly], CLS[r.cls], new Set(r.from.map(c => CLS[c])));
   for (const poly of s.clear) raster.fillPolygon([poly], CLS.path, new Set([CLS.asphalt, CLS.parking]));
   for (const p of s.paint) p.poly ? raster.fillPolygon([p.poly], CLS[p.cls]) : raster.strokeLine(p.line, p.w, CLS[p.cls]);
   for (const poly of s.carriageway) raster.fillPolygon([poly], CLS.asphalt);
@@ -315,7 +317,7 @@ const treeModels = await bakeTreeModels(join(ROOT, 'assets', 'trees'));
 const treeModelsFile = out('treemodels.bin.gz', encodePack(treeModels.arrays, treeModels.meta));
 const alps = await bakeAlps(join(RAW, 'alps'), ORIGIN.h + 12);
 const alpsFile = out('alps.bin.gz', encodePack(alps.arrays, alps.meta));
-const props = bakeProps({ osm, buildings: buildings.filter(b => !b.canopy).map(b => b.walls ? { ...b, foot: b.walls } : b), heightAt, clsAt, underCanopy, CLASSES, WORLD, hash });
+const props = bakeProps({ osm, buildings: buildings.filter(b => !b.canopy).map(b => b.walls ? { ...b, foot: b.walls } : b), heightAt, clsAt, underCanopy, CLASSES, WORLD, hash, holes: MODELS.flatMap(m => m.holes) });
 const propsFile = out('props.bin.gz', encodePack(props.arrays, props.meta));
 log(`props: ${props.summary}`);
 log(`alps: ${alps.summary}`);
