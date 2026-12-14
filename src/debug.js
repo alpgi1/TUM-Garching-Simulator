@@ -3,13 +3,15 @@
 //   sim.play('mw', { yaw })         put the player at the free spot nearest to a place id or [x, z], camera behind
 //   sim.drive(seconds, { x, y, run }, { jump })   hold the controls for a while in simulated time (no rendering)
 //   sim.go('mw')                    fly the free camera to a place id (from the manifest), or sim.go([x, z]) / sim.go([x, y, z])
-//   sim.go('u6-a', { h: 60 })       ...at 60 m above the ground
+//   sim.go('u6-a', { h: 60 })       ...at 60 m above the ground; { fov } sets the vertical field of view (default 62)
 //   sim.look(yaw, pitch)            degrees; yaw 0 = north, 90 = east
 //   sim.where()                     position, yaw, pitch, lat/lon-free world coordinates
 //   sim.snap('name')                render one frame and save it to .snaps/name.png (dev server only)
 //   sim.step(n)                     advance the simulation n fixed steps without rendering
 //   await sim.bench(frames)         GPU ms per frame (timestamp queries; needs ?debug), submit-to-done ms, draw calls
 //   sim.fps(seconds)                real frame rate through requestAnimationFrame
+import { FOV } from './player/camera.js';
+
 export function installDebug(app) {
   const { renderer, camera } = app;
   // One whole frame by hand, as the animation loop would do it. The render pipeline's passes redraw only when the
@@ -35,8 +37,9 @@ export function installDebug(app) {
   };
   const sim = {
     app,
-    go(target, { h = 1.7, yaw, pitch } = {}) {
+    go(target, { h = 1.7, yaw, pitch, fov = FOV } = {}) {
       const [x, y, z] = spot(target);
+      app.player.flight.fov = fov;
       app.player.fly(x, y ?? app.terrain.heightAt(x, z) + h, z, yaw === undefined ? undefined : yaw * DEG, yaw === undefined ? undefined : (pitch ?? 0) * DEG);
       return sim.where();
     },

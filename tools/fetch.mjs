@@ -12,6 +12,7 @@ import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { unzipSync } from 'fflate';
 import { SOURCES, USER_AGENT } from './config.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -136,11 +137,22 @@ async function single(name, { url, file }) {
   manifest[`${name}/${file}`] = await download([url], dest);
 }
 
+/** The land-use zip holds a shapefile (Nutzung.*): unpack it into landuse/tn/, where the bake reads it. Data, never run. */
+function unpackLanduse() {
+  const zip = join(RAW, 'landuse', SOURCES.landuse.file), out = join(RAW, 'landuse', 'tn');
+  if (!force && existsSync(join(out, 'Nutzung.shp')) && statSync(join(out, 'Nutzung.shp')).mtimeMs >= statSync(zip).mtimeMs) return;
+  const files = unzipSync(new Uint8Array(readFileSync(zip)), { filter: f => /^Nutzung\.(shp|shx|dbf|prj|cpg)$/.test(f.name) });
+  mkdirSync(out, { recursive: true });
+  for (const [name, bytes] of Object.entries(files)) writeFileSync(join(out, name), bytes);
+  console.log(`landuse: unpacked ${Object.keys(files).length} files into landuse/tn`);
+}
+
 await Promise.all([
   fromMetalink('lod2', SOURCES.lod2),
   fromMetalink('dgm1', SOURCES.dgm1),
   single('landuse', SOURCES.landuse),
 ]);
+unpackLanduse();
 writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 await fromMetalink('dop20', SOURCES.dop20);
 await fromMetalink('laser', SOURCES.laser);
