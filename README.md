@@ -6,7 +6,7 @@ paths and lawns from OpenStreetMap.
 
 This is a fan project. It is not made or endorsed by the Technical University of Munich.
 
-![U6 exit A, looking towards MW](docs/shots/b1-01-spawn-u6-exit-a.jpg)
+![U6 exit A, looking towards MW](docs/shots/b1-03-mi-aerial.jpg)
 
 ## Run it
 
