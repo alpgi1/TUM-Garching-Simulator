@@ -26,16 +26,6 @@ const aOf = (x, z) => (x - O[0]) * CO + (z - O[1]) * SI;
 const quad = (pts, mat, uvs) => m.face(pts.map(p => at(...p)), mat, uvs);
 /** A box in the grid: centre [a, y, b], size [along a, up, along b]. */
 const box = ([a, y, b], size, mat) => m.box(at(a, y, b), size, mat, YAW);
-// Slabs take their texture coordinates from the map; so far north the numbers would not fit the packed model, so they
-// are counted from the grid's origin instead (the same for every slab, so patterns still run on across joints).
-{
-  const slab = m.slab.bind(m);
-  m.slab = function (ring, y, mat, o = {}) {
-    const k = this.uv.length, c = Math.cos(o.along ?? 0), s = Math.sin(o.along ?? 0), u0 = O[0] * c + O[1] * s, v0 = -O[0] * s + O[1] * c;
-    slab(ring, y, mat, o);
-    for (let i = k; i < this.uv.length; i += 2) { this.uv[i] -= u0; this.uv[i + 1] -= v0; }
-  };
-}
 /** Deterministic noise for blinds and such. */
 const hash = (...k) => { let h = 2166136261; for (const v of k) { h ^= Math.round(v * 100); h = Math.imul(h, 16777619); h ^= h >>> 13; } return ((h >>> 0) % 10000) / 10000; };
 
