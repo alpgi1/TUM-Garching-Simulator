@@ -292,3 +292,16 @@ Shots: `docs/shots/b3-*.jpg`.
 - **Measure against the previous batch side by side.** The same page took 18.7, 22 and 60 ms per frame within half an
   hour, while other programs used the GPU. Only the previous batch, served on a second port and measured in turns
   within the same minute, gave a dependable difference.
+
+## 9. Batch 5a: hand-made models and a sharper ground
+
+- **The ground raster is 0.5 m and stores the distance to each cover's edge**, so edges stay straight and sharp at any
+  angle. Strips narrower than a cell still break into blobs: kerbs, steps and the forecourt's edges are geometry.
+- **One material for all hand-made models** (`src/look/kit.js`, surfaces in `src/look/kitmaterials.js`). Exposed concrete
+  was brown and stained under the U6 roofs; it is now `#d4d3cd` with a fine, faint texture (scale 2.4, strength 0.22), and the
+  light bounced from the sunlit ground (`skyMaterial`, `src/look/sky.js`) is less warm (0.1, 0.095, 0.085 instead of 0.12, 0.1, 0.07).
+- **The WebGL 2 fallback needs integer attributes marked** with `gpuType = THREE.IntType`. Without it, attributes that the
+  shader reads as integers are bound as floats, WebGL refuses the draw and no LoD2 building appears. WebGPU ignores the flag.
+- **A headless browser can check the look.** Chromium without a GPU loses the WebGPU device, but `?webgl` renders in software,
+  slowly but faithfully enough to compare shapes, ground covers and materials with photos. It says nothing about frame time.
+- **Cost: not measured yet** (see `docs/buildings/next-steps.md`).
