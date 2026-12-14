@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-12-14T13:52:41.718Z",
+ "generated": "2026-12-14T14:26:41.763Z",
  "origin": {
   "epsg": 25832,
   "heights": "DHHN2016",
@@ -11,7 +11,8 @@
  },
  "credits": [
   "Bayerische Vermessungsverwaltung – www.geodaten.bayern.de (CC BY 4.0, Daten verändert)",
-  "© OpenStreetMap contributors (ODbL)"
+  "© OpenStreetMap contributors (ODbL)",
+  "Alps skyline: Terrain Tiles; produced using Copernicus data and information funded by the European Union - EU-DEM layers; © offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich (CC BY 3.0 AT); SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; ETOPO1: U.S. National Oceanic and Atmospheric Administration"
  ],
  "bounds": {
   "x0": -1000,
@@ -24,6 +25,7 @@
  "trees": "trees.bin.gz",
  "treeModels": "treemodels.bin.gz",
  "alps": "alps.bin.gz",
+ "props": "props.bin.gz",
  "terrainEdgeHeight": 6.55,
  "buildings": {
   "info": "buildings.json.gz",
@@ -887,6 +889,10 @@
   {
    "path": "alps.bin.gz",
    "bytes": 65814
+  },
+  {
+   "path": "props.bin.gz",
+   "bytes": 40086
   },
   {
    "path": "bld_3_0.bin.gz",

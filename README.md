@@ -20,6 +20,10 @@ npm run dev
 Then open http://localhost:5391. Click to look around, WASD to walk, Shift to run, F to fly (Space and C to go up
 and down). Add `?debug` to the URL for a frame counter.
 
+The app lowers its resolution when frames take too long and raises it again when there is room (between 0.75 and
+1.5 times the screen's pixel ratio). URL options: `?dpr=2` sets the upper limit, `?quality=fixed` turns the
+automatic scaling off, `?grass=0` hides the grass blades.
+
 The baked data in `data/pack/` and the textures in `assets/` are committed, so you do not need to download anything
 to run the app.
 
@@ -40,12 +44,12 @@ asks again, and `node tools/bake.mjs --no-osm` makes a quick bake without it.
 | Path | What it does |
 |---|---|
 | `tools/fetch.mjs` | Downloads the raw data |
-| `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation (with parapets and roof plant), terrain grid, ground cover raster, trees and tree models, the Alps skyline, names, binary packs |
+| `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation (with parapets and roof plant), terrain grid, ground cover raster, trees and tree models, the Alps skyline, street furniture and entrances from OSM, names, binary packs |
 | `tools/textures.mjs` | Downloads, resizes and packs the CC0 textures |
 | `data/places.json` | Hand-curated places (faculties, research centres, landmarks) with sources |
 | `src/main.js` | Loads the packs and builds the scene |
-| `src/world/` | Terrain, building chunks, trees |
-| `src/look/` | Palette, facades and ground (node materials on texture arrays), sky and haze, the Alps, post-processing, sun position |
+| `src/world/` | Terrain, building chunks, trees, street furniture, hedges and entrances, grass |
+| `src/look/` | Palette, facades and ground (node materials on texture arrays), sky and haze, the Alps, post-processing, sun position, tiling noise, automatic quality |
 | `src/player/` | Controls (a placeholder for now) |
 | `src/debug.js` | `window.sim`: `go`, `look`, `where`, `snap`, `step`, `bench`, `fps` |
 | `docs/LOG.md` | Progress, screenshots and measured frame times |
