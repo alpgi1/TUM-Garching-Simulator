@@ -25,10 +25,21 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5391. WASD or the arrow keys walk, Shift runs, Space jumps, a click holds the mouse to look
-around (Esc lets it go), and the wheel moves the camera closer or further away. Add `?debug` to the URL for a frame
-counter and a free camera: F lets go of the player and flies (Space and C go up and down), F again puts the player
-down there. `?at=x,z,yaw` starts somewhere else.
+Then open http://localhost:5391. The keys:
+
+| Key | Does |
+|---|---|
+| WASD or the arrows | walk; Shift runs, Space jumps |
+| mouse | a click holds the mouse to look around (Esc lets it go); the wheel moves the camera closer or further away |
+| M | the full map: zoom with the wheel, drag to move, click a place or a spot and "Go here" (Enter) to teleport, search places by their English or German names, copy a link to where you stand |
+| N | the minimap north up or the way you look |
+| R (hold for a second) | unstuck: back to the last good spot you stood on (also a button on the map) |
+| Esc | closes the map or the credits |
+| E, Q | kept free for the bike (batch 4b.2) |
+
+Add `?debug` to the URL for a frame counter and a free camera: F lets go of the player and flies (Space and C go up and
+down), F again puts the player down there. A shared link starts somewhere else: `?at=x,z,yaw,pitch` at a spot, `?p=mensa`
+at a place's door (the place ids are in `data/places.json`).
 
 The app lowers its resolution when frames take too long and raises it again when there is room (between 0.75 and
 1.5 times the screen's pixel ratio). URL options: `?dpr=2` sets the upper limit, `?quality=fixed` turns the
@@ -59,17 +70,20 @@ every stair pit and back, at every hand-made model from 48 directions, and 400 r
 |---|---|
 | `tools/fetch.mjs` | Downloads the raw data |
 | `tools/check/walk.mjs`, `tools/check/views.mjs` | Collision check of the baked campus without a GPU; screenshots from given cameras in a headless browser (WebGL 2 in software) |
+| `tools/check/map.mjs` | The map without a browser: paints it to PNG, checks that labels never overlap, the place zones, teleport spots, unstuck from 500 bad spots and share links (`npm run check:map`) |
 | `tools/survey.mjs`, `tools/survey/` | Measuring: crops, height maps and sections from the aerial photo and the laser points, camera poses of photos |
 | `tools/models/`, `tools/sites/` | Buildings modelled by hand and places drawn by hand; what they are based on is in `docs/buildings/` |
-| `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation (with parapets and roof plant), terrain grid, ground cover raster, canopies on posts, bridges, trees and tree models, the Alps skyline, street furniture and entrances from OSM, names, binary packs |
+| `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation (with parapets and roof plant), terrain grid, ground cover raster, canopies on posts, bridges, trees and tree models, the Alps skyline, street furniture and entrances from OSM, names, the map's roads, symbols, place zones and door spots (`map.mjs`), binary packs |
 | `tools/textures.mjs` | Downloads, resizes and packs the CC0 textures |
 | `tools/character.mjs`, `tools/character/` | Downloads the character model, keeps the needed clips, adds the hood and draws the hoodie's prints |
 | `data/places.json` | Hand-curated places (faculties, research centres, landmarks) with sources |
 | `src/main.js` | Loads the packs and builds the scene |
 | `src/world/` | Terrain, building chunks, trees, street furniture, hedges and entrances, grass |
 | `src/look/` | Palette, facades and ground (node materials on texture arrays), sky and haze, the Alps, post-processing, sun position, tiling noise, automatic quality |
-| `src/player/` | The player: input, body (walk, run, jump), collision with buildings, ground and street furniture, the animated student, follow and free cameras |
-| `src/debug.js` | `window.sim`: `play`, `drive`, `go`, `look`, `where`, `snap`, `step`, `bench`, `fps` |
+| `src/player/` | The player: input, body (walk, run, jump), collision with buildings, ground and street furniture, the animated student, follow and free cameras, the trail of good spots for unstuck |
+| `src/ui/` | The UI shell: panels and settings, the minimap with its compass, the full map, place cards, the credits, share links |
+| `src/ui/map/` | The map painter, shared with Node: the base from the ground raster and the trees (`paint.js`), buildings, labels and symbols drawn per view (`vectors.js`), tiles (`tiles.js`) |
+| `src/debug.js` | `window.sim`: `play`, `drive`, `go`, `look`, `where`, `snap`, `step`, `bench`, `fps`, and for the UI `map`, `mapView`, `search`, `choose`, `teleport`, `unstuck`, `card`, `hold`, `credits`, `link`, `minimap` |
 | `docs/LOG.md` | Progress, screenshots and measured frame times |
 | `docs/VISUALS.md` | How the look is made, what it costs, and what is next |
 | `docs/buildings/`, `docs/plans/` | Research per building (sources, measurements, what is unsure) and the next steps; designs of later batches |
