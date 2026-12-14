@@ -31,8 +31,12 @@ Moved to 5b: the **Exzellenzzentrum** (`DEBY_LOD2_8486675`), next to the forecou
 3. Write `docs/buildings/<id>.md`: sources with licences, measurements, what is unsure.
 4. Model it in `tools/models/<id>.mjs` with the kit (`kit.mjs`): outlines run clockwise on the map, walls face outwards. List it in
    `index.mjs`, its LoD2 ids in `replaces`, its outlines in `m.foot`. New surfaces go into `src/look/kitmaterials.js`.
-5. `npm run bake:models` while working on the shape, `npm run bake` when footprints or ground change.
-6. Compare from the photo's own position, correct, then check by walking around it.
+5. `npm run bake:models` while working on the shape, `npm run bake` when footprints, ground or `replaces` change.
+6. Compare from the photo's own position: `node tools/check/views.mjs out/prefix '[{"name":"a","go":[x, z],"h":1.6,"yaw":..,"pitch":..,"fov":..}]'`
+   renders the same view in a headless browser (`fov` is vertical). Panoramax photos carry their position and heading;
+   for others solve the pose with `pose.mjs`. Correct and render again until they match, from the ground and from the air.
+7. `npm run check:walk -- --model <id>`: every stair pit, 48 approaches and random runs at the model. No gap narrower than
+   about 0.7 m that the player (0.6 m wide) can walk into.
 
 ## The next waves
 
