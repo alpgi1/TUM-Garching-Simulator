@@ -55,13 +55,24 @@ Courtyards: u 15.75-31.25, 63.75-72, 126.5-143.5 and 159.5-182.25, all at v 15.7
 9.65, 13.2, 16.4, 19.6, 22.85, 26.0); the offices and the congress centre in the north five (9.65, 13.05, 16.85, 20.9,
 25.05). From the section drawing and photo 1.
 
-**Facades.** White and light grey panel sheets about 1.2 m wide, tall windows with thin dark frames, many of them with a
-dark grey to taupe strip of 0.2-0.3 m beside them, and strips on their own. Every storey has its own irregular rhythm.
-Offices and the congress centre (u > 81): windows 0.6-1.3 m wide (some up to 2.4 m), as tall as the storey, more than
-half of the facade glass (photo 1). Hotels (u < 81): windows 0.9-1.4 m wide (some up to 2.3 m), 85-97 % of the storey
-high and set higher or lower in it, so that no two neighbours line up (Stellaris and south-west photos). A quarter of
-the panels between windows are narrow, so that windows stand in pairs. The model draws the rhythm from a seeded random
-sequence, not window by window.
+**Facades.** White and light grey panel sheets about 1.2 m wide, tall windows with thin dark frames, a dark grey to taupe
+strip of 0.3-0.45 m beside nearly every window, and strips on their own. Every storey has its own irregular rhythm.
+Measured along the storeys of two photos (shares of the length at mid-storey height):
+
+| where | glass + strips | strips | widths |
+|---|---|---|---|
+| photo 1, offices over the arcade (u 81-126), four storeys, top to bottom | 0.39, 0.46, 0.58, 0.74 (mean 0.54) | about 0.15 | windows 0.8-1.9 m, strips 0.4-0.6 m (blurred), panels 0.35-3.4 m, median 0.85 m; 3.1-4.6 dark runs per 10 m |
+| south-west photo, rectified on the west face: Courtyard hotel (u 50-63.7), three storeys | 0.48-0.65 (mean 0.57) | 0.13-0.16 | windows 0.6-1.65 m, mean 1.1 m; panels 0.6-1.65 m; one strip by five of six windows |
+| the same, block over the lobby (u 66-85), three storeys | 0.52-0.67 | 0.11-0.13 | |
+| Stellaris photo, rectified (u 5-34), every 0.5 m of height | 0.46-0.57 (mean 0.52) | 0.11 | glass 0.41 |
+
+Offices and the congress centre (u > 81): windows 0.7-1.35 m wide (a fifth 1.6-2.4 m), panels 0.35-1.3 m, as tall as the
+storey between 8 cm joints at the floor lines. Courtyard hotel and the block over the lobby (u 34-81): windows 0.75-1.3 m
+(some to 1.9 m), panels 0.3-1.0 m, 92-100 % of the storey (photo 1, close up: window and panel meet at every floor line).
+Stellaris (u < 34): windows 1.0-1.5 m, a quarter of the panels narrow so that windows stand in pairs, 74-88 % of the
+storey, most of them on the floor line or under the next one and the rest in between, so that every height of the wall
+is about half glass as in the photo. The model's shares at mid-storey: 0.55-0.62. The model draws the rhythm from a
+seeded random sequence, not window by window.
 
 **Open ground floor** (soffits light grey, glass walls with mullions every 1.5 m and double doors behind):
 
@@ -102,7 +113,9 @@ up to 3.5 m high, boxes and ducts (15 boxes in the model).
 ## Materials
 
 New kit surfaces (`src/look/kitmaterials.js`): `galileoPanel` (white panels, 1.2 m sheets), `galileoWindow` and
-`galileoHotel` (tall windows, the frame colour drawn as the dark strip beside them), `galileoCurtain` (ground-floor glass,
+`galileoHotel` (light grey-blue glass as in daylight photos; the frame colour drawn as the dark strip beside the window;
+the shader's rooms are 12 m tall, so from the street one sees dim back walls, not a bright band of ceiling and lamps at
+the top of each window), `galileoCurtain` (ground-floor glass,
 mullions every 1.5 m), `galileoSoffit`, `galileoRoof` (green roof).
 
 ## Same-angle checks
@@ -117,8 +130,10 @@ Renders with `tools/check/views.mjs`; the pictures are in the scratch folder of 
 | Commons "Galileo Garching Nordende.jpg", "... Nordende 2.jpg" | `go([323.7, 7.0, -372.7], { yaw: 225, pitch: -25, fov: 50 })`, `go([305.8, -381.4], { h: 1.6, yaw: 168, pitch: 12, fov: 40 })` | by eye, from the north-east corner and from the top of the stair |
 | DOP20 crop x 247.3-362.7, z -367.5 to -136.5 | `go([305, -252], { h: 200, yaw: 0, pitch: -89.9, fov: 60 })` at 500 x 1000 | |
 
-What still differs: the real glass reflects the sky in light blue and grey, the model's is a darker blue with lit rooms
-behind; the window rhythm is drawn, not copied, so single windows do not match; the lettering is missing; the roof plant
+What still differs: the photos have the west front in sun, the model at 11:00 has it in shade, so its white reads grey
+and the contrast is lower; the real glass reflects clouds and sky, brighter blue on sunny days; looking up steeply (the
+Stellaris view) the model still shows ceiling lamps; the window rhythm is drawn, not copied, so single windows do not
+match; the lettering is missing; the roof plant
 is a set of boxes where the aerial photo shows ducts and rows of fans.
 
 ## Left out or unsure
@@ -134,6 +149,5 @@ is a set of boxes where the aerial photo shows ducts and rows of fans.
 - Left out: lettering ("SCIENCE CONGRESS CENTER", "COURTYARD by MARRIOTT", "STELLARIS Apartment Hotel"); the glass roof and
   grating along the east edge of the sunken court (photo "Nordende"); the turquoise squares south of the building on the
   2025 aerial photo (not in the 2022 laser points, probably parasols); furniture, plants and signs in the courtyards.
-- `npm run check:walk`'s stair test walks one flight along x through the middle of each pit. Galileo's three pits have
-  their flights along the building (u, about north-south), so that test reports "no way onto the steps" for them; each
-  flight was walked down and up along its own direction with the `trace` test instead (batch 5b report).
+- The three pits give their own ways down (`routes`), which `npm run check:walk` walks: the flights run along the
+  building (u, about north-south).

@@ -98,29 +98,46 @@ function line(a, b) {
 
 // storeys: the hotels in the south have seven, the offices and the congress centre in the north six (section drawing)
 const HOTEL = [4.55, 8.1, 11.3, 14.5, 17.75, 20.9].map(h => G + h), OFFICE = [4.55, 7.95, 11.75, 15.8, 19.95].map(h => G + h);
-// window widths, the share of wide ones, and the panels between them; a quarter of the panels are narrow, so that windows
-// stand in pairs (photos of the hotel fronts and of the west elevation). Office windows are as tall as the storey; hotel
-// windows are a little lower and sit higher or lower in it.
-const WIN = { hotel: { mat: 'galileoHotel', v0: 51.2, w: [0.9, 1.4], wide: [1.7, 2.3], odds: 0.15, p: [0.25, 1.0], band: 0.22, h: [0.85, 0.97] },
-  office: { mat: 'galileoWindow', v0: 50.7, w: [0.6, 1.3], wide: [1.6, 2.4], odds: 0.25, p: [0.35, 1.2], band: 0.1, h: [1, 1] } };
+// The rhythm along a storey, measured on the west elevation (Huthmacher's photo 1, middle bar, four storeys) and on the
+// hotel front of the south-west photo (rectified, three storeys): glass and dark grey strips take 0.5-0.65 of the length,
+// strips about 0.15 of it, one strip beside nearly every window and a few on their own. w: window widths, wide: the
+// wide ones and their odds; p: the panels between, a few of them narrow; sw: strip widths, so: odds of a strip beside
+// a window, alone: odds of a strip on its own. Office and Courtyard hotel windows and strips are (almost) as tall as the
+// storey, between thin joints at the floor lines (band); each storey has its own rhythm, so window and panel meet at
+// every floor line. The Stellaris hotel (u < 34) has lower windows, often in pairs, that sit higher or lower in the
+// storey, many of them on its floor line or under the next (snap), so that seen from afar every height of the wall is
+// about half glass (photo at its entrance, rectified: glass 0.41, strips 0.11 at every height). v0: the glass shader's
+// rooms (12 m tall in the material, v0 a multiple of it) start at the storey line and reach far above the window head,
+// so that from the street one sees the dim back wall of a room rather than a bright band of ceiling and lamps along
+// the top of every window (in daylight the real glass reads as an even, light grey-blue).
+const WIN = {
+  stellaris: { mat: 'galileoHotel', v0: 48, w: [1.0, 1.5], wide: [1.6, 2.0], odds: 0.12, p: [0.3, 0.9], narrow: 0.25,
+    sw: [0.3, 0.45], so: 0.85, alone: 0.12, band: 0, h: [0.74, 0.88], snap: 0.7 },
+  hotel: { mat: 'galileoHotel', v0: 48, w: [0.75, 1.3], wide: [1.5, 1.9], odds: 0.12, p: [0.3, 1.0], narrow: 0.1,
+    sw: [0.3, 0.45], so: 0.9, alone: 0.12, band: 0.08, h: [0.92, 1] },
+  office: { mat: 'galileoWindow', v0: 48, w: [0.7, 1.35], wide: [1.6, 2.4], odds: 0.22, p: [0.35, 1.3], narrow: 0.12,
+    sw: [0.3, 0.45], so: 0.85, alone: 0.15, band: 0.08, h: [1, 1] } };
+// the window material draws its frame line (the strip colour) 0.9 m wide at u = 0 and u = 40; a window quad whose u
+// starts or ends inside it shows a strip as wide as it reaches in
+const HALF = 0.45;
 
 /** One storey's row of windows and panels along a wall: an irregular rhythm, as on the real facades. */
 function rhythm(L, rnd, kind) {
-  const k = WIN[kind], out = [];
-  let s = Math.min(L, 0.35 + rnd() * 1.6);
+  const k = WIN[kind], out = [], sw = () => k.sw[0] + rnd() * (k.sw[1] - k.sw[0]);
+  let s = Math.min(L, 0.3 + rnd() * 1.2);
   out.push({ s0: 0, s1: s });
   for (;;) {
-    if (rnd() < 0.12) {                                // a strip on its own
-      const w = 0.22 + rnd() * 0.06;
+    if (rnd() < k.alone) {                             // a strip on its own
+      const w = sw();
       if (s + w + 0.35 > L) break;
       out.push({ s0: s, s1: s + w, win: true, strip: w, side: -1, glass: 0 }); s += w;
     } else {
       const g = rnd() < k.odds ? k.wide[0] + rnd() * (k.wide[1] - k.wide[0]) : k.w[0] + rnd() * (k.w[1] - k.w[0]);
-      const strip = rnd() < 0.65 ? 0.2 + rnd() * 0.1 : 0, w = g + strip;
+      const strip = rnd() < k.so ? sw() : 0, w = g + strip;
       if (s + w + 0.35 > L) break;
       out.push({ s0: s, s1: s + w, win: true, strip, side: rnd() < 0.5 ? -1 : 1, glass: g }); s += w;
     }
-    const p = rnd() < 0.25 ? 0.12 + rnd() * 0.2 : k.p[0] + rnd() * (k.p[1] - k.p[0]);
+    const p = rnd() < k.narrow ? 0.15 + rnd() * 0.2 : k.p[0] + rnd() * (k.p[1] - k.p[0]);
     if (s + p > L - 0.35) break;
     out.push({ s0: s, s1: s + p }); s += p;
   }
@@ -132,12 +149,13 @@ function rhythm(L, rnd, kind) {
 /** Panels and windows of one storey, from y0 to y1 (the window head), with a white band below (storey line). */
 function storey(f, y0, y1, kind, rnd) {
   const k = WIN[kind], band = k.band;
-  f.rect(0, f.L, y0, y0 + band, 'galileoPanel', [0, f.L], [0, band]);
+  if (band > 0) f.rect(0, f.L, y0, y0 + band, 'galileoPanel', [0, f.L], [0, band]);
   for (const x of rhythm(f.L, rnd, kind)) {
     if (!x.win) { const r = rnd() * 1.2; f.rect(x.s0, x.s1, y0 + band, y1, 'galileoPanel', [r, r + x.s1 - x.s0], [0.3, 0.3 + y1 - y0 - band]); continue; }
-    const w = x.s1 - x.s0, us = x.glass === 0 ? [0.3 - w, 0.3] : x.strip === 0 ? [5, 5 + w] : x.side < 0 ? [0.3 - x.strip, 0.3 - x.strip + w] : [39.7 + x.strip - w, 39.7 + x.strip];
+    const w = x.s1 - x.s0, us = x.glass === 0 ? [HALF - w, HALF] : x.strip === 0 ? [5, 5 + w] : x.side < 0 ? [HALF - x.strip, HALF - x.strip + w] : [40 - HALF + x.strip - w, 40 - HALF + x.strip];
     // windows differ in height and sit higher or lower in the storey, so no two neighbours line up (photos)
-    const H = y1 - y0 - band, h = x.glass === 0 ? H : H * (k.h[0] + rnd() * (k.h[1] - k.h[0])), b0 = y0 + band + (H - h) * rnd(), b1 = b0 + h, r = rnd() * 1.2;
+    const H = y1 - y0 - band, h = x.glass === 0 ? H : H * (k.h[0] + rnd() * (k.h[1] - k.h[0])), sit = rnd();
+    const b0 = y0 + band + (H - h) * (sit < (k.snap ?? 0) / 2 ? 0 : sit < (k.snap ?? 0) ? 1 : rnd()), b1 = b0 + h, r = rnd() * 1.2;
     if (b0 > y0 + band + 0.02) f.rect(x.s0, x.s1, y0 + band, b0, 'galileoPanel', [r, r + w], [0.3, 0.3 + b0 - y0 - band]);
     if (b1 < y1 - 0.02) f.rect(x.s0, x.s1, b1, y1, 'galileoPanel', [r, r + w], [0.3 + b1 - y0, 0.3 + H]);
     f.rect(x.s0, x.s1, b0, b1, k.mat, us, [k.v0 + b0 - y0, k.v0 + b1 - y0]);
@@ -185,7 +203,7 @@ function facade(a, b, y0, y1, kind, nb, rnd) {
   const f = line(a, b);
   if (f.L < 0.05) return;
   if (y0 <= FOOT + 0.01 && nb === 'void') { curtain(f, y1); return; }
-  const floors = kind === 'hotel' ? HOTEL : OFFICE, cuts = [y0, ...floors.filter(h => h > y0 + 0.3 && h < y1 - 0.3), y1];
+  const floors = kind === 'office' ? OFFICE : HOTEL, cuts = [y0, ...floors.filter(h => h > y0 + 0.3 && h < y1 - 0.3), y1];
   for (let i = 0; i + 1 < cuts.length; i++) {
     const c0 = cuts[i], c1 = cuts[i + 1], top = i + 2 === cuts.length, head = top ? c1 - 0.65 : c1;
     const draw = () => {
@@ -207,10 +225,11 @@ function facade(a, b, y0, y1, kind, nb, rnd) {
   const VS = [0, 0.3, 4.5, 15.75, 21.1, 21.3, 26.75, 32.7, WID];
   const minus = (A, B) => { if (!A) return []; if (!B) return [A]; const r = []; if (B[0] > A[0] + 0.01) r.push([A[0], Math.min(A[1], B[0])]); if (B[1] < A[1] - 0.01) r.push([Math.max(A[0], B[1]), A[1]]); return r.filter(([p, q]) => q > p + 0.01); };
   const runs = [];      // { axis, at, s0, s1, dir, y0, y1, nb, kind }
+  const kindOf = u => (u < 34 ? 'stellaris' : u < 81 ? 'hotel' : 'office');
   const edge = (axis, at, s0, s1, pa, pb) => {         // pa, pb: centres of the cells on the low and the high side
     const A = solid(...pa), B = solid(...pb);
-    for (const [y0, y1] of minus(A, B)) runs.push({ axis, at, s0, s1, dir: 1, y0, y1, nb: kindAt(...pb), kind: pa[0] < 81 ? 'hotel' : 'office' });
-    for (const [y0, y1] of minus(B, A)) runs.push({ axis, at, s0, s1, dir: -1, y0, y1, nb: kindAt(...pa), kind: pb[0] < 81 ? 'hotel' : 'office' });
+    for (const [y0, y1] of minus(A, B)) runs.push({ axis, at, s0, s1, dir: 1, y0, y1, nb: kindAt(...pb), kind: kindOf(pa[0]) });
+    for (const [y0, y1] of minus(B, A)) runs.push({ axis, at, s0, s1, dir: -1, y0, y1, nb: kindAt(...pa), kind: kindOf(pb[0]) });
   };
   const mid = (list, i) => (list[i] + list[i + 1]) / 2;
   for (let i = 0; i < US.length; i++) for (let j = 0; j + 1 < VS.length; j++) {
