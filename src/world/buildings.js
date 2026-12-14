@@ -9,8 +9,13 @@ export function chunkMesh(pack, material) {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(arrays.pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(arrays.nrm, 3, true));
-  g.setAttribute('aFac', new THREE.BufferAttribute(arrays.fac, 4));
-  g.setAttribute('aBid', new THREE.BufferAttribute(arrays.bid, 1));
+  // integers that the shader reads as integers: the WebGL 2 fallback must then bind them with vertexAttribIPointer
+  // (WebGPU picks the format from the array alone)
+  for (const [name, a, n] of [['aFac', arrays.fac, 4], ['aBid', arrays.bid, 1]]) {
+    const attr = new THREE.BufferAttribute(a, n);
+    attr.gpuType = THREE.IntType;
+    g.setAttribute(name, attr);
+  }
   g.setIndex(new THREE.BufferAttribute(arrays.idx, 1));
   g.computeBoundingSphere();
   g.computeBoundingBox();
