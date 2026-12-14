@@ -54,7 +54,7 @@ every stair pit and back, at every hand-made model from 48 directions, and 400 r
 | Path | What it does |
 |---|---|
 | `tools/fetch.mjs` | Downloads the raw data |
-| `tools/check/walk.mjs` | Collision check of the baked campus without a GPU |
+| `tools/check/walk.mjs`, `tools/check/views.mjs` | Collision check of the baked campus without a GPU; screenshots from given cameras in a headless browser (WebGL 2 in software) |
 | `tools/survey.mjs`, `tools/survey/` | Measuring: crops, height maps and sections from the aerial photo and the laser points, camera poses of photos |
 | `tools/models/`, `tools/sites/` | Buildings modelled by hand and places drawn by hand; what they are based on is in `docs/buildings/` |
 | `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation (with parapets and roof plant), terrain grid, ground cover raster, canopies on posts, bridges, trees and tree models, the Alps skyline, street furniture and entrances from OSM, names, binary packs |
