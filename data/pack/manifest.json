@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-12-14T18:16:01.988Z",
+ "generated": "2026-12-14T21:18:06.858Z",
  "origin": {
   "epsg": 25832,
   "heights": "DHHN2016",
@@ -77,7 +77,7 @@
   ],
   "facScale": 32,
   "count": 776,
-  "triangles": 72750
+  "triangles": 64342
  },
  "places": [
   {
@@ -884,27 +884,27 @@
  "files": [
   {
    "path": "terrain.bin.gz",
-   "bytes": 396757
+   "bytes": 396476
   },
   {
    "path": "ground.bin.gz",
-   "bytes": 2187469
+   "bytes": 2183466
   },
   {
    "path": "street.bin.gz",
-   "bytes": 122288
+   "bytes": 122144
   },
   {
    "path": "trees.bin.gz",
-   "bytes": 120816
+   "bytes": 120689
   },
   {
    "path": "models.bin.gz",
-   "bytes": 286302
+   "bytes": 1181534
   },
   {
    "path": "treemodels.bin.gz",
-   "bytes": 2074505
+   "bytes": 2074499
   },
   {
    "path": "alps.bin.gz",
@@ -912,7 +912,7 @@
   },
   {
    "path": "props.bin.gz",
-   "bytes": 40895
+   "bytes": 39973
   },
   {
    "path": "bld_3_0.bin.gz",
@@ -928,15 +928,15 @@
   },
   {
    "path": "bld_4_1.bin.gz",
-   "bytes": 60914
+   "bytes": 18240
   },
   {
    "path": "bld_5_1.bin.gz",
-   "bytes": 28426
+   "bytes": 23008
   },
   {
    "path": "bld_6_1.bin.gz",
-   "bytes": 33715
+   "bytes": 25528
   },
   {
    "path": "bld_7_1.bin.gz",
@@ -952,15 +952,15 @@
   },
   {
    "path": "bld_4_2.bin.gz",
-   "bytes": 18464
+   "bytes": 16173
   },
   {
    "path": "bld_5_2.bin.gz",
-   "bytes": 73270
+   "bytes": 67632
   },
   {
    "path": "bld_6_2.bin.gz",
-   "bytes": 32111
+   "bytes": 19884
   },
   {
    "path": "bld_7_2.bin.gz",
@@ -984,7 +984,7 @@
   },
   {
    "path": "bld_5_3.bin.gz",
-   "bytes": 54111
+   "bytes": 43743
   },
   {
    "path": "bld_6_3.bin.gz",
@@ -996,11 +996,11 @@
   },
   {
    "path": "bld_3_4.bin.gz",
-   "bytes": 23665
+   "bytes": 5323
   },
   {
    "path": "bld_4_4.bin.gz",
-   "bytes": 35966
+   "bytes": 22210
   },
   {
    "path": "bld_5_4.bin.gz",
