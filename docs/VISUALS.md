@@ -1,7 +1,8 @@
-# Visual quality: findings and the batch 2 rework
+# Visual quality: findings, the batch 2 rework and batch 3
 
 The first render (batch 1) was a correct model of the campus. It did not look like a place you would want to walk
-around in. This document records why, what was changed in batch 2, what it costs, and what is still to do.
+around in. This document records why, what was changed in batch 2, what it costs, and what is still to do. Section 7
+covers batch 3: frame rate, street furniture, entrances, path edges and grass.
 
 ## 1. What was wrong
 
@@ -138,9 +139,9 @@ all 1024² JPEG (PNG for leaves).
 - **`renderer.info.render.calls` is a running total**, not per frame; use `drawCalls`.
 - GPU timestamp queries are not reliable on this machine; measure from submit until `onSubmittedWorkDone`.
 
-## 6. Next steps
+## 6. Next steps after batch 2
 
-In order of value:
+Items 1 to 4 were done in batch 3 (section 7). In order of value:
 
 1. **Frame rate.** Share the work the ground and facade shaders repeat between their colour, roughness, AO and
    normal functions (class lookups and noise are computed four times); branch on roof or wall instead of computing
@@ -151,3 +152,130 @@ In order of value:
 5. **Landmarks** (Atom-Ei, Galileo, MI slides) with their own models.
 6. **Show the credits in the app** (the manifest already carries the attribution lines).
 7. **KTX2 / Basis textures** to cut the texture download and GPU memory by about four times.
+
+## 7. Batch 3: frame rate, street furniture, entrances, grass
+
+### Frame rate
+
+Profiling the four reference views (street facing the MW facade, 230 m above the campus, the lawn near a facade,
+the spawn point) showed two costs that had nothing to do with what is on screen:
+
+- **Procedural noise.** MaterialX Perlin noise (`mx_noise_float`) in the facade and ground shaders was expensive. It
+  is replaced by a 256² RGBA tiling gradient-noise texture with mipmaps (`src/look/noise.js`): four independent
+  channels, one texture read instead of a few hundred instructions.
+- **Work repeated between material inputs.** Three's node system does not share nodes between separate material
+  inputs (`colorNode`, `roughnessNode`, `metalnessNode`, `iorNode`, `emissiveNode`, `aoNode`): each one rebuilt the
+  shared graph, so the facade's window and room logic ran about six times per pixel. Now the colour function
+  computes everything once and writes the other outputs into `property()` nodes, which the other inputs read. This
+  works because the colour input is built first. The ground does the same for roughness and AO. The normal is built
+  in a separate sub-build and keeps its own graph (passing it through a property was correct but slower: 17.6 against
+  16.5 ms).
+
+| View | Batch 2 ms | Noise texture | Shared outputs |
+|---|---|---|---|
+| Street, facing the MW facade | 21.0-23.7 | 17.7 | 16.5-16.8 |
+| 230 m above the campus | 26.2 | 18.2 | 15.8-16.1 |
+| Lawn near a facade | 26.8 | 21.9 | 18.4-18.7 |
+| Spawn, U6 exit A | about 21 | 17.8 | 15.3-15.6 |
+
+Same machine and resolution as section 4 (1920x1200, `sim.bench`, CPU and GPU time in series). With those changes
+the real frame rate through `requestAnimationFrame` was 60 fps (display-capped) at all five checked views.
+
+**Automatic quality** (`src/look/quality.js`) keeps it there on slower machines or heavier views. It averages frame
+times over 1.5 s windows (the mean, because vsync makes frame times bimodal at 17 or 33 ms and a median never
+moves), steps the pixel ratio down by 0.25 when the mean is above 17.8 ms, and steps up again after 6 s below
+17.0 ms. A step up that is undone within 4 s blocks the next one for 20 s, doubling each time. It waits 3 s after
+start, ignores hidden pages and long stalls, and stays between 0.75 and the `?dpr` limit (default 1.5).
+`?quality=fixed` turns it off for measurements.
+
+### Street furniture and hedges
+
+`tools/bake/props.mjs` reads OpenStreetMap points and lines, places and turns them at bake time, and writes a 40 kB
+pack:
+
+| Kind | Count | Placement |
+|---|---|---|
+| Street lamps | 801 | arm turned towards the nearest path |
+| Benches | 196 | seat facing the nearest path; areas drawn as benches get one at their middle |
+| Waste bins | 193 | – |
+| Bicycle stands | 918 | rows along the nearest path, half the `capacity` tag (default 8); parking areas fill their longest side |
+| Picnic tables | 46 | – |
+| Hedges and low walls | 315 segments, 2,448 m of them hedge | hedges 1.1-1.6 m high with rounded tops, walls 0.9 m |
+
+Nothing is downloaded: every piece is modelled in `src/world/props.js` from a few primitives (an LED street lamp,
+a bench with concrete legs and timber slats, a bin, a Sheffield stand, a picnic table), with colour, roughness and
+metalness per vertex. Each kind is one instanced, indexed mesh, so one draw call per pass. The first version had
+2.1 M triangles; dropping rounded edges where they cannot be seen and lowering segment counts brought that to
+0.69 M, and welding the merged parts (`mergeVertices`) to about a third of the vertices. Hedges are box strips pushed
+in and out by noise, with a leaf pattern projected from the side each face points to and darker hollows and feet.
+
+### Entrances
+
+214 OSM entrance nodes are moved onto the nearest LoD2 footprint edge within 3 m (OSM outlines are often a metre or
+two off) and turned to face out of it; courtyard walls face into the courtyard. Each gets a glazed door with a frame
+and a threshold; the 54 tagged `entrance=main` also get a canopy at 3.2 m.
+
+### Path edges
+
+The ground cover raster is 1 m per cell, and picking the nearest cell's class drew paths and lawns with 1 m stair
+steps. Each corner's weight is now the summed bilinear weight of every corner of the same class
+(`pickClass` in `src/look/ground.js`): a class that holds three corners rounds off the fourth, so edges run diagonally
+across cells. Same cost.
+
+### Grass
+
+`src/world/grass.js`: blades of grass within 17 m of the camera, in two layers that wrap around it. A blade sits at
+the one world position inside its square that matches its own root modulo the square's side, so a given spot of lawn
+always shows the same blades while the camera walks.
+
+- Inner layer: 16 m square, 160 blades per m², full size up to 5.5 m, gone by 8 m.
+- Outer layer: 34 m square, 36 blades per m², slightly wider blades, fading in from 5.5 to 8 m and out from 12 to 17 m.
+- 82,576 blades of 5 vertices and 3 triangles. Grass fades away as the camera climbs.
+- The vertex shader finds the ground class with the same edge rule as the ground shader, so grass stops where the drawn
+  lawn stops. Lawns, pitches (shorter) and meadows (taller) are covered evenly; woods and scrub get sparse tufts. The
+  ground height comes from the terrain grid at the ground mesh's spacing.
+- Blade colours come from each class's ground colour (darker at the root, lighter at the tip, with dry patches), so the
+  blades add depth without changing the lawn's colour. Wind is a slow gust field plus a quick ripple.
+- Blades outside the view or beyond reach exit before their 16 texture reads (blades are stored in order of their
+  1 m cell, so neighbouring vertices take the same branch).
+
+### Cost
+
+The last measurements were taken with the screen asleep. The browser then throttles `requestAnimationFrame` to about
+1 fps, although the page reports itself as visible, and the GPU runs slower: the same views took 20-22 ms without the
+new objects, against 15-18 ms earlier the same day. Absolute numbers from that run are not comparable with the tables
+above, so the new objects were measured as differences, on and off alternately, at a fixed pixel ratio of 1.5:
+
+| Change | Cost |
+|---|---|
+| Street furniture, hedges and entrances | +0.1 to +1.7 ms at ground level, +0.4 ms from the air |
+| Grass | about +1.2 ms with lawn in view; all of it vertex work |
+| Path edges | none measurable |
+| Together | +1.7 to +3.8 ms (runs vary by about 1 ms) |
+
+On top of 15-19 ms this puts some ground-level views above 16.7 ms, where automatic quality lowers the pixel ratio
+to 1.25. The real frame rate with everything on is still to be measured with the screen awake.
+
+Shots: `docs/shots/b3-*.jpg`.
+
+### Lessons
+
+- **Material inputs do not share work.** Compute once in the colour function and hand the other outputs over through
+  `property()` nodes. Check the result with `renderer.debug.getShaderAsync(scene, camera, mesh)`.
+- **`If` inside `Fn` in a vertex shader is a real branch:** nodes created inside the callback are emitted inside it.
+  Texture reads in the vertex stage become `textureSampleLevel(..., 0)`; float heights are read with `textureLoad`.
+- **Weld merged parts.** `toNonIndexed` before `mergeGeometries` (needed when parts mix indexed and non-indexed
+  geometry) triples the vertex count; `mergeVertices` afterwards undoes it.
+- **Measure with `?quality=fixed`**, and compare on and off alternately in the same run. A sleeping screen slows
+  everything without changing `document.visibilityState`.
+
+### Next steps
+
+1. **Measure the real frame rate** with everything on and the screen awake. If ground views drop below 60 fps at
+   pixel ratio 1.5, thin the outer grass layer or look up class and height per 1 m cell instead of per vertex.
+2. **Doors and entrances:** the door glass reads as black; give it reflections and a hint of the lobby behind. Only
+   214 entrances are mapped; infer one per building on the side facing the nearest path where OSM has none.
+3. **Landmarks** (Atom-Ei, Galileo, MI slides) with their own models.
+4. **Show the credits in the app.**
+5. **KTX2 / Basis textures** to cut the texture download and GPU memory by about four times.
+6. **Time of day:** the street lamps already have light panels; switch them on at dusk.

@@ -14,11 +14,13 @@ import * as THREE from 'three/webgpu';
 import {
   attribute, uniform, uniformArray, textureLoad, texture, ivec2, int, float, vec2, vec3, vec4, floor, fract, mod, mix,
   smoothstep, step, clamp, max, min, abs, fwidth, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix,
-  hash, select, normalize, dot, pow, cross, length, mx_noise_float,
+  hash, select, normalize, dot, pow, cross, length, Fn, property,
 } from 'three/tsl';
 import { WALLS, colors, color } from './palette.js';
+import { tnoise } from './noise.js';
 
-const n01 = p => mx_noise_float(p).mul(0.5).add(0.5);
+/** Noise in 0..1 at q, its pattern shifted per building (s = building id). */
+const n2d = (q, s, ch) => tnoise(q.add(vec2(s.mul(3.71), s.mul(1.37))), ch);
 const aaStep = (edge, x) => { const e = float(edge), w = max(fwidth(x).mul(0.7), 1e-4); return smoothstep(e.sub(w), e.add(w), x); };
 const band = (x, a, b) => aaStep(a, x).mul(float(1).sub(aaStep(b, x)));
 /** Divide by d without blowing up when d is close to 0 (keeps the sign). */
@@ -165,16 +167,24 @@ export function facadeNodes(infoTex, facScale, set) {
   const wallTint = select(isHall, mix(walls.element(3), walls.element(7), vari), base);
   // texture on the wall: u along, v up (the texture's top at the top), shifted per building so walls don't line up
   const wallUv = vec2(u.add(hash(bid).mul(7.3)), v.negate()).mul(tileOf.element(wallLayer));
-  const wallTex = surface(wallLayer, wallUv, wallTint);
-  const p3 = vec3(u, v, bid);
-  const weather = n01(p3.mul(vec3(0.35, 1.5, 1))).mul(0.1).add(0.94);
-  const splash = mix(0.7, 1, smoothstep(0, 0.7, v.add(n01(vec3(u.mul(2), 0, bid)).mul(0.25))));        // dirt at the foot
-  const streakN = n01(vec3(u.mul(2.5), v.mul(0.12), bid.add(5)));
+  // roofs: 0 flat (gravel or bitumen), 1 green, 2 pitched (clay tiles), 3 metal; their frame in the roof plane has T
+  // across the slope and B up it, so tile rows stay level on pitched roofs
+  const hN = N.xz, hl = length(hN);
+  const dir = select(hl.greaterThan(0.05), hN.div(max(hl, 1e-4)), vec2(0, 1));
+  const Tr = vec3(dir.y, 0, dir.x.negate()), Br = normalize(cross(N, Tr));
+  const roofLayer = int(select(roofKind.lessThan(0.5), select(vari.lessThan(0.6), float(L('pebbles')), float(L('bitumen'))),
+    select(roofKind.lessThan(1.5), float(L('sedum')), select(roofKind.lessThan(2.5), float(L('tiles')), float(M)))));
+  const roofUv = vec2(dot(positionWorld, Tr), dot(positionWorld, Br)).mul(tileOf.element(roofLayer));
+  const roofBase = roofCols.element(clamp(roofKind, 0, 3)).mul(mix(0.92, 1.06, vari));
+  const wallTex = surface(wallLayer, wallUv, wallTint), roofTex = surface(roofLayer, roofUv, roofBase);
+  const weather = n2d(vec2(u.mul(0.35), v.mul(1.5)), bid, 0).mul(0.1).add(0.94);
+  const splash = mix(0.7, 1, smoothstep(0, 0.7, v.add(n2d(vec2(u.mul(2), 0.5), bid, 1).mul(0.25))));        // dirt at the foot
+  const streakN = n2d(vec2(u.mul(2.5), v.mul(0.12)), bid.add(5), 2);
   const streaks = float(1).sub(float(1).sub(smoothstep(0, 5, top.sub(v))).mul(smoothstep(0.55, 0.9, streakN)).mul(0.16));
   const corner = mix(0.9, 1, smoothstep(0, 0.35, min(u, w.sub(u))));
   // streaks under each window sill
   const underSill = band(cu, x0.add(0.05), x1.sub(0.05)).mul(smoothstep(0.9, 0, y0.sub(cy))).mul(step(cy, y0)).mul(storeyOK)
-    .mul(select(hasWindows, 1, 0)).mul(n01(vec3(u.mul(6), v.mul(0.5), bid)).mul(0.5).add(0.5));
+    .mul(select(hasWindows, 1, 0)).mul(n2d(vec2(u.mul(6), v.mul(0.5)), bid, 3).mul(0.5).add(0.5));
   const panelJoint = select(style.greaterThan(2.5).and(style.lessThan(3.5)),
     float(1).sub(float(1).sub(band(fract(u.div(1.5)), 0.012, 0.988)).mul(0.1)).sub(float(1).sub(band(fract(cvS.div(storeyH)), 0.01, 0.99)).mul(0.08)), float(1));
   const wallAlbedo = wallTex.albedo.mul(weather).mul(splash).mul(streaks).mul(corner).mul(float(1).sub(underSill.mul(0.12))).mul(panelJoint);
@@ -219,18 +229,9 @@ export function facadeNodes(infoTex, facScale, set) {
   ior = mix(ior, mix(float(1.5), glassIor, cover), far);
   emissive = mix(emissive, vec3(0.3, 0.3, 0.29).mul(fu.interior).mul(cover).mul(0.7), far);
 
-  // --- roofs: 0 flat (gravel or bitumen), 1 green, 2 pitched (clay tiles), 3 metal
-  // frame in the roof plane: T across the slope, B up it, so tile rows stay level on pitched roofs
-  const hN = N.xz, hl = length(hN);
-  const dir = select(hl.greaterThan(0.05), hN.div(max(hl, 1e-4)), vec2(0, 1));
-  const Tr = vec3(dir.y, 0, dir.x.negate()), Br = normalize(cross(N, Tr));
-  const roofLayer = int(select(roofKind.lessThan(0.5), select(vari.lessThan(0.6), float(L('pebbles')), float(L('bitumen'))),
-    select(roofKind.lessThan(1.5), float(L('sedum')), select(roofKind.lessThan(2.5), float(L('tiles')), float(M)))));
-  const roofUv = vec2(dot(positionWorld, Tr), dot(positionWorld, Br)).mul(tileOf.element(roofLayer));
-  const roofBase = roofCols.element(clamp(roofKind, 0, 3)).mul(mix(0.92, 1.06, vari));
-  const roofTex = surface(roofLayer, roofUv, roofBase);
+  // --- roofs
   const xz = positionWorld.xz;
-  const roofCol = roofTex.albedo.mul(n01(vec3(xz.mul(0.15), 0)).mul(0.2).add(0.9));
+  const roofCol = roofTex.albedo.mul(tnoise(xz.mul(0.15), 0).mul(0.2).add(0.9));
   const nRoof = normalize(Tr.mul(roofTex.n.x).add(Br.mul(roofTex.n.y)).add(N.mul(max(roofTex.n.z, 0.2))));
   albedo = select(isRoof, roofCol, albedo);
   nW = select(isRoof, nRoof, nW);
@@ -240,20 +241,34 @@ export function facadeNodes(infoTex, facScale, set) {
   const metalness = select(isTrim, float(0.5), select(isRoof, select(roofKind.greaterThan(2.5), float(0.35), float(0)), metal));
   const ao = select(isRoof, roofTex.orm.r, mix(wallTex.orm.r, float(1), max(inGlass, far)));
   // --- parapet copings and inner faces: light metal flashing
-  const trimCol = vec3(0.56, 0.58, 0.59).mul(n01(vec3(xz.mul(0.3), 9)).mul(0.12).add(0.94));
+  const trimCol = vec3(0.56, 0.58, 0.59).mul(tnoise(xz.mul(0.3), 1).mul(0.12).add(0.94));
   albedo = select(isTrim, trimCol, albedo);
   nW = select(isTrim, N, nW);
   rough = select(isTrim, float(0.45), rough);
   emissive = select(isTrim, vec3(0), emissive);
   ior = select(isTrim, float(1.5), ior);
 
+  // Every output depends on the same window, room and surface work. Built as separate material inputs, the node
+  // system emits that work once per input (six times); instead the colour input, which the material builds first,
+  // computes everything once and leaves the other results in shader variables. The normal is a separate build in
+  // three's node system, so it keeps its own (cheaper: no room, no weathering) graph.
+  const outRough = property('float', 'facRough'), outMetal = property('float', 'facMetal'), outIor = property('float', 'facIor');
+  const outEmissive = property('vec3', 'facEmissive'), outAo = property('float', 'facAo');
+  const colorOut = Fn(() => {
+    outRough.assign(rough);
+    outMetal.assign(metalness);
+    outIor.assign(ior);
+    outEmissive.assign(emissive);
+    outAo.assign(mix(float(1), ao, 0.8));
+    return albedo;
+  })();
   return {
-    color: albedo,
+    color: colorOut,
     normal: normalize(cameraViewMatrix.mul(vec4(nW, 0)).xyz),
-    roughness: rough,
-    metalness,
-    ior,
-    emissive,
-    ao: mix(float(1), ao, 0.8),
+    roughness: outRough,
+    metalness: outMetal,
+    ior: outIor,
+    emissive: outEmissive,
+    ao: outAo,
   };
 }

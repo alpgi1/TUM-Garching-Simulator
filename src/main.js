@@ -10,6 +10,9 @@ import { loadTextureSet } from './look/texarray.js';
 import { createSky } from './look/sky.js';
 import { createPipeline } from './look/post.js';
 import { createAlps } from './look/alps.js';
+import { createProps } from './world/props.js';
+import { createGrass } from './world/grass.js';
+import { AutoQuality } from './look/quality.js';
 import { CSMShadowNode } from 'three/addons/csm/CSMShadowNode.js';
 import { munichTime, sunPosition } from './look/sun.js';
 import { GROUND } from './look/palette.js';
@@ -32,7 +35,8 @@ async function main() {
     antialias: false, powerPreference: 'high-performance',
     forceWebGL: params.has('webgl'), trackTimestamp: params.has('debug') && !params.has('webgl'),
   });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, +(params.get('dpr') || 1.5)));
+  const maxDpr = Math.min(devicePixelRatio, +(params.get('dpr') || 1.5));
+  renderer.setPixelRatio(maxDpr);
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = { agx: THREE.AgXToneMapping, aces: THREE.ACESFilmicToneMapping }[params.get('tm')] ?? THREE.NeutralToneMapping;
   renderer.toneMappingExposure = +(params.get('exp') || 1.0);
@@ -50,10 +54,11 @@ async function main() {
   const total = manifest.files.reduce((a, f) => a + f.bytes, 0);
   let got = 0;
   const onBytes = n => { got += n; progress(Math.min(got / total, 1), `Loading the campus · ${(got / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`); };
-  const [groundSet, facadeSet, alpsPack, heights, ground, treePack, treeModels, info, ...chunks] = await Promise.all([
+  const [groundSet, facadeSet, alpsPack, propsPack, heights, ground, treePack, treeModels, info, ...chunks] = await Promise.all([
     loadTextureSet(TEXTURES, 'ground'),
     loadTextureSet(TEXTURES, 'facade'),
     loadPack(DATA + manifest.alps, onBytes),
+    loadPack(DATA + manifest.props, onBytes),
     loadPack(DATA + manifest.terrain, onBytes),
     loadPack(DATA + manifest.ground, onBytes),
     loadPack(DATA + manifest.trees, onBytes),
@@ -91,6 +96,10 @@ async function main() {
   skyRig.update(sunDir);
   const alps = createAlps(alpsPack, manifest.origin.h);
   scene.add(alps);
+  const props = createProps(propsPack);
+  scene.add(props);
+  const grass = createGrass(terrain, groundTex);
+  if (params.get('grass') !== '0') scene.add(grass);
   scene.environmentIntensity = +(params.get('env') || 1.0);
   const hemi = null;
   const sun = new THREE.DirectionalLight(skyRig.uniforms.sunColor.value, +(params.get('sun') || 3.2));
@@ -118,9 +127,9 @@ async function main() {
   const player = new Walker(camera, terrain, renderer.domElement);
   const places = manifest.places;
   const app = {
-    renderer, scene, camera, terrain, places, manifest, player, sun, hemi, sky, buildings, info, post, forest,
+    renderer, scene, camera, terrain, places, manifest, player, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props,
     update(dt) { player.update(dt); },
-    render() { sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); post.pipeline.render(); },
+    render() { sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); post.pipeline.render(); },
   };
   const sim = installDebug(app);
   const at = params.get('at')?.split(',').map(Number);
@@ -133,15 +142,23 @@ async function main() {
     renderer.setSize(innerWidth, innerHeight);
   });
 
+  const quality = new AutoQuality(renderer, { maxDpr, enabled: params.get('quality') !== 'fixed' });
+  app.quality = quality;
+
   let last = performance.now(), frames = 0, acc = 0;
   renderer.setAnimationLoop(now => {
-    const dt = Math.min((now - last) / 1000, 0.1);
+    const real = (now - last) / 1000, dt = Math.min(real, 0.1);
     last = now;
     app.update(dt);
     app.render();
+    quality.frame(real);
     if (params.has('debug')) {
       frames++; acc += dt;
-      if (acc > 0.5) { ui.hud.textContent = `${(frames / acc).toFixed(0)} fps · ${renderer.info.render.calls} calls · ${(renderer.info.render.triangles / 1e3).toFixed(0)}k tris`; frames = 0; acc = 0; }
+      if (acc > 0.5) {
+        ui.hud.textContent = `${(frames / acc).toFixed(0)} fps · ${renderer.info.render.drawCalls} draws · ` +
+          `${(renderer.info.render.triangles / 1e3).toFixed(0)}k tris · ×${renderer.getPixelRatio().toFixed(2)}`;
+        frames = 0; acc = 0;
+      }
     }
   });
   ui.loading.classList.add('done');

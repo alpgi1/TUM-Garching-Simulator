@@ -19,6 +19,7 @@ import { readTrees } from './bake/trees.mjs';
 import { encodePack, writeGz } from './bake/pack.mjs';
 import { bakeTreeModels } from './bake/treemodels.mjs';
 import { bakeAlps } from './bake/alps.mjs';
+import { bakeProps } from './bake/props.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = join(ROOT, 'data', 'raw'), OUT = join(ROOT, 'data', 'pack'), CACHE = join(ROOT, 'data', 'cache');
@@ -218,6 +219,9 @@ const treeModels = await bakeTreeModels(join(ROOT, 'assets', 'trees'));
 const treeModelsFile = out('treemodels.bin.gz', encodePack(treeModels.arrays, treeModels.meta));
 const alps = await bakeAlps(join(RAW, 'alps'), ORIGIN.h + 12);
 const alpsFile = out('alps.bin.gz', encodePack(alps.arrays, alps.meta));
+const props = bakeProps({ osm, buildings, heightAt, clsAt, CLASSES, WORLD, hash });
+const propsFile = out('props.bin.gz', encodePack(props.arrays, props.meta));
+log(`props: ${props.summary}`);
 log(`alps: ${alps.summary}`);
 log(`tree models: ${treeModels.meta.archetypes.map(a => `${a.id} ${a.lods.map(l => l.branchTris + l.leafTris).join('/')}`).join(', ')} triangles`);
 
@@ -285,7 +289,7 @@ const manifest = {
   origin: { epsg: 25832, heights: 'DHHN2016', ...ORIGIN, axes: 'x = E - origin.e, y = H - origin.h, z = -(N - origin.n)' },
   credits: CREDITS,
   bounds: { x0: WORLD.x0, x1: WORLD.x1, z0: WORLD.z0, z1: WORLD.z1 },
-  terrain: terrainFile, ground: groundFile, trees: treesFile, treeModels: treeModelsFile, alps: alpsFile,
+  terrain: terrainFile, ground: groundFile, trees: treesFile, treeModels: treeModelsFile, alps: alpsFile, props: propsFile,
   terrainEdgeHeight: +(edge / edgeN).toFixed(2),
   buildings: { info: infoFile, chunks: chunkFiles, facScale: FAC, count: buildings.length, triangles: stats.tris },
   places: placeOut,
