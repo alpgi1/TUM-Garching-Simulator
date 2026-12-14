@@ -226,6 +226,7 @@ function impostorMaterial(texA, texB) {
 
 /** Pick an archetype for a tree from its kind (0 broadleaf, 1 conifer), height and a hash. */
 function pickArchetype(ids, kind, h, r) {
+  if (kind === 2) return ids.indexOf('column');
   if (kind === 1) return ids.indexOf(h < 16 ? 'pine-m' : 'pine-l');
   if (h < 5.5) return ids.indexOf('bush');
   if (h < 13) return ids.indexOf(r < 0.5 ? 'oak-m' : 'ash-m');
@@ -314,10 +315,10 @@ export class Forest {
       const a = this.archetypes[ai];
       this.arch[i] = ai; a.count++;
       // real height; crown width from the archetype, pulled towards a typical share of the height
-      const crownW = a.lods[0].width * 2, want = (a.kind ? 0.42 : 0.62) * (0.85 + 0.3 * rnd(i, 2));
+      const crownW = a.lods[0].width * 2, want = [0.62, 0.42, 0.3][a.kind] * (0.85 + 0.3 * rnd(i, 2));
       const wScale = THREE.MathUtils.clamp(want / crownW, 0.6, 1.15);
       // mid October: some broadleaf crowns are starting to turn
-      const warm = !a.kind && rnd(i, 6) < 0.15 ? 0.12 + 0.2 * rnd(i, 4) : 0.08 * (rnd(i, 4) - 0.5);
+      const warm = a.kind === 0 && rnd(i, 6) < 0.15 ? 0.12 + 0.2 * rnd(i, 4) : 0.08 * (rnd(i, 4) - 0.5);
       this.inst.set([xyz[i * 3], xyz[i * 3 + 1] - 0.1, xyz[i * 3 + 2], h[i],
         rnd(i, 3) * Math.PI * 2, wScale, warm, 0.16 * (rnd(i, 5) - 0.5)], i * 8);
     }

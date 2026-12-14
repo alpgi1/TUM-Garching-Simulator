@@ -13,9 +13,9 @@ import {
   positionPrevious, positionWorld, time, sin, cos, normalize, cameraViewMatrix, faceDirection, vec4, length, max, abs,
   Fn, If, varyingProperty, cameraProjectionMatrix,
 } from 'three/tsl';
-import { tnoise, tnoise4 } from '../look/noise.js';
+import { tnoise } from '../look/noise.js';
 import { GROUND } from '../look/palette.js';
-import { pickClass } from '../look/ground.js';
+import { groundAt } from '../look/ground.js';
 
 const CLASS = name => GROUND.findIndex(g => g[0] === name);
 // where grass grows: [class, blade height factor, density (0..1), clumping (0 even .. 1 in tufts), blade colour]
@@ -68,13 +68,9 @@ export function createGrass(terrain, classTex) {
     const a = mix(hAt(i.x, i.y), hAt(i.x.add(1), i.y), u.x), b = mix(hAt(i.x, i.y.add(1)), hAt(i.x.add(1), i.y.add(1)), u.x);
     return mix(a, b, u.y);
   };
-  const cm = classTex.userData, csize = vec2(cm.nx - 1, cm.nz - 1);
   /** How grass grows here: { h (height factor, 0 where none grows), dens (share of blades kept), col (colour) }. */
   const growth = p => {
-    const wob = tnoise4(p.mul(0.45)).xy.sub(0.5).mul(0.45);
-    const t = p.sub(vec2(cm.x0, cm.z0)).mul(1 / cm.res).sub(0.5).add(wob), fi = floor(t);
-    const at = o => textureLoad(classTex, ivec2(clamp(fi.add(o), vec2(0), csize))).r.mul(255).add(0.5).floor();
-    const { c } = pickClass([at(vec2(0, 0)), at(vec2(1, 0)), at(vec2(0, 1)), at(vec2(1, 1))], t.sub(fi));
+    const { c } = groundAt(classTex, p);
     const tuft = tnoise(p.mul(0.35), 2);
     let h = float(0), dens = float(0), col = vec3(0);
     for (const g of GROWS) {

@@ -15,7 +15,13 @@ import { buildBuilding } from './bake/mesh.mjs';
 import { buildCanopy, isCanopy } from './bake/canopy.mjs';
 import { fetchOsm, parseOsm, pointIn, ringArea } from './bake/osm.mjs';
 import { loadDgm, makeGrid } from './bake/terrain.mjs';
-import { CLASSES, GroundRaster, paintAlkis, paintFootprints, paintOsm, paintUnderCanopies } from './bake/ground.mjs';
+import { CLASSES, EDGE_Q, GroundRaster, paintAlkis, paintFootprints, paintOsm, paintUnderCanopies } from './bake/ground.mjs';
+import { junctionFillets, loadPhoto, measureAreas, measureRoads, pavedGaps, traceKerbs } from './bake/roads.mjs';
+import { bakeMarkings } from './bake/markings.mjs';
+import { bakeModels } from './bake/models.mjs';
+import { MODELS } from './models/index.mjs';
+import { forecourt } from './sites/forecourt.mjs';
+import { CROSSINGS } from './sites/campus.mjs';
 import { readTrees } from './bake/trees.mjs';
 import { encodePack, writeGz } from './bake/pack.mjs';
 import { bakeTreeModels } from './bake/treemodels.mjs';
@@ -95,6 +101,7 @@ log(`lod2: ${buildings.length} buildings in the world, ${stats.tris} triangles, 
 log('osm: loading');
 const noOsm = process.argv.includes('--no-osm'); // for a quick test bake while Overpass is busy: no names, roads or lawns
 const osm = parseOsm(noOsm ? { elements: [] } : await fetchOsm(join(CACHE, 'osm.json'), { refresh: refreshOsm }));
+for (const s of [forecourt]) osm.roads = osm.roads.filter(r => !(/^barrier_.*wall/.test(r.kind) && r.pts.every(p => pointIn(s.noWalls, p))));
 log(`osm: ${osm.buildings.length} building polygons, ${osm.roads.length} lines, ${osm.areas.length} areas, ${osm.points.length} points, ${osm.trees.length} trees`);
 
 const bbox = rings => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const [x, z] of rings[0]) { a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); } return [a, b, c, d]; };
@@ -142,6 +149,20 @@ for (const p of places) {
 for (const b of buildings) if (b.place) b.place.bids.push(buildings.indexOf(b));
 log(`names: ${buildings.filter(b => b.place).length} buildings carry a place, ${buildings.filter(b => b.osmName).length} have an OSM name; places without a building: ${unplaced.join(', ') || 'none'}`);
 
+// ---------------------------------------------------------------- hand-made models in place of LoD2 buildings
+// The building keeps its place in the list, its name and its data; its geometry and its footprint on the ground come
+// from the model.
+for (const m of MODELS) {
+  const list = m.replaces.map(id => buildings.find(b => b.rec.id === id));
+  m.replaces.forEach((id, i) => { if (!list[i]) console.warn(`models: ${m.id}: no building ${id}`); });
+  list.filter(Boolean).forEach((b, i) => {
+    b.modelled = m.id;
+    b.walls = i ? [] : m.foot.map(r => [[...r, r[0]]]);
+    Object.assign(b.g, { pos: [], nrm: [], fac: [], idx: [] });
+  });
+}
+log(`models: ${MODELS.map(m => m.id).join(', ')} in place of ${buildings.filter(b => b.modelled).length} LoD2 buildings`);
+
 // ---------------------------------------------------------------- facade style per building
 for (const b of buildings) {
   const g = b.g, rec = b.rec, eave = Math.max(2.5, g.eave - g.ground), v = b.variant;
@@ -167,18 +188,31 @@ for (const b of buildings) {
 
 // ---------------------------------------------------------------- ground cover
 log('ground: ALKIS land use');
-const raster = new GroundRaster({ x0: WORLD.x0, z0: WORLD.z0, res: 1, nx: WORLD.x1 - WORLD.x0, nz: WORLD.z1 - WORLD.z0 });
+const raster = new GroundRaster({ x0: WORLD.x0, z0: WORLD.z0, res: 0.5, nx: (WORLD.x1 - WORLD.x0) * 2, nz: (WORLD.z1 - WORLD.z0) * 2 });
 const parcels = await paintAlkis(raster, join(RAW, 'landuse', 'tn', 'Nutzung.shp'), utmToWorld, UTM_WORLD);
+const photo = await loadPhoto(join(RAW, 'dop20'), WORLD);
+if (photo) log(`roads: ${measureRoads(osm.roads, photo, WORLD)}, ${measureAreas(osm.areas, photo)} squares in red paving`);
+else console.warn('roads: no aerial photo (run npm run fetch); using standard widths');
 log(`ground: ${parcels} parcels; painting OSM and footprints`);
-paintOsm(raster, osm);
-const clsAt = (x, z) => raster.cls[Math.min(raster.nz - 1, Math.max(0, Math.floor(z - raster.z0))) * raster.nx + Math.min(raster.nx - 1, Math.max(0, Math.floor(x - raster.x0)))];
+const fillets = junctionFillets(osm.roads, WORLD);
+paintOsm(raster, osm, { fillets, gaps: pavedGaps(osm.roads, WORLD) });
+// places drawn by hand, over everything else
+const SITES = [forecourt], CLS = Object.fromEntries(CLASSES.map((n, i) => [n, i]));
+for (const s of SITES) {
+  for (const poly of s.clear) raster.fillPolygon([poly], CLS.path, new Set([CLS.asphalt, CLS.parking]));
+  for (const p of s.paint) p.poly ? raster.fillPolygon([p.poly], CLS[p.cls]) : raster.strokeLine(p.line, p.w, CLS[p.cls]);
+  for (const poly of s.carriageway) raster.fillPolygon([poly], CLS.asphalt);
+  for (const poly of s.strips) raster.fillPolygon([poly], CLS.lawn);
+}
+for (const m of MODELS) for (const p of m.ground) raster.fillPolygon([p.poly], CLS[p.cls]);
+const clsAt = (x, z) => raster.classAt(x, z);
 
 // ---------------------------------------------------------------- canopies: a roof on posts instead of a closed block
 // (after the roads are painted, so no post stands in one)
-const canopies = buildings.filter(b => b.canopy), solid = buildings.filter(b => !b.canopy && b.bb);
+const canopies = buildings.filter(b => b.canopy), solid = buildings.filter(b => !b.canopy && b.bb && !b.modelled);
 const ROADWAY = new Set([CLASSES.indexOf('asphalt'), CLASSES.indexOf('water')]);
 let posts = 0;
-for (const b of canopies) {
+for (const b of canopies) if (!b.modelled) {
   const near = solid.filter(o => o.bb[0] < b.bb[2] + 3 && o.bb[2] > b.bb[0] - 3 && o.bb[1] < b.bb[3] + 3 && o.bb[3] > b.bb[1] - 3);
   b.g = buildCanopy(b.rec, {
     heightAt, keepFree: (x, z) => ROADWAY.has(clsAt(x, z)),
@@ -206,8 +240,26 @@ log(`bridges: ${buildings.filter(b => b.bridge).length} with ${openings} open en
 stats.tris = buildings.reduce((a, b) => a + b.g.idx.length / 3, 0);
 log(`canopies: ${canopies.length} on ${posts} posts`);
 const underCanopy = (x, z) => canopies.some(b => x > b.bb[0] && x < b.bb[2] && z > b.bb[1] && z < b.bb[3] && inFoot(b, x, z));
-paintFootprints(raster, buildings.filter(b => !b.canopy).map(b => b.foot));
-paintUnderCanopies(raster, canopies.map(b => b.foot));
+paintFootprints(raster, buildings.filter(b => !b.canopy).map(b => b.walls ?? b.foot));
+paintUnderCanopies(raster, canopies.filter(b => !b.modelled).map(b => b.foot));
+raster.settle();
+
+// ---------------------------------------------------------------- kerbs and road markings
+const CAMPUS = { x0: BOUNDS_UTM.e0 - ORIGIN.e, x1: BOUNDS_UTM.e1 - ORIGIN.e, z0: ORIGIN.n - BOUNDS_UTM.n1, z1: ORIGIN.n - BOUNDS_UTM.n0 };
+const refine = (l, d) => l.flatMap((p, i) => { if (!i) return [p]; const q = l[i - 1], n = Math.max(1, Math.round(Math.hypot(p[0] - q[0], p[1] - q[1]) / d)); return Array.from({ length: n }, (_, k) => [q[0] + (p[0] - q[0]) * (k + 1) / n, q[1] + (p[1] - q[1]) * (k + 1) / n]); });
+const within = polys => (x, z) => polys.some(p => pointIn(p, [x, z]));
+const kerbs = traceKerbs({
+  roads: osm.roads, fillets, box: CAMPUS, classAt: clsAt, skip: within(SITES.flatMap(s => s.noKerb)),
+  kerbed: new Set(['path', 'paving', 'slab', 'sett', 'redpaver', 'darkpaver', 'lawn'].map(n => CLS[n])),
+  carve: R => { for (const s of SITES) { for (const p of s.clear) R.fillPolygon([p], 0); for (const p of s.carriageway) R.fillPolygon([p], 1); } },
+});
+for (const s of SITES) {                             // a high kerb at the bus stop; steps are kerbs too, their back uphill
+  kerbs.push(s.busKerb.map(([x, z]) => [x, z, 0.16]));
+  for (const l of s.steps) { const q = refine(l, 0.8).reverse(); kerbs.push(q.map(([x, z], i) => [x, z, i && i < q.length - 1 ? 0.13 : 0.02])); }
+}
+const markings = bakeMarkings({ sites: SITES, crossings: CROSSINGS, roads: osm.roads });
+const lengthOf = l => l.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0);
+log(`kerbs: ${kerbs.length} lines, ${Math.round(kerbs.reduce((a, l) => a + lengthOf(l), 0))} m, ${kerbs.reduce((a, l) => a + l.length, 0)} points; markings: ${markings.count} strokes`);
 log('ground: cover (% of world)', raster.histogram());
 
 // ---------------------------------------------------------------- trees
@@ -217,13 +269,15 @@ else log('trees: reading Einzelbäume');
 const treeSrc = existsSync(treePath) ? readTrees(treePath, UTM_WORLD) : { tables: [], trees: [] };
 const hs = treeSrc.trees.map(t => t.height).sort((a, b) => a - b);
 const absolute = hs[hs.length >> 1] > 200; // heights above sea level rather than above ground
-const treeList = [];
+const treeList = [], inSite = within([...SITES.flatMap(s => s.treesClear), ...MODELS.flatMap(m => m.ground.map(p => p.poly))]);
+for (const s of SITES) for (const [x, z] of s.trees) treeList.push({ x, z, y: heightAt(x, z), h: 8.2 + 1.8 * hash(`${x},${z}`), kind: 2 });
 for (const t of treeSrc.trees) {
   const [x, z] = utmToWorld(t.e, t.n);
   const h = absolute ? t.height - t.ground : t.height;
   if (!(h >= 2 && h <= 45)) continue;
   const c = clsAt(x, z);
-  if (c === CLASSES.indexOf('building') || c === CLASSES.indexOf('water') || underCanopy(x, z)) continue;
+  if (c === CLS.building || c === CLS.water || underCanopy(x, z) || inSite(x, z)) continue;
+  if (c === CLS.asphalt && raster.edgeAt(x, z) > 0.4) continue;       // a lamp post or a crane, not a tree
   const r = hash(`${t.e.toFixed(1)},${t.n.toFixed(1)}`);
   const conifer = c === CLASSES.indexOf('wood') ? r < 0.55 : r < 0.08;
   treeList.push({ x, z, y: heightAt(x, z), h, kind: conifer ? 1 : 0 });
@@ -233,6 +287,7 @@ const occupied = new Set(treeList.map(t => cellKey(t.x, t.z)));
 let osmAdded = 0;
 for (const t of osm.trees) {
   if (t.x < WORLD.x0 || t.x > WORLD.x1 || t.z < WORLD.z0 || t.z > WORLD.z1) continue;
+  if (inSite(t.x, t.z)) continue;
   let near = false;
   for (let a = -1; a <= 1 && !near; a++) for (let b = -1; b <= 1; b++) if (occupied.has(`${Math.floor(t.x / 4) + a},${Math.floor(t.z / 4) + b}`)) { near = true; break; }
   if (near) continue;
@@ -248,15 +303,19 @@ const files = [];
 const out = (name, data) => { const bytes = writeGz(join(OUT, name), data); files.push({ path: name, bytes }); return name; };
 
 const terrainFile = out('terrain.bin.gz', encodePack({ h: grid.cm }, grid.meta));
-const groundFile = out('ground.bin.gz', encodePack({ cls: raster.cls }, { x0: raster.x0, z0: raster.z0, res: raster.res, nx: raster.nx, nz: raster.nz, classes: CLASSES }));
+const groundFile = out('ground.bin.gz', encodePack({ cls: raster.cls, edge: raster.edgeBytes() }, { x0: raster.x0, z0: raster.z0, res: raster.res, nx: raster.nx, nz: raster.nz, edgeQ: EDGE_Q, classes: CLASSES }));
+const streetFile = out('street.bin.gz', encodePack({ kerbs: Float32Array.from(kerbs.flat(2)), kerbLens: Uint16Array.from(kerbs.map(l => l.length)), marks: markings.quads }, { count: kerbs.length }));
 const T = treeList.length, txyz = new Float32Array(T * 3), th = new Float32Array(T), tk = new Uint8Array(T);
 treeList.forEach((t, i) => { txyz.set([t.x, t.y, t.z], i * 3); th[i] = t.h; tk[i] = t.kind; });
 const treesFile = out('trees.bin.gz', encodePack({ xyz: txyz, h: th, kind: tk }, { count: T }));
+const models = bakeModels();
+const modelsFile = out('models.bin.gz', encodePack(models.arrays, models.meta));
+log(`models: ${models.summary}`);
 const treeModels = await bakeTreeModels(join(ROOT, 'assets', 'trees'));
 const treeModelsFile = out('treemodels.bin.gz', encodePack(treeModels.arrays, treeModels.meta));
 const alps = await bakeAlps(join(RAW, 'alps'), ORIGIN.h + 12);
 const alpsFile = out('alps.bin.gz', encodePack(alps.arrays, alps.meta));
-const props = bakeProps({ osm, buildings: buildings.filter(b => !b.canopy), heightAt, clsAt, underCanopy, CLASSES, WORLD, hash });
+const props = bakeProps({ osm, buildings: buildings.filter(b => !b.canopy).map(b => b.walls ? { ...b, foot: b.walls } : b), heightAt, clsAt, underCanopy, CLASSES, WORLD, hash });
 const propsFile = out('props.bin.gz', encodePack(props.arrays, props.meta));
 log(`props: ${props.summary}`);
 log(`alps: ${alps.summary}`);
@@ -330,7 +389,7 @@ const infoFile = out('buildings.json.gz', JSON.stringify({
 
 const placeOut = places.map(p => ({ id: p.id, name: p.name, de: p.de || null, kind: p.kind, tier: p.tier, banner: !!p.banner,
   x: r1(p.x), z: r1(p.z), y: r1(heightAt(p.x, p.z)), building: !!p.building, bids: p.bids }));
-const spawnFrom = placeOut.find(p => p.id === 'u6-a'), lookAt = placeOut.find(p => p.id === 'mw'); // out of the U6, facing MW
+const SPAWN = [261.5, -267], LOOK = [214, -278];                        // at the edge of the U6 roof, facing the forecourt
 const manifest = {
   version: 1,
   generated: new Date().toISOString(),
@@ -339,11 +398,11 @@ const manifest = {
   bounds: { x0: WORLD.x0, x1: WORLD.x1, z0: WORLD.z0, z1: WORLD.z1 },
   // where the player can go (the data reaches a little further on most sides)
   campus: { x0: BOUNDS_UTM.e0 - ORIGIN.e, x1: BOUNDS_UTM.e1 - ORIGIN.e, z0: ORIGIN.n - BOUNDS_UTM.n1, z1: ORIGIN.n - BOUNDS_UTM.n0 },
-  terrain: terrainFile, ground: groundFile, trees: treesFile, treeModels: treeModelsFile, alps: alpsFile, props: propsFile,
+  terrain: terrainFile, ground: groundFile, street: streetFile, models: modelsFile, trees: treesFile, treeModels: treeModelsFile, alps: alpsFile, props: propsFile,
   terrainEdgeHeight: +(edge / edgeN).toFixed(2),
   buildings: { info: infoFile, chunks: chunkFiles, facScale: FAC, count: buildings.length, triangles: stats.tris },
   places: placeOut,
-  spawn: { place: 'u6-a', yaw: +(Math.atan2(lookAt.x - spawnFrom.x, -(lookAt.z - spawnFrom.z)) * 180 / Math.PI).toFixed(1), pitch: 2 },
+  spawn: { place: 'u6-a', at: SPAWN, yaw: +(Math.atan2(LOOK[0] - SPAWN[0], SPAWN[1] - LOOK[1]) * 180 / Math.PI).toFixed(1), pitch: 2 },
   files,
 };
 writeFileSync(join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 1));

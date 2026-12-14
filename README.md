@@ -36,21 +36,24 @@ to run the app.
 ## Rebuild the data
 
 ```bash
-npm run fetch      # about 250 MB of open data into data/raw/ (not committed)
+npm run fetch      # about 1 GB of open data into data/raw/ (not committed)
 npm run textures   # CC0 textures from Poly Haven and ambientCG -> assets/textures/
 npm run character  # the student: a CC0 model, reduced and dressed -> assets/character/
-npm run bake       # data/raw/ -> data/pack/, about 10 seconds (the first run also fetches 35 elevation tiles for the Alps)
+npm run bake       # data/raw/ -> data/pack/, about a minute (the first run also fetches 35 elevation tiles for the Alps)
 ```
 
 `fetch` checks the LoD2 and terrain tiles against the SHA-256 values in the official Bavarian metalinks. `bake`
 asks Overpass for OpenStreetMap data once and caches it in `data/cache/osm.json`; `npm run bake -- --refresh-osm`
-asks again, and `node tools/bake.mjs --no-osm` makes a quick bake without it.
+asks again, and `node tools/bake.mjs --no-osm` makes a quick bake without it. `npm run bake:models` rebuilds only the hand-made
+buildings and needs no raw data.
 
 ## How it is put together
 
 | Path | What it does |
 |---|---|
 | `tools/fetch.mjs` | Downloads the raw data |
+| `tools/survey.mjs`, `tools/survey/` | Measuring: crops, height maps and sections from the aerial photo and the laser points, camera poses of photos |
+| `tools/models/`, `tools/sites/` | Buildings modelled by hand and places drawn by hand; what they are based on is in `docs/buildings/` |
 | `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation (with parapets and roof plant), terrain grid, ground cover raster, canopies on posts, bridges, trees and tree models, the Alps skyline, street furniture and entrances from OSM, names, binary packs |
 | `tools/textures.mjs` | Downloads, resizes and packs the CC0 textures |
 | `tools/character.mjs`, `tools/character/` | Downloads the character model, keeps the needed clips, adds the hood and draws the hoodie's prints |

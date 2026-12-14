@@ -2,8 +2,8 @@
 //
 //   npm run textures
 //
-// Sources: Poly Haven (polyhaven.com) and ambientCG (ambientcg.com), both CC0; see CREDITS.md. Downloads are cached in
-// data/raw/textures, so a second run is offline. Output goes to assets/textures/<set>/:
+// Sources: Poly Haven (polyhaven.com) and ambientCG (ambientcg.com), both CC0; see CREDITS.md; and paving drawn by
+// made.mjs. Downloads are cached in data/raw/textures, so a second run is offline. Output goes to assets/textures/<set>/:
 //
 //   <layer>_color.jpg   albedo, sRGB
 //   <layer>_normal.jpg  tangent-space normal, OpenGL convention (+Y up)
@@ -17,6 +17,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { unzipSync } from 'fflate';
+import { makeSurface } from './made.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CACHE = join(ROOT, 'data', 'raw', 'textures');
@@ -33,8 +34,10 @@ export const SETS = {
       { name: 'soil', src: ['polyhaven', 'farm_soil'], tile: 2.0 },
       { name: 'forest', src: ['polyhaven', 'forest_floor'], tile: 2.1 },
       { name: 'slabs', src: ['polyhaven', 'concrete_tiles_02'], tile: 1.8 },
-      { name: 'pavers', src: ['polyhaven', 'patterned_concrete_pavers'], tile: 1.8 },
-      { name: 'asphalt', src: ['polyhaven', 'asphalt_02'], tile: 3.0 },
+      { name: 'plate', src: ['made', 'plate'], tile: 2.0 },
+      { name: 'sett', src: ['made', 'sett'], tile: 1.6 },
+      { name: 'block', src: ['made', 'block'], tile: 1.6 },
+      { name: 'asphalt', src: ['made', 'tar'], tile: 2.4 },
       { name: 'gravel', src: ['polyhaven', 'gravel_floor'], tile: 1.5 },
       { name: 'dirt', src: ['polyhaven', 'park_dirt'], tile: 1.4 },
       { name: 'tartan', src: ['polyhaven', 'rubberized_track'], tile: 2.0 },
@@ -74,7 +77,11 @@ async function get(url, file) {
 }
 
 /** Returns { color, normal, ao, rough } (ao and rough may be one 'arm' image) as Buffers of the source images. */
-async function fetchSource([provider, id]) {
+async function fetchSource([provider, id], size) {
+  if (provider === 'made') {
+    const m = makeSurface(id, size), png = b => sharp(b, { raw: { width: size, height: size, channels: 3 } }).png().toBuffer();
+    return { color: await png(m.color), normal: await png(m.normal), arm: await png(m.arm) };
+  }
   const dir = join(CACHE, provider, id);
   if (provider === 'polyhaven') {
     const files = JSON.parse(await get(`https://api.polyhaven.com/files/${id}`, join(dir, 'files.json')));
@@ -94,7 +101,7 @@ async function fetchSource([provider, id]) {
 const fit = (img, size) => sharp(img).resize(size, size, { fit: 'fill' }).removeAlpha();
 
 async function bakeLayer(set, layer, size, outDir) {
-  const s = await fetchSource(layer.src);
+  const s = await fetchSource(layer.src, size);
   await fit(s.color, size).jpeg({ quality: 84, mozjpeg: true }).toFile(join(outDir, `${layer.name}_color.jpg`));
   await fit(s.normal, size).jpeg({ quality: 90, mozjpeg: true }).toFile(join(outDir, `${layer.name}_normal.jpg`));
   let orm;
@@ -112,7 +119,8 @@ async function bakeLayer(set, layer, size, outDir) {
   return { name: layer.name, tile: layer.tile, mean: channels.slice(0, 3).map(c => +lin(c.mean).toFixed(4)), source: layer.src.join(':') };
 }
 
-for (const [name, set] of Object.entries(SETS)) {
+const only = process.argv[2];   // npm run textures -- ground: just one set
+for (const [name, set] of Object.entries(SETS)) if (!only || name === only) {
   const outDir = join(OUT, name);
   mkdirSync(outDir, { recursive: true });
   const layers = [];
