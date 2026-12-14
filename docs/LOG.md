@@ -237,7 +237,7 @@ Screenshots: `docs/shots/b5b-01` to `b5b-11` (1600x1000, pixel ratio 1), from th
 model triangles, the furniture's two levels of detail (fewer triangles, a little CPU when the camera moves), the ground's
 anti-tiling and the sky in glass.
 
-## Batch 4b.1: the map (2026-12-14, draft)
+## Batch 4b.1: the map (2026-12-14)
 
 What works (design in `docs/plans/4b.md` section 3, look and cost in `docs/VISUALS.md` section 13):
 
@@ -274,7 +274,8 @@ Checks:
   teleport to all 52 door spots and to 300 random spots on the map is free, outdoors, out of the pits and can walk away;
   unstuck from 500 bad spots (300 inside buildings, 100 in pits, 100 in water), half along the trail; 1000 share links
   round-trip within 0.07 m and 0.5°. No problems.
-- `npm run check:walk`: no problems.
+- `npm run check:walk`: no problems; `node tools/check/walk.mjs random --campus --runs 200 --seed 4`: no problems (after the
+  full bake with the Atom-Ei fix).
 
 Screenshots: `docs/shots/b4b1-01` to `b4b1-08` (1600x1000, the app in a headless browser, WebGL 2 in software), and
 `b4b1-09`, the printed map at 1 px/m from `npm run check:map`.
