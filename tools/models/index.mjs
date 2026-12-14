@@ -3,5 +3,6 @@ import mw from './mw.mjs';
 import { shellA, shellB, shellC } from './u6.mjs';
 import forecourt from './forecourt.mjs';
 import mensa from './mensa.mjs';
+import galileo from './galileo.mjs';
 
-export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa];
+export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo];
