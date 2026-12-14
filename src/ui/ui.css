@@ -1,0 +1,94 @@
+/* ui.css: the shell. One font, one text colour (levels by opacity: 1, 0.7, 0.5), one panel style, TUM blue as the
+   only accent (the active item, the player, the chosen spot). Three kinds of element:
+     .panel   white, rounded, a soft shadow: the full map, the credits
+     .card    a panel without controls: place cards, hints, the line under the minimap
+     .round   the minimap */
+:root { --panel: #fffffff0; --line: #1d2a3618; --soft: #1d2a360d; --radius: 12px; --shadow: 0 2px 16px #0002; }
+
+.panel, .card { background: var(--panel); color: var(--ink); border-radius: var(--radius); box-shadow: var(--shadow); }
+.dim { opacity: .7; } .faint { opacity: .5; }
+
+/* the hint at the bottom: a card */
+#hint { background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
+#hint kbd, .keys kbd { font: inherit; font-size: .9em; padding: 0 5px; border-radius: 4px; background: var(--soft); box-shadow: inset 0 -1px 0 var(--line); }
+
+/* ---------------------------------------------------------------- the minimap */
+#minimap { position: fixed; left: 12px; top: 12px; width: 176px; z-index: 4; user-select: none; transition: opacity .3s; }
+#minimap.off, #minimap.hidden { opacity: 0; pointer-events: none; }
+#minimap.off.holding:not(.hidden) { opacity: 1; transition: opacity .1s; }
+#minimap canvas { display: block; width: 176px; height: 176px; border-radius: 50%; box-shadow: 0 2px 14px #0003, 0 0 0 2.5px #fff; cursor: pointer; }
+#minimap .where { margin: 9px auto 0; width: max-content; max-width: 240px; padding: 4px 11px; font-size: 13px; line-height: 1.3;
+  text-align: center; border-radius: 9px; }
+#minimap .where b { font-weight: 600; font-variant-numeric: tabular-nums; }
+#minimap .where span { display: block; opacity: .7; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#minimap .where span:empty { display: none; }
+
+/* ---------------------------------------------------------------- place cards */
+#placecard { position: fixed; left: 50%; top: 18px; translate: -50% -6px; padding: 10px 22px 11px; text-align: center;
+  opacity: 0; pointer-events: none; z-index: 4; transition: opacity .4s ease, translate .4s ease; max-width: min(560px, 80vw); }
+#placecard.on { opacity: 1; translate: -50% 0; }
+#placecard.out { transition: opacity .6s ease, translate .6s ease; }
+#placecard.swap { transition: opacity .2s ease; }
+#placecard .name { font-size: 20px; font-weight: 600; line-height: 1.25; }
+#placecard .sub { font-size: 13px; opacity: .7; margin-top: 2px; }
+
+/* ---------------------------------------------------------------- overlays: the full map, the credits */
+.overlay { position: fixed; inset: 0; z-index: 8; display: grid; place-items: center; padding: 18px; box-sizing: border-box;
+  background: #e9f0f466; backdrop-filter: blur(7px) saturate(.9); -webkit-backdrop-filter: blur(7px) saturate(.9);
+  opacity: 0; pointer-events: none; transition: opacity .18s ease; }
+.overlay.open { opacity: 1; pointer-events: auto; }
+.overlay > .panel { width: 100%; height: 100%; overflow: hidden; }
+.panel button, .card button { font: inherit; color: inherit; background: var(--soft); border: 0; border-radius: 8px; padding: 6px 12px; cursor: pointer; }
+.panel button:hover { background: #1d2a361a; }
+.panel button.main { background: var(--blue); color: #fff; }
+.panel button.main:hover { background: #2a64a1; }
+#mappanel button.close { background: var(--panel); box-shadow: var(--shadow); }
+.panel button.close { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; padding: 0; font-size: 20px; line-height: 32px; border-radius: 50%; }
+.panel h2 { font-size: 17px; font-weight: 600; margin: 0; }
+
+#mappanel .panel { display: grid; grid-template-columns: 300px 1fr; grid-template-rows: 1fr auto; position: relative; }
+#mappanel aside { grid-row: 1; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+#mappanel aside header { padding: 14px 14px 10px; }
+#mappanel aside header .faint { font-size: 12px; margin-top: 2px; }
+#mappanel input[type=search] { width: 100%; box-sizing: border-box; margin-top: 10px; font: inherit; color: inherit; padding: 7px 11px;
+  border: 1px solid var(--line); border-radius: 8px; background: #fff; outline: none; }
+#mappanel input[type=search]:focus { border-color: var(--blue); }
+#mappanel .list { overflow-y: auto; padding: 0 6px 10px; flex: 1; }
+#mappanel .list h3 { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; opacity: .5; margin: 12px 8px 4px; }
+#mappanel .list .item { display: block; width: 100%; text-align: left; background: none; padding: 5px 8px; border-radius: 7px; line-height: 1.3; }
+#mappanel .list .item:hover { background: var(--soft); }
+#mappanel .list .item.active { background: var(--blue); color: #fff; }
+#mappanel .list .item small { display: block; font-size: 12px; opacity: .6; }
+#mappanel .list .item.active small { opacity: .8; }
+#mappanel .list .none { padding: 8px; opacity: .5; }
+#mappanel .view { grid-row: 1; position: relative; min-width: 0; min-height: 0; overflow: hidden; background: #f3f0e9; }
+#mappanel .view canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+#mappanel .view canvas.dragging { cursor: grabbing; }
+#mappanel .zoom { position: absolute; right: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 4px; }
+#mappanel .zoom button { width: 32px; height: 32px; padding: 0; font-size: 18px; background: var(--panel); box-shadow: var(--shadow); }
+#mappanel .go { position: absolute; padding: 9px 12px 10px; min-width: 150px; max-width: 260px; display: none; background: #fff; }
+#mappanel .go.on { display: block; }
+#mappanel .go .name { font-weight: 600; line-height: 1.25; }
+#mappanel .go .sub { font-size: 12px; opacity: .7; margin: 1px 0 8px; }
+#mappanel .go .row { display: flex; gap: 6px; align-items: center; }
+#mappanel .go .row .faint { font-size: 12px; margin-left: 2px; }
+#mappanel footer { grid-column: 1 / 3; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 9px 14px;
+  border-top: 1px solid var(--line); font-size: 13px; }
+#mappanel footer label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+#mappanel footer input { accent-color: var(--blue); margin: 0; }
+#mappanel footer .gap { flex: 1; }
+#mappanel footer .credit { flex-basis: 100%; font-size: 11.5px; opacity: .5; }
+#mappanel footer .keys { opacity: .7; }
+#mappanel footer .done { opacity: .7; }
+
+#creditspanel .panel { position: relative; width: min(860px, 100%); height: min(760px, 100%); display: flex; flex-direction: column; }
+#creditspanel .body { overflow-y: auto; padding: 4px 26px 22px; font-size: 14px; line-height: 1.5; }
+#creditspanel .body h1 { font-size: 20px; margin: 20px 0 8px; }
+#creditspanel .body h2 { font-size: 16px; margin: 20px 0 6px; }
+#creditspanel .body h3 { font-size: 14px; margin: 16px 0 4px; }
+#creditspanel .body p { margin: 6px 0; opacity: .85; }
+#creditspanel .body a { color: var(--blue); }
+#creditspanel .body table { border-collapse: collapse; width: 100%; margin: 6px 0 10px; font-size: 13px; }
+#creditspanel .body th { text-align: left; font-weight: 600; opacity: .7; border-bottom: 1px solid var(--line); padding: 4px 8px 4px 0; }
+#creditspanel .body td { vertical-align: top; border-bottom: 1px solid var(--line); padding: 5px 8px 5px 0; }
+#creditspanel .body code { font-size: .92em; background: var(--soft); padding: 0 4px; border-radius: 4px; }

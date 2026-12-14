@@ -383,3 +383,44 @@ the 9 % reflectance of coated glass that gives a dull grey.
   brightness where the pattern gives way to its average.
 - **Cost:** the sky function (a few powers and a dot product) only runs on glass pixels, inside a branch. Not measured on a GPU.
 - Still missing: clouds (the sky has none) and reflections of the buildings opposite.
+
+## 13. The map (batch 4b.1)
+
+The map should read like a good printed campus map in the "Föhn day" light: warm paper, soft greens, sand-coloured named
+buildings with a short shadow to the lower right, one accent (TUM blue) for the player, the U-Bahn and what is chosen.
+
+- **Two layers.** The base (`src/ui/map/paint.js`) is painted per pixel from the 0.5 m ground raster with the edge
+  distances of `src/look/ground.js`, so cover edges stay straight at any zoom; kerbs (paving against green) and banks are
+  thin darker lines, 0.7-1.6 px by zoom; tree crowns from the tree pack are soft discs with a small shade to the lower
+  right. Everything that has to stay upright or sharp is drawn per view (`vectors.js`): building shadows, roofs and
+  canopies (dashed) from a 64 m grid index of the footprints, street names, the U6 and MyRadl symbols, labels.
+- **Palette** (`MAP_COLORS`): paper `#f3f0e9`, lawn `#cfe0ae`, wood `#b4cd97`, field `#ebe7cf`, paving `#f1eee7`,
+  asphalt `#d6d6d3`, water `#a8cee3`, tartan `#e7ab95`; named buildings `#eadcc2` with a `#988670` edge, other roofs
+  `#e1dbd0`. Lighter and less saturated than the 3D ground, as on a printed map, with the same hues.
+- **Labels never overlap.** By tier, then by size: on the building when the name has 8 px of roof on either side
+  (the plan's 1.5 times kept "Atom-Ei" off its own egg), else eight places around it, then eight further out with a leader.
+  Another place's label point is kept clear when possible (Atom-Ei's name off the FRM II hall). Names wrap at a space or
+  after a hyphen ("U6 Garching-" over "Forschungszentrum"). Street names in italic at 0.62 opacity from 1.5 px/m, once
+  per 250 m, on a straight run, upright. `npm run check:map` checks for overlaps at 1, 2 and 4 px/m (61 views).
+- **Tiles.** The browser paints the base as 256 px tiles at 1, 2, 4 and 8 px/m: level 1 for the whole map box (1870 x
+  1814 m, 64 tiles, 17 MB) while the campus loads; finer ones when a view needs them, within 4 ms (minimap) or 10 ms
+  (full map) per frame, the coarse tile standing in. At most 96 fine tiles are kept (25 MB).
+- **Minimap**: 176 px, 180 m across (260 m on the bike), heading-up by default (N for north-up), compass rim with N in
+  blue, bearing and place under it. It redraws only when the player moved half a pixel or turned half a degree, at most
+  30 times a second.
+- **Full map**: the 3D view stops while it is open (one frame stays behind the blur), so the map costs less than playing.
+  The chosen place gets a blue rim and a pale blue roof (`#dbe6f2`); a spot gets a pin.
+
+**Cost** (headless Chromium, software rendering, CPU only; not measured on a GPU):
+
+| What | Time |
+|---|---|
+| Painting the base during loading (64 tiles) | 350-380 ms |
+| A minimap redraw, after the first (pixel ratio 1 and 2) | 0.2 ms median, 0.4-0.5 ms 95th percentile |
+| The first minimap redraw (text widths, fine tiles at pixel ratio 2) | 15-32 ms, once |
+| Minimap redraws while running 8 s | 60 redraws, 0.5-0.7 ms each |
+| A fine base tile (256 px) | about 5 ms (Node) |
+| The full map's vectors, 1264 x 890 px | 1.5-7 ms |
+
+Measure on a laptop: the full map while dragging at pixel ratio 2 (the software canvas stalled once for 0.7 s when two
+new tiles were drawn; a GPU canvas should not), and loading time with the map (about +0.4 s).

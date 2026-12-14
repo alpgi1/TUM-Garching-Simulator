@@ -10,6 +10,20 @@
 //   sim.step(n)                     advance the simulation n fixed steps without rendering
 //   await sim.bench(frames)         GPU ms per frame (timestamp queries; needs ?debug), submit-to-done ms, draw calls
 //   sim.fps(seconds)                real frame rate through requestAnimationFrame
+//
+// The map and the rest of the UI (src/ui):
+//   sim.map(open = true)            open or close the full map; returns its view
+//   sim.mapView(cx, cz, ppm)        move the full map's view (centre in world metres, pixels per metre)
+//   sim.search('mensa')             open the map and type into its search
+//   sim.choose('mensa')             choose a place on the open map: its outline, door pin and "Go here" card
+//   sim.teleport('mensa' | [x, z])  go to a place's door spot, or to a spot, as the map does
+//   sim.unstuck()                   as holding R for a second
+//   sim.card('mensa')               show a place's card (no id: the place the player is in; false: hide it); it stays
+//   sim.north(true)                 the minimap north up (false: heading up)
+//   sim.hold(0.6)                   show the unstuck ring at 60 % (null: back to the R key)
+//   sim.credits()                   open the credits
+//   sim.link()                      the share link for where the player is
+//   sim.minimap(n)                  draw the minimap n times while walking and turning: CPU ms per draw
 import { FOV } from './player/camera.js';
 
 export function installDebug(app) {
@@ -108,6 +122,50 @@ export function installDebug(app) {
         backend: renderer.backend.isWebGPUBackend ? 'webgpu' : 'webgl2', gpuMs: stat(gpu), wallMs: stat(wall), calls, triangles,
         size: `${renderer.domElement.width}x${renderer.domElement.height}`, pixelRatio: renderer.getPixelRatio(),
       };
+    },
+    map(open = true) {
+      const f = app.ui.fullmap;
+      if (open) f.open(); else app.ui.panels.closeAll();
+      return { open: f.isOpen, cx: +f.cx.toFixed(1), cz: +f.cz.toFixed(1), ppm: +f.ppm.toFixed(2) };
+    },
+    mapView(cx, cz, ppm) { const f = app.ui.fullmap; f.open(); f.look(cx, cz, ppm); return sim.map(true); },
+    search(text) {
+      const f = app.ui.fullmap;
+      f.open();
+      f.search.value = text;
+      f.search.dispatchEvent(new Event('input'));
+      return f.results.map(p => p.id);
+    },
+    choose(id) { const f = app.ui.fullmap; f.open(); f.choose(app.ui.byId(id)); return f.target && { x: f.target.x, z: f.target.z, place: id }; },
+    teleport(target) {
+      app.ui.panels.closeAll();
+      if (typeof target === 'string') app.ui.goPlace(target); else app.ui.go({ x: target[0], z: target[1] });
+      return sim.where();
+    },
+    unstuck() { const s = app.ui.unstuck(); return { from: s.from, ...sim.where() }; },
+    card(id) {
+      if (id === false) { app.ui.cards.hide(); return null; }
+      const p = id ? app.ui.byId(id) : app.ui.place;
+      if (p) app.ui.cards.arrive(p, { stay: true });
+      return p?.id ?? null;
+    },
+    north(on = true) { app.ui.settings.set('north', on); return on; },
+    hold(f = 0.6) { app.ui.holdShown = f; app.ui.update(0); return f; },
+    credits() { app.ui.credits.open(); return true; },
+    link() { return app.ui.link(); },
+    minimap(n = 120) {
+      const m = app.ui.minimap, b = app.player.body.pos, yaw0 = app.player.view.yaw, north = app.ui.settings.get('north');
+      const name = app.ui.place?.name ?? null, ms = [];
+      for (let i = 0; i < n; i++) {
+        const yaw = yaw0 + i * DEG, at = { x: b.x + Math.sin(yaw) * i * 0.1, z: b.z - Math.cos(yaw) * i * 0.1, yaw };
+        const t0 = performance.now();
+        m.draw(at, north ? 0 : -yaw, 176 / m.span, name);
+        ms.push(performance.now() - t0);
+      }
+      m.last = null;
+      const s = [...ms].sort((x, y) => x - y), avg = ms.reduce((x, y) => x + y, 0) / n;
+      return { n, first: +ms[0].toFixed(2), avg: +avg.toFixed(2), p50: +s[n >> 1].toFixed(2), p95: +s[Math.floor(n * 0.95)].toFixed(2),
+        live: { redraws: m.redraws.n, avg: +(m.redraws.ms / Math.max(1, m.redraws.n)).toFixed(2) }, dpr: devicePixelRatio, tilesMB: +app.ui.tiles.megabytes.toFixed(1) };
     },
     fps(seconds = 3) {
       return new Promise(resolve => {
