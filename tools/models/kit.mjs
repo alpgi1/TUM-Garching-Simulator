@@ -58,7 +58,10 @@ export class Model {
    * @param {{ replaces: string[] }} o   LoD2 buildings this model stands in for
    */
   constructor(id, { replaces = [] } = {}) {
-    Object.assign(this, { id, replaces, pos: [], nrm: [], uv: [], mat: [], idx: [], loose: [], foot: [], holes: [], ground: [] });
+    // foot: closed outlines; holes: stair pits; ground: { cls, poly } ground cover painted by the bake; trees: { at: [x, z],
+    // r, kind: 'conifer' | 'broadleaf' } sets the kind of the surveyed trees within r metres (the bake guesses otherwise)
+    Object.assign(this, { id, replaces, pos: [], nrm: [], uv: [], mat: [], idx: [], loose: [], foot: [], holes: [], ground: [], trees: [] });
+    this.uvAt = null;                                  // flat parts take uvs from map metres around here (the packed uvs are int16)
     this.solid = true;
   }
 
@@ -141,7 +144,8 @@ export class Model {
     const ring = clockwise(poly), all = [...ring], at = [];
     for (const h of holes) { at.push(all.length); all.push(...clockwise(h).reverse()); }
     const f = typeof y === 'function' ? y : () => y, t = earcut(all.flat(), at.length ? at : undefined), c = Math.cos(along), s = Math.sin(along);
-    const V = all.map(([x, z]) => [x, f(x, z), z]), U = all.map(([x, z]) => [x * c + z * s, -x * s + z * c]);
+    const [ox, oz] = this.uvAt ??= all[0].map(v => Math.round(v / 64) * 64);
+    const V = all.map(([x, z]) => [x, f(x, z), z]), U = all.map(([x, z]) => [(x - ox) * c + (z - oz) * s, -(x - ox) * s + (z - oz) * c]);
     for (let i = 0; i < t.length; i += 3) {
       let [a, b, d] = [t[i], t[i + 1], t[i + 2]];
       const n = cross(sub(V[b], V[a]), sub(V[d], V[a]));

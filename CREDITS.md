@@ -59,6 +59,7 @@ nothing that needs an account to download). Textures are fetched and resized by 
 | Flat roofs: membrane | [Poly Haven bitumen](https://polyhaven.com/a/bitumen) | CC0 1.0 |
 | Green roofs | [ambientCG Moss001](https://ambientcg.com/view?id=Moss001) | CC0 1.0 |
 | Pitched roofs | [ambientCG RoofingTiles014A](https://ambientcg.com/view?id=RoofingTiles014A) | CC0 1.0 |
+| Timber cladding and veneer panels | [Poly Haven plywood](https://polyhaven.com/a/plywood) | CC0 1.0 |
 | Bark: broadleaf | [Poly Haven bark_brown_02](https://polyhaven.com/a/bark_brown_02) | CC0 1.0 |
 | Bark: pine | [Poly Haven pine_bark](https://polyhaven.com/a/pine_bark) | CC0 1.0 |
 | Bark: aspen, birch-like | [Poly Haven bark_platanus](https://polyhaven.com/a/bark_platanus) | CC0 1.0 |
