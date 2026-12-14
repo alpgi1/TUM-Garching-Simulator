@@ -37,8 +37,9 @@ const NS = [[[200.8, -352], [202.4, -343.6], [204.4, -329.6], [206.6, -315], [20
 const T0 = -341.2, TW = 14.3;                          // transverse bands pass x = 221 at T0 + k * TW
 const bandT = (k, xa, xb) => [[xa, T0 + k * TW - (xa - 221) * 0.133], [xb, T0 + k * TW - (xb - 221) * 0.133]];
 
-// three shallow steps curve across the entrance end of the forecourt
-const STEPS = [[[217.6, -288.6], [220.5, -287.3], [223, -285.7], [226.3, -283.4], [229.1, -281]], [[218.7, -294.3], [221.7, -293.2], [224.8, -291.8], [228.5, -289.1], [231.6, -286]], [[219.4, -297.9], [223, -297.1], [226.6, -295.7], [230, -293.7], [233, -291.4]]];
+// three shallow steps curve across the entrance end of the forecourt. At their west end the first two turn north for
+// about 3 m and die out in the rising ground (aerial photo); the third one's end lies in shade and is left straight.
+const STEPS = [[[217.8, -292], [217.6, -288.6], [220.5, -287.3], [223, -285.7], [226.3, -283.4], [229.1, -281]], [[218.4, -297.2], [218.7, -294.3], [221.7, -293.2], [224.8, -291.8], [228.5, -289.1], [231.6, -286]], [[219.4, -297.9], [223, -297.1], [226.6, -295.7], [230, -293.7], [233, -291.4]]];
 
 export const forecourt = {
   id: 'forecourt',
@@ -53,10 +54,15 @@ export const forecourt = {
     { cls: 'darkpaver', line: BAND, w: 1.5 },
     // squares at the U6 shells and the bus stop, light asphalt
     { cls: 'path', poly: [[246.8, -270.6], [270.4, -271.4], [271, -251.5], [270, -251.5], [269.4, -262.8], [257, -262.4], [245.5, -264.4]] },
-    { cls: 'path', poly: [[229.5, -176], [236.4, -203.8], [236.1, -147], [228, -147.3], [223.2, -112.3], [221.8, -122]] },
+    { cls: 'path', poly: [[229.5, -176], [236.6, -206.2], [236.1, -147], [228, -147.3], [223.2, -112.3], [221.8, -122]] },
     { cls: 'path', poly: [[214.4, -92], [222.3, -109.6], [221.4, -102], [218.4, -82.6], [233.7, -80.3], [236.2, -79.5], [233.6, -73.2], [234, -67.4], [211, -69.6]] },
     { cls: 'path', line: [[234.6, -147.5], [234.6, -79]], w: 2.4 },
+    // paving between exit A and MW (OpenStreetMap has three round strips of bicycle parking there), and the path north
+    { cls: 'paving', poly: [[268.8, -271.6], [284.8, -271.6], [283.6, -240], [279.4, -205], [268.8, -205]] },
+    { cls: 'paving', line: [[269.8, -281], [269.8, -271]], w: 2.5 },
   ],
+  /** Classes turned into another one inside a polygon: the ALKIS railway parcel of the U6 reaches the surface round the shells. */
+  retint: [{ poly: [[190, -310], [300, -310], [300, -60], [190, -60]], from: ['rail'], cls: 'lawn' }],
   strips: STRIPS.map(([z0, z1, w]) => between(WEST, WEST, z0, z1, -w, 0)),
   /** Columnar hornbeams stand close together in the strips. */
   trees: STRIPS.flatMap(([z0, z1, w]) => {
