@@ -6,11 +6,13 @@ paths and lawns from OpenStreetMap.
 
 This is a fan project. It is not made or endorsed by the Technical University of Munich.
 
-![U6 exit A, looking towards MW](docs/shots/b1-01-spawn-u6-exit-a.jpg)
+![The MW facade up close](docs/shots/b2-07-facade-near.jpg)
+
+![MI and the campus from 230 m](docs/shots/b2-03-mi-aerial.jpg)
 
 ## Run it
 
-You need Node.js 22.5 or newer.
+You need Node.js 22.5 or newer and a browser with WebGPU (recent Chrome, Edge or Safari).
 
 ```bash
 npm install
@@ -20,13 +22,15 @@ npm run dev
 Then open http://localhost:5391. Click to look around, WASD to walk, Shift to run, F to fly (Space and C to go up
 and down). Add `?debug` to the URL for a frame counter.
 
-The baked data in `data/pack/` is committed, so you do not need to download anything to run the app.
+The baked data in `data/pack/` and the textures in `assets/` are committed, so you do not need to download anything
+to run the app.
 
 ## Rebuild the data
 
 ```bash
-npm run fetch   # about 250 MB of open data into data/raw/ (not committed)
-npm run bake    # data/raw/ -> data/pack/, about 7 seconds
+npm run fetch      # about 250 MB of open data into data/raw/ (not committed)
+npm run textures   # CC0 textures from Poly Haven and ambientCG -> assets/textures/
+npm run bake       # data/raw/ -> data/pack/, about 10 seconds (the first run also fetches 35 elevation tiles for the Alps)
 ```
 
 `fetch` checks the LoD2 and terrain tiles against the SHA-256 values in the official Bavarian metalinks. `bake`
@@ -38,14 +42,16 @@ asks again, and `node tools/bake.mjs --no-osm` makes a quick bake without it.
 | Path | What it does |
 |---|---|
 | `tools/fetch.mjs` | Downloads the raw data |
-| `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation, terrain grid, ground cover raster, trees, names, binary packs |
+| `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation (with parapets and roof plant), terrain grid, ground cover raster, trees and tree models, the Alps skyline, names, binary packs |
+| `tools/textures.mjs` | Downloads, resizes and packs the CC0 textures |
 | `data/places.json` | Hand-curated places (faculties, research centres, landmarks) with sources |
 | `src/main.js` | Loads the packs and builds the scene |
 | `src/world/` | Terrain, building chunks, trees |
-| `src/look/` | Palette, materials (procedural facades and ground), sky, sun position |
+| `src/look/` | Palette, facades and ground (node materials on texture arrays), sky and haze, the Alps, post-processing, sun position |
 | `src/player/` | Controls (a placeholder for now) |
 | `src/debug.js` | `window.sim`: `go`, `look`, `where`, `snap`, `step`, `bench`, `fps` |
 | `docs/LOG.md` | Progress, screenshots and measured frame times |
+| `docs/VISUALS.md` | How the look is made, what it costs, and what is next |
 
 World coordinates are metres around E 698000, N 5349000 (EPSG:25832) and 470 m height: +x is east, +z is south,
 y is up.

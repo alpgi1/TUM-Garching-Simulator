@@ -13,6 +13,7 @@ of Munich. Names of buildings and institutions are used only to say where things
 | Single trees (Einzelbäume) | Bayerische Vermessungsverwaltung, [geodaten.bayern.de](https://geodaten.bayern.de/opengeodata/) | CC BY 4.0, data changed |
 | Names, paths, lawns, points of interest | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/) |
 | Building list and coordinates (places.json) | TUM [NavigaTUM](https://nav.tum.de) and OpenStreetMap | coordinates only |
+| Alps skyline (elevation, zoom 9, reduced to a horizon profile) | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS, built by Mapzen / [tilezen/joerd](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) from: EU-DEM ("Produced using Copernicus data and information funded by the European Union - EU-DEM layers."); "© offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich."; SRTM and GMTED2010 ("data courtesy of the U.S. Geological Survey"); ETOPO1 (U.S. National Oceanic and Atmospheric Administration) | Austria: [CC BY 3.0 AT](https://creativecommons.org/licenses/by/3.0/at/deed.de); SRTM, GMTED2010, ETOPO1: public domain; EU-DEM: Copernicus terms, attribution as quoted |
 
 The attribution shown in the app: "Bayerische Vermessungsverwaltung – www.geodaten.bayern.de (CC BY 4.0, Daten
 verändert); © OpenStreetMap contributors (ODbL)".
@@ -23,7 +24,7 @@ verändert); © OpenStreetMap contributors (ODbL)".
 |---|---|
 | [three.js](https://threejs.org) | MIT |
 | [three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) | MIT |
-| Bake tools: earcut, sax, geotiff, proj4, polygon-clipping, shapefile | ISC / MIT / BSD (see each package) |
+| Bake tools: earcut, sax, geotiff, proj4, polygon-clipping, shapefile, sharp, fflate, @dgreenheck/ez-tree | ISC / MIT / BSD / Apache-2.0 (see each package) |
 
 The working method follows the public campus-simulator skill and toolkit by Matthew Yu
 ([stanford-simulator](https://github.com/matthewyuart/stanford-simulator), MIT). No code, art or look was copied from
@@ -31,5 +32,41 @@ Stanford Simulator.
 
 ## Art assets
 
-None yet. Every third-party model, texture or sound added later is listed here with its source and licence
-(CC0 first, CC BY with credit; nothing that needs an account to download).
+Every third-party model, texture or sound is listed here with its source and licence (CC0 first, CC BY with credit;
+nothing that needs an account to download). Textures are fetched and resized by `npm run textures`
+(`tools/textures.mjs`), which also writes each layer's source into `assets/textures/<set>.json`.
+
+### Textures (CC0)
+
+| Used as | Source | Licence |
+|---|---|---|
+| Ground: lawn | [ambientCG Grass004](https://ambientcg.com/view?id=Grass004) | CC0 1.0 |
+| Ground: meadow | [ambientCG Ground037](https://ambientcg.com/view?id=Ground037) | CC0 1.0 |
+| Ground: field soil | [Poly Haven farm_soil](https://polyhaven.com/a/farm_soil) | CC0 1.0 |
+| Ground: woodland floor | [Poly Haven forest_floor](https://polyhaven.com/a/forest_floor) | CC0 1.0 |
+| Ground: paving slabs | [Poly Haven concrete_tiles_02](https://polyhaven.com/a/concrete_tiles_02) | CC0 1.0 |
+| Ground: paths | [Poly Haven patterned_concrete_pavers](https://polyhaven.com/a/patterned_concrete_pavers) | CC0 1.0 |
+| Ground: roads, parking | [Poly Haven asphalt_02](https://polyhaven.com/a/asphalt_02) | CC0 1.0 |
+| Ground: gravel, rail beds | [Poly Haven gravel_floor](https://polyhaven.com/a/gravel_floor) | CC0 1.0 |
+| Ground: dirt | [Poly Haven park_dirt](https://polyhaven.com/a/park_dirt) | CC0 1.0 |
+| Ground: running track | [Poly Haven rubberized_track](https://polyhaven.com/a/rubberized_track) | CC0 1.0 |
+| Walls: plaster | [Poly Haven white_plaster_rough_01](https://polyhaven.com/a/white_plaster_rough_01) | CC0 1.0 |
+| Walls: concrete | [Poly Haven concrete_slab_wall](https://polyhaven.com/a/concrete_slab_wall) | CC0 1.0 |
+| Walls and roofs: metal | [Poly Haven painted_metal_shutter](https://polyhaven.com/a/painted_metal_shutter) | CC0 1.0 |
+| Walls: brick | [Poly Haven large_red_bricks](https://polyhaven.com/a/large_red_bricks) | CC0 1.0 |
+| Flat roofs: gravel | [Poly Haven clean_pebbles](https://polyhaven.com/a/clean_pebbles) | CC0 1.0 |
+| Flat roofs: membrane | [Poly Haven bitumen](https://polyhaven.com/a/bitumen) | CC0 1.0 |
+| Green roofs | [ambientCG Moss001](https://ambientcg.com/view?id=Moss001) | CC0 1.0 |
+| Pitched roofs | [ambientCG RoofingTiles014A](https://ambientcg.com/view?id=RoofingTiles014A) | CC0 1.0 |
+| Bark: broadleaf | [Poly Haven bark_brown_02](https://polyhaven.com/a/bark_brown_02) | CC0 1.0 |
+| Bark: pine | [Poly Haven pine_bark](https://polyhaven.com/a/pine_bark) | CC0 1.0 |
+| Bark: aspen, birch-like | [Poly Haven bark_platanus](https://polyhaven.com/a/bark_platanus) | CC0 1.0 |
+
+### Trees
+
+| Used as | Source | Licence |
+|---|---|---|
+| Tree shapes (branch meshes grown at bake time from its presets) and leaf textures (`assets/trees/leaf_*.png`) | [EZ-Tree](https://github.com/dgreenheck/ez-tree) 1.1.0 by Daniel Greenheck | MIT |
+
+EZ-Tree's own birch and pine bark images are not used: their source could not be traced to a clear licence, so the
+CC0 barks above replace them.

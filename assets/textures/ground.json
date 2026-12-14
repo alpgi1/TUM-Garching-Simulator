@@ -1,0 +1,105 @@
+{
+ "size": 1024,
+ "layers": [
+  {
+   "name": "lawn",
+   "tile": 2,
+   "mean": [
+    0.118,
+    0.1517,
+    0.03
+   ],
+   "source": "ambientcg:Grass004"
+  },
+  {
+   "name": "meadow",
+   "tile": 2.1,
+   "mean": [
+    0.316,
+    0.2907,
+    0.0965
+   ],
+   "source": "ambientcg:Ground037"
+  },
+  {
+   "name": "soil",
+   "tile": 2,
+   "mean": [
+    0.0966,
+    0.0501,
+    0.0209
+   ],
+   "source": "polyhaven:farm_soil"
+  },
+  {
+   "name": "forest",
+   "tile": 2.1,
+   "mean": [
+    0.3561,
+    0.2154,
+    0.0964
+   ],
+   "source": "polyhaven:forest_floor"
+  },
+  {
+   "name": "slabs",
+   "tile": 1.8,
+   "mean": [
+    0.1364,
+    0.1237,
+    0.1077
+   ],
+   "source": "polyhaven:concrete_tiles_02"
+  },
+  {
+   "name": "pavers",
+   "tile": 1.8,
+   "mean": [
+    0.2417,
+    0.2021,
+    0.1523
+   ],
+   "source": "polyhaven:patterned_concrete_pavers"
+  },
+  {
+   "name": "asphalt",
+   "tile": 3,
+   "mean": [
+    0.1033,
+    0.1018,
+    0.0899
+   ],
+   "source": "polyhaven:asphalt_02"
+  },
+  {
+   "name": "gravel",
+   "tile": 1.5,
+   "mean": [
+    0.3615,
+    0.2371,
+    0.1292
+   ],
+   "source": "polyhaven:gravel_floor"
+  },
+  {
+   "name": "dirt",
+   "tile": 1.4,
+   "mean": [
+    0.1917,
+    0.1283,
+    0.0459
+   ],
+   "source": "polyhaven:park_dirt"
+  },
+  {
+   "name": "tartan",
+   "tile": 2,
+   "mean": [
+    0.1741,
+    0.0464,
+    0.0361
+   ],
+   "source": "polyhaven:rubberized_track"
+  }
+ ]
+}
