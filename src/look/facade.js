@@ -14,10 +14,11 @@ import * as THREE from 'three/webgpu';
 import {
   attribute, uniform, uniformArray, textureLoad, texture, ivec2, int, float, vec2, vec3, vec4, floor, fract, mod, mix,
   smoothstep, step, clamp, max, min, abs, fwidth, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix,
-  hash, select, normalize, dot, pow, cross, length, Fn, property, sqrt,
+  hash, select, normalize, dot, pow, cross, length, Fn, property, sqrt, If, reflect,
 } from 'three/tsl';
 import { WALLS, colors, color } from './palette.js';
 import { tnoise } from './noise.js';
+import { skyRadiance, skyUniforms } from './sky.js';
 
 /** Noise in 0..1 at q, its pattern shifted per building (s = building id). */
 const n2d = (q, s, ch) => tnoise(q.add(vec2(s.mul(3.71), s.mul(1.37))), ch);
@@ -42,6 +43,7 @@ const OWN_COLOUR = new Set(['brick', 'tiles']);
 export const facadeUniforms = {
   interior: uniform(0.11),       // radiance of a lit interior seen from outside, relative to the sunlit facade
   glassF0: uniform(0.09),        // reflectance of coated office glass at normal incidence
+  glassMirror: uniform(0.14),    // share of the sky glass mirrors on top of that (the environment light is a pale sky)
 };
 
 /**
@@ -229,7 +231,7 @@ export function facadeNodes(infoTex, facScale, set) {
   nW = normalize(mix(nW, N, far));
   rough = mix(rough, mix(wallTex.orm.g, float(0.2), cover), far);
   ior = mix(ior, mix(float(1.5), glassIor, cover), far);
-  emissive = mix(emissive, vec3(0.3, 0.3, 0.29).mul(fu.interior).mul(cover).mul(0.7), far);
+  emissive = mix(emissive, vec3(0.3, 0.3, 0.29).mul(fu.interior).mul(0.7).add(skyUniforms.horizon.mul(fu.glassMirror).mul(0.7)).mul(cover), far);
 
   // --- roofs
   const xz = positionWorld.xz;
@@ -256,11 +258,18 @@ export function facadeNodes(infoTex, facScale, set) {
   // three's node system, so it keeps its own (cheaper: no room, no weathering) graph.
   const outRough = property('float', 'facRough'), outMetal = property('float', 'facMetal'), outIor = property('float', 'facIor');
   const outEmissive = property('vec3', 'facEmissive'), outAo = property('float', 'facAo');
+  // the sky in the glass, darker towards and below the horizon where trees and buildings stand; only on glass
+  const mirror = glassAmt.mul(float(1).sub(far)).mul(select(isRoof.or(isTrim), 0, 1)).mul(fu.glassMirror).mul(float(1).sub(fresnel));
   const colorOut = Fn(() => {
     outRough.assign(rough);
     outMetal.assign(metalness);
     outIor.assign(ior);
-    outEmissive.assign(emissive);
+    const sky = vec3(0).toVar();
+    If(mirror.greaterThan(0.001), () => {
+      const R = reflect(V, N);
+      sky.assign(skyRadiance(normalize(vec3(R.x, max(R.y, 0.02), R.z)), float(0)).mul(mix(0.28, 1, smoothstep(-0.12, 0.3, R.y))));
+    });
+    outEmissive.assign(emissive.mul(float(1).sub(mirror)).add(sky.mul(mirror)));
     outAo.assign(mix(float(1), ao, 0.8));
     return albedo;
   })();

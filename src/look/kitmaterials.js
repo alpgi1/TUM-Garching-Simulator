@@ -13,6 +13,7 @@
 //
 // tex: [layer, metres per repeat, share of its variation, turned]; turned: the grain runs along v (up) instead of u.
 // vary: how much panels differ in shade (0.05 if not given; 0.3 is plainly patchy).
+// mirror (glass): how much of the sky it mirrors on top of its own reflection (0.14 if not given; coated glass 0.25).
 export const KIT = [
   { name: 'plaster', color: '#ecebe6', rough: 0.9, tex: ['plaster', 0.9, 0.1], pattern: 'panel', p: [3.1, 3.12, 0.012] },
   { name: 'whitePanel', color: '#e6e6e2', rough: 0.5, pattern: 'panel', p: [1.25, 1.1, 0.008] },
@@ -69,9 +70,9 @@ export const KIT = [
   // sets u so that a 0.9 m frame line at u = 0 or 40 shows up to half its width at one end); light grey-blue glass as in
   // daylight photos; 12 m tall rooms, so the street sees dim back walls, not ceilings; glass ground floors
   { name: 'galileoPanel', color: '#dcdddb', rough: 0.45, pattern: 'panel', p: [1.2, 100, 0.014] },
-  { name: 'galileoWindow', color: '#819bb8', color2: '#7a756e', rough: 0.05, pattern: 'glass', p: [40, 100, 0.9, 12] },
-  { name: 'galileoHotel', color: '#819bb8', color2: '#7a756e', rough: 0.05, pattern: 'glass', p: [40, 100, 0.9, 12] },
-  { name: 'galileoCurtain', color: '#20262b', color2: '#3d4044', rough: 0.05, pattern: 'glass', p: [1.5, 4.55, 0.07, 4.55] },
+  { name: 'galileoWindow', color: '#819bb8', color2: '#7a756e', rough: 0.05, pattern: 'glass', p: [40, 100, 0.9, 12], mirror: 0.25 },
+  { name: 'galileoHotel', color: '#819bb8', color2: '#7a756e', rough: 0.05, pattern: 'glass', p: [40, 100, 0.9, 12], mirror: 0.25 },
+  { name: 'galileoCurtain', color: '#20262b', color2: '#3d4044', rough: 0.05, pattern: 'glass', p: [1.5, 4.55, 0.07, 4.55], mirror: 0.25 },
   { name: 'galileoSoffit', color: '#d6d5d0', rough: 0.6, pattern: 'panel', p: [2.5, 1.25, 0.01] },
   { name: 'galileoRoof', color: '#7b7262', rough: 0.95, tex: ['sedum', 0.9, 0.5] },
   // mathematics and informatics (MI): silver aluminium panels, window bands with white frames, the hall's glass, the black
@@ -81,7 +82,7 @@ export const KIT = [
   { name: 'miBand', color: '#20262b', color2: '#e4e7e8', rough: 0.05, pattern: 'glass', p: [1.8, 1.5, 0.07, 3.65] },
   { name: 'miBandTall', color: '#20262b', color2: '#e4e7e8', rough: 0.05, pattern: 'glass', p: [1.8, 1.95, 0.07, 4.5] },
   { name: 'miStair', color: '#20262b', color2: '#e4e7e8', rough: 0.05, pattern: 'glass', p: [1.4, 1.8, 0.07, 3.65] },
-  { name: 'miHallGlass', color: '#2c363e', color2: '#c3c8cb', rough: 0.05, pattern: 'glass', p: [2.6, 1.3, 0.09, 16] },
+  { name: 'miHallGlass', color: '#2c363e', color2: '#c3c8cb', rough: 0.05, pattern: 'glass', p: [2.6, 1.3, 0.09, 16], mirror: 0.2 },
   { name: 'miRoofGlass', color: '#4a5d6c', color2: '#c3c8cb', rough: 0.05, pattern: 'glass', p: [1.73, 1.25, 0.06, 16] },
   { name: 'miMirror', color: '#8d8984', rough: 0.07, metal: 1.0, pattern: 'panel', p: [1.5, 6.3, 0.006] },
   { name: 'miLib', color: '#2a2d31', rough: 0.18, metal: 0.3, pattern: 'panel', p: [1.8, 2.8, 0.01] },

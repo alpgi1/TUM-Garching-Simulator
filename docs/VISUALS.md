@@ -366,3 +366,20 @@ street photos on Panoramax (2021) across the plaza and the bus loop, the photos 
 - Low walls are textured concrete. Collision footprints follow the new shapes (`PROP` in `src/player/collision.js`).
 - **Not measured on a GPU yet.** Shots from the WebGL 2 fallback only.
 
+
+## 12. Glass that mirrors the sky
+
+Large glass read as dark grey in every 5b comparison, where the photos show sky and clouds. The physical reflection was
+there, but the environment map is a light source: a sky half-way to grey and 1.3 times as bright, blurred by the PMREM. At
+the 9 % reflectance of coated glass that gives a dull grey.
+
+- **Glass now mirrors the visible sky** (`skyRadiance` from `src/look/sky.js`, without the sun disc) along the reflected
+  ray, as emission, on top of the physical reflection: the kit's glass (`src/look/kit.js`) by the surface's `mirror`
+  (0.14 unless given; Galileo's coated windows 0.25, MI's hall 0.2), the LoD2 facades' windows (`src/look/facade.js`) by
+  `facadeUniforms.glassMirror` (0.14). The room behind dims by as much.
+- **Towards and below the horizon** the mirror darkens to 28 %, for the trees and buildings that stand there; glass seen
+  from above (roofs) shows the zenith's blue, glass at eye level the darker band.
+- **Far away** the LoD2 facades' average pattern takes the horizon colour at the same share, so windows do not change
+  brightness where the pattern gives way to its average.
+- **Cost:** the sky function (a few powers and a dot product) only runs on glass pixels, inside a branch. Not measured on a GPU.
+- Still missing: clouds (the sky has none) and reflections of the buildings opposite.
