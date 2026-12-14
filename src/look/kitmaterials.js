@@ -49,5 +49,14 @@ export const KIT = [
   { name: 'green', color: '#2f7d4f', rough: 0.55 },
   { name: 'railGlass', color: '#9fb4b4', rough: 0.08, pattern: 'panel', p: [1, 1, 0.01] },
   { name: 'rubber', color: '#26282a', rough: 0.95, pattern: 'rib', p: [0.04, 0.4] },
+  // chemistry (1977): board-marked concrete, olive-grey window walls, light blinds, olive frames on the nodes' glazing
+  { name: 'chemistryConcrete', color: '#b8b3a7', rough: 0.9, tex: ['concrete', 1.8, 0.45], pattern: 'panel', p: [2.5, 0.16, 0.004] },
+  { name: 'chemistryWall', color: '#5c6258', rough: 0.8, tex: ['concrete', 2.4, 0.25] },
+  { name: 'chemistryGlass', color: '#262c30', color2: '#8f948c', rough: 0.05, pattern: 'glass', p: [1.25, 2.15, 0.07, 4] },
+  { name: 'chemistryBlind', color: '#e6e4dc', rough: 0.7, pattern: 'rib', p: [0.08, 0.008] },
+  { name: 'chemistryNodeGlass', color: '#3b4746', color2: '#aab2a2', rough: 0.05, pattern: 'glass', p: [1.95, 2.7, 0.09, 2.75] },
+  { name: 'chemistryRoof', color: '#cbc6ba', rough: 0.9, tex: ['concrete', 3, 0.35] },
+  { name: 'chemistryGrille', color: '#a2a6a4', rough: 0.6, metal: 0.4, pattern: 'rib', p: [0.12, 0.02] },
+  { name: 'chemistryDoor', color: '#6a2a31', rough: 0.55 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
