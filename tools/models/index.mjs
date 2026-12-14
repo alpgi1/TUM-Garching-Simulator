@@ -4,5 +4,6 @@ import { shellA, shellB, shellC } from './u6.mjs';
 import forecourt from './forecourt.mjs';
 import mensa from './mensa.mjs';
 import galileo from './galileo.mjs';
+import mi, { hall as miHall } from './mi.mjs';
 
-export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo];
+export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall];
