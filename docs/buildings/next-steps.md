@@ -23,6 +23,24 @@ Still open:
 Moved to 5b: the **Exzellenzzentrum** (`DEBY_LOD2_8486675`), next to the forecourt: corners (206, -378) (220, -376) (218, -351.5)
 (202, -353.5), roof 20.0, four storeys in yellow, orange-red, white and dark grey bands, black top, red uprights.
 
+## Batch 5b
+
+Modelled by hand, each with its own notes in `docs/buildings/`: the Mensa (with its courtyard furniture), Galileo, MI, the
+Exzellenzzentrum, StudiTUM, Physics I-III and Chemistry, in place of 41 LoD2 buildings (about 95,000 triangles for all models).
+Every one was compared with photos from their own positions and passes the walk check.
+
+Needs that came up in more than one building, not done yet:
+
+- **Glass from outside.** The kit's glass shows a room behind it but no reflection of the sky; large glass walls (MI's hall,
+  Galileo's ground floors, the Exzellenzzentrum) read as dark grey where the photos show sky and trees.
+- **See-through metal.** Expanded metal and mesh (StudiTUM's screen) need a cut-out material; they are opaque now.
+- **Ground.** A dark grey granite sett (MI's square, Galileo's sunken court) and light chippings (the Mensa's courtyard, now
+  `asphalt`); a dark gravel for tree beds (now `rail`).
+- **Trees.** Pines bare in their lower half (the Mensa's courtyard); a way to keep trees on a model's ground (MI's grove).
+- **Props.** OSM benches and lamps are placed without knowing the models: one bench touches the Physics planter.
+- **Lettering and art** left out or simplified: Galileo's hotel and congress signs, the Kopffüßler sculpture at Chemistry.
+- **Panels** can now differ in shade (`vary`) and textures can be turned (`tex[3]`); joints are still in level rows.
+
 ## How a building is made
 
 1. Find its LoD2 ids in `data/pack/buildings.json.gz` (`gml`) and its photos in `photos.md`.
