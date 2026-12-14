@@ -2,27 +2,26 @@
 
 ## Open points of batch 5a
 
-In this order:
+Done in the second session (2026-12-14), checked with `node tools/check/walk.mjs` and screenshots:
 
-1. **Player against the models.** Walk into every part of MW, the frames, seats, piers, railings; down the stairs of A, B and C and up
-   again; over the roofs' grass from the foot. 400 random runs as in batch 4a: never indoors, in water, below ground or stuck.
-   `terrain.surfaceAt` answers with the landing's height everywhere inside a stair pit, so `CollisionWorld.support` depends on
-   the steps being solid: check that one does not drop through them.
-2. **U6 roofs** (`tools/models/u6.mjs`): a dark gap is visible from above at the foot of A; the rim should meet the ground. Move
-   the pit of C to its west side. Glass walls around the stairs of B. Bicycle stands and benches must not stand in a pit.
-3. **Concrete** (`concrete` in `src/look/kitmaterials.js`) looks brown and stained, above all under the roofs; the real one is light grey
-   and smooth. Less texture, a cooler colour, less warm light from below (`skyMaterial` in `src/look/sky.js`).
-4. **Slivers of lawn** between hand-drawn areas, e.g. near (233, -206) in front of exit B. Overlap the polygons.
-5. **East of exit A** the app shows three rounded strips of paving (bicycle stands from OpenStreetMap) around x 272-282, z -269 to
-   -262; the aerial photo shows one paved area with a small roof and a straight path 2.5 m wide going north at x 270.
-6. **Steps on the forecourt** end in a thin wedge at both ends; the real ones turn into a short flight towards the footway.
-7. **Buren stripes:** 8.7 cm or wider? Count them in the Commons photo.
-8. **Lettering** on the drum: compare letter widths with the photo.
-9. **Exzellenzzentrum** (`DEBY_LOD2_8486675`), next to the forecourt, optional: corners (206, -378) (220, -376) (218, -351.5) (202, -353.5), roof
-   20.0, four storeys in yellow, orange-red, white and dark grey bands, black top, red uprights.
-10. **Frame time** against batch 4a (commit `e4956e1`), alternating, on a real GPU. Batch 4a, 1920x1200, mean ms: a 18.43, b 17.27,
-    c 20.25, d 16.81; 60 fps at the spawn. The scene now draws 7-9 M triangles at the spawn, mostly trees.
-11. Screenshots `docs/shots/b5-*.jpg` from the player's camera, `docs/LOG.md`, `docs/VISUALS.md`, `README.md`.
+- Player against the models: stairs and escalators of A, B and C and the stair pit east of A, down to the landing and up again;
+  every model approached from 48 directions; 400 random runs per seed near the models and across the campus. No problems.
+- U6 roofs: the dark wedge at the foot of A was ground cover (an ALKIS railway parcel), now lawn. The pit of C is on its west side,
+  B has glass walls around its stairs, the piers follow the photos, no bicycle stand or bin stands in a pit.
+- Concrete lighter and cooler, less warm light from below. Lawn sliver in front of B closed.
+- East of exit A: one paved area, a stair pit with a lift (what looked like a small roof), the path north at x 270.
+- Steps on the forecourt turn north at their west ends. The east end of the third flight lies in shade on the aerial photo and stays straight.
+- Buren stripes: 8.7 cm, counted. Lettering on the drum: letter span matches the photo; the strokes are now bolder.
+
+Still open:
+
+1. **Frame time** against batch 4a (commit `e4956e1`), alternating, on a real GPU. Batch 4a, 1920x1200, mean ms: a 18.43, b 17.27,
+   c 20.25, d 16.81; 60 fps at the spawn. The scene now draws 7-9 M triangles at the spawn, mostly trees.
+2. **A final look in WebGPU.** The screenshots `b5-05` to `b5-09` were taken with the WebGL 2 fallback in a headless browser.
+3. **The back of MW**: no usable photo, so its window layout there is a guess.
+
+Moved to 5b: the **Exzellenzzentrum** (`DEBY_LOD2_8486675`), next to the forecourt: corners (206, -378) (220, -376) (218, -351.5)
+(202, -353.5), roof 20.0, four storeys in yellow, orange-red, white and dark grey bands, black top, red uprights.
 
 ## How a building is made
 
@@ -32,18 +31,24 @@ In this order:
 3. Write `docs/buildings/<id>.md`: sources with licences, measurements, what is unsure.
 4. Model it in `tools/models/<id>.mjs` with the kit (`kit.mjs`): outlines run clockwise on the map, walls face outwards. List it in
    `index.mjs`, its LoD2 ids in `replaces`, its outlines in `m.foot`. New surfaces go into `src/look/kitmaterials.js`.
-5. `npm run bake:models` while working on the shape, `npm run bake` when footprints or ground change.
-6. Compare from the photo's own position, correct, then check by walking around it.
+5. `npm run bake:models` while working on the shape, `npm run bake` when footprints, ground or `replaces` change.
+6. Compare from the photo's own position: `node tools/check/views.mjs out/prefix '[{"name":"a","go":[x, z],"h":1.6,"yaw":..,"pitch":..,"fov":..}]'`
+   renders the same view in a headless browser (`fov` is vertical). Panoramax photos carry their position and heading;
+   for others solve the pose with `pose.mjs`. Correct and render again until they match, from the ground and from the air.
+7. `npm run check:walk -- --model <id>`: every stair pit, 48 approaches and random runs at the model. No gap narrower than
+   about 0.7 m that the player (0.6 m wide) can walk into.
 
 ## The next waves
 
-Ask the owner before each.
+Every building on campus is researched and modelled by hand at the level of MW and the U6 exits, not only the landmarks: its own
+`docs/buildings/<id>.md` and `tools/models/<id>.mjs`. Work may run in parallel when that keeps the quality. Ask the owner before
+each wave.
 
 | Wave | Buildings |
 |---|---|
 | 5b | MI with its slides, Mensa, Galileo, Chemistry, Physics, StudiTUM, Exzellenzzentrum |
 | 5c | Atom-Ei, FRM II, ESO and Supernova, LRZ, IAS, the Max Planck institutes, the other named buildings |
-| 5d | the rest, with better general facades |
+| 5d | the rest, each building on its own as above; small sheds and plant rooms together per site |
 | 4b | bike, sounds, map |
 
 Galileo, the eight-storey block opposite MW, is the most visible generic building from the starting point, so it should come first in 5b.
