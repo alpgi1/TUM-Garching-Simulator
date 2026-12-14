@@ -52,10 +52,12 @@ export const KIT = [
   { name: 'green', color: '#2f7d4f', rough: 0.55 },
   { name: 'railGlass', color: '#9fb4b4', rough: 0.08, pattern: 'panel', p: [1, 1, 0.01] },
   { name: 'rubber', color: '#26282a', rough: 0.95, pattern: 'rib', p: [0.04, 0.4] },
-  // Mensa Garching (meck architekten, 2019): untreated laminated veneer lumber panels 1.30 m wide (no timber texture yet:
-  // colour and joints only), light aluminium frames and screen rails, glass in 2.61 m bays, fabric screens, the light
-  // roof membrane, the red lit signs, the soffit of wood-wool panels over the passage, hall and arcade
-  { name: 'mensaTimber', color: '#c49f70', rough: 0.85, tex: ['timber', 1.2, 0.9], pattern: 'panel', p: [1.3035, 3.1, 0.012] },
+  // Mensa Garching (meck architekten, 2019): laminated veneer lumber panels 1.30 m wide, weathered to a pale greyish
+  // beige, some darker and some paler (the model lays those over single panels), light aluminium frames and screen
+  // rails, glass in 2.61 m bays, fabric screens, the light roof membrane, the red lit signs, the soffit of wood-wool panels
+  // over the passage, hall and arcade, the slatted tops and seats of the outdoor furniture, its galvanised steel, the
+  // weathering-steel sculpture
+  { name: 'mensaTimber', color: '#a39889', rough: 0.85, tex: ['timber', 1.2, 0.9, 1], pattern: 'panel', p: [1.3035, 3.1, 0.012], vary: 0.4 },
   { name: 'mensaAlu', color: '#c5c9cb', rough: 0.4, metal: 0.6 },
   { name: 'mensaGlass', color: '#20262b', color2: '#bfc3c5', rough: 0.05, pattern: 'glass', p: [2.607, 6, 0.07, 5.6] },
   { name: 'mensaGlassLow', color: '#20262b', color2: '#bfc3c5', rough: 0.05, pattern: 'glass', p: [1.3035, 2.45, 0.07, 3.2] },
@@ -135,5 +137,8 @@ export const KIT = [
   { name: 'chemistryRoof', color: '#cbc6ba', rough: 0.9, tex: ['concrete', 3, 0.35] },
   { name: 'chemistryGrille', color: '#a2a6a4', rough: 0.6, metal: 0.4, pattern: 'rib', p: [0.12, 0.02] },
   { name: 'chemistryDoor', color: '#6a2a31', rough: 0.55 },
+  { name: 'mensaSlat', color: '#b8b2a7', rough: 0.75, tex: ['timber', 1.2, 0.4], pattern: 'panel', p: [0.145, 50, 0.012] },
+  { name: 'mensaGalv', color: '#c2c5c6', rough: 0.55, metal: 0.2 },
+  { name: 'mensaRust', color: '#6e5b4e', rough: 0.85, tex: ['concrete', 1.5, 0.7] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
