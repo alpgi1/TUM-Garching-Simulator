@@ -9,10 +9,10 @@ export const PALETTE = {
   concrete: '#ddd8ce',
   aluminium: '#b8bfc5',
   glass: '#3b5368',
-  lawn: '#86a94f',
+  lawn: '#8ba359',
   foliage: '#4e6e3c',
   paving: '#cfcac0',
-  asphalt: '#8e9196',
+  asphalt: '#9f9d98',
   terracotta: '#c2553b',
   tumBlue: '#3070b3',
   signYellow: '#f2c230',
@@ -21,9 +21,10 @@ export const PALETTE = {
 // Ground-cover classes, in the order tools/bake/ground.mjs writes them.
 export const GROUND = [
   ['field', '#a5a467'], ['lawn', PALETTE.lawn], ['meadow', '#97ab5c'], ['wood', '#4c6638'],
-  ['paving', PALETTE.paving], ['asphalt', PALETTE.asphalt], ['path', '#c6beaf'], ['parking', '#9c9ea2'],
+  ['paving', PALETTE.paving], ['asphalt', PALETTE.asphalt], ['path', '#bdb9b0'], ['parking', '#a6a49e'],
   ['pitch', '#6f9c47'], ['water', '#5b87a6'], ['gravel', '#cbc1aa'], ['building', '#b7b2a8'],
   ['rail', '#8b8276'], ['tartan', PALETTE.terracotta], ['dirt', '#a28c6b'], ['scrub', '#5f7b44'],
+  ['sett', '#a8a6a0'], ['slab', '#cdc9c0'], ['redpaver', '#b4705a'], ['darkpaver', '#8b7f7d'],
 ];
 
 // Facade base colours, picked per building by style and a hash.

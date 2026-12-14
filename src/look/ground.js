@@ -1,26 +1,31 @@
-// ground.js: the ground shader. The baked class raster (1 texel per raster cell, see tools/bake/ground.mjs) says
-// what covers each spot; every class is drawn with a real CC0 surface (tools/textures.mjs) whose colour is pulled to
-// the Föhn palette, so the textures carry detail and the palette keeps the look.
+// ground.js: the ground shader. The baked raster (see tools/bake/ground.mjs) says what covers each half-metre cell and
+// how far the cell's centre is from the edge of that cover; every class is drawn with a surface from tools/textures.mjs
+// whose colour is pulled to the Föhn palette, so the textures carry detail and the palette keeps the look.
 //
-// Per pixel: the four nearest raster cells are blended with weights shaped by each surface's own relief (grass
-// creeps over the edge of paving instead of fading into it), each surface is sampled twice with offsets chosen by a
-// slow noise so its repeat can't be seen, and a broad noise adds the patchiness of real lawns and fields. Water gets
-// its own moving normals and a mirror-like finish.
+// Per pixel: the distances of the four nearest cells, interpolated, give the two classes that meet here and how far
+// the line between them is, so edges are straight and sharp at any angle. Paving meets paving in a clean joint, grass
+// creeps a little over paving and paths have an edging stone, lawn and field run into each other. Surfaces without
+// laid stones are sampled twice with offsets chosen by a slow noise so their repeat can't be seen, and a broad noise
+// adds the patchiness of real lawns and fields. Water gets its own moving normals and a mirror-like finish.
 import * as THREE from 'three/webgpu';
 import {
   Fn, If, float, vec2, vec3, vec4, int, uniform, uniformArray, positionWorld, textureLoad, texture, ivec2, clamp, floor,
-  fract, smoothstep, mix, select, max, min, normalize, cameraViewMatrix, cameraPosition, length, time, sin, dot, property,
+  fract, fwidth, abs, smoothstep, mix, select, max, min, normalize, cameraViewMatrix, cameraPosition, length, time, sin, dot, property,
 } from 'three/tsl';
 import { tnoise, tnoise4 } from './noise.js';
 import { GROUND, colors } from './palette.js';
 
 // class -> [surface layer, brightness on top of the palette colour, how much of the texture's variation to keep]
 const CLASS_SURFACE = {
-  field: ['soil', 1, 1], lawn: ['lawn', 1, 1], meadow: ['meadow', 1, 1], wood: ['forest', 1, 0.8], paving: ['slabs', 1, 1],
-  asphalt: ['asphalt', 1, 0.45], path: ['pavers', 1, 0.9], parking: ['asphalt', 1.05, 0.45], pitch: ['lawn', 1, 0.8],
-  water: ['asphalt', 1, 0], gravel: ['gravel', 1, 1], building: ['slabs', 1, 1], rail: ['gravel', 0.75, 1],
+  field: ['soil', 1, 1], lawn: ['lawn', 1, 1], meadow: ['meadow', 1, 1], wood: ['forest', 1, 0.8], paving: ['plate', 1, 1],
+  asphalt: ['asphalt', 1, 0.8], path: ['asphalt', 1, 0.7], parking: ['asphalt', 1.05, 0.8], pitch: ['lawn', 1, 0.8],
+  water: ['asphalt', 1, 0], gravel: ['gravel', 1, 1], building: ['plate', 1, 1], rail: ['gravel', 0.75, 1],
   tartan: ['tartan', 1, 0.7], dirt: ['dirt', 1, 1], scrub: ['forest', 1, 0.8],
+  sett: ['sett', 1, 1], slab: ['plate', 1, 1], redpaver: ['block', 1, 1], darkpaver: ['block', 1, 1],
 };
+const SOFT = new Set(['field', 'lawn', 'meadow', 'wood', 'pitch', 'dirt', 'scrub', 'gravel']);
+const EDGED = new Set(['paving', 'path', 'sett', 'slab', 'redpaver', 'darkpaver']);      // laid with an edging stone to the green
+const LAID = new Set(['plate', 'sett', 'block', 'slabs']);                               // stones: never blended with themselves
 const WATER = GROUND.findIndex(g => g[0] === 'water');
 const PITCH = GROUND.findIndex(g => g[0] === 'pitch');
 const FIELD = GROUND.findIndex(g => g[0] === 'field');
@@ -30,27 +35,44 @@ export const groundUniforms = {
   normalStrength: uniform(1.0),
 };
 
+const soft = uniformArray(GROUND.map(([n]) => SOFT.has(n) ? 1 : 0), 'float'), edged = uniformArray(GROUND.map(([n]) => EDGED.has(n) ? 1 : 0), 'float');
+
 /**
- * @param {THREE.DataTexture} classTex   the class raster, userData { x0, z0, res, nx, nz }
- * @param {object} set                   texture set from loadTextureSet(..., 'ground')
+ * The cover at p (world x, z): the class c, the class c2 on the other side of the nearest edge (c again if there is
+ * none near) and the distance s to that edge in metres (up to 1).
+ *
+ * Each cell knows how deep it lies inside its own class. Taken as positive for that class and negative for every
+ * other, these interpolate to a signed distance per class whose zero line is the painted edge.
+ * @param {THREE.DataTexture} classTex   userData { x0, z0, res, nx, nz, edgeQ }
  */
-/**
- * The class at a point between four raster cells, and each corner's class weight. A corner's weight is the bilinear
- * weight of every corner sharing its class, so a class holding three corners rounds off the fourth: edges between
- * classes run diagonally across cells instead of stepping along them (no staircase on paths and lawns).
- * @param {Node[]} cs  the classes at the corners 00, 10, 01, 11
- * @param {Node} f     the position between them (0..1 on each axis)
- */
-export function pickClass(cs, f) {
+export function groundAt(classTex, p) {
+  const m = classTex.userData, size = vec2(m.nx - 1, m.nz - 1);
+  const t = p.sub(vec2(m.x0, m.z0)).mul(1 / m.res).sub(0.5), fi = floor(t), f = t.sub(fi);
+  const cell = (a, b) => textureLoad(classTex, ivec2(clamp(fi.add(vec2(a, b)), vec2(0), size))).rg.mul(255).add(0.5).floor();
+  const cells = [cell(0, 0), cell(1, 0), cell(0, 1), cell(1, 1)];
   const w = [f.x.oneMinus().mul(f.y.oneMinus()), f.x.mul(f.y.oneMinus()), f.x.oneMinus().mul(f.y), f.x.mul(f.y)];
-  const W = cs.map((ci, i) => cs.reduce((acc, cj, j) => (i === j ? acc.add(w[j]) : acc.add(select(cj.equal(ci), w[j], float(0)))), float(0)));
-  let c = cs[0], best = W[0];
-  for (let i = 1; i < 4; i++) { const better = W[i].greaterThan(best); c = select(better, cs[i], c); best = select(better, W[i], best); }
-  return { c, W };
+  const depth = cells.map((q, i) => q.y.div(m.edgeQ).mul(w[i]));
+  const W = cells.map(ci => cells.reduce((acc, cj, j) => acc.add(select(cj.x.equal(ci.x), depth[j], depth[j].negate())), float(0)));
+  let c = cells[0].x, best = W[0];
+  for (let i = 1; i < 4; i++) { const more = W[i].greaterThan(best); c = select(more, cells[i].x, c); best = select(more, W[i], best); }
+  let c2 = c, next = best.negate();
+  let found = float(0);
+  for (let i = 0; i < 4; i++) {
+    const more = cells[i].x.notEqual(c).and(found.lessThan(0.5).or(W[i].greaterThan(next)));
+    c2 = select(more, cells[i].x, c2); next = select(more, W[i], next); found = select(more, float(1), found);
+  }
+  // soft covers have no straight edges: lawn wanders into meadow, and a little over paving
+  const a = soft.element(int(c)), b = soft.element(int(c2));
+  const wander = tnoise(p.mul(0.4), 0).sub(0.5).mul(1.5).mul(a.mul(b)).add(tnoise(p.mul(2.6), 1).sub(0.5).mul(0.09).mul(max(a, b)));
+  const s = best.sub(next).mul(0.5).add(wander), over = s.lessThan(0);
+  return { c: select(over, c2, c), c2: select(over, c, c2), s: abs(s) };
 }
 
+/**
+ * @param {THREE.DataTexture} classTex   the ground raster, see groundAt
+ * @param {object} set                   texture set from loadTextureSet(..., 'ground')
+ */
 export function groundMaterial(classTex, set) {
-  const m = classTex.userData;
   const mat = new THREE.MeshStandardNodeMaterial();
   const layerOf = GROUND.map(([name]) => set.index(CLASS_SURFACE[name][0]));
   if (layerOf.some(i => i < 0)) throw new Error('ground: a class has no surface in the texture set');
@@ -61,26 +83,18 @@ export function groundMaterial(classTex, set) {
   const tile = uniformArray(set.meta.layers.map(l => 1 / l.tile), 'float');
   const mean = uniformArray(set.meta.layers.map(l => new THREE.Color(...l.mean)), 'color');
 
-  const tf = uniform(new THREE.Vector4(m.x0, m.z0, 1 / m.res, 0)), size = vec2(m.nx, m.nz);
-  const classAt = i => textureLoad(classTex, ivec2(clamp(i, vec2(0), size.sub(1)))).r.mul(255).add(0.5).floor();
+  const laid = uniformArray(GROUND.map(([name]) => LAID.has(CLASS_SURFACE[name][0]) ? 1 : 0), 'float');
 
-  /** The four raster cells around the pixel, the blend position between them and the class nearest the pixel. */
+  /** The cover at the pixel, and the slow noise that picks the anti-repeat offsets. */
   const cells = () => {
-    const p = positionWorld.xz;
-    const wob = tnoise4(p.mul(0.45)).xy.sub(0.5).mul(0.45);
-    const t = p.sub(tf.xy).mul(tf.z).sub(0.5).add(wob);
-    const fi = floor(t), fz = fract(t);
-    const c00 = classAt(fi), c10 = classAt(fi.add(vec2(1, 0))), c01 = classAt(fi.add(vec2(0, 1))), c11 = classAt(fi.add(vec2(1, 1)));
-    const { c, W } = pickClass([c00, c10, c01, c11], fz);
-    // the slow noise that picks the anti-repeat offsets
-    const kn = tnoise(p.mul(0.07), 2).mul(6);
-    return { p, fz, c00, c10, c01, c11, c, W, k: floor(kn), f: smoothstep(0.3, 0.7, fract(kn)) };
+    const p = positionWorld.xz, g = groundAt(classTex, p), kn = tnoise(p.mul(0.07), 2).mul(6);
+    return { p, ...g, pix: max(fwidth(p.x), fwidth(p.y)), k: floor(kn), f: smoothstep(0.3, 0.7, fract(kn)) };
   };
 
   /** One map of one surface, sampled twice with offsets that change slowly across the world (no visible repeat). */
-  const sample = (map, cls, p, k, f) => {
-    const li = int(layer.element(cls));
-    const uv = p.mul(tile.element(li));
+  const sample = (map, cls, p, k0, f0) => {
+    const li = int(layer.element(cls)), stones = laid.element(int(cls)).greaterThan(0.5);
+    const uv = p.mul(tile.element(li)), k = select(stones, float(0), k0), f = select(stones, float(0), f0);
     const oa = vec2(fract(k.mul(0.618)), fract(k.mul(0.382))).mul(17.0);
     const ob = vec2(fract(k.add(1).mul(0.618)), fract(k.add(1).mul(0.382))).mul(17.0);
     return mix(texture(map, uv.add(oa)).depth(li).rgb, texture(map, uv.add(ob)).depth(li).rgb, f);
@@ -97,26 +111,24 @@ export function groundMaterial(classTex, set) {
   const orm = sample(set.orm, cl.c, cl.p, cl.k, cl.f);
 
   mat.colorNode = Fn(() => {
-    const { p, c00, c10, c01, c11, c, W, k, f } = cl;
+    const { p, c, c2, s, pix, k, f } = cl;
     // evaluate the shared values here, before the branches below, so every later use finds them computed
     outRough.assign(select(c.equal(WATER), float(0.1), max(orm.g, 0.82)));
     outAo.assign(select(c.equal(WATER), float(1), mix(float(1), orm.r, 0.8)));
-    const albedo = vec3(0).toVar();
-    If(c00.equal(c10).and(c00.equal(c01)).and(c00.equal(c11)), () => {
-      albedo.assign(albedoOf(c00, p, k, f).rgb);
-    }).Else(() => {
-      const s00 = albedoOf(c00, p, k, f), s10 = albedoOf(c10, p, k, f), s01 = albedoOf(c01, p, k, f), s11 = albedoOf(c11, p, k, f);
-      // each corner's class weight, sharpened by relief (brighter = higher): the higher surface wins near the boundary
-      const w00 = W[0].add(s00.h.mul(0.6)), w10 = W[1].add(s10.h.mul(0.6));
-      const w01 = W[2].add(s01.h.mul(0.6)), w11 = W[3].add(s11.h.mul(0.6));
-      const top = max(max(w00, w10), max(w01, w11)).sub(0.12);
-      const b00 = max(w00.sub(top), 0), b10 = max(w10.sub(top), 0), b01 = max(w01.sub(top), 0), b11 = max(w11.sub(top), 0);
-      albedo.assign(s00.rgb.mul(b00).add(s10.rgb.mul(b10)).add(s01.rgb.mul(b01)).add(s11.rgb.mul(b11)).div(b00.add(b10).add(b01).add(b11)));
+    const near = pix.mul(0.75).add(0.006).toVar(), dist = s.toVar(), ca = c.toVar(), cb = c2.toVar();
+    const here = albedoOf(ca, p, k, f), albedo = here.rgb.toVar();
+    If(ca.notEqual(cb).and(dist.lessThan(near.add(0.11))), () => {
+      const there = albedoOf(cb, p, k, f), softA = soft.element(int(ca)), softB = soft.element(int(cb));
+      // the higher of two surfaces wins next to the edge, but only where one of them is loose
+      const lift = here.h.sub(there.h).mul(max(softA, softB)).mul(0.07);
+      albedo.assign(mix(there.rgb, here.rgb, smoothstep(near.negate(), near, dist.add(lift))));
+      // an edging stone, 8 cm wide, where laid paving ends at the green
+      const stone = edged.element(int(ca)).mul(softB).mul(smoothstep(near.add(0.08), near.negate().add(0.08), dist)).mul(clamp(float(0.1).div(near), 0, 1));
+      albedo.assign(mix(albedo, vec3(0.5, 0.49, 0.46).mul(here.h.mul(0.3).add(0.85)), stone.mul(0.85)));
     });
     // broad patchiness on soft ground (drier and lusher patches), a little on hard ground
     const n1 = tnoise(p.mul(0.035), 3), n2 = tnoise(p.mul(0.21), 1);
-    const soft = c.lessThan(4).or(c.equal(PITCH)).or(c.equal(15));
-    albedo.mulAssign(select(soft, vec3(n1.mul(0.3).add(0.82), n1.mul(0.22).add(0.86), n1.mul(0.1).add(0.92)).mul(n2.mul(0.12).add(0.94)), vec3(n2.mul(0.08).add(0.96))));
+    albedo.mulAssign(select(soft.element(int(c)).greaterThan(0.5), vec3(n1.mul(0.3).add(0.82), n1.mul(0.22).add(0.86), n1.mul(0.1).add(0.92)).mul(n2.mul(0.12).add(0.94)), vec3(n2.mul(0.08).add(0.96))));
     // mowing stripes on pitches, crop rows in fields
     albedo.mulAssign(select(c.equal(PITCH), sin(p.x.mul(0.6)).sign().mul(0.05).add(1), float(1)));
     albedo.mulAssign(select(c.equal(FIELD), sin(dot(p, vec2(0.83, 0.55)).mul(9)).mul(0.06).add(1), float(1)));
