@@ -5,5 +5,7 @@ import forecourt from './forecourt.mjs';
 import mensa from './mensa.mjs';
 import galileo from './galileo.mjs';
 import mi, { hall as miHall } from './mi.mjs';
+import exzellenzzentrum from './exzellenzzentrum.mjs';
+import studitum from './studitum.mjs';
 
-export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall];
+export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum];
