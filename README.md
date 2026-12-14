@@ -34,6 +34,10 @@ The app lowers its resolution when frames take too long and raises it again when
 1.5 times the screen's pixel ratio). URL options: `?dpr=2` sets the upper limit, `?quality=fixed` turns the
 automatic scaling off, `?grass=0` hides the grass blades.
 
+`?swing` turns on a prototype of web swinging: E or the right mouse button shoots a web where the camera looks and
+holds it (a ring shows where it would stick), letting go flies on, Space jumps off the web, Shift reels in, and a web
+reeled in under a roof edge climbs onto the roof. Without the flag the game is unchanged.
+
 The baked data in `data/pack/` and the textures in `assets/` are committed, so you do not need to download anything
 to run the app.
 
@@ -51,14 +55,16 @@ asks Overpass for OpenStreetMap data once and caches it in `data/cache/osm.json`
 asks again, and `node tools/bake.mjs --no-osm` makes a quick bake without it. `npm run bake:models` rebuilds only the hand-made
 buildings and needs no raw data. `npm run check:walk` walks the player over the baked campus in Node, without a browser: down
 every stair pit and back, at every hand-made model from 48 directions, and 400 random runs (`-- random --campus --runs 400
---seed 2` for the whole campus). It reports any place where the player ends up indoors, inside a solid, below ground or stuck.
+--seed 2` for the whole campus). It reports any place where the player ends up indoors, inside a solid, below ground or stuck. `npm run check:swing`
+does the same for the web: it swings from every place, in chains and at random, and checks that the player never ends up
+inside a building, below the ground or stuck, and comes down where it can walk away.
 
 ## How it is put together
 
 | Path | What it does |
 |---|---|
 | `tools/fetch.mjs` | Downloads the raw data |
-| `tools/check/walk.mjs`, `tools/check/views.mjs` | Collision check of the baked campus without a GPU; screenshots from given cameras in a headless browser (WebGL 2 in software) |
+| `tools/check/walk.mjs`, `swing.mjs`, `views.mjs` | Collision checks of the baked campus without a GPU, walking and swinging; screenshots from given cameras in a headless browser (WebGL 2 in software) |
 | `tools/survey.mjs`, `tools/survey/` | Measuring: crops, height maps and sections from the aerial photo and the laser points, camera poses of photos |
 | `tools/models/`, `tools/sites/` | Buildings modelled by hand and places drawn by hand; what they are based on is in `docs/buildings/` |
 | `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation (with parapets and roof plant), terrain grid, ground cover raster, canopies on posts, bridges, trees and tree models, the Alps skyline, street furniture and entrances from OSM, names, binary packs |
@@ -68,7 +74,7 @@ every stair pit and back, at every hand-made model from 48 directions, and 400 r
 | `src/main.js` | Loads the packs and builds the scene |
 | `src/world/` | Terrain, building chunks, trees, street furniture, hedges and entrances, grass |
 | `src/look/` | Palette, facades and ground (node materials on texture arrays), sky and haze, the Alps, post-processing, sun position, tiling noise, automatic quality |
-| `src/player/` | The player: input, body (walk, run, jump), collision with buildings, ground and street furniture, the animated student, follow and free cameras |
+| `src/player/` | The player: input, body (walk, run, jump), collision with buildings, ground and street furniture, the animated student, follow and free cameras; web swinging behind `?swing` (`swing.js`, `webline.js`) |
 | `src/debug.js` | `window.sim`: `play`, `drive`, `go`, `look`, `where`, `snap`, `step`, `bench`, `fps` |
 | `docs/LOG.md` | Progress, screenshots and measured frame times |
 | `docs/VISUALS.md` | How the look is made, what it costs, and what is next |

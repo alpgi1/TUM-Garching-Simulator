@@ -10,6 +10,12 @@
 //   sim.step(n)                     advance the simulation n fixed steps without rendering
 //   await sim.bench(frames)         GPU ms per frame (timestamp queries; needs ?debug), submit-to-done ms, draw calls
 //   sim.fps(seconds)                real frame rate through requestAnimationFrame
+// With ?swing (src/player/swing.js):
+//   sim.swing({ yaw, pitch, hold, move, jump, after, release })   aim (degrees, optional), shoot a web, hold it for `hold`
+//                                   seconds with the keys in `move`, then let go (jumping off if asked) and fly on for
+//                                   `after` seconds; release: false keeps holding it (the next call goes on swinging)
+//   sim.aim()                       where a web would stick now, or null
+//   sim.freeze(on)                  hold the simulation still while frames go on being drawn (for screenshots)
 import { FOV } from './player/camera.js';
 
 export function installDebug(app) {
@@ -48,9 +54,9 @@ export function installDebug(app) {
       app.player.place(x, z, yaw === undefined ? undefined : yaw * DEG, pitch === undefined ? undefined : pitch * DEG);
       return sim.where();
     },
-    drive(seconds, move = { y: 1 }, { jump = false, fps = 60 } = {}) {
+    drive(seconds, move = { y: 1 }, { jump = false, fps = 60, web = false } = {}) {
       const { input } = app.player;
-      input.override = move;
+      input.override = { ...move, web };
       if (jump) input.press('jump');
       for (let i = 0; i < Math.round(seconds * fps); i++) app.update(1 / fps);
       input.override = null;
@@ -68,6 +74,27 @@ export function installDebug(app) {
         ...(!free && { facing: +(body.yaw / DEG).toFixed(1), speed: +body.speed.toFixed(2), grounded: body.grounded, camera: +view.dist.toFixed(2) }) };
     },
     step(n = 1) { for (let i = 0; i < n; i++) app.update(1 / 60); return sim.where(); },
+    swing({ yaw, pitch = 10, hold = 1.5, move = { y: 1 }, jump = false, after = 0, release = true } = {}) {
+      const { player } = app;
+      if (!player.web) throw new Error('no web: open the page with ?swing');
+      if (yaw !== undefined) sim.look(yaw, pitch);
+      sim.drive(hold, move, { web: true });
+      if (release) {
+        if (jump) app.player.input.press('jump'); else sim.drive(1 / 60, move);       // let go: one frame without the web
+        if (jump) sim.drive(1 / 60, move, { web: true });                            // jump off while still holding
+        sim.drive(after, move);
+        player.input.override = null;
+      } else player.input.override = { ...move, web: true };                         // still held until the next call
+      const w = player.web;
+      return { ...sim.where(), web: { on: w.on, kind: w.kind, anchor: w.anchor.toArray().map(v => +v.toFixed(2)), len: +w.len.toFixed(2), ended: w.ended, flying: player.body.flying } };
+    },
+    aim() {
+      const { player } = app;
+      if (!player.web) return null;
+      const a = player.web.find(camera.position, new camera.position.constructor(0, 0, -1).applyQuaternion(camera.quaternion), player.body);
+      return a && { kind: a.kind, point: a.point.toArray().map(v => +v.toFixed(2)), dist: +a.dist.toFixed(1), assisted: a.assisted };
+    },
+    freeze(on = true) { app.frozen = on; return on; },
     async snap(name = `snap-${Date.now()}`) {
       // let the temporal passes (TRAA, GTAO) settle, then draw and read in one task: a WebGPU canvas can only be read
       // in the task that drew it

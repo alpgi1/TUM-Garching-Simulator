@@ -14,6 +14,7 @@
     "bake:models": "node --no-warnings tools/bake-models.mjs",
     "character": "node tools/character.mjs",
     "check:walk": "node --no-warnings tools/check/walk.mjs",
+    "check:swing": "node --no-warnings tools/check/swing.mjs",
     "data": "npm run fetch && npm run textures && npm run bake",
     "dev": "node tools/serve.mjs 5391",
     "textures": "node tools/textures.mjs"

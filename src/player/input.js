@@ -6,21 +6,33 @@
 //   look    { x, y }  radians to turn since the last take()
 //   zoom    wheel steps since the last take()
 //   pressed(name)     true once per key press: 'jump', 'camera', ...
+//   web     held (with ?swing): E or the right mouse button
 const KEYS = {
   KeyW: ['y', 1], ArrowUp: ['y', 1], KeyS: ['y', -1], ArrowDown: ['y', -1],
   KeyD: ['x', 1], ArrowRight: ['x', 1], KeyA: ['x', -1], ArrowLeft: ['x', -1],
 };
 const ACTIONS = { Space: 'jump', KeyF: 'camera' };
+const KEYS_WEB = ['KeyE'];
 const LOOK = 0.0024;                                   // radians per pixel of mouse travel
 
 export class Input {
-  constructor(dom) {
+  constructor(dom, { web = false } = {}) {
     this.held = new Set();
+    this.webKeys = new Set();                          // keys that hold the web (none without ?swing)
     this.once = new Map();                             // action -> time it was pressed
     this.look = { x: 0, y: 0 };
     this.zoom = 0;
-    this.override = null;                              // { x, y, run } from a script, in place of the keys
+    this.override = null;                              // { x, y, run, web } from a script, in place of the keys
     let drag = false;
+    this.mouseWeb = false;
+    if (web) {
+      // the web: E, or the right mouse button (mouse events: a second button held with the first sends no pointerdown);
+      // no menu on that button
+      dom.addEventListener('mousedown', e => { if (e.button === 2) this.mouseWeb = true; });
+      addEventListener('mouseup', e => { if (e.button === 2) this.mouseWeb = false; });
+      dom.addEventListener('contextmenu', e => e.preventDefault());
+      KEYS_WEB.forEach(k => { this.webKeys.add(k); });
+    }
 
     // Click to hold the mouse; where the browser will not (an embedded view), dragging looks around as well.
     dom.addEventListener('pointerdown', e => { drag = true; if (e.pointerType === 'mouse') dom.requestPointerLock?.()?.catch?.(() => {}); });
@@ -34,7 +46,7 @@ export class Input {
 
     addEventListener('keydown', e => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea')) return;   // browser shortcuts
-      if (e.code in KEYS || e.code in ACTIONS) e.preventDefault();                                // no page scrolling
+      if (e.code in KEYS || e.code in ACTIONS || this.webKeys.has(e.code)) e.preventDefault();    // no page scrolling
       if (!e.repeat && ACTIONS[e.code]) this.once.set(ACTIONS[e.code], performance.now());
       this.held.add(e.code);
     });
@@ -42,7 +54,7 @@ export class Input {
       if (e.key === 'Meta') this.held.clear();         // macOS sends no keyup for keys let go while Command is down
       this.held.delete(e.code);
     });
-    addEventListener('blur', () => { this.held.clear(); drag = false; });
+    addEventListener('blur', () => { this.held.clear(); drag = false; this.mouseWeb = false; });
   }
 
   get move() {
@@ -54,6 +66,7 @@ export class Input {
   }
 
   get run() { return this.override ? !!this.override.run : this.held.has('ShiftLeft') || this.held.has('ShiftRight'); }
+  get web() { return this.override ? !!this.override.web : this.mouseWeb || [...this.webKeys].some(k => this.held.has(k)); }
   has(code) { return this.held.has(code); }
   press(name) { this.once.set(name, performance.now()); }
 

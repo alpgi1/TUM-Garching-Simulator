@@ -21,11 +21,13 @@ import { GROUND } from './look/palette.js';
 import { CollisionWorld } from './player/collision.js';
 import { Avatar } from './player/avatar.js';
 import { Player } from './player/index.js';
-import { FOV, RUN_FOV } from './player/camera.js';
+import { FOV, RUN_FOV, SWING_FOV } from './player/camera.js';
+import { WebLine, AimMarks } from './player/webline.js';
 import { installDebug } from './debug.js';
 
 const DATA = './data/pack/', TEXTURES = './assets/textures/';
 const params = new URLSearchParams(location.search);
+const swing = params.has('swing');                    // the web-swinging prototype (src/player/swing.js)
 const ui = {
   loading: document.getElementById('loading'),
   bar: document.querySelector('#loading .bar > i'),
@@ -139,7 +141,7 @@ async function main() {
   const fitShadows = () => {
     if (!csm.camera) return;
     const fov = camera.fov;
-    camera.fov = RUN_FOV; camera.updateProjectionMatrix();
+    camera.fov = swing ? SWING_FOV : RUN_FOV; camera.updateProjectionMatrix();
     csm.updateFrustums();
     camera.fov = fov; camera.updateProjectionMatrix();
     // Each cascade is biased by its own texel size: one bias for all would cut the feet off the player's shadow.
@@ -159,10 +161,25 @@ async function main() {
   const places = manifest.places;
   const world = new CollisionWorld({ terrain, ground: groundTex, chunks: [...buildings.children, ...models.solids], props: propsPack, forest, campus: manifest.campus });
   scene.add(avatar.group);
-  const player = new Player({ camera, dom: renderer.domElement, world, avatar, debug: params.has('debug') });
+  const player = new Player({ camera, dom: renderer.domElement, world, avatar, debug: params.has('debug'), swing });
+  let webLine = null, marks = null;
+  const hand = new THREE.Vector3();
+  if (swing) {
+    webLine = new WebLine();
+    scene.add(webLine.mesh);
+    marks = new AimMarks();
+    ui.hint.textContent = 'WASD to walk · E or right mouse: hold to swing on a web, let go to fly · Space jumps off · Shift reels in';
+  }
   const app = {
     renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
-    update(dt) { player.update(dt); },
+    webLine, frozen: false,
+    update(dt) {
+      player.update(dt);
+      if (webLine) {
+        webLine.update(dt, avatar.hand(player.web.hand, hand), player.web, camera);
+        marks.update(player.aim, player.miss > 0, camera, !player.free);
+      }
+    },
     render() { sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); post.pipeline.render(); },
   };
   const sim = installDebug(app);
@@ -183,9 +200,9 @@ async function main() {
 
   let last = performance.now(), frames = 0, acc = 0;
   renderer.setAnimationLoop(now => {
-    const real = (now - last) / 1000, dt = Math.min(real, 0.1);
+    const real = (now - last) / 1000, dt = Math.min(Math.max(real, 0), 0.1);   // the first frame's stamp can be early
     last = now;
-    app.update(dt);
+    if (!app.frozen) app.update(dt);                     // frozen: held still for a screenshot (sim.freeze)
     app.render();
     quality.frame(real);
     if (params.has('debug')) {
