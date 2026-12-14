@@ -51,3 +51,21 @@ Known gaps, for later batches:
 - Interims-Tentomax and Interims NAT/COS are not matched to their own buildings (they may be missing from LoD2), and
   the Atom-Ei name spreads to 7 LoD2 buildings through one large OSM outline (to fix with the place cards, batch 3).
 - Landmarks (Atom-Ei, Galileo, MI slides) use generic facades (batch 4).
+
+## Batch 2: graphics and assets (2026-12-14)
+
+Full write-up in `docs/VISUALS.md`. In short:
+
+- WebGPU renderer and node materials; pre-pass, GTAO, TRAA, bloom; 4-cascade shadows; analytic sky with a PMREM
+  environment and haze.
+- Buildings: CC0 PBR textures by style and roof kind (palette kept), parapets with copings on every flat roof edge
+  (5,424), rooftop plant (920 units). 78,782 triangles.
+- Trees: 8 EZ-Tree archetypes with CC0 bark, 3 levels of detail plus impostors, wind, translucency, crown normals
+  turned to the viewer.
+- Ground: 10 CC0 surfaces blended by height between land-use classes; farmland patchwork beyond the campus.
+- Alps skyline from AWS Terrain Tiles (35 tiles, zoom 9), haze of the real distance.
+- `npm run textures` fetches and packs the textures (Poly Haven, ambientCG); `npm run data` = fetch + textures + bake.
+- Performance: 19.8-26.8 ms per frame at 1920x1200 (37-50 fps), against 4-8 ms in batch 1. Not yet at 60 fps; the
+  next batch starts with shader sharing and automatic quality.
+- Checked: all seven shots in `docs/shots/b2-*.jpg`. Not checked: WebGL 2 fallback, real frame rate through
+  requestAnimationFrame (the page was in the background), other machines.

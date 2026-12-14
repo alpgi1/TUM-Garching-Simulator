@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-12-14T12:38:41.171Z",
+ "generated": "2026-12-14T13:52:41.718Z",
  "origin": {
   "epsg": 25832,
   "heights": "DHHN2016",
@@ -22,6 +22,8 @@
  "terrain": "terrain.bin.gz",
  "ground": "ground.bin.gz",
  "trees": "trees.bin.gz",
+ "treeModels": "treemodels.bin.gz",
+ "alps": "alps.bin.gz",
  "terrainEdgeHeight": 6.55,
  "buildings": {
   "info": "buildings.json.gz",
@@ -65,7 +67,7 @@
   ],
   "facScale": 32,
   "count": 776,
-  "triangles": 37038
+  "triangles": 78782
  },
  "places": [
   {
@@ -879,152 +881,160 @@
    "bytes": 119939
   },
   {
+   "path": "treemodels.bin.gz",
+   "bytes": 1835433
+  },
+  {
+   "path": "alps.bin.gz",
+   "bytes": 65814
+  },
+  {
    "path": "bld_3_0.bin.gz",
-   "bytes": 423
+   "bytes": 1053
   },
   {
    "path": "bld_2_1.bin.gz",
-   "bytes": 1136
+   "bytes": 3159
   },
   {
    "path": "bld_3_1.bin.gz",
-   "bytes": 14940
+   "bytes": 41619
   },
   {
    "path": "bld_4_1.bin.gz",
-   "bytes": 30653
+   "bytes": 59558
   },
   {
    "path": "bld_5_1.bin.gz",
-   "bytes": 10236
+   "bytes": 28015
   },
   {
    "path": "bld_6_1.bin.gz",
-   "bytes": 12595
+   "bytes": 33629
   },
   {
    "path": "bld_7_1.bin.gz",
-   "bytes": 5323
+   "bytes": 12624
   },
   {
    "path": "bld_2_2.bin.gz",
-   "bytes": 6688
+   "bytes": 20072
   },
   {
    "path": "bld_3_2.bin.gz",
-   "bytes": 6716
+   "bytes": 17306
   },
   {
    "path": "bld_4_2.bin.gz",
-   "bytes": 25740
+   "bytes": 69458
   },
   {
    "path": "bld_5_2.bin.gz",
-   "bytes": 35694
+   "bytes": 84938
   },
   {
    "path": "bld_6_2.bin.gz",
-   "bytes": 14212
+   "bytes": 31738
   },
   {
    "path": "bld_7_2.bin.gz",
-   "bytes": 390
+   "bytes": 678
   },
   {
    "path": "bld_1_3.bin.gz",
-   "bytes": 4497
+   "bytes": 15185
   },
   {
    "path": "bld_2_3.bin.gz",
-   "bytes": 571
+   "bytes": 1121
   },
   {
    "path": "bld_3_3.bin.gz",
-   "bytes": 3322
+   "bytes": 8763
   },
   {
    "path": "bld_4_3.bin.gz",
-   "bytes": 12710
+   "bytes": 35190
   },
   {
    "path": "bld_5_3.bin.gz",
-   "bytes": 20515
+   "bytes": 55020
   },
   {
    "path": "bld_6_3.bin.gz",
-   "bytes": 8672
+   "bytes": 23116
   },
   {
    "path": "bld_2_4.bin.gz",
-   "bytes": 3173
+   "bytes": 6097
   },
   {
    "path": "bld_3_4.bin.gz",
-   "bytes": 7339
+   "bytes": 24020
   },
   {
    "path": "bld_4_4.bin.gz",
-   "bytes": 12503
+   "bytes": 36097
   },
   {
    "path": "bld_5_4.bin.gz",
-   "bytes": 38485
+   "bytes": 92296
   },
   {
    "path": "bld_6_4.bin.gz",
-   "bytes": 13401
+   "bytes": 32735
   },
   {
    "path": "bld_0_5.bin.gz",
-   "bytes": 412
+   "bytes": 1300
   },
   {
    "path": "bld_1_5.bin.gz",
-   "bytes": 5450
+   "bytes": 14336
   },
   {
    "path": "bld_2_5.bin.gz",
-   "bytes": 9672
+   "bytes": 18503
   },
   {
    "path": "bld_3_5.bin.gz",
-   "bytes": 8186
+   "bytes": 18339
   },
   {
    "path": "bld_4_5.bin.gz",
-   "bytes": 37117
+   "bytes": 69191
   },
   {
    "path": "bld_5_5.bin.gz",
-   "bytes": 21118
+   "bytes": 56044
   },
   {
    "path": "bld_6_5.bin.gz",
-   "bytes": 5592
+   "bytes": 12808
   },
   {
    "path": "bld_0_6.bin.gz",
-   "bytes": 34669
+   "bytes": 45365
   },
   {
    "path": "bld_1_6.bin.gz",
-   "bytes": 30439
+   "bytes": 31094
   },
   {
    "path": "bld_3_6.bin.gz",
-   "bytes": 773
+   "bytes": 1508
   },
   {
    "path": "bld_0_7.bin.gz",
-   "bytes": 40420
+   "bytes": 49023
   },
   {
    "path": "bld_1_7.bin.gz",
-   "bytes": 69755
+   "bytes": 72207
   },
   {
    "path": "buildings.json.gz",
-   "bytes": 29604
+   "bytes": 29606
   }
  ]
 }

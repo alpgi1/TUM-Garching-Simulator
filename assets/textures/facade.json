@@ -1,0 +1,85 @@
+{
+ "size": 1024,
+ "layers": [
+  {
+   "name": "plaster",
+   "tile": 1,
+   "mean": [
+    0.2028,
+    0.1657,
+    0.096
+   ],
+   "source": "polyhaven:white_plaster_rough_01"
+  },
+  {
+   "name": "concrete",
+   "tile": 2,
+   "mean": [
+    0.4012,
+    0.3652,
+    0.3266
+   ],
+   "source": "polyhaven:concrete_slab_wall"
+  },
+  {
+   "name": "metal",
+   "tile": 2,
+   "mean": [
+    0.2142,
+    0.2275,
+    0.238
+   ],
+   "source": "polyhaven:painted_metal_shutter"
+  },
+  {
+   "name": "brick",
+   "tile": 2,
+   "mean": [
+    0.3979,
+    0.1737,
+    0.0852
+   ],
+   "source": "polyhaven:large_red_bricks"
+  },
+  {
+   "name": "pebbles",
+   "tile": 2,
+   "mean": [
+    0.2951,
+    0.2449,
+    0.2057
+   ],
+   "source": "polyhaven:clean_pebbles"
+  },
+  {
+   "name": "bitumen",
+   "tile": 4,
+   "mean": [
+    0.043,
+    0.0372,
+    0.0344
+   ],
+   "source": "polyhaven:bitumen"
+  },
+  {
+   "name": "sedum",
+   "tile": 0.9,
+   "mean": [
+    0.2267,
+    0.2229,
+    0.1114
+   ],
+   "source": "ambientcg:Moss001"
+  },
+  {
+   "name": "tiles",
+   "tile": 2.9,
+   "mean": [
+    0.2751,
+    0.1054,
+    0.0567
+   ],
+   "source": "ambientcg:RoofingTiles014A"
+  }
+ ]
+}
