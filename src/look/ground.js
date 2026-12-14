@@ -9,9 +9,9 @@
 import * as THREE from 'three/webgpu';
 import {
   Fn, If, float, vec2, vec3, vec4, int, uniform, uniformArray, positionWorld, textureLoad, texture, ivec2, clamp, floor,
-  fract, smoothstep, mix, select, max, min, normalize, cameraViewMatrix, cameraPosition, length, time, sin, dot,
+  fract, smoothstep, mix, select, max, min, normalize, cameraViewMatrix, cameraPosition, length, time, sin, dot, property,
 } from 'three/tsl';
-import { noise01 } from './materials.js';
+import { tnoise, tnoise4 } from './noise.js';
 import { GROUND, colors } from './palette.js';
 
 // class -> [surface layer, brightness on top of the palette colour, how much of the texture's variation to keep]
@@ -34,6 +34,21 @@ export const groundUniforms = {
  * @param {THREE.DataTexture} classTex   the class raster, userData { x0, z0, res, nx, nz }
  * @param {object} set                   texture set from loadTextureSet(..., 'ground')
  */
+/**
+ * The class at a point between four raster cells, and each corner's class weight. A corner's weight is the bilinear
+ * weight of every corner sharing its class, so a class holding three corners rounds off the fourth: edges between
+ * classes run diagonally across cells instead of stepping along them (no staircase on paths and lawns).
+ * @param {Node[]} cs  the classes at the corners 00, 10, 01, 11
+ * @param {Node} f     the position between them (0..1 on each axis)
+ */
+export function pickClass(cs, f) {
+  const w = [f.x.oneMinus().mul(f.y.oneMinus()), f.x.mul(f.y.oneMinus()), f.x.oneMinus().mul(f.y), f.x.mul(f.y)];
+  const W = cs.map((ci, i) => cs.reduce((acc, cj, j) => (i === j ? acc.add(w[j]) : acc.add(select(cj.equal(ci), w[j], float(0)))), float(0)));
+  let c = cs[0], best = W[0];
+  for (let i = 1; i < 4; i++) { const better = W[i].greaterThan(best); c = select(better, cs[i], c); best = select(better, W[i], best); }
+  return { c, W };
+}
+
 export function groundMaterial(classTex, set) {
   const m = classTex.userData;
   const mat = new THREE.MeshStandardNodeMaterial();
@@ -52,14 +67,14 @@ export function groundMaterial(classTex, set) {
   /** The four raster cells around the pixel, the blend position between them and the class nearest the pixel. */
   const cells = () => {
     const p = positionWorld.xz;
-    const wob = vec2(noise01(vec3(p.mul(0.45), 0)), noise01(vec3(p.mul(0.45), 17))).sub(0.5).mul(0.45);
+    const wob = tnoise4(p.mul(0.45)).xy.sub(0.5).mul(0.45);
     const t = p.sub(tf.xy).mul(tf.z).sub(0.5).add(wob);
-    const fi = floor(t), fz = smoothstep(0.1, 0.9, fract(t));
+    const fi = floor(t), fz = fract(t);
     const c00 = classAt(fi), c10 = classAt(fi.add(vec2(1, 0))), c01 = classAt(fi.add(vec2(0, 1))), c11 = classAt(fi.add(vec2(1, 1)));
-    const c = select(fz.x.lessThan(0.5), select(fz.y.lessThan(0.5), c00, c01), select(fz.y.lessThan(0.5), c10, c11));
+    const { c, W } = pickClass([c00, c10, c01, c11], fz);
     // the slow noise that picks the anti-repeat offsets
-    const kn = noise01(vec3(p.mul(0.07), 5)).mul(6);
-    return { p, fz, c00, c10, c01, c11, c, k: floor(kn), f: smoothstep(0.3, 0.7, fract(kn)) };
+    const kn = tnoise(p.mul(0.07), 2).mul(6);
+    return { p, fz, c00, c10, c01, c11, c, W, k: floor(kn), f: smoothstep(0.3, 0.7, fract(kn)) };
   };
 
   /** One map of one surface, sampled twice with offsets that change slowly across the world (no visible repeat). */
@@ -77,22 +92,29 @@ export function groundMaterial(classTex, set) {
     return { rgb: palette.element(cls).mul(mix(vec3(1), ratio, groundUniforms.detail.mul(keep.element(cls)))), h: col.g };
   };
 
+  // Built once and shared by colour, roughness and AO (the shader computes a node used in several places only once).
+  const cl = cells();
+  const orm = sample(set.orm, cl.c, cl.p, cl.k, cl.f);
+
   mat.colorNode = Fn(() => {
-    const { p, fz, c00, c10, c01, c11, c, k, f } = cells();
+    const { p, c00, c10, c01, c11, c, W, k, f } = cl;
+    // evaluate the shared values here, before the branches below, so every later use finds them computed
+    outRough.assign(select(c.equal(WATER), float(0.1), max(orm.g, 0.82)));
+    outAo.assign(select(c.equal(WATER), float(1), mix(float(1), orm.r, 0.8)));
     const albedo = vec3(0).toVar();
     If(c00.equal(c10).and(c00.equal(c01)).and(c00.equal(c11)), () => {
       albedo.assign(albedoOf(c00, p, k, f).rgb);
     }).Else(() => {
       const s00 = albedoOf(c00, p, k, f), s10 = albedoOf(c10, p, k, f), s01 = albedoOf(c01, p, k, f), s11 = albedoOf(c11, p, k, f);
-      // bilinear weights, sharpened by relief (brighter = higher): the higher surface wins near the boundary
-      const w00 = fz.x.oneMinus().mul(fz.y.oneMinus()).add(s00.h.mul(0.6)), w10 = fz.x.mul(fz.y.oneMinus()).add(s10.h.mul(0.6));
-      const w01 = fz.x.oneMinus().mul(fz.y).add(s01.h.mul(0.6)), w11 = fz.x.mul(fz.y).add(s11.h.mul(0.6));
+      // each corner's class weight, sharpened by relief (brighter = higher): the higher surface wins near the boundary
+      const w00 = W[0].add(s00.h.mul(0.6)), w10 = W[1].add(s10.h.mul(0.6));
+      const w01 = W[2].add(s01.h.mul(0.6)), w11 = W[3].add(s11.h.mul(0.6));
       const top = max(max(w00, w10), max(w01, w11)).sub(0.12);
       const b00 = max(w00.sub(top), 0), b10 = max(w10.sub(top), 0), b01 = max(w01.sub(top), 0), b11 = max(w11.sub(top), 0);
       albedo.assign(s00.rgb.mul(b00).add(s10.rgb.mul(b10)).add(s01.rgb.mul(b01)).add(s11.rgb.mul(b11)).div(b00.add(b10).add(b01).add(b11)));
     });
     // broad patchiness on soft ground (drier and lusher patches), a little on hard ground
-    const n1 = noise01(vec3(p.mul(0.035), 1)), n2 = noise01(vec3(p.mul(0.21), 2));
+    const n1 = tnoise(p.mul(0.035), 3), n2 = tnoise(p.mul(0.21), 1);
     const soft = c.lessThan(4).or(c.equal(PITCH)).or(c.equal(15));
     albedo.mulAssign(select(soft, vec3(n1.mul(0.3).add(0.82), n1.mul(0.22).add(0.86), n1.mul(0.1).add(0.92)).mul(n2.mul(0.12).add(0.94)), vec3(n2.mul(0.08).add(0.96))));
     // mowing stripes on pitches, crop rows in fields
@@ -101,24 +123,21 @@ export function groundMaterial(classTex, set) {
     return select(c.equal(WATER), vec3(0.016, 0.034, 0.036), albedo);
   })();
 
-  mat.roughnessNode = Fn(() => {
-    const { p, c, k, f } = cells();
-    // no ground surface here is polished: keep the sun's glint off paving and asphalt at low angles
-    return select(c.equal(WATER), float(0.1), max(sample(set.orm, c, p, k, f).g, 0.82));
-  })();
-  mat.aoNode = Fn(() => {
-    const { p, c, k, f } = cells();
-    return select(c.equal(WATER), float(1), mix(float(1), sample(set.orm, c, p, k, f).r, 0.8));
-  })();
+  // Roughness and AO are written by the colour input, which the material builds first; built as inputs of their own
+  // they would repeat the class lookups (see facade.js). No ground surface here is polished: a floor of 0.82 keeps
+  // the sun's glint off paving and asphalt at low angles.
+  const outRough = property('float', 'gndRough'), outAo = property('float', 'gndAo');
+  mat.roughnessNode = outRough;
+  mat.aoNode = outAo;
 
   mat.normalNode = Fn(() => {
-    const { p, c, k, f } = cells();
+    const { p, c, k, f } = cl;
     const nT = sample(set.normal, c, p, k, f).mul(2).sub(1).toVar();
     // water: small moving waves
     If(c.equal(WATER), () => {
       const q = p.mul(0.9), tt = time.mul(0.6);
-      const wx = noise01(vec3(q.add(vec2(tt, 0)), 31)).sub(noise01(vec3(q.add(vec2(0, tt.mul(0.7))), 37)));
-      const wz = noise01(vec3(q.mul(1.7).add(vec2(0, tt)), 41)).sub(noise01(vec3(q.mul(1.3).sub(vec2(tt, 0)), 43)));
+      const wx = tnoise(q.add(vec2(tt, 0)), 0).sub(tnoise(q.add(vec2(0, tt.mul(0.7))), 1));
+      const wz = tnoise(q.mul(1.7).add(vec2(0, tt)), 2).sub(tnoise(q.mul(1.3).sub(vec2(tt, 0)), 3));
       nT.assign(vec3(wx.mul(0.14), wz.mul(0.14), 1));
     });
     // tangent frame on the ground: u = +x, v = +z (see texarray.js for the green channel); detail fades with distance
@@ -147,7 +166,7 @@ export function fieldsMaterial(set) {
     const q = vec2(p.x.mul(c).sub(p.y.mul(s)), p.x.mul(s).add(p.y.mul(c)));
     // fields about 150 x 280 m, their edges nudged by noise so they are not ruled
     const size = vec2(150, 280);
-    const qn = q.add(vec2(noise01(vec3(p.mul(0.004), 61)), noise01(vec3(p.mul(0.004), 67))).sub(0.5).mul(60));
+    const qn = q.add(tnoise4(p.mul(0.004), 5).xy.sub(0.5).mul(60));
     const cell = floor(qn.div(size)), f = fract(qn.div(size));
     const h1 = fract(sin(dot(cell, vec2(12.9898, 78.233))).mul(43758.5453));
     const h2 = fract(sin(dot(cell, vec2(39.3468, 11.135))).mul(24634.6345));
@@ -163,7 +182,7 @@ export function fieldsMaterial(set) {
     const edge = min(min(f.x, f.x.oneMinus()).mul(size.x), min(f.y, f.y.oneMinus()).mul(size.y));
     col.assign(mix(vec3(0.07, 0.1, 0.045), col, smoothstep(1.5, 4.5, edge)));
     // broad patchiness
-    col.mulAssign(noise01(vec3(p.mul(0.02), 71)).mul(0.16).add(0.9));
+    col.mulAssign(tnoise(p.mul(0.02), 6).mul(0.16).add(0.9));
     return col;
   })();
   return mat;

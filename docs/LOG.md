@@ -69,3 +69,20 @@ Full write-up in `docs/VISUALS.md`. In short:
   next batch starts with shader sharing and automatic quality.
 - Checked: all seven shots in `docs/shots/b2-*.jpg`. Not checked: WebGL 2 fallback, real frame rate through
   requestAnimationFrame (the page was in the background), other machines.
+
+## Batch 3: frame rate, street furniture, entrances, grass (2026-12-14)
+
+Full write-up in `docs/VISUALS.md`, section 7. In short:
+
+- Frame rate: a tiling noise texture instead of procedural Perlin noise, and facade and ground outputs computed once
+  instead of once per material input. The four reference views went from 21-27 ms to 15-19 ms per frame; real frame
+  rate 60 fps at all five checked views. Automatic quality lowers the pixel ratio (down to 0.75) when frames run
+  long and raises it again when there is room; `?quality=fixed` turns it off.
+- Street furniture from OSM, modelled in code: 801 lamps, 196 benches, 193 bins, 918 bicycle stands, 46 picnic
+  tables, 315 hedge and wall segments. One draw call per kind, 0.69 M triangles.
+- Entrances: 214 doors on the LoD2 walls, 54 main entrances with canopies.
+- Path and lawn edges run diagonally across the 1 m ground raster instead of stepping.
+- Grass: 82,576 blades within 17 m of the camera on lawns, pitches and meadows, tufts in woods, with wind.
+- Cost of the new objects: +1.7 to +3.8 ms per frame, measured on and off alternately.
+- Checked: shots `docs/shots/b3-*.jpg`. Not checked: the real frame rate with everything on (the screen was asleep for
+  the last measurements, which throttles `requestAnimationFrame` to about 1 fps), WebGL 2 fallback, other machines.
