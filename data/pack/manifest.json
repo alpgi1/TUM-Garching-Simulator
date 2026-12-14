@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-12-14T17:28:07.038Z",
+ "generated": "2026-12-14T18:16:01.988Z",
  "origin": {
   "epsg": 25832,
   "heights": "DHHN2016",
@@ -132,7 +132,7 @@
    "banner": true,
    "x": 245.4,
    "z": -175.6,
-   "y": 5.1,
+   "y": 5.2,
    "building": false,
    "bids": []
   },
@@ -145,7 +145,7 @@
    "banner": false,
    "x": 262.7,
    "z": -255.2,
-   "y": 5.1,
+   "y": 5.2,
    "building": false,
    "bids": []
   },
@@ -158,7 +158,7 @@
    "banner": false,
    "x": 245.3,
    "z": -177.8,
-   "y": 5.1,
+   "y": 5.2,
    "building": false,
    "bids": []
   },
@@ -171,7 +171,7 @@
    "banner": false,
    "x": 224.2,
    "z": -81.4,
-   "y": 5.2,
+   "y": 5.1,
    "building": false,
    "bids": []
   },
@@ -884,23 +884,23 @@
  "files": [
   {
    "path": "terrain.bin.gz",
-   "bytes": 396803
+   "bytes": 396757
   },
   {
    "path": "ground.bin.gz",
-   "bytes": 2200228
+   "bytes": 2187469
   },
   {
    "path": "street.bin.gz",
-   "bytes": 122234
+   "bytes": 122288
   },
   {
    "path": "trees.bin.gz",
-   "bytes": 120815
+   "bytes": 120816
   },
   {
    "path": "models.bin.gz",
-   "bytes": 282260
+   "bytes": 286302
   },
   {
    "path": "treemodels.bin.gz",
@@ -912,7 +912,7 @@
   },
   {
    "path": "props.bin.gz",
-   "bytes": 41115
+   "bytes": 40895
   },
   {
    "path": "bld_3_0.bin.gz",
