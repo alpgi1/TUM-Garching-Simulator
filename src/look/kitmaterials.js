@@ -99,5 +99,29 @@ export const KIT = [
   { name: 'studiGlass', color: '#20262b', color2: '#4a3f33', rough: 0.05, pattern: 'glass', p: [1.9, 2.95, 0.06, 3.2] },
   { name: 'studiWindow', color: '#20262b', color2: '#3b352f', rough: 0.05, pattern: 'glass', p: [0.95, 2.4, 0.07, 3.4] },
   { name: 'studiDeck', color: '#958a7c', rough: 0.8, pattern: 'rib', p: [0.145, 0.01] },
+  // Physics Department (physics.mjs). Physics I: bands of exposed-aggregate concrete in 6.28 m panels, vertical boards
+  // between the windows, external blinds, a dark gravel roof with light skylights; the lecture hall tents; the library
+  { name: 'physicsBand', color: '#bcbab3', rough: 0.9, tex: ['concrete', 1.2, 0.8], pattern: 'panel', p: [6.28, 50, 0.025] },
+  { name: 'physicsPlanter', color: '#a29f98', rough: 0.9, tex: ['concrete', 2.4, 0.7] },
+  { name: 'physicsBoard', color: '#4d4843', rough: 0.8, pattern: 'rib', p: [0.105, 0.01] },
+  { name: 'physicsGlass', color: '#20262b', color2: '#3b3631', rough: 0.05, pattern: 'glass', p: [0.96, 2.6, 0.06, 3.7] },
+  { name: 'physicsBlind', color: '#b8bab7', rough: 0.55, metal: 0.25, pattern: 'panel', p: [50, 0.09, 0.03] },
+  { name: 'physicsRoof', color: '#6f6f6b', rough: 0.95, tex: ['pebbles', 1.2, 0.6] },
+  { name: 'physicsSky', color: '#dcdfdd', rough: 0.45, pattern: 'rib', p: [0.5, 0.03] },
+  { name: 'physicsHall', color: '#877b80', rough: 0.5, metal: 0.4, pattern: 'rib', p: [0.5, 0.03] },
+  { name: 'physicsLib', color: '#4f4b47', rough: 0.6, metal: 0.2, pattern: 'panel', p: [1.62, 7.3, 0.02] },
+  { name: 'physicsLouvre', color: '#3e3b38', rough: 0.6, metal: 0.3, pattern: 'panel', p: [50, 0.14, 0.05] },
+  // Physics II: the standing-seam ring roof, the red panel of the north entrance
+  { name: 'physics2Roof', color: '#b8bec1', rough: 0.4, metal: 0.55, pattern: 'rib', p: [0.55, 0.03] },
+  { name: 'physics2Red', color: '#a8302c', rough: 0.55 },
+  // Physics III: dull galvanised panels and fins, black frames, dark panels in the courtyard, ribbed plant rooms
+  { name: 'physics3Panel', color: '#bfc2c2', rough: 0.65, metal: 0.25, tex: ['plaster', 2.5, 0.35], pattern: 'panel', p: [2.57, 1.375, 0.022] },
+  { name: 'physics3Dark', color: '#2e3135', rough: 0.45, metal: 0.4, pattern: 'panel', p: [2.57, 1.375, 0.012] },
+  { name: 'physics3Fin', color: '#a9afb3', rough: 0.4, metal: 0.6, tex: ['metal', 1.5, 0.4] },
+  { name: 'physics3Frame', color: '#17191b', rough: 0.5, metal: 0.3 },
+  { name: 'physics3Glass', color: '#1c2125', color2: '#121416', rough: 0.05, pattern: 'glass', p: [1.28, 3.2, 0.07, 3.6] },
+  { name: 'physics3Win', color: '#1c2125', color2: '#121416', rough: 0.05, pattern: 'glass', p: [1.28, 0.85, 0.07, 3.6] },
+  { name: 'physics3Rib', color: '#c4c9cb', rough: 0.42, metal: 0.5, pattern: 'rib', p: [0.22, 0.03] },
+  { name: 'physics3Roof', color: '#8b7a6a', rough: 0.95, tex: ['sedum', 0.9, 0.7] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
