@@ -81,5 +81,23 @@ export const KIT = [
   { name: 'miLib', color: '#2a2d31', rough: 0.18, metal: 0.3, pattern: 'panel', p: [1.8, 2.8, 0.01] },
   { name: 'miLibBand', color: '#20262b', color2: '#e8eae8', rough: 0.05, pattern: 'glass', p: [2.9, 1.1, 0.05, 2.8] },
   { name: 'miRed', color: '#a5313a', rough: 0.45, pattern: 'panel', p: [1.2, 3.3, 0.008] },
+  // Exzellenzzentrum: Erich Wiesner's coloured balcony bands (sheet panels, a joint on every 3.40 m axis), the timber
+  // facade's white-framed panes, the white corrugated aluminium of the ground floor, the red-painted slats of the core
+  { name: 'exzRed', color: '#cf2f24', rough: 0.5, pattern: 'panel', p: [3.4, 2.9, 0.012] },
+  { name: 'exzYellow', color: '#eaa216', rough: 0.5, pattern: 'panel', p: [3.4, 2.9, 0.012] },
+  { name: 'exzWhite', color: '#e9e9e6', rough: 0.5, pattern: 'panel', p: [3.4, 2.9, 0.012] },
+  { name: 'exzBlack', color: '#202327', rough: 0.5, pattern: 'panel', p: [3.4, 2.9, 0.012] },
+  { name: 'exzGlass', color: '#20262b', color2: '#eceeec', rough: 0.05, pattern: 'glass', p: [3.4, 2.85, 0.06, 3.4] },
+  { name: 'exzRibbed', color: '#e2e3e0', rough: 0.45, metal: 0.4, pattern: 'rib', p: [0.07, 0.015] },
+  { name: 'exzSlats', color: '#bf3d2d', rough: 0.75, pattern: 'rib', p: [0.14, 0.02] },
+  // StudiTUM Garching: white render, the olive-painted west wall, bronze sheet and expanded metal, window frames in
+  // dark bronze, the weathered timber deck of the roof terrace
+  { name: 'studiRender', color: '#ecece8', rough: 0.9, tex: ['plaster', 1.2, 0.12] },
+  { name: 'studiOlive', color: '#5f5a40', rough: 0.85, tex: ['plaster', 1.2, 0.2] },
+  { name: 'studiBronze', color: '#56483a', rough: 0.45, metal: 0.6, pattern: 'panel', p: [2.5, 1.5, 0.008] },
+  { name: 'studiMesh', color: '#8c7155', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.11, 0.05, 0.022] },
+  { name: 'studiGlass', color: '#20262b', color2: '#4a3f33', rough: 0.05, pattern: 'glass', p: [1.9, 2.95, 0.06, 3.2] },
+  { name: 'studiWindow', color: '#20262b', color2: '#3b352f', rough: 0.05, pattern: 'glass', p: [0.95, 2.4, 0.07, 3.4] },
+  { name: 'studiDeck', color: '#958a7c', rough: 0.8, pattern: 'rib', p: [0.145, 0.01] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
