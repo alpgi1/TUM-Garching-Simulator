@@ -1,6 +1,6 @@
 // walk.mjs: walks the player over the baked campus in Node, without a GPU, and reports where it goes wrong.
 //
-//   node tools/check/walk.mjs [stairs] [approach] [random] [--runs 400] [--seed 1]
+//   node tools/check/walk.mjs [stairs] [approach] [random] [--runs 400] [--seed 1] [--model id] [--campus]
 //
 // The same Body and CollisionWorld as in the browser, fed from data/pack. Tree trunks are left out (the forest needs a
 // renderer to be built); everything else that stops the player is there: LoD2 chunks, the hand-made models' solid
@@ -8,7 +8,9 @@
 //
 //   stairs     down every flight of every stair pit (U6 and east of exit A) to the landing and back up again
 //   approach   straight at every hand-made model from 48 directions
-//   random     runs of 16 s with random turns, runs and jumps around the models (as in batch 4a); --campus: anywhere
+//   random     runs of 16 s with random turns, runs and jumps, each around a model picked at random (as in batch 4a);
+//              --campus: anywhere
+//   --model    approach and random runs at this model only
 //
 // A run fails when the player ends up indoors, under a solid part, in water, below the ground, or cannot walk away.
 import { readFileSync } from 'node:fs';
@@ -25,7 +27,8 @@ import { Body } from '../../src/player/body.js';
 const PACK = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'pack');
 const load = f => decodePack(new Uint8Array(gunzipSync(readFileSync(join(PACK, f)))).buffer);
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : +args[i + 1]; };
-const tests = args.filter(a => !a.startsWith('--') && isNaN(+a));
+const tests = args.filter((a, i) => !a.startsWith('--') && !(i && args[i - 1].startsWith('--') && args[i - 1] !== '--campus'));
+const only = args.includes('--model') ? args[args.indexOf('--model') + 1] : null;
 const want = t => !tests.length || tests.includes(t), tracing = tests.includes('trace') || tests.includes('probe');
 
 // ------------------------------------------------------------------ the world, as src/main.js builds it
@@ -73,7 +76,7 @@ function wrong(b) {
   const up = world.headroom(x, y + 0.05, z, 0.6);
   if (b.grounded && up > 0.1 && up < 0.6 && world.hitNormal.y > 0) return `inside a solid part (${(up + 0.05).toFixed(2)} m)`;
   // standing on something: what is under the feet must be there
-  if (b.grounded && world.support(x, z, y + 0.05) < y - 0.3) return 'standing on air';
+  if (b.grounded && b.floor(x, z, y + 0.05) < y - 0.3) return 'standing on air';
   return null;
 }
 
@@ -163,9 +166,11 @@ if (want('stairs') && !tracing) {
 
 // ------------------------------------------------------------------ approach
 
+const focus = models.filter(m => !only || m.id === only);
+if (only && !focus.length) throw new Error(`no model ${only}; try ${models.map(m => m.id).join(', ')}`);
 if (want('approach') && !tracing) {
   let n = 0;
-  for (const m of models) {
+  for (const m of focus) {
     const cx = (m.box.min.x + m.box.max.x) / 2, cz = (m.box.min.z + m.box.max.z) / 2, R = Math.hypot(m.box.max.x - m.box.min.x, m.box.max.z - m.box.min.z) / 2 + 8;
     for (let k = 0; k < 48; k++, n++) {
       const a = k / 48 * Math.PI * 2, s = world.freeSpot(cx + Math.sin(a) * R, cz - Math.cos(a) * R);
@@ -188,12 +193,10 @@ if (want('approach') && !tracing) {
 
 if (want('random') && !tracing) {
   const runs = opt('--runs', 400);
-  let box = null;
-  for (const m of models) box = box ? box.union(m.box) : m.box.clone();
-  box.expandByVector(new THREE.Vector3(15, 0, 15));
-  if (args.includes('--campus')) { const c = manifest.campus; box = new THREE.Box3(new THREE.Vector3(c.x0 + 20, 0, c.z0 + 20), new THREE.Vector3(c.x1 - 20, 0, c.z1 - 20)); }
+  const c = manifest.campus, campus = new THREE.Box3(new THREE.Vector3(c.x0 + 20, 0, c.z0 + 20), new THREE.Vector3(c.x1 - 20, 0, c.z1 - 20));
   let updates = 0;
   for (let r = 0; r < runs; r++) {
+    const box = args.includes('--campus') ? campus : focus[Math.floor(random() * focus.length)].box.clone().expandByVector(new THREE.Vector3(15, 0, 15));
     const s = world.freeSpot(box.min.x + random() * (box.max.x - box.min.x), box.min.z + random() * (box.max.z - box.min.z));
     const b = new Body(world);
     b.place(s.x, s.y, s.z, random() * Math.PI * 2);
