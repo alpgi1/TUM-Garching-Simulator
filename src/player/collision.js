@@ -92,7 +92,7 @@ export class CollisionWorld {
 
   classAt(x, z) {
     const g = this.ground, i = Math.floor((x - g.x0) / g.res), j = Math.floor((z - g.z0) / g.res);
-    return i < 0 || j < 0 || i >= g.nx || j >= g.nz ? -1 : g.data[j * g.nx + i];
+    return i < 0 || j < 0 || i >= g.nx || j >= g.nz ? -1 : g.data[(j * g.nx + i) * 2];
   }
 
   isWater(x, z) { return this.classAt(x, z) === this.ground.water; }

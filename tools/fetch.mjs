@@ -3,7 +3,7 @@
 //   npm run fetch            # everything missing
 //   npm run fetch -- --force # re-download everything
 //
-// LoD2 and DGM1 tiles are checked against the SHA-256 values in the official metalink (.meta4) files. The land-use
+// The tiles (LoD2, DGM1, aerial photo, laser points) are checked against the SHA-256 values in the official metalink (.meta4) files. The land-use
 // zip and the tree GeoPackage have no metalink; their size and hash are written to data/raw/manifest.json so a later
 // run can tell when the source changed. OpenStreetMap is fetched by bake.mjs (one Overpass query, cached).
 import { createHash } from 'node:crypto';
@@ -142,6 +142,8 @@ await Promise.all([
   single('landuse', SOURCES.landuse),
 ]);
 writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
+await fromMetalink('dop20', SOURCES.dop20);
+await fromMetalink('laser', SOURCES.laser);
 await single('trees', SOURCES.trees);
 writeFileSync(manifestPath, JSON.stringify(manifest, null, 2));
 console.log('fetch: done');

@@ -10,6 +10,8 @@ import { loadTextureSet } from './look/texarray.js';
 import { createSky } from './look/sky.js';
 import { createPipeline } from './look/post.js';
 import { createAlps } from './look/alps.js';
+import { buildStreet } from './world/street.js';
+import { buildModels } from './world/models.js';
 import { createProps } from './world/props.js';
 import { createGrass } from './world/grass.js';
 import { AutoQuality } from './look/quality.js';
@@ -43,7 +45,7 @@ async function main() {
   renderer.setPixelRatio(maxDpr);
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = { agx: THREE.AgXToneMapping, aces: THREE.ACESFilmicToneMapping }[params.get('tm')] ?? THREE.NeutralToneMapping;
-  renderer.toneMappingExposure = +(params.get('exp') || 1.0);
+  renderer.toneMappingExposure = +(params.get('exp') || 1.3);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   document.getElementById('app').appendChild(renderer.domElement);
@@ -58,7 +60,7 @@ async function main() {
   const total = manifest.files.reduce((a, f) => a + f.bytes, 0);
   let got = 0;
   const onBytes = n => { got += n; progress(Math.min(got / total, 1), `Loading the campus · ${(got / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`); };
-  const [avatar, groundSet, facadeSet, alpsPack, propsPack, heights, ground, treePack, treeModels, info, ...chunks] = await Promise.all([
+  const [avatar, groundSet, facadeSet, alpsPack, propsPack, heights, ground, streetPack, modelPack, treePack, treeModels, info, ...chunks] = await Promise.all([
     Avatar.load(),
     loadTextureSet(TEXTURES, 'ground'),
     loadTextureSet(TEXTURES, 'facade'),
@@ -66,6 +68,8 @@ async function main() {
     loadPack(DATA + manifest.props, onBytes),
     loadPack(DATA + manifest.terrain, onBytes),
     loadPack(DATA + manifest.ground, onBytes),
+    loadPack(DATA + manifest.street, onBytes),
+    loadPack(DATA + manifest.models, onBytes),
     loadPack(DATA + manifest.trees, onBytes),
     loadPack(DATA + manifest.treeModels, onBytes),
     loadJson(DATA + manifest.buildings.info, onBytes),
@@ -78,7 +82,12 @@ async function main() {
   const terrain = new Terrain(heights);
   const groundTex = groundTexture(ground);
   console.assert(ground.meta.classes.join() === GROUND.map(g => g[0]).join(), 'ground classes differ between bake and palette');
-  scene.add(terrain.buildMeshes(groundMaterial(groundTex, groundSet), { step: 2, chunks: 4 }));
+  const groundMat = groundMaterial(groundTex, groundSet);
+  const models = buildModels(modelPack, facadeSet, groundSet);          // hand-made buildings, see tools/models
+  const holes = models.holes.map(({ poly, floor }) => { const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), floor }; });
+  scene.add(terrain.buildMeshes(groundMat, { step: 2, chunks: 4, holes }));
+  scene.add(models.group);
+  scene.add(buildStreet(streetPack, terrain, groundMat));
 
   scene.add(outerRing(terrain, fieldsMaterial(groundSet)));
 
@@ -92,8 +101,8 @@ async function main() {
   const forest = await Forest.create(renderer, treeModels, treePack);
   scene.add(forest.group);
 
-  // --- light (batch 1: sun + sky hemisphere; batch 2 brings the two-tone model)
-  const when = munichTime(params.get('d') || '2026-10-15', params.get('t') || '14:30');
+  // --- light: a clear October morning, the sun in the south-east
+  const when = munichTime(params.get('d') || '2026-10-15', params.get('t') || '11:00');
   const sunDir = new THREE.Vector3(...sunPosition(when).dir);
   const skyRig = createSky(renderer, scene, manifest.origin.h);
   const sky = skyRig.dome;
@@ -147,11 +156,11 @@ async function main() {
 
   // --- player
   const places = manifest.places;
-  const world = new CollisionWorld({ terrain, ground: groundTex, chunks: buildings.children, props: propsPack, forest, campus: manifest.campus });
+  const world = new CollisionWorld({ terrain, ground: groundTex, chunks: [...buildings.children, ...models.solids], props: propsPack, forest, campus: manifest.campus });
   scene.add(avatar.group);
   const player = new Player({ camera, dom: renderer.domElement, world, avatar, debug: params.has('debug') });
   const app = {
-    renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props,
+    renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
     update(dt) { player.update(dt); },
     render() { sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); post.pipeline.render(); },
   };
@@ -159,7 +168,7 @@ async function main() {
   const at = params.get('at')?.split(',').map(Number);
   if (at?.length > 4) sim.go([at[0], at[1]], { yaw: at[2], pitch: at[3], h: at[4] });        // a height: the free camera
   else if (at?.length >= 2) sim.play([at[0], at[1]], { yaw: at[2] ?? 0, pitch: at[3] });
-  else sim.play(manifest.spawn.place, { yaw: manifest.spawn.yaw });
+  else sim.play(manifest.spawn.at, { yaw: manifest.spawn.yaw });
 
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
