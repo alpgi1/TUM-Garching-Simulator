@@ -147,7 +147,7 @@ Not checked: holding the mouse (pointer lock) by hand, WebGL 2 fallback, other m
 Known gaps: building interiors and passages under buildings (Galileo, Mensa, StudiTUM) are closed, for the landmarks
 batch. The camera does not avoid tree crowns. Door glass still reads as black.
 
-## Batch 5a: the real MW, the U6 entrances, new streets (started 2026-12-14, not finished)
+## Batch 5a: the real MW, the U6 entrances, new streets (2026-12-14)
 
 What works:
 
@@ -159,11 +159,35 @@ What works:
   on the aerial photo. 34 km of kerbs, dropped at crossings, and road markings (`src/world/street.js`).
 - **Forecourt and Boltzmannstraße** drawn by hand from the aerial photo (`tools/sites/forecourt.mjs`), with columnar
   hornbeams in the strips along the kerb.
-- **Hand-made models** (`tools/models`, 23,095 triangles, 0.3 MB): MW, the three U6 roofs with stairs, Daniel Buren's frames,
+- **Hand-made models** (`tools/models`, 23,457 triangles, 0.3 MB): MW, the three U6 roofs with stairs, Daniel Buren's frames,
   flags, seats, the bus stop. They take the place of 14 LoD2 buildings. One material for all of them (`src/look/kit.js`).
 - The walk starts in front of exit A at 11:00, with the sun on the forecourt; the light in the shade is less blue.
 
-Screenshots so far: `docs/shots/b5-01` to `b5-04` (1600x1000, pixel ratio 1).
+Second part (a cloud session, same day):
 
-Not done: see "Open points" in `docs/buildings/next-steps.md`. In particular **no frame time has been measured**, and the player has
-not been tested against the new models.
+- **Walk checker** `tools/check/walk.mjs`: loads the packs in Node and drives the player's `Body` against the real
+  `CollisionWorld`, without a browser. It walks every stair and escalator of the U6 exits and the pit east of A down to the
+  landing and back up, approaches every model from 48 directions, running and jumping, and makes random 16-second runs near the
+  models or (`--campus`) anywhere. It reports any step that ends indoors, in water, below the ground, inside a solid part, on air,
+  or stuck. Result: seeds 1-4 near the models and seeds 1-2 across the campus, 400 runs each, no problems. Before the fixes it
+  found bicycle stands and a bin from OpenStreetMap blocking the escalators of B and C (props are now kept 1 m clear of model
+  pits), a 0.47 m step at the top of the pit east of A (the terrain model dips into the real pit; the bake now flattens the
+  ground around pits) and the player sinking into the sloping tops of the terracotta seats (`support` reaches 5 cm further).
+- **U6 exits:** C's pit moved to its west side as the laser points show; B has full-height glass walls around its stairs; the
+  piers are now three per side and nearly upright, as in the photos; a stair pit and a lift east of A, with paving around them
+  and the path north at x 270. Details: `docs/buildings/u6.md`.
+- **Ground:** an ALKIS railway parcel painted a dark wedge at the foot of A and remains around the exits; sites can now recolour
+  one cover into another (`retint`). Lawn sliver in front of B closed; the steps on the forecourt turn north at their west ends.
+- **Look:** concrete lighter, cooler and smoother; the light bounced from the ground is less warm. The faculty name on MW is
+  bolder. Buren's stripes confirmed at 8.7 cm by counting.
+- **WebGL 2 fallback fixed:** no LoD2 building was drawn there, because the integer facade attributes were bound as floats
+  (`GL_INVALID_OPERATION`). They are now marked as integer attributes; WebGPU is unchanged.
+- **Data:** `npm run fetch` now unpacks the land-use archive itself (it was unpacked by hand before). The bake fetched fresh
+  OpenStreetMap and ALKIS data, which moved some ground covers far from the forecourt (e.g. 6,086 cells of slabs became timber,
+  4,054 of lawn became slabs). With the pit rule, there are 18 fewer bicycle stands and one bin less.
+
+Screenshots: `docs/shots/b5-01` to `b5-09` (1600x1000, pixel ratio 1). `b5-05` to `b5-09` come from the WebGL 2 fallback in a
+headless browser (software rendering), so shadows and grass may look slightly different from WebGPU.
+
+**Frame time: not measured.** The second part ran in a cloud container without a GPU. It still has to be measured on a real
+machine against batch 4a (`e4956e1`), alternating; see `docs/buildings/next-steps.md`.
