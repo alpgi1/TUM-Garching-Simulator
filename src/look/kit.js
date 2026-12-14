@@ -32,7 +32,8 @@ export function kitMaterial(facade, ground) {
   const A = v4(KIT.map(m => [...rgb(m.name === 'lawn' ? GROUND.find(g => g[0] === 'lawn')[1] : m.color), m.rough ?? 0.6]));
   const B = v4(KIT.map(m => [...rgb(m.color2 ?? m.color), m.metal ?? 0]));
   const P = v4(KIT.map(m => [0, 1, 2, 3].map(i => m.p?.[i] ?? 1)));
-  const X = v4(KIT.map(texOf)), M = v4(KIT.map(meanOf)), K = v4(KIT.map(m => [PATTERN[m.pattern ?? 'none'], m.glow ?? 0, m.name === 'lawn' ? 1 : 0, 0]));
+  // K: pattern, glow, flags (1 lawn, 2 texture turned a quarter: its grain runs along v), how much panels differ in shade
+  const X = v4(KIT.map(texOf)), M = v4(KIT.map(meanOf)), K = v4(KIT.map(m => [PATTERN[m.pattern ?? 'none'], m.glow ?? 0, (m.name === 'lawn' ? 1 : 0) + (m.tex?.[3] ? 2 : 0), m.vary ?? 0.05]));
 
   const kit = attribute('aKit', 'vec4'), id = int(kit.z.add(0.5)), uv = kit.xy;
   const a = A.element(id), b = B.element(id), p = P.element(id), tx = X.element(id), k = K.element(id);
@@ -46,7 +47,8 @@ export function kitMaterial(facade, ground) {
     const ok = dot(T, T).greaterThan(1e-18).and(dot(Bt, Bt).greaterThan(1e-18));
     return { T: normalize(select(ok, T, vec3(N.z, 1e-3, N.x.negate()))), B: normalize(select(ok, Bt, vec3(1e-3, 1, 0))) };
   };
-  const texUv = vec2(uv.x, uv.y.negate()).mul(tx.y);
+  const turned = k.z.greaterThan(1.5), lawn = k.z.sub(floor(k.z.mul(0.5)).mul(2)).greaterThan(0.5);
+  const texUv = select(turned, vec2(uv.y, uv.x), vec2(uv.x, uv.y.negate())).mul(tx.y);
 
   const outRough = property('float', 'kitRough'), outMetal = property('float', 'kitMetal'), outIor = property('float', 'kitIor');
   const outGlow = property('vec3', 'kitGlow'), outAo = property('float', 'kitAo');
@@ -66,7 +68,7 @@ export function kitMaterial(facade, ground) {
     const line = (x, pitch, g, pix) => { const d = min(fract(x.div(pitch)), fract(x.div(pitch)).oneMinus()).mul(pitch), h = max(g.mul(0.5), pix.mul(0.5)); return smoothstep(h.add(pix.mul(0.5)), h.sub(pix.mul(0.5)), d).mul(clamp(g.div(pix), 0, 1)); };
     If(kind.greaterThan(0.5).and(kind.lessThan(1.5)), () => {            // panels: dark joints, each sheet a shade of its own
       const j = max(line(uv.x, p.x, p.z, w.x), line(uv.y, p.y, p.z, w.y)), cell = floor(uv.div(p.xy));
-      const tone = hash(cell.x.add(cell.y.mul(57)).add(1000)).sub(0.5).mul(0.05).mul(clamp(float(1).sub(max(w.x, w.y).div(p.x)), 0, 1));
+      const tone = hash(cell.x.add(cell.y.mul(57)).add(1000)).sub(0.5).mul(k.w).mul(clamp(float(1).sub(max(w.x, w.y).div(p.x)), 0, 1));
       base.mulAssign(tone.add(1)); base.mulAssign(j.mul(0.6).oneMinus());
     });
     If(kind.greaterThan(1.5).and(kind.lessThan(2.5)), () => {            // ribs: the groove is darker
@@ -106,7 +108,7 @@ export function kitMaterial(facade, ground) {
     const patch = tnoise(q.mul(0.32), 1).sub(0.5).mul(0.16).add(tnoise(vec2(uv.x.mul(2.3), uv.y.mul(0.14)), 2).sub(0.5).mul(0.1)).mul(smoothstep(0.35, 0.85, a.w)).mul(step(kind, 3.5));
     base.mulAssign(patch.add(1));
     const g = positionWorld.xz, n1 = tnoise(g.mul(0.035), 3), n2 = tnoise(g.mul(0.21), 1);
-    base.assign(select(k.z.greaterThan(0.5), base.mul(vec3(n1.mul(0.3).add(0.82), n1.mul(0.22).add(0.86), n1.mul(0.1).add(0.92))).mul(n2.mul(0.12).add(0.94)), base));
+    base.assign(select(lawn, base.mul(vec3(n1.mul(0.3).add(0.82), n1.mul(0.22).add(0.86), n1.mul(0.1).add(0.92))).mul(n2.mul(0.12).add(0.94)), base));
     outRough.assign(rough); outMetal.assign(metal); outIor.assign(ior); outGlow.assign(glow); outAo.assign(ao);
     return base;
   })();
@@ -118,7 +120,8 @@ export function kitMaterial(facade, ground) {
   mat.normalNode = Fn(() => {
     const tb = frame(), n = N.toVar(), w = fwidth(uv).max(1e-4);
     const nT = texture(facade.normal, texUv).depth(int(tx.x)).rgb.mul(2).sub(1).toVar();
-    If(tx.w.greaterThan(0.5).and(tx.w.lessThan(1.5)), () => { n.assign(normalize(tb.T.mul(nT.x).sub(tb.B.mul(nT.y)).mul(tx.z.mul(0.8).add(0.2)).add(N.mul(max(nT.z, 0.2))))); });
+    const tA = select(turned, tb.B, tb.T), tB = select(turned, tb.T.negate(), tb.B);   // the texture's x and y on the face
+    If(tx.w.greaterThan(0.5).and(tx.w.lessThan(1.5)), () => { n.assign(normalize(tA.mul(nT.x).sub(tB.mul(nT.y)).mul(tx.z.mul(0.8).add(0.2)).add(N.mul(max(nT.z, 0.2))))); });
     If(k.x.greaterThan(1.5).and(k.x.lessThan(2.5)), () => {
       const fade = clamp(p.x.div(w.x).sub(3).div(5), 0, 1);
       n.assign(normalize(N.add(tb.T.mul(sin(uv.x.div(p.x).mul(Math.PI * 2)).mul(0.45).mul(fade)))));
