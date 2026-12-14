@@ -36,13 +36,15 @@ Moved to 5b: the **Exzellenzzentrum** (`DEBY_LOD2_8486675`), next to the forecou
 
 ## The next waves
 
-Ask the owner before each.
+Every building on campus is researched and modelled by hand at the level of MW and the U6 exits, not only the landmarks: its own
+`docs/buildings/<id>.md` and `tools/models/<id>.mjs`. Work may run in parallel when that keeps the quality. Ask the owner before
+each wave.
 
 | Wave | Buildings |
 |---|---|
 | 5b | MI with its slides, Mensa, Galileo, Chemistry, Physics, StudiTUM, Exzellenzzentrum |
 | 5c | Atom-Ei, FRM II, ESO and Supernova, LRZ, IAS, the Max Planck institutes, the other named buildings |
-| 5d | the rest, with better general facades |
+| 5d | the rest, each building on its own as above; small sheds and plant rooms together per site |
 | 4b | bike, sounds, map |
 
 Galileo, the eight-storey block opposite MW, is the most visible generic building from the starting point, so it should come first in 5b.
