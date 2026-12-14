@@ -1,0 +1,53 @@
+# Build log
+
+Every batch ends with screenshots from the player's camera and measured frame times.
+Screenshots are saved by `sim.snap(name)` into `.snaps/` (not committed); the ones worth keeping are copied to
+`docs/shots/`.
+
+How the numbers are taken:
+
+- `sim.bench(120)` renders 120 frames back to back and waits for the GPU after each one (a 1-pixel `readPixels`),
+  so `ms` is the real cost of one frame, independent of the display's refresh rate. `fpsEquivalent` is `1000 / ms`.
+- `sim.fps(3)` counts real `requestAnimationFrame` callbacks for three seconds; it is capped by the display (60 or
+  120 Hz) and only meaningful while the page is visible.
+- Draw calls and triangles come from `renderer.info` for the last frame.
+
+Machine for the numbers below: a test laptop, Chromium-based browser pane, 1280x800 viewport.
+
+## Batch 1: data pipeline, scaffold, first render (2026-12-14)
+
+What exists now:
+
+- `npm run fetch` downloads LoD2 (2 tiles), DGM1 (4 tiles), ALKIS land use and Einzelbäume, checking LoD2 and DGM1
+  against the SHA-256 values in the official metalinks. Big files come as 6 parallel byte ranges (the servers give
+  about 100-250 KB/s per connection).
+- `npm run bake` builds `data/pack/` in about 7 seconds: 776 buildings (37,038 triangles), a 1001x1001 terrain grid at
+  2 m, ground cover at 1 m (ALKIS, then OSM areas, paths and roads, then LoD2 footprints), 10,734 trees (9,814 from
+  Einzelbäume, 920 from OSM). 39 of the 41 curated building places found their own LoD2 buildings. 1.23 MB gzipped in all.
+- Browser: Lambert-based materials with procedural facades (six window styles from the baked wall coordinates, sky
+  reflections in glass), ground colour from the class texture, instanced trees, one static 4096 shadow map for the
+  whole campus, gradient sky. Placeholder walk/fly controls.
+
+Screenshots (`docs/shots/`), 14:30 on 15 October, 1920x1200 drawing buffer (1280x800 at pixel ratio 1.5):
+
+| Shot | Camera | ms / frame (p95) | fps equivalent | Draw calls | Triangles |
+|---|---|---|---|---|---|
+| `b1-01-spawn-u6-exit-a` | U6 exit A, eye height, facing MW | 4.39 (5.3) | 228 | 32 | 1.17 M |
+| `b1-02-campus-aerial` | 420 m up, looking north | 7.50 (8.5) | 133 | 36 | 1.23 M |
+| `b1-03-mi-aerial` | 230 m up, south of MI | 7.32 (8.7) | 137 | 36 | 1.20 M |
+| `b1-04-lawn-south-of-mi` | eye height | 4.81 (5.7) | 208 | 33 | 1.17 M |
+| `b1-05-towards-atom-ei` | eye height | 4.23 (4.9) | 237 | 17 | 1.03 M |
+
+Real frame rate with the pane visible: 60.1 fps (`sim.fps(4)`, capped by the 60 Hz display).
+
+The first measurement had 3.1 M triangles and 7-11 ms, almost all from tree crowns (5 spheres of 80 faces per tree).
+Crowns are now 20-face icosahedra with sphere normals: 1.2 M triangles, and the worst view went from 10.96 ms to 7.50 ms.
+
+Known gaps, for later batches:
+
+- Ground up close is soft: the cover texture is 1 m per texel (batch 2: detail textures and sharper path edges).
+- Light is plain Lambert with a hemisphere light; no Alps, haze, post-processing, or time of day yet (batch 2).
+- Trees are all one shape per kind, with no wind and no level of detail (batches 2 and 6).
+- Interims-Tentomax and Interims NAT/COS are not matched to their own buildings (they may be missing from LoD2), and
+  the Atom-Ei name spreads to 7 LoD2 buildings through one large OSM outline (to fix with the place cards, batch 3).
+- Landmarks (Atom-Ei, Galileo, MI slides) use generic facades (batch 4).
