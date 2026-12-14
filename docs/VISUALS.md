@@ -305,3 +305,34 @@ Shots: `docs/shots/b3-*.jpg`.
 - **A headless browser can check the look.** Chromium without a GPU loses the WebGPU device, but `?webgl` renders in software,
   slowly but faithfully enough to compare shapes, ground covers and materials with photos. It says nothing about frame time.
 - **Cost: not measured yet** (see `docs/buildings/next-steps.md`).
+
+## 10. Street furniture, second version
+
+The first furniture (section 7) was boxes with flat colours. It is now modelled after what stands on the campus: one walk of
+street photos on Panoramax (2021) across the plaza and the bus loop, the photos of the MI forecourt, and the OpenStreetMap tags
+(176 of 256 benches have no backrest, 171 are of wood, 36 of concrete or stone; bicycle parking is mostly `stands`).
+
+| Kind | Count | What it is now | Triangles near / far (before) |
+|---|---|---|---|
+| Lamp | 801 | a slim grey column light, 4.23 m, Ø 114 mm, 0.5 m opal head, domed cap, service door; no arm | 268 / 48 (212) |
+| Bench | 117 | the campus bench: seven timber slats on a 2 m concrete beam, no backrest | 352 / 24 (336) |
+| Bench with backrest | 67 | timber slats on two anthracite flat-steel frames (`backrest=yes`) | 880 / 48 (336) |
+| Concrete bench | 17 | a bare concrete beam, as at the bus loop (`material=concrete` or `stone`) | 44 / 12 (336) |
+| Bin | 198 | a galvanised 50-litre bin on a flat post, the liner folded over the rim | 492 / 44 (126) |
+| Bicycle stand | 1,022 | a galvanised Sheffield stand of 48 mm tube with bent corners, set into the ground | 300 / 56 (192) |
+| Picnic table | 47 | five top planks, two benches of two planks, crossed legs, all with gaps | 748 / 60 (108) |
+
+- **Edges catch the light.** A bevelled box (`bevelBox`, 44 triangles) has a chamfer along each edge whose corners take the
+  normals of the faces they join, so it shades like a rounded edge. Tubes are swept along bent paths; turned parts are lathes.
+- **One material, finishes per vertex** (`propMaterial`): colour, roughness, metalness and a finish. Timber and concrete take the
+  facade set's `timber` and `concrete` layers (colour and normal map, texture coordinates in metres along the grain); concrete keeps
+  to a band of its texture without formwork joints. Galvanised steel gets spangles and patchy gloss from the noise texture, powder
+  coat a faint orange peel. Timber is weathered silver grey, some pieces newer and browner. Every piece is grimier at its foot.
+- **Two levels of detail and culling**, the way the trees do it: each kind is a mesh with instanced geometry, refilled from the
+  pack with what is in view (or throws a shadow into it) when the camera moves, full detail within 38 m. Before, every piece was
+  drawn in every pass: 463,000 triangles. Now 9,000 to 52,000 at ground level and 93,000 from 230 m. The refill costs about
+  0.13 ms of CPU per moving frame; there are 7 to 10 furniture draws per pass instead of 5. Near bicycle stands now cast shadows.
+- The bake tells the three benches apart (`tools/bake/props.mjs`); a pack from before still works and shows the campus bench.
+- Low walls are textured concrete. Collision footprints follow the new shapes (`PROP` in `src/player/collision.js`).
+- **Not measured on a GPU yet.** Shots from the WebGL 2 fallback only.
+

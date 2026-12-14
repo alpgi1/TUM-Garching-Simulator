@@ -19,14 +19,16 @@ const _seg = new THREE.Line3(), _ray = new THREE.Ray();
 // footprint of each kind of street furniture around its own origin: boxes [x, z, half x, half z, top], or a post
 // (see the shapes in src/world/props.js)
 const PROP = {
-  lamp: { r: 0.13, top: 5 },
-  bin: { r: 0.23, top: 0.87 },
-  bench: { boxes: [[0, 0, 0.96, 0.26, 0.46], [0, -0.31, 0.96, 0.06, 0.92]] },
-  bike: { boxes: [[0, 0, 0.39, 0.05, 0.78]] },
-  picnic: { boxes: [[0, 0, 0.9, 0.38, 0.78], [0, 0.58, 0.9, 0.14, 0.47], [0, -0.58, 0.9, 0.14, 0.47]] },
+  lamp: { r: 0.07, top: 4.23 },
+  bin: { r: 0.215, top: 1 },
+  bench: { boxes: [[0, 0, 1, 0.25, 0.425]] },
+  bike: { boxes: [[0, 0, 0.4, 0.03, 0.8]] },
+  picnic: { boxes: [[0, 0, 0.9, 0.36, 0.77], [0, 0.6, 0.9, 0.14, 0.47], [0, -0.6, 0.9, 0.14, 0.47]] },
   block: { boxes: [[0, 0, 0.2, 0.2, 0.5]] },
+  benchBack: { boxes: [[0, 0, 0.92, 0.25, 0.465], [0, -0.24, 0.92, 0.065, 0.88]] },
+  benchBlock: { boxes: [[0, 0, 1, 0.25, 0.45]] },
 };
-const KINDS = ['lamp', 'bench', 'bin', 'bike', 'picnic', 'block'];
+const KINDS = ['lamp', 'bench', 'bin', 'bike', 'picnic', 'block', 'benchBack', 'benchBlock'];
 
 export class CollisionWorld {
   /**
