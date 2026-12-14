@@ -31,8 +31,8 @@ Every one was compared with photos from their own positions and passes the walk 
 
 Needs that came up in more than one building, not done yet:
 
-- **Glass from outside.** The kit's glass shows a room behind it but no reflection of the sky; large glass walls (MI's hall,
-  Galileo's ground floors, the Exzellenzzentrum) read as dark grey where the photos show sky and trees.
+- **Glass from outside.** Glass now mirrors the sky (`mirror`, `docs/VISUALS.md` section 12), but not clouds or the
+  buildings opposite; ground-floor glass walls (Galileo, the Exzellenzzentrum) still read darker than the lit lobbies in photos.
 - **See-through metal.** Expanded metal and mesh (StudiTUM's screen) need a cut-out material; they are opaque now.
 - **Ground.** The dark grey granite sett is the ground class `darksett` (MI's square); Galileo's sunken court still uses a kit
   surface. Light chippings (the Mensa's courtyard, now `asphalt`) and a dark gravel for tree beds (now `rail`) are missing.
