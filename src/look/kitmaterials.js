@@ -10,6 +10,9 @@
 //   stripe  [w]               alternating bars of `color` and `color2`
 //   glass   [w, h, frame, storey]   panes in a frame of `color2`; storey = height of the rooms behind
 //   cell    [w, h, gap]       solar panels
+//
+// tex: [layer, metres per repeat, share of its variation, turned]; turned: the grain runs along v (up) instead of u.
+// vary: how much panels differ in shade (0.05 if not given; 0.3 is plainly patchy).
 export const KIT = [
   { name: 'plaster', color: '#ecebe6', rough: 0.9, tex: ['plaster', 0.9, 0.1], pattern: 'panel', p: [3.1, 3.12, 0.012] },
   { name: 'whitePanel', color: '#e6e6e2', rough: 0.5, pattern: 'panel', p: [1.25, 1.1, 0.008] },
