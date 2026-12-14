@@ -28,8 +28,22 @@ export class Terrain {
 
   #at(i, j) { return this.h[Math.min(Math.max(j, 0), this.nz - 1) * this.nx + Math.min(Math.max(i, 0), this.nx - 1)]; }
 
+  /**
+   * Height of the drawn ground at x, z. The meshes sample every `step`-th cell and split each quad in two triangles,
+   * which can differ from heightAt by some centimetres: enough to lift feet off the ground or sink them into it.
+   */
+  surfaceAt(x, z) {
+    const s = this.meshStep ?? 1, c = this.cell * s, nx = this.nx, h = this.h;
+    const qx = Math.floor((nx - 1) / s), qz = Math.floor((this.nz - 1) / s);
+    const fx = Math.min(Math.max((x - this.x0) / c, 0), qx - 1e-6), fz = Math.min(Math.max((z - this.z0) / c, 0), qz - 1e-6);
+    const i = fx | 0, j = fz | 0, u = fx - i, v = fz - j, k = (j * nx + i) * s;
+    const b = h[k + s], d = h[k + nx * s];
+    return u + v < 1 ? h[k] * (1 - u - v) + b * u + d * v : h[k + nx * s + s] * (u + v - 1) + b * (1 - v) + d * (1 - u);
+  }
+
   /** Split the grid into chunks x chunks meshes, sampling every `step` cells. */
   buildMeshes(material, { step = 2, chunks = 4 } = {}) {
+    this.meshStep = step;
     const group = new THREE.Group();
     group.name = 'terrain';
     const qx = Math.floor((this.nx - 1) / step), qz = Math.floor((this.nz - 1) / step); // quads per axis

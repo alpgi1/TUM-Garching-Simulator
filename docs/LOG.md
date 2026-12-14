@@ -86,3 +86,63 @@ Full write-up in `docs/VISUALS.md`, section 7. In short:
 - Cost of the new objects: +1.7 to +3.8 ms per frame, measured on and off alternately.
 - Checked: shots `docs/shots/b3-*.jpg`. Not checked: the real frame rate with everything on (the screen was asleep for
   the last measurements, which throttles `requestAnimationFrame` to about 1 fps), WebGL 2 fallback, other machines.
+
+## Batch 4a: walking, camera, collision (2026-12-14)
+
+The first half of batch 4. The bicycle, sounds and the map follow in 4b.
+
+- **Player:** walks at 1.4 m/s, runs at 4 m/s, jumps 0.62 m. Fixed 1/120 s steps with interpolation, so a run ends in
+  the same place (within 4 cm after 15 m) at 24, 60 and 144 frames per second. Steps up to 35 cm are walked up, water
+  and the campus edge stop the player.
+- **Collision:** `three-mesh-bvh` over the drawn building triangles, the height grid as it is drawn, and 13,622 small
+  shapes (lamps, benches, bins, bicycle stands, hedges, walls, tree trunks). 0.04 ms per update.
+- **Camera:** follows on a spring, comes back behind a walking player, is pulled in by walls, hedges and the ground,
+  and widens from 62° to 68° at a run. The free camera stays in `?debug` (F).
+- **The student:** Quaternius' CC0 "Hoodie Character", reduced to 6,926 triangles and three clips (118 kB), with a
+  hood and a TUM hoodie added. Steps follow the distance covered, so planted feet barely slide; the legs are solved
+  again on slopes and kerbs, and the body sinks on landing.
+- **Shadows:** 2.7 cm per texel around the player instead of 28 cm (`docs/VISUALS.md`, section 8).
+
+Found and fixed in the data on the way:
+
+- The spawn point was inside a solid block: LoD2 stores the U6 canopies as closed boxes. All 90 canopies are now roofs
+  on posts (322 posts), and bicycle stands, benches and bins under them are back (1,035 stands, before 918).
+- The footprints in `buildings.json` had all collapsed to two points. They are now proper outlines with courtyards.
+- Nine bridges were closed boxes with a parapet across the road. Their ends now have ramps where a road runs onto them.
+- Walls reach the ground next to ramps and sunken yards. Where LoD2 itself leaves a wall open (14 buildings, mostly
+  roofs at ground level and overhangs), a check keeps the player out of the hollow inside; before, 2 of 260 random runs
+  ended in there.
+- Paths crossing a stream were painted over by the water.
+
+Frame times, 1920x1200, `?quality=fixed`, average of two runs, measured in turns with batch 3 within the same minute:
+
+| View | Batch 3 | Batch 4a |
+|---|---|---|
+| a, lawn south of MI | 18.61 ms | 18.43 ms |
+| b, aerial | 17.53 ms | 17.27 ms |
+| c, near the MI facade | 20.61 ms | 20.25 ms |
+| d, U6 exit A | 16.92 ms | 16.81 ms |
+
+Real frame rate (`sim.fps`, 60 Hz display, full resolution), measured before the shadow change, which did not add
+frame time: 60 fps standing and walking at the spawn, 59.5 fps running over the lawn, 54.4 fps at view c. With
+automatic quality on, 60 fps at full resolution for 36 s at the spawn. This answers the question left open in batch 3.
+While other programs used the GPU the same views fell to 15-45 fps; automatic quality then lowers the resolution and
+raises it again afterwards.
+
+| Shot | What |
+|---|---|
+| `b4-01-spawn-under-the-u6-canopy` | the start, facing MW |
+| `b4-02-walking-towards-mi` | the follow camera |
+| `b4-03-running` | running, with the new shadow |
+| `b4-04-the-hoodie` | the front print |
+| `b4-05-a-bridge-to-walk-over` | a ramp and parapets |
+| `b4-06-jump` | in the air |
+
+Checked: 400 random 16-second runs around the buildings (192,000 updates) never ended up indoors, in water, below the
+ground or off the campus; 52 of 54 walks straight across a mapped stream crossing arrive. The other two walk head-on
+into the end of a parapet and pass half a metre to the side. Keyboard input was tested with key events in the page.
+
+Not checked: holding the mouse (pointer lock) by hand, WebGL 2 fallback, other machines.
+
+Known gaps: building interiors and passages under buildings (Galileo, Mensa, StudiTUM) are closed, for the landmarks
+batch. The camera does not avoid tree crowns. Door glass still reads as black.

@@ -1,0 +1,58 @@
+// index.js: the player: input, body, avatar and camera, put together.
+//
+// Click to hold the mouse, WASD or the arrows to walk, Shift to run, Space to jump, the wheel to stand closer or
+// further back. With ?debug, F lets go of the player and flies (Space up, C down); F again drops the player there.
+import { Body } from './body.js';
+import { FollowCamera, FreeCamera } from './camera.js';
+import { Input } from './input.js';
+
+export class Player {
+  constructor({ camera, dom, world, avatar, debug = false }) {
+    Object.assign(this, { world, avatar, debug, free: false });
+    this.camera = camera;
+    this.input = new Input(dom);
+    this.body = new Body(world);
+    this.follow = new FollowCamera(camera, world);
+    this.flight = new FreeCamera(camera, world.terrain);
+  }
+
+  get view() { return this.free ? this.flight : this.follow; }
+
+  /** Put the player at the free spot nearest to x, z, looking along yaw (radians), the camera behind. */
+  place(x, z, yaw = this.body.yaw, pitch) {
+    const s = this.world.freeSpot(x, z);
+    this.free = false;
+    this.body.place(s.x, s.y, s.z, yaw);
+    this.follow.snap(this.body, yaw, pitch);
+    this.avatar?.update(0, this.body, this.world);
+    if (this.avatar) this.avatar.group.visible = true;
+    return s;
+  }
+
+  /** Let go of the player and hold the camera at a point. */
+  fly(x, y, z, yaw = this.view.yaw, pitch = this.view.pitch) {
+    this.free = true;
+    this.camera.position.set(x, y, z);
+    this.flight.set(yaw, pitch);
+  }
+
+  update(dt) {
+    const { input, body } = this;
+    if (input.pressed('camera') && this.debug) {
+      const p = this.camera.position;
+      if (this.free) this.place(p.x, p.z, this.flight.yaw); else this.fly(p.x, p.y, p.z);
+    }
+    if (this.free) {
+      this.flight.update(dt, input);
+      body.update(dt, { x: 0, z: 0, run: false, jump: false });
+    } else {
+      const m = input.move, sy = Math.sin(this.follow.yaw), cy = Math.cos(this.follow.yaw);
+      body.update(dt, { x: sy * m.y + cy * m.x, z: -cy * m.y + sy * m.x, run: input.run, jump: input.pressed('jump') });
+      this.follow.update(dt, body, input.takeLook(), input.takeZoom());
+    }
+    if (this.avatar) {
+      this.avatar.update(dt, body, this.world);
+      this.avatar.group.visible = this.free || this.follow.dist > 0.55;       // not from inside the head
+    }
+  }
+}
