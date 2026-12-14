@@ -236,3 +236,54 @@ Screenshots: `docs/shots/b5b-01` to `b5b-11` (1600x1000, pixel ratio 1), from th
 (`637f22b`), alternating, at the reference views and at the Mensa, Galileo and Chemistry. The new costs: about 70,000 more
 model triangles, the furniture's two levels of detail (fewer triangles, a little CPU when the camera moves), the ground's
 anti-tiling and the sky in glass.
+
+## Batch 4b.1: the map (2026-12-14, draft)
+
+What works (design in `docs/plans/4b.md` section 3, look and cost in `docs/VISUALS.md` section 13):
+
+- **The Atom-Ei fix.** A place no longer spreads through an OSM id onto canopies; a canopy keeps a place only when it is the
+  place's only building, and loses a site's OSM name when that polygon is more than three times its size. Atom-Ei is now
+  one building (the egg, 1890 m²) instead of 7; MW 3 instead of 10, the children's house, Physics II, Chemistry, MPE and
+  the ESO Supernova 1 each.
+- **`data/pack/map.json.gz`** (15 kB, `tools/bake/map.mjs`): 53 named road lines (38 names), the U6 exits A, B and C, four
+  MyRadl stations, a zone per place (its buildings grown by 10 m for tier 1 and 8 m for tier 2; circles, a site or a
+  corridor where `data/places.json` says so), label points, the hand-made models' footprints with their heights, and a
+  door spot for every place: an OSM entrance on the building's wall (main first), the MW entrance by hand, else the side
+  facing the nearest road; 4 m in front of the wall, facing it.
+- **One painter for the browser and Node** (`src/ui/map/`): the base painted once while the campus loads, buildings, labels,
+  street names and symbols drawn per view; no label ever overlaps another.
+- **Minimap and compass** at the top left: heading-up (N for north-up), the rim with N in TUM blue, the bearing and the place
+  under it. Click it or press M for the full map.
+- **Full map** (M): zoom and drag, the places by kind with a search over English and German names, a click on a place or a
+  spot shows a pin and a "Go here" card (Enter, the button or a double click teleport). The 3D view stops while it is open.
+  "Copy link" gives `?p=<place>` right after a teleport to a place, else `?at=x,z,yaw,pitch`; both open the app there.
+- **Unstuck**: hold R for a second (a ring fills round the arrow on the minimap) or the button on the map: back to the newest
+  good spot of the last 32 (every 0.5 s) at least 3 m away, else the nearest free spot (`src/player/safe.js`).
+- **Place cards** at the top: when the player walks into a place's zone (90 s per place) and after a teleport there.
+- **Credits** (button on the map): `CREDITS.md` itself, rendered at run time; the attribution line always on the map.
+- **Settings** in one `localStorage` key (`tgs-settings`): minimap on or off, north-up, and the sound volumes for 4b.3.
+- **Keys**: M, N, hold R; E and Q are kept for the bike. While a panel is open the keys do not move the player.
+- **Hooks for 4b.2 and 4b.3**: `player.onPlace(fn)` (the bike follows a teleport), `player.unstuck(fits)`,
+  `ui.minimap.riding` (260 m across), `ui.minimap.markers` (the parked bike on the rim), `settings.volume`.
+
+Checks:
+
+- `npm run check:map`: paints the campus, the U6 forecourt and the minimap at the spawn (`.snaps/map-*.png`); labels at 1, 2
+  and 4 px/m in 61 views, no overlaps, no tier-1 name dropped (Laboratory for Extreme Photonics, tier 2, is dropped at
+  1 px/m); every place has a zone holding its point and a door spot; Atom-Ei is one building and the only one called so;
+  teleport to all 52 door spots and to 300 random spots on the map is free, outdoors, out of the pits and can walk away;
+  unstuck from 500 bad spots (300 inside buildings, 100 in pits, 100 in water), half along the trail; 1000 share links
+  round-trip within 0.07 m and 0.5°. No problems.
+- `npm run check:walk`: no problems.
+
+Screenshots: `docs/shots/b4b1-01` to `b4b1-08` (1600x1000, the app in a headless browser, WebGL 2 in software), and
+`b4b1-09`, the printed map at 1 px/m from `npm run check:map`.
+
+**Frame time: not measured on a GPU.** The minimap's redraw, measured in the headless page with `sim.minimap(300)`: 0.2 ms
+median, 0.4-0.5 ms at the 95th percentile, once 15-32 ms for the first (text widths and fine tiles); 60 redraws in 8 s of
+running. Painting the base while loading: 350-380 ms. Measure on the Mac: frame times while walking with the minimap on and
+off, the full map while dragging at pixel ratio 2, and loading time.
+
+Unsure, for the owner to look at: the MI door spot is on the north porch (from OSM); IPP, MPQ and ESO have site zones and
+their spot is the place point, inside a building, so a teleport lands up to 17 m from it; the MyRadl stations are tagged differently in OSM (Campus West is an area with `network=MVV` and
+`operator=MyRadl`, U-Bahnhof has only `network=MyRadl`, the other two only `operator=MyRadl`).

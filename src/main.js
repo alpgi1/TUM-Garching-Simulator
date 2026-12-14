@@ -23,6 +23,10 @@ import { Avatar } from './player/avatar.js';
 import { Player } from './player/index.js';
 import { FOV, RUN_FOV } from './player/camera.js';
 import { installDebug } from './debug.js';
+import { MapData } from './ui/map/vectors.js';
+import { createPainter } from './ui/map/paint.js';
+import { BaseTiles } from './ui/map/tiles.js';
+import { createUI } from './ui/index.js';
 
 const DATA = './data/pack/', TEXTURES = './assets/textures/';
 const params = new URLSearchParams(location.search);
@@ -60,7 +64,7 @@ async function main() {
   const total = manifest.files.reduce((a, f) => a + f.bytes, 0);
   let got = 0;
   const onBytes = n => { got += n; progress(Math.min(got / total, 1), `Loading the campus · ${(got / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`); };
-  const [avatar, groundSet, facadeSet, alpsPack, propsPack, heights, ground, streetPack, modelPack, treePack, treeModels, info, ...chunks] = await Promise.all([
+  const [avatar, groundSet, facadeSet, alpsPack, propsPack, heights, ground, streetPack, modelPack, treePack, treeModels, info, mapJson, ...chunks] = await Promise.all([
     Avatar.load(),
     loadTextureSet(TEXTURES, 'ground'),
     loadTextureSet(TEXTURES, 'facade'),
@@ -73,6 +77,7 @@ async function main() {
     loadPack(DATA + manifest.trees, onBytes),
     loadPack(DATA + manifest.treeModels, onBytes),
     loadJson(DATA + manifest.buildings.info, onBytes),
+    manifest.map ? loadJson(DATA + manifest.map, onBytes) : null,             // the map's roads, zones, symbols (tools/bake/map.mjs)
     ...manifest.buildings.chunks.map(c => loadPack(DATA + c, onBytes)),
   ]);
   progress(1, 'Building the world');
@@ -101,6 +106,15 @@ async function main() {
   progress(1, 'Growing the trees');
   const forest = await Forest.create(renderer, treeModels, treePack);
   scene.add(forest.group);
+
+  // --- the map: its base painted once at 1 px/m from the ground raster and the trees, the rest drawn live (src/ui/map)
+  let mapData = null, tiles = null;
+  if (mapJson) {
+    progress(0, 'Painting the map');
+    mapData = new MapData({ manifest, buildings: info.buildings, map: mapJson });
+    tiles = new BaseTiles(createPainter(ground, treePack), mapJson.box);
+    await tiles.prepare(f => progress(f));
+  } else console.warn('no map in this pack: run npm run bake');
 
   // --- light: a clear October morning, the sun in the south-east
   const when = munichTime(params.get('d') || '2026-10-15', params.get('t') || '11:00');
@@ -162,13 +176,17 @@ async function main() {
   const player = new Player({ camera, dom: renderer.domElement, world, avatar, debug: params.has('debug') });
   const app = {
     renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
-    update(dt) { player.update(dt); },
+    paused: false,                                                       // a panel that stops the 3D view is open (the full map)
+    update(dt) { player.update(dt); app.ui?.update(dt); },
     render() { sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); post.pipeline.render(); },
   };
+  app.ui = mapData ? createUI(app, { data: mapData, tiles }) : null;
   const sim = installDebug(app);
-  const at = params.get('at')?.split(',').map(Number);
+  // where to start: ?at=x,z,yaw,pitch (a shared spot), ?p=<place> (a shared place: its door), or the spawn
+  const at = params.get('at')?.split(',').map(Number), shared = params.get('p');
   if (at?.length > 4) sim.go([at[0], at[1]], { yaw: at[2], pitch: at[3], h: at[4] });        // a height: the free camera
   else if (at?.length >= 2) sim.play([at[0], at[1]], { yaw: at[2] ?? 0, pitch: at[3] });
+  else if (shared && app.ui?.byId(shared)) app.ui.goPlace(shared, { card: false });
   else sim.play(manifest.spawn.at, { yaw: manifest.spawn.yaw });
 
   addEventListener('resize', () => {
@@ -185,6 +203,7 @@ async function main() {
   renderer.setAnimationLoop(now => {
     const real = (now - last) / 1000, dt = Math.min(real, 0.1);
     last = now;
+    if (app.paused) return;                                              // the full map is open: no 3D frames
     app.update(dt);
     app.render();
     quality.frame(real);
@@ -200,6 +219,7 @@ async function main() {
   requestAnimationFrame(() => requestAnimationFrame(fitShadows));       // the cascades exist after the first frame
   ui.loading.classList.add('done');
   setTimeout(() => ui.loading.remove(), 800);
+  app.ui?.start();
   const walked = () => {                                                 // the controls are explained until they are used
     const { x, y } = player.input.move;
     if (!x && !y) return;
