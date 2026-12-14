@@ -81,7 +81,8 @@ async function main() {
   // --- world
   const terrain = new Terrain(heights);
   const groundTex = groundTexture(ground);
-  console.assert(ground.meta.classes.join() === GROUND.map(g => g[0]).join(), 'ground classes differ between bake and palette');
+  // New classes are appended at the end, so a pack baked before one was added still matches the palette's start.
+  console.assert((GROUND.map(g => g[0]).join() + ',').startsWith(ground.meta.classes.join() + ','), 'ground classes differ between bake and palette');
   const groundMat = groundMaterial(groundTex, groundSet);
   const models = buildModels(modelPack, facadeSet, groundSet);          // hand-made buildings, see tools/models
   const holes = models.holes.map(({ poly, floor }) => { const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), floor }; });
@@ -110,7 +111,7 @@ async function main() {
   skyRig.update(sunDir);
   const alps = createAlps(alpsPack, manifest.origin.h);
   scene.add(alps);
-  const props = createProps(propsPack);
+  const props = createProps(propsPack, facadeSet);
   scene.add(props);
   const grass = createGrass(terrain, groundTex);
   if (params.get('grass') !== '0') scene.add(grass);
@@ -162,7 +163,7 @@ async function main() {
   const app = {
     renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
     update(dt) { player.update(dt); },
-    render() { sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); post.pipeline.render(); },
+    render() { sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); post.pipeline.render(); },
   };
   const sim = installDebug(app);
   const at = params.get('at')?.split(',').map(Number);

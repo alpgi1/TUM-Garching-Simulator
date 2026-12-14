@@ -2,13 +2,17 @@
 
 An unofficial, walkable 3D model of the TUM Garching research campus that runs in the browser. Buildings come from
 the Bavarian open LoD2 city model, terrain from the 1 m DGM1, trees from the Bavarian single-tree data, and names,
-paths and lawns from OpenStreetMap.
+paths and lawns from OpenStreetMap. The buildings around the U-Bahn station (MW, the U6 exits, Galileo, MI, the Mensa,
+the Exzellenzzentrum, StudiTUM, Physics and Chemistry) are modelled by hand from photos, the laser survey and the aerial
+photo; the rest of the campus follows building by building.
 
 This is a fan project. It is not made or endorsed by the Technical University of Munich.
 
-![An entrance with a canopy, bicycle stands and grass](docs/shots/b3-07-entrance-with-canopy.jpg)
+![Galileo across Boltzmannstraße, from the forecourt of the U6 station](docs/shots/b5b-01-galileo-across-boltzmannstrasse.jpg)
 
-![The MW facade up close](docs/shots/b2-07-facade-near.jpg)
+![The Mensa's courtyard with its tables and pines](docs/shots/b5b-06-mensa-courtyard.jpg)
+
+![An entrance with a canopy, bicycle stands and grass](docs/shots/b3-07-entrance-with-canopy.jpg)
 
 ![MI and the campus from 230 m](docs/shots/b2-03-mi-aerial.jpg)
 
@@ -54,7 +58,7 @@ every stair pit and back, at every hand-made model from 48 directions, and 400 r
 | Path | What it does |
 |---|---|
 | `tools/fetch.mjs` | Downloads the raw data |
-| `tools/check/walk.mjs` | Collision check of the baked campus without a GPU |
+| `tools/check/walk.mjs`, `tools/check/views.mjs` | Collision check of the baked campus without a GPU; screenshots from given cameras in a headless browser (WebGL 2 in software) |
 | `tools/survey.mjs`, `tools/survey/` | Measuring: crops, height maps and sections from the aerial photo and the laser points, camera poses of photos |
 | `tools/models/`, `tools/sites/` | Buildings modelled by hand and places drawn by hand; what they are based on is in `docs/buildings/` |
 | `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation (with parapets and roof plant), terrain grid, ground cover raster, canopies on posts, bridges, trees and tree models, the Alps skyline, street furniture and entrances from OSM, names, binary packs |
@@ -68,6 +72,7 @@ every stair pit and back, at every hand-made model from 48 directions, and 400 r
 | `src/debug.js` | `window.sim`: `play`, `drive`, `go`, `look`, `where`, `snap`, `step`, `bench`, `fps` |
 | `docs/LOG.md` | Progress, screenshots and measured frame times |
 | `docs/VISUALS.md` | How the look is made, what it costs, and what is next |
+| `docs/buildings/`, `docs/plans/` | Research per building (sources, measurements, what is unsure) and the next steps; designs of later batches |
 
 World coordinates are metres around E 698000, N 5349000 (EPSG:25832) and 470 m height: +x is east, +z is south,
 y is up.

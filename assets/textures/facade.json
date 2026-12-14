@@ -3,17 +3,17 @@
  "layers": [
   {
    "name": "plaster",
-   "tile": 1,
+   "tile": 1.8,
    "mean": [
-    0.2028,
-    0.1657,
-    0.096
+    0.4239,
+    0.4187,
+    0.4
    ],
-   "source": "polyhaven:white_plaster_rough_01"
+   "source": "polyhaven:white_stucco_02"
   },
   {
    "name": "concrete",
-   "tile": 2,
+   "tile": 2.3,
    "mean": [
     0.4012,
     0.3652,
@@ -80,6 +80,26 @@
     0.0567
    ],
    "source": "ambientcg:RoofingTiles014A"
+  },
+  {
+   "name": "timber",
+   "tile": 1,
+   "mean": [
+    0.6389,
+    0.3675,
+    0.2249
+   ],
+   "source": "polyhaven:okoume_veneer"
+  },
+  {
+   "name": "formed",
+   "tile": 2.7,
+   "mean": [
+    0.2658,
+    0.2365,
+    0.1613
+   ],
+   "source": "polyhaven:concrete_wall_008"
   }
  ]
 }

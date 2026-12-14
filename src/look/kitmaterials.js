@@ -10,6 +10,10 @@
 //   stripe  [w]               alternating bars of `color` and `color2`
 //   glass   [w, h, frame, storey]   panes in a frame of `color2`; storey = height of the rooms behind
 //   cell    [w, h, gap]       solar panels
+//
+// tex: [layer, metres per repeat, share of its variation, turned]; turned: the grain runs along v (up) instead of u.
+// vary: how much panels differ in shade (0.05 if not given; 0.3 is plainly patchy).
+// mirror (glass): how much of the sky it mirrors on top of its own reflection (0.14 if not given; coated glass 0.25).
 export const KIT = [
   { name: 'plaster', color: '#ecebe6', rough: 0.9, tex: ['plaster', 0.9, 0.1], pattern: 'panel', p: [3.1, 3.12, 0.012] },
   { name: 'whitePanel', color: '#e6e6e2', rough: 0.5, pattern: 'panel', p: [1.25, 1.1, 0.008] },
@@ -49,5 +53,94 @@ export const KIT = [
   { name: 'green', color: '#2f7d4f', rough: 0.55 },
   { name: 'railGlass', color: '#9fb4b4', rough: 0.08, pattern: 'panel', p: [1, 1, 0.01] },
   { name: 'rubber', color: '#26282a', rough: 0.95, pattern: 'rib', p: [0.04, 0.4] },
+  // Mensa Garching (meck architekten, 2019): laminated veneer lumber panels 1.30 m wide, weathered to a pale greyish
+  // beige, some darker and some paler (the model lays those over single panels), light aluminium frames and screen
+  // rails, glass in 2.61 m bays, fabric screens, the light roof membrane, the red lit signs, the soffit of wood-wool panels
+  // over the passage, hall and arcade, the slatted tops and seats of the outdoor furniture, its galvanised steel, the
+  // weathering-steel sculpture
+  { name: 'mensaTimber', color: '#a39889', rough: 0.85, tex: ['timber', 1.0, 0.9], pattern: 'panel', p: [1.3035, 3.1, 0.012], vary: 0.4 },
+  { name: 'mensaAlu', color: '#c5c9cb', rough: 0.4, metal: 0.6 },
+  { name: 'mensaGlass', color: '#20262b', color2: '#bfc3c5', rough: 0.05, pattern: 'glass', p: [2.607, 6, 0.07, 5.6] },
+  { name: 'mensaGlassLow', color: '#20262b', color2: '#bfc3c5', rough: 0.05, pattern: 'glass', p: [1.3035, 2.45, 0.07, 3.2] },
+  { name: 'mensaScreen', color: '#e6e3da', rough: 0.85, pattern: 'panel', p: [2.607, 6, 0.03] },
+  { name: 'mensaRoof', color: '#c9c8c2', rough: 0.9, tex: ['bitumen', 4, 0.25] },
+  { name: 'mensaLed', color: '#e2553f', rough: 0.6, glow: 1.2 },
+  { name: 'mensaSoffit', color: '#b8aea9', rough: 0.95, tex: ['plaster', 1.2, 0.5], pattern: 'panel', p: [2.4, 1.2, 0.01] },
+  // Galileo: white panels; tall windows whose frame colour is the dark grey strip beside nearly all of them (the model
+  // sets u so that a 0.9 m frame line at u = 0 or 40 shows up to half its width at one end); light grey-blue glass as in
+  // daylight photos; 12 m tall rooms, so the street sees dim back walls, not ceilings; glass ground floors
+  { name: 'galileoPanel', color: '#dcdddb', rough: 0.45, pattern: 'panel', p: [1.2, 100, 0.014] },
+  { name: 'galileoWindow', color: '#819bb8', color2: '#7a756e', rough: 0.05, pattern: 'glass', p: [40, 100, 0.9, 12], mirror: 0.25 },
+  { name: 'galileoHotel', color: '#819bb8', color2: '#7a756e', rough: 0.05, pattern: 'glass', p: [40, 100, 0.9, 12], mirror: 0.25 },
+  { name: 'galileoCurtain', color: '#20262b', color2: '#3d4044', rough: 0.05, pattern: 'glass', p: [1.5, 4.55, 0.07, 4.55], mirror: 0.25 },
+  { name: 'galileoSoffit', color: '#d6d5d0', rough: 0.6, pattern: 'panel', p: [2.5, 1.25, 0.01] },
+  { name: 'galileoRoof', color: '#7b7262', rough: 0.95, tex: ['sedum', 0.9, 0.5] },
+  // mathematics and informatics (MI): silver aluminium panels, window bands with white frames, the hall's glass, the black
+  // library, the polished steel drum of lecture hall 1, the red porches
+  { name: 'miPanel', color: '#a3afbd', rough: 0.4, metal: 0.3, pattern: 'panel', p: [1.8, 0.9125, 0.01] },
+  { name: 'miAlu', color: '#b9bec4', rough: 0.35, metal: 0.5 },
+  { name: 'miBand', color: '#20262b', color2: '#e4e7e8', rough: 0.05, pattern: 'glass', p: [1.8, 1.5, 0.07, 3.65] },
+  { name: 'miBandTall', color: '#20262b', color2: '#e4e7e8', rough: 0.05, pattern: 'glass', p: [1.8, 1.95, 0.07, 4.5] },
+  { name: 'miStair', color: '#20262b', color2: '#e4e7e8', rough: 0.05, pattern: 'glass', p: [1.4, 1.8, 0.07, 3.65] },
+  { name: 'miHallGlass', color: '#2c363e', color2: '#c3c8cb', rough: 0.05, pattern: 'glass', p: [2.6, 1.3, 0.09, 16], mirror: 0.2 },
+  { name: 'miRoofGlass', color: '#4a5d6c', color2: '#c3c8cb', rough: 0.05, pattern: 'glass', p: [1.73, 1.25, 0.06, 16] },
+  { name: 'miMirror', color: '#8d8984', rough: 0.07, metal: 1.0, pattern: 'panel', p: [1.5, 6.3, 0.006] },
+  { name: 'miLib', color: '#2a2d31', rough: 0.18, metal: 0.3, pattern: 'panel', p: [1.8, 2.8, 0.01] },
+  { name: 'miLibBand', color: '#20262b', color2: '#e8eae8', rough: 0.05, pattern: 'glass', p: [2.9, 1.1, 0.05, 2.8] },
+  { name: 'miRed', color: '#a5313a', rough: 0.45, pattern: 'panel', p: [1.2, 3.3, 0.008] },
+  // Exzellenzzentrum: Erich Wiesner's coloured balcony bands (sheet panels, a joint on every 3.40 m axis), the timber
+  // facade's white-framed panes, the white corrugated aluminium of the ground floor, the red-painted slats of the core
+  { name: 'exzRed', color: '#cf2f24', rough: 0.5, pattern: 'panel', p: [3.4, 2.9, 0.012] },
+  { name: 'exzYellow', color: '#eaa216', rough: 0.5, pattern: 'panel', p: [3.4, 2.9, 0.012] },
+  { name: 'exzWhite', color: '#e9e9e6', rough: 0.5, pattern: 'panel', p: [3.4, 2.9, 0.012] },
+  { name: 'exzBlack', color: '#202327', rough: 0.5, pattern: 'panel', p: [3.4, 2.9, 0.012] },
+  { name: 'exzGlass', color: '#20262b', color2: '#eceeec', rough: 0.05, pattern: 'glass', p: [3.4, 2.85, 0.06, 3.4] },
+  { name: 'exzRibbed', color: '#e2e3e0', rough: 0.45, metal: 0.4, pattern: 'rib', p: [0.07, 0.015] },
+  { name: 'exzSlats', color: '#bf3d2d', rough: 0.75, pattern: 'rib', p: [0.14, 0.02] },
+  // StudiTUM Garching: white render, the olive-painted west wall, bronze sheet and expanded metal, window frames in
+  // dark bronze, the weathered timber deck of the roof terrace
+  { name: 'studiRender', color: '#ecece8', rough: 0.9, tex: ['plaster', 1.2, 0.12] },
+  { name: 'studiOlive', color: '#5f5a40', rough: 0.85, tex: ['plaster', 1.2, 0.2] },
+  { name: 'studiBronze', color: '#56483a', rough: 0.45, metal: 0.6, pattern: 'panel', p: [2.5, 1.5, 0.008] },
+  { name: 'studiMesh', color: '#8c7155', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.11, 0.05, 0.022] },
+  { name: 'studiGlass', color: '#20262b', color2: '#4a3f33', rough: 0.05, pattern: 'glass', p: [1.9, 2.95, 0.06, 3.2] },
+  { name: 'studiWindow', color: '#20262b', color2: '#3b352f', rough: 0.05, pattern: 'glass', p: [0.95, 2.4, 0.07, 3.4] },
+  { name: 'studiDeck', color: '#958a7c', rough: 0.8, pattern: 'rib', p: [0.145, 0.01] },
+  // Physics Department (physics.mjs). Physics I: bands of exposed-aggregate concrete in 6.28 m panels, vertical boards
+  // between the windows, external blinds, a dark gravel roof with light skylights; the lecture hall tents; the library
+  { name: 'physicsBand', color: '#bcbab3', rough: 0.9, tex: ['concrete', 1.2, 0.8], pattern: 'panel', p: [6.28, 50, 0.025] },
+  { name: 'physicsPlanter', color: '#a29f98', rough: 0.9, tex: ['concrete', 2.4, 0.7] },
+  { name: 'physicsBoard', color: '#4d4843', rough: 0.8, pattern: 'rib', p: [0.105, 0.01] },
+  { name: 'physicsGlass', color: '#20262b', color2: '#3b3631', rough: 0.05, pattern: 'glass', p: [0.96, 2.6, 0.06, 3.7] },
+  { name: 'physicsBlind', color: '#b8bab7', rough: 0.55, metal: 0.25, pattern: 'panel', p: [50, 0.09, 0.03] },
+  { name: 'physicsRoof', color: '#6f6f6b', rough: 0.95, tex: ['pebbles', 1.2, 0.6] },
+  { name: 'physicsSky', color: '#dcdfdd', rough: 0.45, pattern: 'rib', p: [0.5, 0.03] },
+  { name: 'physicsHall', color: '#877b80', rough: 0.5, metal: 0.4, pattern: 'rib', p: [0.5, 0.03] },
+  { name: 'physicsLib', color: '#4f4b47', rough: 0.6, metal: 0.2, pattern: 'panel', p: [1.62, 7.3, 0.02] },
+  { name: 'physicsLouvre', color: '#3e3b38', rough: 0.6, metal: 0.3, pattern: 'panel', p: [50, 0.14, 0.05] },
+  // Physics II: the standing-seam ring roof, the red panel of the north entrance
+  { name: 'physics2Roof', color: '#b8bec1', rough: 0.4, metal: 0.55, pattern: 'rib', p: [0.55, 0.03] },
+  { name: 'physics2Red', color: '#a8302c', rough: 0.55 },
+  // Physics III: dull galvanised panels and fins, black frames, dark panels in the courtyard, ribbed plant rooms
+  { name: 'physics3Panel', color: '#bfc2c2', rough: 0.65, metal: 0.25, tex: ['plaster', 2.5, 0.35], pattern: 'panel', p: [2.57, 1.375, 0.022] },
+  { name: 'physics3Dark', color: '#2e3135', rough: 0.45, metal: 0.4, pattern: 'panel', p: [2.57, 1.375, 0.012] },
+  { name: 'physics3Fin', color: '#a9afb3', rough: 0.4, metal: 0.6, tex: ['metal', 1.5, 0.4] },
+  { name: 'physics3Frame', color: '#17191b', rough: 0.5, metal: 0.3 },
+  { name: 'physics3Glass', color: '#1c2125', color2: '#121416', rough: 0.05, pattern: 'glass', p: [1.28, 3.2, 0.07, 3.6] },
+  { name: 'physics3Win', color: '#1c2125', color2: '#121416', rough: 0.05, pattern: 'glass', p: [1.28, 0.85, 0.07, 3.6] },
+  { name: 'physics3Rib', color: '#c4c9cb', rough: 0.42, metal: 0.5, pattern: 'rib', p: [0.22, 0.03] },
+  { name: 'physics3Roof', color: '#8b7a6a', rough: 0.95, tex: ['sedum', 0.9, 0.7] },
+  // chemistry (1977): board-marked concrete, olive-grey window walls, light blinds, olive frames on the nodes' glazing
+  { name: 'chemistryConcrete', color: '#b8b3a7', rough: 0.9, tex: ['concrete', 1.8, 0.45], pattern: 'panel', p: [2.5, 0.16, 0.004] },
+  { name: 'chemistryWall', color: '#5c6258', rough: 0.8, tex: ['concrete', 2.4, 0.25] },
+  { name: 'chemistryGlass', color: '#262c30', color2: '#8f948c', rough: 0.05, pattern: 'glass', p: [1.25, 2.15, 0.07, 4] },
+  { name: 'chemistryBlind', color: '#e6e4dc', rough: 0.7, pattern: 'rib', p: [0.08, 0.008] },
+  { name: 'chemistryNodeGlass', color: '#3b4746', color2: '#aab2a2', rough: 0.05, pattern: 'glass', p: [1.95, 2.7, 0.09, 2.75] },
+  { name: 'chemistryRoof', color: '#cbc6ba', rough: 0.9, tex: ['concrete', 3, 0.35] },
+  { name: 'chemistryGrille', color: '#a2a6a4', rough: 0.6, metal: 0.4, pattern: 'rib', p: [0.12, 0.02] },
+  { name: 'chemistryDoor', color: '#6a2a31', rough: 0.55 },
+  { name: 'mensaSlat', color: '#b8b2a7', rough: 0.75, tex: ['timber', 1.2, 0.4], pattern: 'panel', p: [0.145, 50, 0.012] },
+  { name: 'mensaGalv', color: '#c2c5c6', rough: 0.55, metal: 0.2 },
+  { name: 'mensaRust', color: '#6e5b4e', rough: 0.85, tex: ['concrete', 1.5, 0.7] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));

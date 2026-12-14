@@ -23,6 +23,26 @@ Still open:
 Moved to 5b: the **Exzellenzzentrum** (`DEBY_LOD2_8486675`), next to the forecourt: corners (206, -378) (220, -376) (218, -351.5)
 (202, -353.5), roof 20.0, four storeys in yellow, orange-red, white and dark grey bands, black top, red uprights.
 
+## Batch 5b
+
+Modelled by hand, each with its own notes in `docs/buildings/`: the Mensa (with its courtyard furniture), Galileo, MI, the
+Exzellenzzentrum, StudiTUM, Physics I-III and Chemistry, in place of 27 LoD2 buildings (41 with those of 5a; 93,000 triangles
+for all models).
+Every one was compared with photos from their own positions and passes the walk check.
+
+Needs that came up in more than one building, not done yet:
+
+- **Glass from outside.** Glass now mirrors the sky (`mirror`, `docs/VISUALS.md` section 12), but not clouds or the
+  buildings opposite; ground-floor glass walls (Galileo, the Exzellenzzentrum) still read darker than the lit lobbies in photos.
+- **See-through metal.** Expanded metal and mesh (StudiTUM's screen) need a cut-out material; they are opaque now.
+- **Ground.** The dark grey granite sett is the ground class `darksett` (MI's square); Galileo's sunken court still uses a kit
+  surface. Light chippings (the Mensa's courtyard, now `asphalt`) and a dark gravel for tree beds (now `rail`) are missing.
+- **Trees.** Pines bare in their lower half (the Mensa's courtyard); a way to keep trees on a model's ground (MI's grove).
+- **Props.** OSM benches and lamps are placed without knowing the models: one bench touches the Physics planter. Doors are
+  handled: a hand-made model draws its own, so the bake puts no entrance prop on it.
+- **Lettering and art** left out or simplified: Galileo's hotel and congress signs, the Kopffüßler sculpture at Chemistry.
+- **Panels** can now differ in shade (`vary`) and textures can be turned (`tex[3]`); joints are still in level rows.
+
 ## How a building is made
 
 1. Find its LoD2 ids in `data/pack/buildings.json.gz` (`gml`) and its photos in `photos.md`.
@@ -31,8 +51,14 @@ Moved to 5b: the **Exzellenzzentrum** (`DEBY_LOD2_8486675`), next to the forecou
 3. Write `docs/buildings/<id>.md`: sources with licences, measurements, what is unsure.
 4. Model it in `tools/models/<id>.mjs` with the kit (`kit.mjs`): outlines run clockwise on the map, walls face outwards. List it in
    `index.mjs`, its LoD2 ids in `replaces`, its outlines in `m.foot`. New surfaces go into `src/look/kitmaterials.js`.
-5. `npm run bake:models` while working on the shape, `npm run bake` when footprints or ground change.
-6. Compare from the photo's own position, correct, then check by walking around it.
+5. `npm run bake:models` while working on the shape, `npm run bake` when footprints, ground or `replaces` change.
+6. Compare from the photo's own position: `node tools/check/views.mjs out/prefix '[{"name":"a","go":[x, z],"h":1.6,"yaw":..,"pitch":..,"fov":..}]'`
+   renders the same view in a headless browser (`fov` is vertical). Panoramax photos carry their position and heading;
+   for others solve the pose with `pose.mjs`. Correct and render again until they match, from the ground and from the air.
+7. `npm run check:walk -- --model <id>`: every stair pit, 48 approaches and random runs at the model. No gap narrower than
+   about 0.7 m that the player (0.6 m wide) can walk into. A pit whose steps do not run along x gives its ways down with
+   the hole: `routes: [{ name, path: [[x, z], ...] }]`, from a point outside on the ground to a point on the landing
+   (`galileo.mjs` has three).
 
 ## The next waves
 

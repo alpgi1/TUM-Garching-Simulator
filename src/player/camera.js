@@ -72,7 +72,7 @@ export class FollowCamera {
 }
 
 export class FreeCamera {
-  constructor(camera, terrain) { Object.assign(this, { camera, terrain, yaw: 0, pitch: 0 }); }
+  constructor(camera, terrain) { Object.assign(this, { camera, terrain, yaw: 0, pitch: 0, fov: FOV }); }
 
   set(yaw, pitch) { this.yaw = yaw; this.pitch = clamp(pitch, -1.55, 1.55); orient(this.camera, this.yaw, this.pitch); }
 
@@ -80,7 +80,7 @@ export class FreeCamera {
     const look = input.takeLook(), m = input.move, p = this.camera.position;
     input.takeZoom();
     this.set(this.yaw + look.x, this.pitch + look.y);
-    setFov(this.camera, FOV);
+    setFov(this.camera, this.fov);
     const speed = (input.run ? 120 : 25) * dt, sy = Math.sin(this.yaw), cy = Math.cos(this.yaw);
     p.x += (sy * m.y + cy * m.x) * speed;
     p.z += (-cy * m.y + sy * m.x) * speed;

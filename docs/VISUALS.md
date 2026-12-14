@@ -305,3 +305,81 @@ Shots: `docs/shots/b3-*.jpg`.
 - **A headless browser can check the look.** Chromium without a GPU loses the WebGPU device, but `?webgl` renders in software,
   slowly but faithfully enough to compare shapes, ground covers and materials with photos. It says nothing about frame time.
 - **Cost: not measured yet** (see `docs/buildings/next-steps.md`).
+
+## 10. Outdoor textures at player height
+
+What was wrong, seen from 1.7 m: the made setts, blocks and slabs were clean and identical, with even joints and no
+stone grain; asphalt was a flat grey felt; the plaster source was in fact mossy dirt; the concrete repeated its rust
+spots every 2 m; the timber was plywood stretched to 2.4 times its size; bark was stretched and mirrored by EZ-Tree's
+texture coordinates, so trunks looked like wood grain; several layers were at the wrong scale; the loose-ground
+anti-tiling changed only per 14 m region, and laid stones had none.
+
+- **Real sizes.** Every layer's `tile` is the size Poly Haven or ambientCG gives for the scan: gravel 2.25 m, park dirt 3 m,
+  concrete 2.3 m, asphalt 1.25 m, plaster 1.8 m, timber 1 m. Bark repeats at the scan's size along the branch and a
+  whole number of times around it (`src/world/trees.js`, `barkCoords` rebuilds the coordinates from the ring geometry).
+  At real size the furrows are fine, so the bark normal is doubled; most trunks stand in their crown's shade.
+- **New sources (CC0):** ambientCG Asphalt015, Poly Haven white_stucco_02 (plaster), okoume_veneer (timber, turned so the
+  grain runs up), concrete_wall_008 (fair-faced concrete, used for LoD2 concrete walls), ambientCG Bark005 (hornbeams).
+  `tools/textures.mjs` gained `turn` (90 degrees), `sat` and `light` (saturation and lightness) per layer; the
+  hornbeam bark is desaturated and lightened to its silver grey.
+- **Made stones** (`tools/made.mjs`): each stone has its own tilt, uneven top, chipped edges, worn lighter rims and
+  granite or concrete grain; joints hold sand, grit and some moss. `darksett` is a dark grey granite sett for the MI
+  square and Galileo's court: a new ground class (index 20) and texture layer, both appended at the end.
+- **Anti-tiling** (`src/look/ground.js`): loose covers mix a second sample turned by 1.07 rad and scaled by 0.83, blended
+  by slow noise in a way that keeps the contrast; laid stones give every row of stones a random row of the texture,
+  shifted by whole stones, so the bond stays right. Samples use explicit gradients so the shuffle leaves no seams in the
+  mip level. Asphalt, parking and paths darken a little along their edges (gutters), and hard ground gets broad stains.
+  Kit panels (`src/look/kit.js`) shift the texture per panel, so veneer panels no longer repeat one figure.
+- **Memory:** normal and ORM arrays are two-channel (RG8, z rebuilt in the shader; ORM's blue was unused), which saves
+  more than the two new layers cost: ground and facade arrays 336 to 245 MiB with mipmaps, all textures with bark
+  384 to about 309 MiB. Download 16.9 to 18.8 MB. 2048-pixel layers would help only within about 2 m, at four times the memory.
+- **Cost not measured.** The ground keeps two fetches per map but adds rotation, a hash per stone row and one more noise
+  fetch for the stains; check the frame time on a real GPU.
+
+## 11. Street furniture, second version
+
+The first furniture (section 7) was boxes with flat colours. It is now modelled after what stands on the campus: one walk of
+street photos on Panoramax (2021) across the plaza and the bus loop, the photos of the MI forecourt, and the OpenStreetMap tags
+(176 of 256 benches have no backrest, 171 are of wood, 36 of concrete or stone; bicycle parking is mostly `stands`).
+
+| Kind | Count | What it is now | Triangles near / far (before) |
+|---|---|---|---|
+| Lamp | 801 | a slim grey column light, 4.23 m, Ø 114 mm, 0.5 m opal head, domed cap, service door; no arm | 268 / 48 (212) |
+| Bench | 117 | the campus bench: seven timber slats on a 2 m concrete beam, no backrest | 352 / 24 (336) |
+| Bench with backrest | 67 | timber slats on two anthracite flat-steel frames (`backrest=yes`) | 880 / 48 (336) |
+| Concrete bench | 17 | a bare concrete beam, as at the bus loop (`material=concrete` or `stone`) | 44 / 12 (336) |
+| Bin | 198 | a galvanised 50-litre bin on a flat post, the liner folded over the rim | 492 / 44 (126) |
+| Bicycle stand | 1,022 | a galvanised Sheffield stand of 48 mm tube with bent corners, set into the ground | 300 / 56 (192) |
+| Picnic table | 47 | five top planks, two benches of two planks, crossed legs, all with gaps | 748 / 60 (108) |
+
+- **Edges catch the light.** A bevelled box (`bevelBox`, 44 triangles) has a chamfer along each edge whose corners take the
+  normals of the faces they join, so it shades like a rounded edge. Tubes are swept along bent paths; turned parts are lathes.
+- **One material, finishes per vertex** (`propMaterial`): colour, roughness, metalness and a finish. Timber and concrete take the
+  facade set's `timber` and `concrete` layers (colour and normal map, texture coordinates in metres along the grain); concrete keeps
+  to a band of its texture without formwork joints. Galvanised steel gets spangles and patchy gloss from the noise texture, powder
+  coat a faint orange peel. Timber is weathered silver grey, some pieces newer and browner. Every piece is grimier at its foot.
+- **Two levels of detail and culling**, the way the trees do it: each kind is a mesh with instanced geometry, refilled from the
+  pack with what is in view (or throws a shadow into it) when the camera moves, full detail within 38 m. Before, every piece was
+  drawn in every pass: 463,000 triangles. Now 9,000 to 52,000 at ground level and 93,000 from 230 m. The refill costs about
+  0.13 ms of CPU per moving frame; there are 7 to 10 furniture draws per pass instead of 5. Near bicycle stands now cast shadows.
+- The bake tells the three benches apart (`tools/bake/props.mjs`); a pack from before still works and shows the campus bench.
+- Low walls are textured concrete. Collision footprints follow the new shapes (`PROP` in `src/player/collision.js`).
+- **Not measured on a GPU yet.** Shots from the WebGL 2 fallback only.
+
+
+## 12. Glass that mirrors the sky
+
+Large glass read as dark grey in every 5b comparison, where the photos show sky and clouds. The physical reflection was
+there, but the environment map is a light source: a sky half-way to grey and 1.3 times as bright, blurred by the PMREM. At
+the 9 % reflectance of coated glass that gives a dull grey.
+
+- **Glass now mirrors the visible sky** (`skyRadiance` from `src/look/sky.js`, without the sun disc) along the reflected
+  ray, as emission, on top of the physical reflection: the kit's glass (`src/look/kit.js`) by the surface's `mirror`
+  (0.14 unless given; Galileo's coated windows 0.25, MI's hall 0.2), the LoD2 facades' windows (`src/look/facade.js`) by
+  `facadeUniforms.glassMirror` (0.14). The room behind dims by as much.
+- **Towards and below the horizon** the mirror darkens to 28 %, for the trees and buildings that stand there; glass seen
+  from above (roofs) shows the zenith's blue, glass at eye level the darker band.
+- **Far away** the LoD2 facades' average pattern takes the horizon colour at the same share, so windows do not change
+  brightness where the pattern gives way to its average.
+- **Cost:** the sky function (a few powers and a dot product) only runs on glass pixels, inside a branch. Not measured on a GPU.
+- Still missing: clouds (the sky has none) and reflections of the buildings opposite.
