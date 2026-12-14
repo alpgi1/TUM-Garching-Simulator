@@ -9,12 +9,13 @@ import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import polygonClipping from 'polygon-clipping';
-import { CREDITS, ORIGIN, SOURCES, latLonToWorld, utmToWorld } from './config.mjs';
+import { BOUNDS_UTM, CREDITS, ORIGIN, SOURCES, latLonToWorld, utmToWorld } from './config.mjs';
 import { parseLod2 } from './bake/lod2.mjs';
 import { buildBuilding } from './bake/mesh.mjs';
+import { buildCanopy, isCanopy } from './bake/canopy.mjs';
 import { fetchOsm, parseOsm, pointIn, ringArea } from './bake/osm.mjs';
 import { loadDgm, makeGrid } from './bake/terrain.mjs';
-import { CLASSES, GroundRaster, paintAlkis, paintFootprints, paintOsm } from './bake/ground.mjs';
+import { CLASSES, GroundRaster, paintAlkis, paintFootprints, paintOsm, paintUnderCanopies } from './bake/ground.mjs';
 import { readTrees } from './bake/trees.mjs';
 import { encodePack, writeGz } from './bake/pack.mjs';
 import { bakeTreeModels } from './bake/treemodels.mjs';
@@ -75,7 +76,7 @@ const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = M
 const buildings = [];
 const stats = { fn: {}, roofType: {}, tris: 0, flipped: 0, noFoot: 0 };
 for (const rec of recs) {
-  const g = buildBuilding(rec);
+  const g = buildBuilding(rec, heightAt);
   if (!g.idx.length) continue;
   const foot = g.footprint.length ? unionOf(g.footprint.map(rings => rings.map(r => r.map(([x, z]) => [x, z])))) : [];
   if (!foot.length) stats.noFoot++;
@@ -86,7 +87,7 @@ for (const rec of recs) {
   stats.fn[rec.fn] = (stats.fn[rec.fn] || 0) + 1;
   stats.roofType[rec.roofType] = (stats.roofType[rec.roofType] || 0) + 1;
   stats.tris += g.idx.length / 3; stats.flipped += g.stats.flipped; stats.parapets = (stats.parapets || 0) + g.stats.parapets; stats.gear = (stats.gear || 0) + g.stats.gear;
-  buildings.push({ rec, g, foot, area: multiArea(foot), cx: cx / cn, cz: cz / cn, fn, variant: hash(rec.id) });
+  buildings.push({ rec, g, foot, area: multiArea(foot), cx: cx / cn, cz: cz / cn, fn, variant: hash(rec.id), canopy: isCanopy(rec.fn), bridge: rec.fn === '53001_1800' });
 }
 log(`lod2: ${buildings.length} buildings in the world, ${stats.tris} triangles, ${stats.flipped} roofs flipped up, ${stats.parapets} parapet edges, ${stats.gear} rooftop units, ${stats.noFoot} without footprint`);
 
@@ -151,7 +152,8 @@ for (const b of buildings) {
   const residential = building && b.fn >= 1000 && b.fn < 2000 || /^(house|residential|detached|apartments|semidetached_house)$/.test(b.osmTags?.building || '');
   const flat = rec.roofType === 1000 || !rec.roofType;
   let style, roof;
-  if (!building) { style = 3; roof = 3; }
+  if (b.bridge) { style = 3; roof = 0; b.variant = 0.8; }                 // concrete, the deck in bitumen
+  else if (!building) { style = 3; roof = 3; }
   else if (residential) { style = 5; roof = flat ? 0 : 2; }
   else if (eave < 3.6 && b.area < 120) { style = 3; roof = flat ? 0 : 3; }
   else if ((b.fn >= 2000 && b.fn < 3000 || /industrial|warehouse|hangar|shed/.test(b.osmTags?.building || '')) && eave < 14 && b.area > 600) { style = 4; roof = flat ? 3 : 3; }
@@ -169,7 +171,43 @@ const raster = new GroundRaster({ x0: WORLD.x0, z0: WORLD.z0, res: 1, nx: WORLD.
 const parcels = await paintAlkis(raster, join(RAW, 'landuse', 'tn', 'Nutzung.shp'), utmToWorld, UTM_WORLD);
 log(`ground: ${parcels} parcels; painting OSM and footprints`);
 paintOsm(raster, osm);
-paintFootprints(raster, buildings.map(b => b.foot));
+const clsAt = (x, z) => raster.cls[Math.min(raster.nz - 1, Math.max(0, Math.floor(z - raster.z0))) * raster.nx + Math.min(raster.nx - 1, Math.max(0, Math.floor(x - raster.x0)))];
+
+// ---------------------------------------------------------------- canopies: a roof on posts instead of a closed block
+// (after the roads are painted, so no post stands in one)
+const canopies = buildings.filter(b => b.canopy), solid = buildings.filter(b => !b.canopy && b.bb);
+const ROADWAY = new Set([CLASSES.indexOf('asphalt'), CLASSES.indexOf('water')]);
+let posts = 0;
+for (const b of canopies) {
+  const near = solid.filter(o => o.bb[0] < b.bb[2] + 3 && o.bb[2] > b.bb[0] - 3 && o.bb[1] < b.bb[3] + 3 && o.bb[3] > b.bb[1] - 3);
+  b.g = buildCanopy(b.rec, {
+    heightAt, keepFree: (x, z) => ROADWAY.has(clsAt(x, z)),
+    distToBuilding: (x, z) => Math.min(Infinity, ...near.map(o => inFoot(o, x, z) ? 0 : distToFoot(o, x, z))),
+  });
+  posts += b.g.stats.posts;
+}
+
+// ---------------------------------------------------------------- bridges: open where a road runs onto them
+const cross = (a, b, c, d) => {
+  const s = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  return s(a, b, c) * s(a, b, d) < 0 && s(c, d, a) * s(c, d, b) < 0;
+};
+const lanes = osm.roads.filter(r => !r.tunnel && !/^(water|rail|barrier)_/.test(r.kind)).map(r => r.pts);
+let openings = 0;
+for (const b of buildings) if (b.bridge) {
+  const near = lanes.filter(p => p.some(([x, z]) => Math.abs(x - b.cx) < 150 && Math.abs(z - b.cz) < 150));
+  b.g = buildBuilding(b.rec, heightAt, (p, q) => {
+    const hit = near.some(l => l.some((c, i) => i > 0 && cross([p[0], p[2]], [q[0], q[2]], l[i - 1], c)));
+    openings += hit;
+    return hit;
+  });
+}
+log(`bridges: ${buildings.filter(b => b.bridge).length} with ${openings} open ends`);
+stats.tris = buildings.reduce((a, b) => a + b.g.idx.length / 3, 0);
+log(`canopies: ${canopies.length} on ${posts} posts`);
+const underCanopy = (x, z) => canopies.some(b => x > b.bb[0] && x < b.bb[2] && z > b.bb[1] && z < b.bb[3] && inFoot(b, x, z));
+paintFootprints(raster, buildings.filter(b => !b.canopy).map(b => b.foot));
+paintUnderCanopies(raster, canopies.map(b => b.foot));
 log('ground: cover (% of world)', raster.histogram());
 
 // ---------------------------------------------------------------- trees
@@ -180,13 +218,12 @@ const treeSrc = existsSync(treePath) ? readTrees(treePath, UTM_WORLD) : { tables
 const hs = treeSrc.trees.map(t => t.height).sort((a, b) => a - b);
 const absolute = hs[hs.length >> 1] > 200; // heights above sea level rather than above ground
 const treeList = [];
-const clsAt = (x, z) => raster.cls[Math.min(raster.nz - 1, Math.max(0, Math.floor(z - raster.z0))) * raster.nx + Math.min(raster.nx - 1, Math.max(0, Math.floor(x - raster.x0)))];
 for (const t of treeSrc.trees) {
   const [x, z] = utmToWorld(t.e, t.n);
   const h = absolute ? t.height - t.ground : t.height;
   if (!(h >= 2 && h <= 45)) continue;
   const c = clsAt(x, z);
-  if (c === CLASSES.indexOf('building') || c === CLASSES.indexOf('water')) continue;
+  if (c === CLASSES.indexOf('building') || c === CLASSES.indexOf('water') || underCanopy(x, z)) continue;
   const r = hash(`${t.e.toFixed(1)},${t.n.toFixed(1)}`);
   const conifer = c === CLASSES.indexOf('wood') ? r < 0.55 : r < 0.08;
   treeList.push({ x, z, y: heightAt(x, z), h, kind: conifer ? 1 : 0 });
@@ -219,7 +256,7 @@ const treeModels = await bakeTreeModels(join(ROOT, 'assets', 'trees'));
 const treeModelsFile = out('treemodels.bin.gz', encodePack(treeModels.arrays, treeModels.meta));
 const alps = await bakeAlps(join(RAW, 'alps'), ORIGIN.h + 12);
 const alpsFile = out('alps.bin.gz', encodePack(alps.arrays, alps.meta));
-const props = bakeProps({ osm, buildings, heightAt, clsAt, CLASSES, WORLD, hash });
+const props = bakeProps({ osm, buildings: buildings.filter(b => !b.canopy), heightAt, clsAt, underCanopy, CLASSES, WORLD, hash });
 const propsFile = out('props.bin.gz', encodePack(props.arrays, props.meta));
 log(`props: ${props.summary}`);
 log(`alps: ${alps.summary}`);
@@ -270,13 +307,24 @@ const simplify = (pts, tol) => { // Douglas-Peucker
   }
   return pts.filter((_, i) => keep[i]);
 };
+/** A closed ring (first point = last) simplified: split at the point farthest from the first, or every point would lie
+ *  on the zero-length line between its ends. Returns the ring open, without the repeated point. */
+const simplifyRing = (ring, tol) => {
+  const pts = ring.slice(0, Math.hypot(ring[0][0] - ring.at(-1)[0], ring[0][1] - ring.at(-1)[1]) < 1e-6 ? -1 : undefined);
+  if (pts.length < 5) return pts;
+  let far = 0, best = 0;
+  pts.forEach(([x, z], i) => { const d = Math.hypot(x - pts[0][0], z - pts[0][1]); if (d > best) { best = d; far = i; } });
+  return [...simplify(pts.slice(0, far + 1), tol).slice(0, -1), ...simplify([...pts.slice(far), pts[0]], tol).slice(0, -1)];
+};
 const r1 = x => Math.round(x * 10) / 10;
 const infoFile = out('buildings.json.gz', JSON.stringify({
   buildings: buildings.map(b => ({
     gml: b.rec.id, name: b.place?.name || b.osmName || null, place: b.place?.id || null, osm: b.osm || null,
     fn: b.rec.fn, roofType: b.rec.roofType, height: r1(b.g.height), ground: r1(b.g.ground), eave: r1(b.eave), storey: r1(b.storey),
     style: b.style, roof: b.roof, variant: +b.variant.toFixed(3), cx: r1(b.cx), cz: r1(b.cz), area: Math.round(b.area),
-    foot: b.foot.map(poly => simplify(poly[0], 0.4).map(([x, z]) => [r1(x), r1(z)])),
+    ...(b.canopy && { canopy: true }),
+    // polygons of [outer ring, ...courtyards], rings left open
+    foot: b.foot.map(poly => poly.map(ring => simplifyRing(ring, 0.4).map(([x, z]) => [r1(x), r1(z)])).filter(ring => ring.length > 2)),
   })),
 }));
 
@@ -289,6 +337,8 @@ const manifest = {
   origin: { epsg: 25832, heights: 'DHHN2016', ...ORIGIN, axes: 'x = E - origin.e, y = H - origin.h, z = -(N - origin.n)' },
   credits: CREDITS,
   bounds: { x0: WORLD.x0, x1: WORLD.x1, z0: WORLD.z0, z1: WORLD.z1 },
+  // where the player can go (the data reaches a little further on most sides)
+  campus: { x0: BOUNDS_UTM.e0 - ORIGIN.e, x1: BOUNDS_UTM.e1 - ORIGIN.e, z0: ORIGIN.n - BOUNDS_UTM.n1, z1: ORIGIN.n - BOUNDS_UTM.n0 },
   terrain: terrainFile, ground: groundFile, trees: treesFile, treeModels: treeModelsFile, alps: alpsFile, props: propsFile,
   terrainEdgeHeight: +(edge / edgeN).toFixed(2),
   buildings: { info: infoFile, chunks: chunkFiles, facScale: FAC, count: buildings.length, triangles: stats.tris },

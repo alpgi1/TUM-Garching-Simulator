@@ -26,7 +26,8 @@ biggest gains came from real materials on buildings and real tree geometry.
 - **Post chain:** a pre-pass writing normals and velocity, GTAO at half resolution (radius 1.2 m), TRAA for
   anti-aliasing, a light bloom, then a neutral tone map. Each part can be turned off from the URL (`ao=0`,
   `bloom=0`, `aa=none`) for testing.
-- **Shadows:** `CSMShadowNode`, 4 cascades of 2048², practical split, out to 1.8 km.
+- **Shadows:** `CSMShadowNode`, 4 cascades of 2048², out to 1.8 km. Batch 4a replaced the practical split by one made
+  for a player on foot (22, 90, 380 and 1,800 m) and biases each cascade by its own texel size, see section 8.
 - **Sky:** one analytic sky function colours the dome, lights the scene through a PMREM environment map (re-rendered
   only when the sun moves) and colours the haze, so distant buildings and the Alps fade into the same horizon colour.
 
@@ -271,7 +272,7 @@ Shots: `docs/shots/b3-*.jpg`.
 
 ### Next steps
 
-1. **Measure the real frame rate** with everything on and the screen awake. If ground views drop below 60 fps at
+1. **Measure the real frame rate** with everything on and the screen awake (done in batch 4a, see section 8). If ground views drop below 60 fps at
    pixel ratio 1.5, thin the outer grass layer or look up class and height per 1 m cell instead of per vertex.
 2. **Doors and entrances:** the door glass reads as black; give it reflections and a hint of the lobby behind. Only
    214 entrances are mapped; infer one per building on the side facing the nearest path where OSM has none.
@@ -279,3 +280,15 @@ Shots: `docs/shots/b3-*.jpg`.
 4. **Show the credits in the app.**
 5. **KTX2 / Basis textures** to cut the texture download and GPU memory by about four times.
 6. **Time of day:** the street lamps already have light panels; switch them on at dusk.
+
+## 8. Batch 4a: the player
+
+- **Shadows near the player.** With the practical split the nearest cascade was 577 m wide: 28 cm per texel, with a
+  depth bias of 1 m. The player's legs had no shadow, and the shadow of the body lay beside the feet. The new split puts 2.7 cm per texel around the player. Biases follow the texel size (1.6 texels along the
+  normal, 0.6 in depth). It costs nothing: 35 to 46 draw calls fewer, because the near cascades hold fewer objects.
+- **The cascades are cut for the widest view** (68°, at a run), once and on resize, so a sprint does not recut them.
+- **The hoodie is a shader, not a texture.** Colour, knit, seams, ribbing, pocket and drawstrings come from the rest
+  pose position; only the two prints are an image (a 2048x1024 mask). One draw call, 0.1 to 0.4 ms.
+- **Measure against the previous batch side by side.** The same page took 18.7, 22 and 60 ms per frame within half an
+  hour, while other programs used the GPU. Only the previous batch, served on a second port and measured in turns
+  within the same minute, gave a dependable difference.

@@ -1,7 +1,8 @@
 # Credits
 
 TUM Garching Simulator is an unofficial fan project. It is not made, endorsed or checked by the Technical University
-of Munich. Names of buildings and institutions are used only to say where things are.
+of Munich. Names of buildings and institutions are used only to say where things are. The TUM lettering on the
+student's hoodie shows the kind of hoodie students wear there; the name and logo belong to the university.
 
 ## Data
 
@@ -70,3 +71,11 @@ nothing that needs an account to download). Textures are fetched and resized by 
 
 EZ-Tree's own birch and pine bark images are not used: their source could not be traced to a clear licence, so the
 CC0 barks above replace them.
+
+### Character
+
+| Used as | Source | Licence |
+|---|---|---|
+| The student (mesh, skeleton, idle, walk and run clips; the hood, the surface and the prints are our own) | [Hoodie Character](https://poly.pizza/m/gKLBoRsyKe) by Quaternius, via Poly Pizza, 1.46 MB | CC0 1.0 |
+
+The prints (`assets/character/hoodie.png`) are drawn in code by `tools/character/prints.mjs`.
