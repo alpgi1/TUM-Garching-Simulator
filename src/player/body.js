@@ -126,6 +126,7 @@ export class Body {
       else { if (Math.abs(rise) > 0.04) this.lift += rise; pos.y = floor; }
     } else {
       this.airTime += H;
+      const soaring = this.flying;
       vel.y -= GRAVITY * H;
       if (this.flying && vel.y < -TERMINAL) vel.y = -TERMINAL;
       if (vel.y > 0 && world.headroom(pos.x, pos.y + 1, pos.z, HEIGHT - 0.9) < HEIGHT - 0.95) vel.y = 0;
@@ -137,8 +138,8 @@ export class Body {
         pos.y = floor; this.landed = -vel.y; vel.y = 0; this.grounded = true; this.airTime = 0;
         if (this.flying) { this.flying = false; this.carry = this.speed > RUN; }
       }
-      // falling fast past a thin ledge beside the body: out of it now, not one step later
-      if (this.flying) {
+      // falling fast past a thin ledge beside the body, or landing on one: out of the wall now, not one step later
+      if (soaring) {
         const fx = pos.x, fz = pos.z;
         world.pushOut(pos, RADIUS, pos.y + 0.3, pos.y + HEIGHT);
         if (world.indoors(pos.x, pos.y + 0.9, pos.z)) { pos.x = fx; pos.z = fz; }

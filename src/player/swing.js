@@ -227,9 +227,12 @@ export class Swing {
       // the ground, or a roof: the feet stand on it, sliding
       const under = b.floor(pos.x, pos.z, pos.y + 0.3);
       if (pos.y <= under) {
+        const rose = under - pos.y > 1e-4;
         pos.y = under; ground = true;
         if (vel.y < 0) { b.landed = Math.max(b.landed, -vel.y); vel.y = 0; }
         const f = Math.exp(-3 * h); vel.x *= f; vel.z *= f;
+        // lifted onto a ledge in a facade (a sill, a fin): clear of the wall above it too, which may stand out further
+        if (rose) w.pushOut(pos, RADIUS, pos.y + 0.3, pos.y + HEIGHT);
       }
       const c = w.campus;
       pos.x = Math.min(Math.max(pos.x, c.x0), c.x1); pos.z = Math.min(Math.max(pos.z, c.z0), c.z1);
