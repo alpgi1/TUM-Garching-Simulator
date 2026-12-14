@@ -1,5 +1,8 @@
 // texarray.js: load a texture set written by tools/textures.mjs into three texture arrays (colour, normal, ORM), so a
 // shader can pick a surface by layer index instead of binding one texture per surface.
+//
+// Colour is RGBA, sRGB. Normal and ORM keep only two channels on the GPU (half the memory): the normal's x and y (the
+// shaders rebuild z), and ambient occlusion and roughness.
 import * as THREE from 'three/webgpu';
 
 const KINDS = ['color', 'normal', 'orm'];
@@ -23,16 +26,19 @@ export async function loadTextureSet(base, name, onBytes = () => {}) {
   const set = { meta, index: id => meta.layers.findIndex(l => l.name === id) };
   for (const kind of KINDS) {
     const images = await Promise.all(meta.layers.map(l => decode(`${base}${name}/${l.name}_${kind}.jpg`)));
-    const data = new Uint8Array(S * S * 4 * n);
+    const ch = kind === 'color' ? 4 : 2, data = new Uint8Array(S * S * ch * n);
     images.forEach((img, i) => {
       ctx.clearRect(0, 0, S, S);
       ctx.drawImage(img, 0, 0, S, S);
-      data.set(ctx.getImageData(0, 0, S, S).data, i * S * S * 4);
+      const px = ctx.getImageData(0, 0, S, S).data, o = i * S * S * ch;
+      if (ch === 4) data.set(px, o);
+      else for (let k = 0, q = o; k < px.length; k += 4, q += 2) { data[q] = px[k]; data[q + 1] = px[k + 1]; }
       img.close();
     });
     // rows go in top first, so v runs down the picture: turn the OpenGL normals' green round to match
-    if (kind === 'normal') for (let i = 1; i < data.length; i += 4) data[i] = 255 - data[i];
+    if (kind === 'normal') for (let i = 1; i < data.length; i += 2) data[i] = 255 - data[i];
     const t = new THREE.DataArrayTexture(data, S, S, n);
+    if (ch === 2) t.format = THREE.RGFormat;
     t.colorSpace = kind === 'color' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.magFilter = THREE.LinearFilter;

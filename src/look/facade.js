@@ -14,7 +14,7 @@ import * as THREE from 'three/webgpu';
 import {
   attribute, uniform, uniformArray, textureLoad, texture, ivec2, int, float, vec2, vec3, vec4, floor, fract, mod, mix,
   smoothstep, step, clamp, max, min, abs, fwidth, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix,
-  hash, select, normalize, dot, pow, cross, length, Fn, property,
+  hash, select, normalize, dot, pow, cross, length, Fn, property, sqrt,
 } from 'three/tsl';
 import { WALLS, colors, color } from './palette.js';
 import { tnoise } from './noise.js';
@@ -35,7 +35,7 @@ const STYLE_B = [[0.3, 0.8, 0.12, 0.05], [0.25, 0.75, 0.22, 0.06], [0.2, 0.995, 
 
 // How much of a surface texture's own colour variation to keep on top of the palette colour (0 = palette colour
 // only); some surfaces keep their own colour entirely.
-const KEEP = { plaster: 0.7, concrete: 0.95, metal: 0.6, brick: 1, pebbles: 0.9, bitumen: 0.8, sedum: 0.9, tiles: 1 };
+const KEEP = { plaster: 0.7, concrete: 0.95, formed: 0.9, metal: 0.6, brick: 1, pebbles: 0.9, bitumen: 0.8, sedum: 0.9, tiles: 1 };
 const OWN_COLOUR = new Set(['brick', 'tiles']);
 
 /** Shared uniforms the look code drives (time of day changes the interior light). */
@@ -66,8 +66,9 @@ export function facadeNodes(infoTex, facScale, set) {
   /** Colour (pulled to `tint` unless the surface keeps its own), normal (tangent space) and ORM of one layer at uv. */
   const surface = (li, uv, tint) => {
     const c = texture(set.color, uv).depth(li).rgb;
-    const n = texture(set.normal, uv).depth(li).rgb.mul(2).sub(1);
-    const orm = texture(set.orm, uv).depth(li).rgb;
+    const nxy = texture(set.normal, uv).depth(li).rg.mul(2).sub(1);
+    const n = vec3(nxy, sqrt(max(float(1).sub(dot(nxy, nxy)), 0.04)));        // two channels: z from x and y (texarray.js)
+    const orm = vec3(texture(set.orm, uv).depth(li).rg, 0);
     const ratio = clamp(c.div(meanOf.element(li)), 0, 2.6);
     const tinted = tint.mul(mix(vec3(1), ratio, keepOf.element(li)));
     return { albedo: mix(tinted, c, ownOf.element(li)), n, orm };
@@ -156,8 +157,9 @@ export function facadeNodes(infoTex, facScale, set) {
 
   // --- wall surface: which material, base colour, weathering
   //   ribbon: exposed concrete or plaster bands; punched: plaster, some brick; curtain wall: metal spandrels;
-  //   panels: concrete; hall: ribbed metal; house: plaster or brick
-  const [P, C, M, B] = ['plaster', 'concrete', 'metal', 'brick'].map(L);
+  //   panels: concrete; hall: ribbed metal; house: plaster or brick. Concrete walls are fair-faced concrete cast in
+  //   formwork ('formed': panel joints and tie holes); the smoother 'concrete' layer is the hand-made models' own.
+  const [P, C, M, B] = ['plaster', 'formed', 'metal', 'brick'].map(L);
   const wallLayer = int(select(style.lessThan(0.5), select(vari.lessThan(0.55), float(C), float(P)),
     select(style.lessThan(1.5), select(vari.lessThan(0.8), float(P), float(B)),
       select(style.lessThan(2.5), float(M),
