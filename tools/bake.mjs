@@ -17,6 +17,8 @@ import { loadDgm, makeGrid } from './bake/terrain.mjs';
 import { CLASSES, GroundRaster, paintAlkis, paintFootprints, paintOsm } from './bake/ground.mjs';
 import { readTrees } from './bake/trees.mjs';
 import { encodePack, writeGz } from './bake/pack.mjs';
+import { bakeTreeModels } from './bake/treemodels.mjs';
+import { bakeAlps } from './bake/alps.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = join(ROOT, 'data', 'raw'), OUT = join(ROOT, 'data', 'pack'), CACHE = join(ROOT, 'data', 'cache');
@@ -82,10 +84,10 @@ for (const rec of recs) {
   const fn = +(rec.fn.split('_')[1] || 0);
   stats.fn[rec.fn] = (stats.fn[rec.fn] || 0) + 1;
   stats.roofType[rec.roofType] = (stats.roofType[rec.roofType] || 0) + 1;
-  stats.tris += g.idx.length / 3; stats.flipped += g.stats.flipped;
+  stats.tris += g.idx.length / 3; stats.flipped += g.stats.flipped; stats.parapets = (stats.parapets || 0) + g.stats.parapets; stats.gear = (stats.gear || 0) + g.stats.gear;
   buildings.push({ rec, g, foot, area: multiArea(foot), cx: cx / cn, cz: cz / cn, fn, variant: hash(rec.id) });
 }
-log(`lod2: ${buildings.length} buildings in the world, ${stats.tris} triangles, ${stats.flipped} roofs flipped up, ${stats.noFoot} without footprint`);
+log(`lod2: ${buildings.length} buildings in the world, ${stats.tris} triangles, ${stats.flipped} roofs flipped up, ${stats.parapets} parapet edges, ${stats.gear} rooftop units, ${stats.noFoot} without footprint`);
 
 // ---------------------------------------------------------------- OSM and names
 log('osm: loading');
@@ -212,6 +214,12 @@ const groundFile = out('ground.bin.gz', encodePack({ cls: raster.cls }, { x0: ra
 const T = treeList.length, txyz = new Float32Array(T * 3), th = new Float32Array(T), tk = new Uint8Array(T);
 treeList.forEach((t, i) => { txyz.set([t.x, t.y, t.z], i * 3); th[i] = t.h; tk[i] = t.kind; });
 const treesFile = out('trees.bin.gz', encodePack({ xyz: txyz, h: th, kind: tk }, { count: T }));
+const treeModels = await bakeTreeModels(join(ROOT, 'assets', 'trees'));
+const treeModelsFile = out('treemodels.bin.gz', encodePack(treeModels.arrays, treeModels.meta));
+const alps = await bakeAlps(join(RAW, 'alps'), ORIGIN.h + 12);
+const alpsFile = out('alps.bin.gz', encodePack(alps.arrays, alps.meta));
+log(`alps: ${alps.summary}`);
+log(`tree models: ${treeModels.meta.archetypes.map(a => `${a.id} ${a.lods.map(l => l.branchTris + l.leafTris).join('/')}`).join(', ')} triangles`);
 
 const chunks = new Map();
 buildings.forEach((b, bid) => {
@@ -277,7 +285,7 @@ const manifest = {
   origin: { epsg: 25832, heights: 'DHHN2016', ...ORIGIN, axes: 'x = E - origin.e, y = H - origin.h, z = -(N - origin.n)' },
   credits: CREDITS,
   bounds: { x0: WORLD.x0, x1: WORLD.x1, z0: WORLD.z0, z1: WORLD.z1 },
-  terrain: terrainFile, ground: groundFile, trees: treesFile,
+  terrain: terrainFile, ground: groundFile, trees: treesFile, treeModels: treeModelsFile, alps: alpsFile,
   terrainEdgeHeight: +(edge / edgeN).toFixed(2),
   buildings: { info: infoFile, chunks: chunkFiles, facScale: FAC, count: buildings.length, triangles: stats.tris },
   places: placeOut,

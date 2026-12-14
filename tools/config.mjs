@@ -48,4 +48,7 @@ export const USER_AGENT = 'tum-garching-simulator-bake/0.1 (open-source campus m
 export const CREDITS = [
   'Bayerische Vermessungsverwaltung – www.geodaten.bayern.de (CC BY 4.0, Daten verändert)',
   '© OpenStreetMap contributors (ODbL)',
+  'Alps skyline: Terrain Tiles; produced using Copernicus data and information funded by the European Union - EU-DEM layers; ' +
+    '© offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich (CC BY 3.0 AT); ' +
+    'SRTM and GMTED2010 data courtesy of the U.S. Geological Survey; ETOPO1: U.S. National Oceanic and Atmospheric Administration',
 ];

@@ -1,0 +1,259 @@
+// facade.js: procedural facades for the untextured LoD2 walls, as TSL nodes.
+//
+// The bake gives every wall vertex u (metres along the wall), v (metres above the ground), the wall's width and its
+// own top. From these each pixel finds its window bay and storey. Every window is a box set into the wall: one
+// ray-box test per pixel tells whether the eye sees the glass, a side reveal, the sill or the head, so recesses show
+// real depth and their reveals are lit by the sun from their own direction. Behind the glass a second box is the
+// room (interior mapping): floor, ceiling with lights, side and back walls, and blinds, all from hashes per room.
+//
+// Walls and roofs are real CC0 surfaces (exposed concrete, plaster, ribbed metal, brick; gravel, bitumen, sedum, clay
+// tiles; see tools/textures.mjs) chosen per building style, their colour pulled to the building's palette colour.
+//
+// Far away the pattern fades to its average so it never shimmers.
+import * as THREE from 'three/webgpu';
+import {
+  attribute, uniform, uniformArray, textureLoad, texture, ivec2, int, float, vec2, vec3, vec4, floor, fract, mod, mix,
+  smoothstep, step, clamp, max, min, abs, fwidth, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix,
+  hash, select, normalize, dot, pow, cross, length, mx_noise_float,
+} from 'three/tsl';
+import { WALLS, colors, color } from './palette.js';
+
+const n01 = p => mx_noise_float(p).mul(0.5).add(0.5);
+const aaStep = (edge, x) => { const e = float(edge), w = max(fwidth(x).mul(0.7), 1e-4); return smoothstep(e.sub(w), e.add(w), x); };
+const band = (x, a, b) => aaStep(a, x).mul(float(1).sub(aaStep(b, x)));
+/** Divide by d without blowing up when d is close to 0 (keeps the sign). */
+const safeDiv = (a, d) => a.div(select(d.greaterThanEqual(0), max(d, 1e-5), min(d, -1e-5)));
+
+// Window styles, by building style index (see tools/bake.mjs):
+//   0 ribbon   1 punched   2 curtain wall   3 panels with slits   4 hall (clerestory)   5 house
+// A: bay width (m), window left and right as fractions of the bay, 1 if the glass runs on across bays
+// B: sill and head as fractions of the storey, recess depth (m), frame width (m)
+const STYLE_A = [[1.35, 0, 1, 1], [2.6, 0.2, 0.8, 0], [1.5, 0, 1, 1], [3.0, 0.41, 0.59, 0], [4.0, 0.03, 0.97, 0], [2.8, 0.3, 0.7, 0]];
+const STYLE_B = [[0.3, 0.8, 0.12, 0.05], [0.25, 0.75, 0.22, 0.06], [0.2, 0.995, 0.05, 0.055], [0.2, 0.82, 0.16, 0.04], [0, 0, 0.1, 0.05], [0.3, 0.78, 0.15, 0.06]];
+
+// How much of a surface texture's own colour variation to keep on top of the palette colour (0 = palette colour
+// only); some surfaces keep their own colour entirely.
+const KEEP = { plaster: 0.7, concrete: 0.95, metal: 0.6, brick: 1, pebbles: 0.9, bitumen: 0.8, sedum: 0.9, tiles: 1 };
+const OWN_COLOUR = new Set(['brick', 'tiles']);
+
+/** Shared uniforms the look code drives (time of day changes the interior light). */
+export const facadeUniforms = {
+  interior: uniform(0.11),       // radiance of a lit interior seen from outside, relative to the sunlit facade
+  glassF0: uniform(0.09),        // reflectance of coated office glass at normal incidence
+};
+
+/**
+ * @param {object} set   texture set from loadTextureSet(..., 'facade')
+ * @returns {{ color, normal, roughness, metalness, ior, emissive, ao }} nodes for a MeshPhysicalNodeMaterial
+ */
+export function facadeNodes(infoTex, facScale, set) {
+  const aFac = attribute('aFac', 'vec4'), aBid = attribute('aBid', 'float');
+  const SA = uniformArray(STYLE_A.map(a => new THREE.Vector4(...a)), 'vec4');
+  const SB = uniformArray(STYLE_B.map(a => new THREE.Vector4(...a)), 'vec4');
+  const walls = uniformArray(colors(WALLS), 'color');
+  const frameCol = uniform(color('#4f565b')), sillCol = uniform(color('#c9c7c2'));
+  const roofCols = uniformArray(colors(['#a29f97', '#5d6b45', '#a9533c', '#8d9196']), 'color');
+  const fu = facadeUniforms;
+
+  // --- surface textures
+  const L = name => { const i = set.index(name); if (i < 0) throw new Error(`facade: no ${name} in the texture set`); return i; };
+  const tileOf = uniformArray(set.meta.layers.map(l => 1 / l.tile), 'float');
+  const meanOf = uniformArray(set.meta.layers.map(l => new THREE.Color(...l.mean)), 'color');
+  const keepOf = uniformArray(set.meta.layers.map(l => KEEP[l.name] ?? 1), 'float');
+  const ownOf = uniformArray(set.meta.layers.map(l => (OWN_COLOUR.has(l.name) ? 1 : 0)), 'float');
+  /** Colour (pulled to `tint` unless the surface keeps its own), normal (tangent space) and ORM of one layer at uv. */
+  const surface = (li, uv, tint) => {
+    const c = texture(set.color, uv).depth(li).rgb;
+    const n = texture(set.normal, uv).depth(li).rgb.mul(2).sub(1);
+    const orm = texture(set.orm, uv).depth(li).rgb;
+    const ratio = clamp(c.div(meanOf.element(li)), 0, 2.6);
+    const tinted = tint.mul(mix(vec3(1), ratio, keepOf.element(li)));
+    return { albedo: mix(tinted, c, ownOf.element(li)), n, orm };
+  };
+
+  // --- per building and per wall data
+  const bid = floor(aBid.add(0.5));
+  const info = textureLoad(infoTex, ivec2(mod(bid, 256), floor(bid.div(256))));
+  const storeyH = max(info.g, 2.6), style = floor(info.b.div(16).add(0.01)), roofKind = info.b.sub(style.mul(16)), vari = info.a;
+  const packed = floor(aFac.w.add(0.5)), kind = mod(packed, 4), top = floor(packed.div(4)).div(8);
+  const u = aFac.x.div(facScale), v = aFac.y.div(facScale), w = max(aFac.z.div(facScale), 0.5);
+  const isRoof = kind.lessThan(0.5), hasWindows = kind.greaterThan(0.5).and(kind.lessThan(1.5)), isTrim = kind.greaterThan(2.5);
+
+  // --- wall frame: N out of the wall, T along u, up along v; the view ray in that frame
+  const N = normalize(normalWorldGeometry);
+  const T = normalize(vec3(N.z, 0, N.x.negate()));
+  const V = normalize(positionWorld.sub(cameraPosition));
+  const d = vec3(dot(V, T), V.y, min(dot(V, N), -0.02));
+
+  // --- bay and storey cell
+  const sA = SA.element(style), sB = SB.element(style);
+  const nb = max(1, floor(w.div(sA.x).add(0.5))), bw = w.div(nb);
+  const bi = floor(u.div(bw)), cu = u.sub(bi.mul(bw));
+  const g0 = float(0.15);
+  const row = floor(v.sub(g0).div(storeyH)), cvS = v.sub(g0).sub(row.mul(storeyH));
+  const isHall = style.greaterThan(3.5).and(style.lessThan(4.5));
+  const cy = select(isHall, v, cvS);
+  const ribbon = sA.w.greaterThan(0.5);
+  const x0 = select(ribbon, float(-1e4), sA.y.mul(bw)), x1 = select(ribbon, float(1e4), sA.z.mul(bw));
+  const y0 = select(isHall, top.sub(2.4), sB.x.mul(storeyH)), y1 = select(isHall, top.sub(1.1), sB.y.mul(storeyH));
+  const D = sB.z, fw = sB.w;
+  // windows only in whole storeys below the parapet
+  const storeyOK = select(isHall, step(3.5, top), step(0, row).mul(step(row.mul(storeyH).add(g0).add(y1), top.sub(0.55))));
+  const winMask = band(cu, x0, x1).mul(band(cy, y0, y1)).mul(storeyOK).mul(select(hasWindows, 1, 0));
+
+  // --- ray against the window box (x0..x1, y0..y1, depth D)
+  const tB = D.div(d.z.negate());
+  const tX = safeDiv(select(d.x.greaterThanEqual(0), x1.sub(cu), x0.sub(cu)), d.x);
+  const tY = safeDiv(select(d.y.greaterThanEqual(0), y1.sub(cy), y0.sub(cy)), d.y);
+  const glassHit = tB.lessThanEqual(min(tX, tY));
+  const sideHit = glassHit.not().and(tX.lessThan(tY));
+  const tHit = min(tB, min(tX, tY));
+  const depthFrac = clamp(tHit.mul(d.z.negate()).div(D), 0, 1);        // 0 at the wall face, 1 at the glass
+  const pg = vec2(cu, cy).add(d.xy.mul(tB));                             // where the ray meets the glass plane
+
+  // frames and mullions on the glass plane
+  const edgeX = min(pg.x.sub(x0), x1.sub(pg.x)), edgeY = min(pg.y.sub(y0), y1.sub(pg.y));
+  const mullion = select(ribbon, min(fract(pg.x.div(bw)), float(1).sub(fract(pg.x.div(bw)))).mul(bw), float(1e3));
+  const wide = x1.sub(x0).greaterThan(1.6).and(ribbon.not());
+  const centre = select(wide, abs(pg.x.sub(x0.add(x1).mul(0.5))), float(1e3));
+  const transomY = y0.add(y1.sub(y0).mul(0.74));
+  const transom = select(style.lessThan(0.5).or(style.greaterThan(4.5)).or(style.greaterThan(0.5).and(style.lessThan(1.5))), abs(pg.y.sub(transomY)), float(1e3));
+  const frameDist = min(min(edgeX, edgeY), min(mullion.sub(fw.mul(0.5)), min(centre, transom).sub(fw.mul(0.3))));
+  const onFrame = float(1).sub(aaStep(fw, frameDist));
+
+  // --- the room behind the glass
+  const roomW = select(ribbon, bw.mul(2), bw), roomX0 = select(ribbon, floor(u.div(roomW)).mul(roomW).sub(bi.mul(bw)), float(0));
+  const roomDepth = select(isHall, float(18), float(4.6));
+  const floorY = select(isHall, float(0.15).sub(v.sub(cy)), float(-0.02));     // hall: the real floor
+  const ceilY = select(isHall, top.sub(0.6).sub(v.sub(cy)), storeyH.sub(0.32));
+  const rx = pg.x.sub(roomX0), ry = pg.y;
+  const tBack = roomDepth.div(d.z.negate());
+  const tFloor = select(d.y.lessThan(0), safeDiv(floorY.sub(ry), d.y), float(1e4));
+  const tCeil = select(d.y.greaterThanEqual(0), safeDiv(ceilY.sub(ry), d.y), float(1e4));
+  const tWall = safeDiv(select(d.x.greaterThanEqual(0), roomW.sub(rx), rx.negate()), d.x);
+  const tRoom = min(min(tBack, tWall), min(tFloor, tCeil));
+  const hitR = vec3(rx, ry, 0).add(d.mul(tRoom));                           // hit point in room coordinates
+  const roomId = bi.add(row.mul(37)).add(bid.mul(7.13)).add(floor(u.div(roomW)).mul(3.1));
+  const hA = hash(roomId), hB = hash(roomId.add(11.7)), hC = hash(roomId.add(23.1));
+  const lightsOn = step(0.45, hA);
+  const ceilLight = band(fract(hitR.x.div(1.25)), 0.2, 0.8).mul(band(fract(hitR.z.negate().div(2.4)), 0.35, 0.65));
+  const roomTint = mix(vec3(0.85, 0.82, 0.76), vec3(0.78, 0.84, 0.88), hB);
+  const roomCol = select(tRoom.equal(tCeil), mix(vec3(0.42), vec3(3.2, 3.0, 2.6), ceilLight.mul(lightsOn)),
+    select(tRoom.equal(tFloor), vec3(0.16, 0.15, 0.14),
+      select(tRoom.equal(tBack), roomTint.mul(0.55), roomTint.mul(0.45))));
+  const depthDim = mix(1, 0.55, clamp(hitR.z.negate().div(roomDepth), 0, 1));
+  const roomLight = mix(0.45, 1.0, lightsOn).mul(mix(0.7, 1.25, hC));
+  // blinds from the head down, on about a third of the windows
+  const blinds = select(hC.greaterThan(0.62), hC.sub(0.62).div(0.38).mul(0.95), float(0));
+  const onBlind = step(y1.sub(blinds.mul(y1.sub(y0))), pg.y);
+  const slats = band(fract(pg.y.div(0.085)), 0.08, 1).mul(0.25).add(0.75);
+  const interior = mix(roomCol.mul(depthDim).mul(roomLight), vec3(0.62, 0.6, 0.56).mul(slats).mul(mix(0.8, 1.2, hB)), onBlind);
+  const cosI = d.z.negate();
+  const fresnel = fu.glassF0.add(float(1).sub(fu.glassF0).mul(pow(float(1).sub(cosI), 5)));
+  const glassEmit = interior.mul(fu.interior).mul(float(1).sub(fresnel)).mul(vec3(0.86, 0.9, 0.92));
+
+  // --- wall surface: which material, base colour, weathering
+  //   ribbon: exposed concrete or plaster bands; punched: plaster, some brick; curtain wall: metal spandrels;
+  //   panels: concrete; hall: ribbed metal; house: plaster or brick
+  const [P, C, M, B] = ['plaster', 'concrete', 'metal', 'brick'].map(L);
+  const wallLayer = int(select(style.lessThan(0.5), select(vari.lessThan(0.55), float(C), float(P)),
+    select(style.lessThan(1.5), select(vari.lessThan(0.8), float(P), float(B)),
+      select(style.lessThan(2.5), float(M),
+        select(style.lessThan(3.5), float(C),
+          select(style.lessThan(4.5), float(M), select(vari.lessThan(0.6), float(P), float(B))))))));
+  const base = walls.element(mod(style.mul(3).add(floor(vari.mul(3))), 8)).toVar();
+  const wallTint = select(isHall, mix(walls.element(3), walls.element(7), vari), base);
+  // texture on the wall: u along, v up (the texture's top at the top), shifted per building so walls don't line up
+  const wallUv = vec2(u.add(hash(bid).mul(7.3)), v.negate()).mul(tileOf.element(wallLayer));
+  const wallTex = surface(wallLayer, wallUv, wallTint);
+  const p3 = vec3(u, v, bid);
+  const weather = n01(p3.mul(vec3(0.35, 1.5, 1))).mul(0.1).add(0.94);
+  const splash = mix(0.7, 1, smoothstep(0, 0.7, v.add(n01(vec3(u.mul(2), 0, bid)).mul(0.25))));        // dirt at the foot
+  const streakN = n01(vec3(u.mul(2.5), v.mul(0.12), bid.add(5)));
+  const streaks = float(1).sub(float(1).sub(smoothstep(0, 5, top.sub(v))).mul(smoothstep(0.55, 0.9, streakN)).mul(0.16));
+  const corner = mix(0.9, 1, smoothstep(0, 0.35, min(u, w.sub(u))));
+  // streaks under each window sill
+  const underSill = band(cu, x0.add(0.05), x1.sub(0.05)).mul(smoothstep(0.9, 0, y0.sub(cy))).mul(step(cy, y0)).mul(storeyOK)
+    .mul(select(hasWindows, 1, 0)).mul(n01(vec3(u.mul(6), v.mul(0.5), bid)).mul(0.5).add(0.5));
+  const panelJoint = select(style.greaterThan(2.5).and(style.lessThan(3.5)),
+    float(1).sub(float(1).sub(band(fract(u.div(1.5)), 0.012, 0.988)).mul(0.1)).sub(float(1).sub(band(fract(cvS.div(storeyH)), 0.01, 0.99)).mul(0.08)), float(1));
+  const wallAlbedo = wallTex.albedo.mul(weather).mul(splash).mul(streaks).mul(corner).mul(float(1).sub(underSill.mul(0.12))).mul(panelJoint);
+  // the wall texture's relief: texture +u along T, texture +v down the wall (see texarray.js for the green channel)
+  const up = vec3(0, 1, 0);
+  const nWall = normalize(T.mul(wallTex.n.x).sub(up.mul(wallTex.n.y)).add(N.mul(max(wallTex.n.z, 0.2))));
+
+  // --- combine: wall face, reveal, sill/head, frame, glass
+  const N_side = select(d.x.greaterThanEqual(0), T.negate(), T);
+  const N_cap = select(d.y.lessThan(0), vec3(0, 1, 0), vec3(0, -1, 0));
+  const revealAO = mix(1, 0.62, depthFrac);
+  const inGlass = winMask.mul(select(glassHit, 1, 0));
+  const inSide = winMask.mul(select(sideHit, 1, 0));
+  const inCap = winMask.mul(float(1).sub(select(glassHit, 1, 0)).mul(float(1).sub(select(sideHit, 1, 0))));
+  const capIsSill = select(d.y.lessThan(0), 1, 0);
+
+  let albedo = mix(wallAlbedo, wallAlbedo.mul(revealAO), inSide);
+  albedo = mix(albedo, mix(wallAlbedo.mul(revealAO), sillCol, capIsSill), inCap);
+  const glassAlbedo = mix(vec3(0), frameCol, onFrame);
+  albedo = mix(albedo, glassAlbedo, inGlass);
+  let nW = nWall;
+  nW = normalize(mix(nW, N_side, inSide));
+  nW = normalize(mix(nW, N_cap, inCap));
+  nW = normalize(mix(nW, N, inGlass));
+  let rough = mix(wallTex.orm.g, float(0.62), inCap.mul(capIsSill));
+  rough = mix(rough, mix(float(0.04), float(0.42), onFrame), inGlass);
+  const isMetal = wallLayer.equal(M);
+  const metal = mix(select(isMetal, float(0.35), float(0)), mix(float(0), float(0.6), onFrame), inGlass);
+  const glassAmt = inGlass.mul(float(1).sub(onFrame));
+  // ior 1.5 gives F0 0.04; coated glass is closer to 0.09
+  const glassIor = float(1).add(fu.glassF0.sqrt().mul(2)).div(float(1).sub(fu.glassF0.sqrt()));
+  let ior = mix(float(1.5), glassIor, glassAmt);
+  let emissive = glassEmit.mul(glassAmt);
+
+  // --- far away: the average of the pattern
+  const cover = select(isHall, float(0.12), mix(0, 1, x1.min(bw).sub(x0.max(0)).div(bw).mul(y1.sub(y0).div(storeyH)))).mul(storeyOK).mul(select(hasWindows, 1, 0));
+  const far = clamp(max(fwidth(u).div(bw), fwidth(v).div(storeyH)).mul(2.4).sub(0.3), 0, 1);
+  const avgAlbedo = mix(wallAlbedo, mix(vec3(0.02), frameCol, 0.25), cover);
+  albedo = mix(albedo, avgAlbedo, far);
+  nW = normalize(mix(nW, N, far));
+  rough = mix(rough, mix(wallTex.orm.g, float(0.2), cover), far);
+  ior = mix(ior, mix(float(1.5), glassIor, cover), far);
+  emissive = mix(emissive, vec3(0.3, 0.3, 0.29).mul(fu.interior).mul(cover).mul(0.7), far);
+
+  // --- roofs: 0 flat (gravel or bitumen), 1 green, 2 pitched (clay tiles), 3 metal
+  // frame in the roof plane: T across the slope, B up it, so tile rows stay level on pitched roofs
+  const hN = N.xz, hl = length(hN);
+  const dir = select(hl.greaterThan(0.05), hN.div(max(hl, 1e-4)), vec2(0, 1));
+  const Tr = vec3(dir.y, 0, dir.x.negate()), Br = normalize(cross(N, Tr));
+  const roofLayer = int(select(roofKind.lessThan(0.5), select(vari.lessThan(0.6), float(L('pebbles')), float(L('bitumen'))),
+    select(roofKind.lessThan(1.5), float(L('sedum')), select(roofKind.lessThan(2.5), float(L('tiles')), float(M)))));
+  const roofUv = vec2(dot(positionWorld, Tr), dot(positionWorld, Br)).mul(tileOf.element(roofLayer));
+  const roofBase = roofCols.element(clamp(roofKind, 0, 3)).mul(mix(0.92, 1.06, vari));
+  const roofTex = surface(roofLayer, roofUv, roofBase);
+  const xz = positionWorld.xz;
+  const roofCol = roofTex.albedo.mul(n01(vec3(xz.mul(0.15), 0)).mul(0.2).add(0.9));
+  const nRoof = normalize(Tr.mul(roofTex.n.x).add(Br.mul(roofTex.n.y)).add(N.mul(max(roofTex.n.z, 0.2))));
+  albedo = select(isRoof, roofCol, albedo);
+  nW = select(isRoof, nRoof, nW);
+  rough = select(isRoof, max(roofTex.orm.g, 0.72), rough);
+  emissive = select(isRoof, vec3(0), emissive);
+  ior = select(isRoof, float(1.5), ior);
+  const metalness = select(isTrim, float(0.5), select(isRoof, select(roofKind.greaterThan(2.5), float(0.35), float(0)), metal));
+  const ao = select(isRoof, roofTex.orm.r, mix(wallTex.orm.r, float(1), max(inGlass, far)));
+  // --- parapet copings and inner faces: light metal flashing
+  const trimCol = vec3(0.56, 0.58, 0.59).mul(n01(vec3(xz.mul(0.3), 9)).mul(0.12).add(0.94));
+  albedo = select(isTrim, trimCol, albedo);
+  nW = select(isTrim, N, nW);
+  rough = select(isTrim, float(0.45), rough);
+  emissive = select(isTrim, vec3(0), emissive);
+  ior = select(isTrim, float(1.5), ior);
+
+  return {
+    color: albedo,
+    normal: normalize(cameraViewMatrix.mul(vec4(nW, 0)).xyz),
+    roughness: rough,
+    metalness,
+    ior,
+    emissive,
+    ao: mix(float(1), ao, 0.8),
+  };
+}

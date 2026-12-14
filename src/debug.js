@@ -6,10 +6,24 @@
 //   sim.where()                     position, yaw, pitch, lat/lon-free world coordinates
 //   sim.snap('name')                render one frame and save it to .snaps/name.png (dev server only)
 //   sim.step(n)                     advance the simulation n fixed steps without rendering
-//   sim.bench(frames)               GPU-synchronised render time, draw calls, triangles
+//   await sim.bench(frames)         GPU ms per frame (timestamp queries; needs ?debug), submit-to-done ms, draw calls
 //   sim.fps(seconds)                real frame rate through requestAnimationFrame
 export function installDebug(app) {
   const { renderer, camera } = app;
+  // One whole frame by hand, as the animation loop would do it. The render pipeline's passes redraw only when the
+  // frame id moves on, so plain repeated renders would measure (and settle) nothing. Works while the page is hidden.
+  const frame = () => {
+    const nf = renderer._nodes.nodeFrame;
+    if (renderer.info.autoReset) renderer.info.reset();
+    nf.update();
+    renderer.info.frame = nf.frameId;
+    app.render();
+  };
+  const paused = async fn => {
+    const loop = renderer.getAnimationLoop();
+    renderer.setAnimationLoop(null);
+    try { return await fn(); } finally { renderer.setAnimationLoop(loop); }
+  };
   const sim = {
     app,
     go(target, { h = 1.7, yaw, pitch } = {}) {
@@ -31,29 +45,43 @@ export function installDebug(app) {
     },
     step(n = 1) { for (let i = 0; i < n; i++) app.update(1 / 60); return sim.where(); },
     async snap(name = `snap-${Date.now()}`) {
-      app.render();
-      const blob = await new Promise(r => renderer.domElement.toBlob(r, 'image/png'));
+      // let the temporal passes (TRAA, GTAO) settle, then draw and read in one task: a WebGPU canvas can only be read
+      // in the task that drew it
+      const blob = await paused(async () => {
+        for (let i = 0; i < 24; i++) frame();
+        await renderer.backend.device?.queue.onSubmittedWorkDone();
+        return new Promise(r => { frame(); renderer.domElement.toBlob(r, 'image/png'); });
+      });
       const res = await fetch(`/__snap?name=${encodeURIComponent(name)}`, { method: 'POST', body: blob });
       return res.ok ? (await res.json()).saved : `snap failed: ${res.status}`;
     },
-    bench(frames = 120) {
-      const gl = renderer.getContext(), px = new Uint8Array(4);
-      const sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
-      for (let i = 0; i < 10; i++) app.render();
-      sync();
-      const times = [];
-      for (let i = 0; i < frames; i++) {
-        const t0 = performance.now();
-        app.render(); sync();
-        times.push(performance.now() - t0);
-      }
-      times.sort((a, b) => a - b);
-      const info = renderer.info;
-      const avg = times.reduce((a, b) => a + b, 0) / frames;
+    /**
+     * Cost of one frame, frames driven by hand (so it also works with the page hidden). gpuMs: GPU time from timestamp
+     * queries (needs ?debug and WebGPU); wallMs: from submit until the GPU is done, which includes CPU work.
+     */
+    async bench(frames = 60) {
+      const ts = renderer.backend.trackTimestamp === true, device = renderer.backend.device;
+      const gpu = [], wall = [];
+      let calls = 0, triangles = 0;
+      await paused(async () => {
+        for (let i = 0; i < frames + 8; i++) {
+          const t0 = performance.now();
+          frame();
+          calls = renderer.info.render.drawCalls; triangles = renderer.info.render.triangles; // per frame (render.calls is a running total)
+          if (device) await device.queue.onSubmittedWorkDone();
+          const t1 = performance.now();
+          if (i >= 8) wall.push(t1 - t0);
+          if (ts) { const d = await renderer.resolveTimestampsAsync('render'); if (i >= 8 && d > 0) gpu.push(d); }
+        }
+      });
+      const stat = a => {
+        a = a.filter(Number.isFinite).sort((x, y) => x - y);
+        if (!a.length) return null;
+        const avg = a.reduce((x, y) => x + y, 0) / a.length;
+        return { avg: +avg.toFixed(2), p50: +a[a.length >> 1].toFixed(2), p95: +a[Math.floor(a.length * 0.95)].toFixed(2) };
+      };
       return {
-        ms: +avg.toFixed(2), p50: +times[frames >> 1].toFixed(2), p95: +times[Math.floor(frames * 0.95)].toFixed(2),
-        fpsEquivalent: +(1000 / avg).toFixed(0), calls: info.render.calls, triangles: info.render.triangles,
-        geometries: info.memory.geometries, textures: info.memory.textures,
+        backend: renderer.backend.isWebGPUBackend ? 'webgpu' : 'webgl2', gpuMs: stat(gpu), wallMs: stat(wall), calls, triangles,
         size: `${renderer.domElement.width}x${renderer.domElement.height}`, pixelRatio: renderer.getPixelRatio(),
       };
     },
