@@ -64,7 +64,7 @@ function skyMaterial(forLight) {
   const mat = new THREE.MeshBasicNodeMaterial({ side: THREE.BackSide, depthWrite: false });
   const dir = normalize(positionWorld.sub(cameraPosition)), sky = skyRadiance(dir, float(forLight ? 0 : 1));
   const grey = dot(sky, vec3(0.25, 0.6, 0.15)), up = clamp(skyUniforms.sunDir.y.mul(2), 0, 1);
-  mat.colorNode = forLight ? mix(sky, vec3(grey), 0.5).mul(1.3).add(vec3(0.12, 0.1, 0.07).mul(smoothstep(0.02, -0.06, dir.y)).mul(up)) : sky;
+  mat.colorNode = forLight ? mix(sky, vec3(grey), 0.5).mul(1.3).add(vec3(0.1, 0.095, 0.085).mul(smoothstep(0.02, -0.06, dir.y)).mul(up)) : sky;
   mat.fog = false;
   return mat;
 }

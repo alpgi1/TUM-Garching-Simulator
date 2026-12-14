@@ -100,8 +100,13 @@ export class CollisionWorld {
 
   // -------------------------------------------------------------- questions
 
-  /** The highest surface at x, z that is not above `reach` (a height), and never below the ground. */
+  /**
+   * The highest surface at x, z that is not above `reach` (a height), and never below the ground. Looks 5 cm higher
+   * than asked: pushOut lets the capsule over anything whose top is under its own reach, and a sloping top (a seat that
+   * leans back) may rise above that a little further in, where the feet must still find it.
+   */
   support(x, z, reach) {
+    reach += 0.05;
     let y = this.terrain.surfaceAt(x, z);
     this.#near(x, z, 0, s => {
       if (s.y1 > reach || s.y1 <= y) return;
