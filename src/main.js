@@ -111,7 +111,7 @@ async function main() {
   skyRig.update(sunDir);
   const alps = createAlps(alpsPack, manifest.origin.h);
   scene.add(alps);
-  const props = createProps(propsPack);
+  const props = createProps(propsPack, facadeSet);
   scene.add(props);
   const grass = createGrass(terrain, groundTex);
   if (params.get('grass') !== '0') scene.add(grass);
@@ -163,7 +163,7 @@ async function main() {
   const app = {
     renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
     update(dt) { player.update(dt); },
-    render() { sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); post.pipeline.render(); },
+    render() { sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); post.pipeline.render(); },
   };
   const sim = installDebug(app);
   const at = params.get('at')?.split(',').map(Number);
