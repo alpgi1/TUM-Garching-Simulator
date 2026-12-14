@@ -194,6 +194,18 @@ export class CollisionWorld {
     return Math.hypot(p.x - px, p.z - pz);
   }
 
+  /**
+   * The first building or model surface along a ray (dir a unit vector) within far, or null:
+   * { distance, point, normal }, the normal turned to face where the ray came from.
+   */
+  raycast(from, dir, far) {
+    const d = this.#cast(from, dir, far, THREE.DoubleSide);
+    if (d === Infinity) return null;
+    const normal = this.hitNormal.clone();
+    if (normal.dot(dir) > 0) normal.negate();
+    return { distance: d, point: from.clone().addScaledVector(dir, d), normal };
+  }
+
   /** Distance along a ray to the nearest building triangle, or Infinity. */
   #cast(from, dir, far, side) {
     if (far <= 0) return Infinity;

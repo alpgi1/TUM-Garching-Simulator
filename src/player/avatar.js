@@ -4,6 +4,9 @@
 // follows the distance covered, so a foot on the ground stays where it is. On top of that the legs are solved again
 // each frame so the feet meet kerbs and slopes, and the body sinks a little when it lands.
 //
+// On a web (?swing) the figure hangs along the rope, the arm on the anchor's side reaching up it and the knees drawn
+// up; the web itself starts at that hand (hand()).
+//
 // The whole figure is one skinned mesh. A part number per vertex picks its surface; the hoodie's seams, ribbing and
 // prints are placed in the model's own rest pose, so they move with the cloth.
 import * as THREE from 'three/webgpu';
@@ -68,7 +71,19 @@ function material(parts, prints) {
 
 const _q = new THREE.Quaternion(), _pq = new THREE.Quaternion();
 const _H = new THREE.Vector3(), _K = new THREE.Vector3(), _A = new THREE.Vector3(), _D = new THREE.Vector3(), _P = new THREE.Vector3(), _K2 = new THREE.Vector3();
-const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _hq = new THREE.Quaternion(), _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion();
+const UP = new THREE.Vector3(0, 1, 0);
+const GRIP = 2.0;                                      // where the rope pulls, above the feet (swing.js WEB.grip)
+const TUCK = [[0.1, 0.36, -0.3], [-0.1, 0.44, -0.22]];  // ankles on a web, in the figure's own frame (it faces +z), left and right
+const SPREAD = [[0.16, 0.42, -0.12], [-0.14, 0.12, -0.42]];  // ankles flying from a web: one knee drawn up, one leg trailing
+
+/** Turn a bone by the world rotation that takes dir0 to dir1 (both changed). */
+function turn(bone, dir0, dir1) {
+  _q.setFromUnitVectors(dir0.normalize(), dir1.normalize());
+  bone.parent.getWorldQuaternion(_pq);
+  bone.quaternion.premultiply(_pq).premultiply(_q).premultiply(_pq.invert());
+  bone.updateWorldMatrix(false, true);
+}
 
 export class Avatar {
   static async load(base = './assets/character/') {
@@ -107,6 +122,10 @@ export class Avatar {
     const bone = name => this.bones[meta.bones.findIndex(b => b.name === name)];
     this.hips = bone('Body');
     this.legs = ['L', 'R'].map(s => ({ upper: bone(`UpperLeg.${s}`), lower: bone(`LowerLeg.${s}`), end: bone(`LowerLeg.${s}_end`), foot: bone(`Foot.${s}`), to: new THREE.Vector3(), lift: 0 }));
+    this.arms = { 1: 'R', [-1]: 'L' };
+    for (const k of [1, -1]) { const s = this.arms[k]; this.arms[k] = { upper: bone(`UpperArm.${s}`), lower: bone(`LowerArm.${s}`), wrist: bone(`Wrist.${s}`) }; }
+    this.hang = 0;                                     // 0..1: how far into the pose on a web
+    this.soar = 0;                                     // 0..1: the same for flying through the air after one
     this.time = 0; this.phase = 0; this.pace = 0; this.air = 0; this.dip = 0; this.dipSpeed = 0; this.sink = 0; this.lean = 0; this.bank = 0;
     this.onStep = null;                                // called with the side (0 left, 1 right) when a foot lands
   }
@@ -140,16 +159,10 @@ export class Avatar {
     _P.normalize();
     const c = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), s = Math.sqrt(Math.max(0, 1 - c * c));
     _K2.copy(_H).addScaledVector(_D, l1 * c).addScaledVector(_P, l1 * s);
-    const aim = (bone, dir0, dir1) => {                 // turn a bone by the world rotation that takes dir0 to dir1
-      _q.setFromUnitVectors(dir0.normalize(), dir1.normalize());
-      bone.parent.getWorldQuaternion(_pq);
-      bone.quaternion.premultiply(_pq).premultiply(_q).premultiply(_pq.invert());
-      bone.updateWorldMatrix(false, true);
-    };
-    aim(upper, _a.subVectors(_K, _H), _b.subVectors(_K2, _H));
+    turn(upper, _a.subVectors(_K, _H), _b.subVectors(_K2, _H));
     _K.setFromMatrixPosition(lower.matrixWorld); _A.setFromMatrixPosition(end.matrixWorld);
     _b.copy(_H).addScaledVector(_D, d).sub(_K);
-    aim(lower, _a.subVectors(_A, _K), _b);
+    turn(lower, _a.subVectors(_A, _K), _b);
   }
 
   update(dt, body, world) {
@@ -183,6 +196,18 @@ export class Avatar {
     this.bank += (Math.max(-0.16, Math.min(0.16, body.turn * pace * 0.018)) - this.bank) * ease(7, dt);
     group.position.copy(body.shown);
     group.rotation.set(this.lean, Math.PI - body.yaw, this.bank, 'YXZ');
+    // on a web: hang along the rope, turned about the hand rather than the feet
+    const web = body.web, on = !!(web?.on && !web.climbing);
+    this.hang = dt ? this.hang + ((on ? 1 : 0) - this.hang) * ease(on ? 9 : 4, dt) : +on;
+    if (this.hang > 0.01) {
+      _c.copy(body.shown); _c.y += GRIP;
+      _a.subVectors(web.anchor, _c).normalize();
+      _hq.setFromUnitVectors(UP, _a);                  // along the rope, but never more than about 40 degrees over
+      const tilt = 2 * Math.acos(Math.min(1, _hq.w));
+      _hq.slerpQuaternions(_q0.identity(), _hq, this.hang * Math.min(0.8, 0.7 / Math.max(tilt, 1e-3)));
+      group.quaternion.premultiply(_hq);
+      group.position.copy(_c).sub(_b.set(0, GRIP, 0).applyQuaternion(_hq));
+    }
 
     // --- land softly: a spring pushed down by the speed of the fall
     if (body.landed) { this.dipSpeed += Math.min(body.landed, 7) * 1.5; body.landed = 0; }
@@ -199,10 +224,75 @@ export class Avatar {
     }
     this.sink = dt ? this.sink + (low - this.sink) * ease(12, dt) : low;
     const down = this.sink - Math.max(-0.05, Math.min(this.dip, 0.3));
-    if (Math.abs(down) < 0.002 && this.legs.every(l => Math.abs(l.lift) < 0.002)) return;
-    for (const leg of this.legs) this.#shift(leg.foot, leg.lift);
-    this.#shift(this.hips, down);
-    for (const leg of this.legs) this.#leg(leg, leg.foot.getWorldPosition(leg.to));
+    if (Math.abs(down) >= 0.002 || this.legs.some(l => Math.abs(l.lift) >= 0.002)) {
+      for (const leg of this.legs) this.#shift(leg.foot, leg.lift);
+      this.#shift(this.hips, down);
+      for (const leg of this.legs) this.#leg(leg, leg.foot.getWorldPosition(leg.to));
+    }
+    if (this.hang > 0.01) this.#hangPose(web, this.hang);
+    const soar = !!(body.flying && !on);
+    this.soar = dt ? this.soar + ((soar ? 1 : 0) - this.soar) * ease(soar ? 5 : 10, dt) : +soar;
+    if (this.soar > 0.01 && this.hang < 0.99) this.#soarPose(this.soar * (1 - this.hang));
+  }
+
+  /** Flying after a web: arms spread wide, one knee drawn up and the other leg trailing. */
+  #soarPose(k) {
+    const { group } = this;
+    this.legs.forEach((leg, i) => {
+      const [x, y, z] = SPREAD[i];
+      group.localToWorld(_c.set(x, y, z));
+      leg.foot.getWorldPosition(_a);
+      this.#move(leg.foot, _b.subVectors(_c, _a).multiplyScalar(k));
+      this.#leg(leg, leg.foot.getWorldPosition(leg.to));
+    });
+    for (const side of [1, -1]) this.#reach(this.arms[side], group.localToWorld(_c.set(-side * 1.1, 1.62, -0.1)), k * 0.85);
+  }
+
+  /** On a web: knees drawn up, one arm straight up the rope, the other out for balance. k: 0..1 into the pose. */
+  #hangPose(web, k) {
+    const { group } = this, wave = Math.sin(this.time * 2.4) * 0.05;
+    this.legs.forEach((leg, i) => {
+      const [x, y, z] = TUCK[i];
+      group.localToWorld(_c.set(x, y + (i ? -wave : wave), z));
+      leg.foot.getWorldPosition(_a);
+      this.#move(leg.foot, _b.subVectors(_c, _a).multiplyScalar(k));
+      this.#leg(leg, leg.foot.getWorldPosition(leg.to));
+    });
+    const hand = web.hand;
+    this.#reach(this.arms[hand], web.anchor, k);
+    // the other arm: out to the side and down a little
+    group.localToWorld(_c.set(hand * 0.9, 0.9, 0.25));
+    this.#reach(this.arms[-hand], _c, k * 0.7);
+  }
+
+  /** Straighten an arm and point it at a world position, k of the way from the pose of the clips. */
+  #reach({ upper, lower, wrist }, to, k) {
+    _q0.copy(upper.quaternion); _q1.copy(lower.quaternion);
+    const l = lower.quaternion, n = Math.hypot(l.y, l.w) || 1;
+    l.set(0, l.y / n, 0, l.w / n);                    // straight at the elbow, keeping its twist
+    upper.updateWorldMatrix(true, true);
+    _H.setFromMatrixPosition(upper.matrixWorld); _A.setFromMatrixPosition(wrist.matrixWorld);
+    turn(upper, _a.subVectors(_A, _H), _b.subVectors(to, _H));
+    upper.quaternion.copy(_q0.slerp(upper.quaternion, k));
+    lower.quaternion.copy(_q1.slerp(lower.quaternion, k));
+    upper.updateWorldMatrix(false, true);
+  }
+
+  /** Where the web leaves the hand on side 1 (right) or -1 (left): a little beyond the wrist, along the forearm. */
+  hand(side, target) {
+    const { lower, wrist } = this.arms[side];
+    wrist.getWorldPosition(target);
+    lower.getWorldPosition(_a);
+    return target.addScaledVector(_a.subVectors(target, _a).normalize(), 0.08);
+  }
+
+  /** Move a bone by a world offset. */
+  #move(bone, d) {
+    bone.parent.getWorldQuaternion(_pq).invert();
+    _a.copy(d).applyQuaternion(_pq);
+    bone.parent.getWorldScale(_c);
+    bone.position.add(_a.divide(_c));
+    bone.updateWorldMatrix(false, true);
   }
 
   /** Move a bone up by dy metres in the world. */
