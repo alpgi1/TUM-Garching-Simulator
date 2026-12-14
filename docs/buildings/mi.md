@@ -1,0 +1,126 @@
+# Mathematics and Informatics (MI)
+
+Model: `tools/models/mi.mjs`, two parts: `mi` (wings, library, lecture hall 1, porches, square) and `mi-hall` (the
+glass of the Magistrale, kept apart so that the hall can be opened later). First version in batch 5b, exterior only.
+
+Built 2000-2002 by BMBW Architekten BDA + Partner (Munich), opened 14 November 2002, Boltzmannstraße 3. A glazed hall
+of three storeys, the "Magistrale", about 150 m long, runs west-east; five office fingers stand on each side of it, the
+north ones on a bar along the hall, the south ones on a second bar at a slightly different angle, so the hall widens
+towards the east. An elliptical lecture hall of polished steel (lecture hall 1, 528 seats) stands in front of the east
+gable, the library closes the west end.
+
+## Sources
+
+| Source | Used for | Licence |
+|---|---|---|
+| Laser points 2022, tiles 697/698_5348/5349 (Bayerische Vermessungsverwaltung) | all outlines and heights, the galleries inside the hall | CC BY 4.0 |
+| DOP20 aerial photo 2025, 20 cm (same) | roofs, solar panels, the square, porches | CC BY 4.0 |
+| Commons: "TUM-Mathe-Informatik 2016-08-15 1.jpg", "… 2.jpg" (drone, from the east) | facades, window rhythm, lettering, drum, square | see the file pages |
+| Commons: "110716031-TUM.JPG" (aerial from the south, 2011) | south wing, courts, half-round glass rooms | see the file page |
+| Commons: "GAR Leibniz MI.jpg" (from the south-west) | library: black south side, silver west side | see the file page |
+| Commons: "TUM.-.Parabelrutsche1.jpg", "TUM.-.Parabelrutsche2.jpg" | the slides, galleries, roof inside | see the file pages |
+| Commons: "Tum-2.png.jpg", "TU München - Institut für Informatik.jpg", "TUM-FMI.jpg" | square, red porch, setts | see the file pages |
+| NavigaTUM (nav.tum.de) | building parts 5601-5614, the slide's position and formula | facts only |
+| TUM CIT web page on the Parabelrutsche | artists, opening date, tubes | facts only |
+| TUM physics exercise sheet "Mechanik 18, Übung 8" | slide height and horizontal reach | facts only |
+| Knauf reference page on the building | architects, hall length, lecture hall seats, library | facts only |
+
+Photos are reference only; none is in the repository. Google imagery was not used.
+
+**Same-angle checks.** Poses solved from known corners with a seven-parameter fit (position, yaw, pitch, roll, focal
+length). In `tools/check/views.mjs` terms (`go` is `[x, y, z]`, fov vertical):
+
+| Photo | Pose | rms |
+|---|---|---|
+| drone 2 (east) | go [159.72, 63.25, 98.5], yaw 272.2, pitch -23.2, fov 62.7 | 5.2 px |
+| drone 1 (east-south-east) | go [151.32, 38.82, 103.11], yaw 272.3, pitch -21.4, fov 64.5 | 3.7 px |
+| aerial 2011 (south) | go [-60.89, 250.17, 568.79], yaw 7.8, pitch -15.7, fov 38.1 | 1.3 px |
+| GAR Leibniz MI (south-west) | go [-119.09, 12.96, 142.39], yaw 54.1, pitch -1.2, fov 79.4 | 5.3 px, unsure (below) |
+
+## Measurements
+
+World metres: x east, z south, y above 470 m. Two local frames around O = (0, 80): world = O + u (cos t, sin t) +
+v (-sin t, cos t). North frame NF: t = 8.1 degrees (the north wing, the hall's north side, the library, the drum). South
+frame SF: t = 13.3 degrees (the south wing). u runs east along the hall, v south.
+
+**Storeys.** Ground floor 6.6 (the square in front is 6.5-6.6), upper floors 11.1, 14.75, 18.35; flat roof 22.1 behind
+a parapet to 22.5 with an aluminium coping. Silver-blue aluminium panels, 1.8 x 0.91 m. Window pairs at a pitch of
+3.6 m with white frames: a taller ground-floor band (sill 7.15, head 9.8) and three upper bands (12.0-13.5, 15.65-17.15,
+19.25-20.75). Each finger has a glazed stair slot near the hall and a glass strip that wraps the corner at the tip.
+
+**North wing (NF).** Five fingers 12.95 m wide, west faces at u -104.1, -69.55, -35.05, -0.7, 33.85; tips at
+v -69.65, courts end at v -20.6, the bar's hall face at v -11.3; west of the hall the bar steps out to v -9.3 along an
+open passage. Gables of the hall: west u -77.5, east u 76.7.
+
+**South wing (SF).** Five fingers 12.9 m wide, west faces at u -45.85, -13.9, 18.1, 50.1, 82.1; tips at v 56.8, courts
+start at v 15.0, the bar's hall face at v 5.2; east end u 95.0. A two-storey annex fills the S1/S2 court at the bar
+(roof 11.0). Half-round glass rooms stand in two courts: S3/S4 centre SF (40.55, 15), radius 6.2, in a sunken court at
+2.9-3.0 that ramps up to 4.6; S4/S5 centre SF (72.55, 15), radius 5.7. Balconies with glass rails run along the courts
+at the upper floors.
+
+**Roof strips.** A white plant storey runs on each bar: north NF u -104..46.7, v -19.3..-11.8; south SF u -45.7..95.1,
+v 6.3..13.8; walls to 25.0, an almost flat hipped roof (eaves 25.05-25.2, ridge 25.35). Plant boxes on top.
+
+**Solar panels.** On every finger (two columns, three rows), both strips, the library and its upper storey (DOP 2025).
+The 2011 and 2016 photos still show gravel roofs.
+
+**Library (NF).** u -100.3..-62.0, v -2.7..30.0, walls to 16.7. South, east and north (along the passage) black glass
+panels with three window bands (7.9-9.0, 10.7-11.8, 13.5-14.6) of small white-framed openings; the west side is an
+office strip in the silver panels with three ribbon windows. Gravel roof 16.0. An L-shaped white upper storey
+(NF u -88.5..-76.3 / -80.7, v -1..24.5, roof 19.5-19.9) and beside it a sunken glass roof (u -80.5..-74.3, v 5.5..23.3)
+that falls from 15.8 in the west to 11.8 in the east. Four roof lights at u -97.
+
+**Lecture hall 1.** An ellipse in plan: centre NF (84.65, -6.15), semi-axes 12.46 m along 56.6 degrees and 17.18 m
+across (fit to the laser edge, residuals under 0.5 m). Polished steel in tall panels to 12.9, aluminium fascia to 13.5,
+gravel roof 12.9 that continues into the hall to about u 68.5.
+
+**Entrances.** East: under a flat canopy (NF u 76.7..85.5, from v 7 to the south bar, top 11.0) between the east gable,
+the drum and the fifth south finger; glass doors in the gable. Red porches (walls to 9.9) with glass doors: north side
+NF (55.3..60.3, -17.7..-12.5), south side NF (-56.2..-51.9, 1.3..5.0), west at the end of the passage NF
+(-81.0..-75.8, -8.3..-5.0).
+
+**Lettering.** "MATHEMATIK INFORMATIK", white, about 1 m tall, on the east parapet of the fifth north finger from
+NF (46.2, -25.6) to (46.2, -40.0), with the blue TUM logo before it at v -24.4.
+
+**Square.** Granite setts with light bands of slabs about 1 m wide and 9 m apart, along the hall: x 101-123 from z -45
+to 104, and x 57-101 from z 52 to 104. The grove of small trees north of the drum stands on setts too (ground photo),
+but is left to the baked ground so that its trees stay.
+
+## The Magistrale inside (for the slide record)
+
+Not modelled in 5b; the hall is closed by its glass. Measured from the laser points that fall through the glass roof and
+from the photos.
+
+- **Length**: 154.2 m between the gables (NF u -77.5 to 76.7), world (-75.1, 57.9) to (77.5, 79.6) along the north side.
+- **Width** between the bars' hall faces (north v_N -11.3, south the line v_S 5.2): 9.5 m at the west gable, 12.2 m at
+  u -47, 16.5 m at u 0, 19.3 m at u 30, 23.5 m at the east gable. Above the library the south side leans out.
+- **Floor**: about 5.0-5.3 (u -60..-47), roughly 1.3 m below the ground floor of the wings.
+- **Roof**: glass, rising to the south: y = 22.75 + 0.142 (v_N + 10). North edge (v_N -10.9) 22.6, south edge 24.9 at
+  u 0 and 25.9 at the east gable. Rafters about every 5.2 m. The north wall of glass leans outwards 1.7 m over 16 m,
+  from 6.6; the west part of the south side leans 0.148 m per metre.
+- **Galleries**: along both sides at 11.1, 14.75 and 18.35 (the upper floors); the north gallery edges at v_N
+  -10.5..-10.0. Bridges across the hall at 14.7 near u_N -31..-30 and 29..31, and at 18.3 near u -21 and 21.
+- **Stairs**: a flight from u_N -47 (4.9) up to -31 (14.7) at v_N about -2, about 35 degrees; a sloped element from
+  u_N 21 (18.3) down to 42 (10.7) at v_N about -6.
+- **Slides** ("Parabelrutschen", by Brunner / Ritz, opened 10 December 2002): two parallel tubes of polished steel side
+  by side (Salzgitter steel, 1 m diameter, 12 mm wall), from the third upper floor to the hall floor, 13 m of height.
+  Each is a branch of a parabola in a vertical plane, y = h x^2 / d^2 with h = 13 m and d = 15 m (horizontal reach of a
+  branch); the top slope is then 60 degrees and the tube about 20.7 m long, running out flat at the floor. NavigaTUM
+  places the slide at lat 48.26254, lon 11.66796: world (-2.1, 77.8), NF (-2.4, -1.9), the middle of the hall. The
+  photos show the starts on the south gallery of the third floor and the run-outs on the floor towards the north
+  side; the exact start and end points, and whether the tubes run along or across the hall, are not measured yet.
+
+## Left out or unsure
+
+- The hall's interior (floors, galleries, bridges, stairs, slides, the lamps) is not modelled; the hall cannot be
+  entered. Its glass is one part (`mi-hall`, 294 triangles) so that a later batch can replace it.
+- The photo from the south-west fits the MI corners (rms 5.3 px) but not the LRZ beside it, and the camera height of
+  13 m is odd; the reading that the library's west side is silver and not black rests on it.
+- Colours: the drum and the hall's glass are darker in the software render than in the photos; the facade's blue is
+  approximate. The square's setts are darker grey in the photos than the 'sett' class.
+- The roof strips' long sides are drawn white; the photo from the south-west shows a darker recessed band under the
+  eaves on the hall side.
+- Interior courts of the north wing (lawns, trees) and the grove keep the baked ground and trees.
+- The lettering's glyphs are simple strokes; the TUM logo is a blue box.
+- Doors are closed glass. The passage west of the hall between the north wing and the library stays walkable.
+- Triangles: `mi` 8707, `mi-hall` 294.
