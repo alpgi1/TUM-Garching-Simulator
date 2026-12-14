@@ -11,17 +11,21 @@
   "scripts": {
     "fetch": "node tools/fetch.mjs",
     "bake": "node --no-warnings tools/bake.mjs",
-    "data": "npm run fetch && npm run bake",
-    "dev": "node tools/serve.mjs 5391"
+    "data": "npm run fetch && npm run textures && npm run bake",
+    "dev": "node tools/serve.mjs 5391",
+    "textures": "node tools/textures.mjs"
   },
   "devDependencies": {
+    "@dgreenheck/ez-tree": "^1.1.0",
     "earcut": "^3.2.4",
     "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
     "geotiff": "^3.0.5",
     "polygon-clipping": "^0.15.7",
     "proj4": "^2.23.0",
     "sax": "^1.6.1",
     "shapefile": "^0.6.6",
+    "sharp": "^0.34.5",
     "three": "^0.187.0",
     "three-mesh-bvh": "^0.10.1"
   }
