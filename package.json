@@ -1,0 +1,28 @@
+{
+  "name": "tum-garching-simulator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An unofficial, walkable 3D TUM Garching campus in the browser, built from Bavarian open LoD2 data and OpenStreetMap.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "fetch": "node tools/fetch.mjs",
+    "bake": "node --no-warnings tools/bake.mjs",
+    "data": "npm run fetch && npm run bake",
+    "dev": "node tools/serve.mjs 5391"
+  },
+  "devDependencies": {
+    "earcut": "^3.2.4",
+    "esbuild": "^0.28.2",
+    "geotiff": "^3.0.5",
+    "polygon-clipping": "^0.15.7",
+    "proj4": "^2.23.0",
+    "sax": "^1.6.1",
+    "shapefile": "^0.6.6",
+    "three": "^0.187.0",
+    "three-mesh-bvh": "^0.10.1"
+  }
+}

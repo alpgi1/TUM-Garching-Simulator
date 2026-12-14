@@ -1,0 +1,1030 @@
+{
+ "version": 1,
+ "generated": "2026-12-14T12:38:41.171Z",
+ "origin": {
+  "epsg": 25832,
+  "heights": "DHHN2016",
+  "e": 698000,
+  "n": 5349000,
+  "h": 470,
+  "axes": "x = E - origin.e, y = H - origin.h, z = -(N - origin.n)"
+ },
+ "credits": [
+  "Bayerische Vermessungsverwaltung – www.geodaten.bayern.de (CC BY 4.0, Daten verändert)",
+  "© OpenStreetMap contributors (ODbL)"
+ ],
+ "bounds": {
+  "x0": -1000,
+  "x1": 1000,
+  "z0": -1000,
+  "z1": 1000
+ },
+ "terrain": "terrain.bin.gz",
+ "ground": "ground.bin.gz",
+ "trees": "trees.bin.gz",
+ "terrainEdgeHeight": 6.55,
+ "buildings": {
+  "info": "buildings.json.gz",
+  "chunks": [
+   "bld_3_0.bin.gz",
+   "bld_2_1.bin.gz",
+   "bld_3_1.bin.gz",
+   "bld_4_1.bin.gz",
+   "bld_5_1.bin.gz",
+   "bld_6_1.bin.gz",
+   "bld_7_1.bin.gz",
+   "bld_2_2.bin.gz",
+   "bld_3_2.bin.gz",
+   "bld_4_2.bin.gz",
+   "bld_5_2.bin.gz",
+   "bld_6_2.bin.gz",
+   "bld_7_2.bin.gz",
+   "bld_1_3.bin.gz",
+   "bld_2_3.bin.gz",
+   "bld_3_3.bin.gz",
+   "bld_4_3.bin.gz",
+   "bld_5_3.bin.gz",
+   "bld_6_3.bin.gz",
+   "bld_2_4.bin.gz",
+   "bld_3_4.bin.gz",
+   "bld_4_4.bin.gz",
+   "bld_5_4.bin.gz",
+   "bld_6_4.bin.gz",
+   "bld_0_5.bin.gz",
+   "bld_1_5.bin.gz",
+   "bld_2_5.bin.gz",
+   "bld_3_5.bin.gz",
+   "bld_4_5.bin.gz",
+   "bld_5_5.bin.gz",
+   "bld_6_5.bin.gz",
+   "bld_0_6.bin.gz",
+   "bld_1_6.bin.gz",
+   "bld_3_6.bin.gz",
+   "bld_0_7.bin.gz",
+   "bld_1_7.bin.gz"
+  ],
+  "facScale": 32,
+  "count": 776,
+  "triangles": 37038
+ },
+ "places": [
+  {
+   "id": "mi",
+   "name": "Mathematics and Informatics (MI)",
+   "de": "Fakultät für Mathematik & Informatik",
+   "kind": "faculty",
+   "tier": 1,
+   "banner": true,
+   "x": 6.9,
+   "z": 79.7,
+   "y": 3.9,
+   "building": true,
+   "bids": [
+    385,
+    456,
+    457,
+    757,
+    760
+   ]
+  },
+  {
+   "id": "mw",
+   "name": "Mechanical Engineering (MW)",
+   "de": "Maschinenwesen",
+   "kind": "faculty",
+   "tier": 1,
+   "banner": true,
+   "x": 78.7,
+   "z": -267.7,
+   "y": 6,
+   "building": true,
+   "bids": [
+    408,
+    459,
+    468,
+    469,
+    651,
+    654,
+    655,
+    656,
+    657,
+    658
+   ]
+  },
+  {
+   "id": "u6",
+   "name": "U6 Garching-Forschungszentrum",
+   "de": "U-Bahnhof Garching-Forschungszentrum",
+   "kind": "transport",
+   "tier": 1,
+   "banner": true,
+   "x": 245.4,
+   "z": -175.6,
+   "y": 5.1,
+   "building": false,
+   "bids": []
+  },
+  {
+   "id": "u6-a",
+   "name": "U6 exit A (north)",
+   "de": null,
+   "kind": "transport",
+   "tier": 1,
+   "banner": false,
+   "x": 262.7,
+   "z": -255.2,
+   "y": 5.1,
+   "building": false,
+   "bids": []
+  },
+  {
+   "id": "u6-b",
+   "name": "U6 exit B",
+   "de": null,
+   "kind": "transport",
+   "tier": 1,
+   "banner": false,
+   "x": 245.3,
+   "z": -177.8,
+   "y": 5.1,
+   "building": false,
+   "bids": []
+  },
+  {
+   "id": "u6-c",
+   "name": "U6 exit C (south)",
+   "de": null,
+   "kind": "transport",
+   "tier": 1,
+   "banner": false,
+   "x": 224.2,
+   "z": -81.4,
+   "y": 5.2,
+   "building": false,
+   "bids": []
+  },
+  {
+   "id": "mensa",
+   "name": "Mensa Garching",
+   "de": "Mensa Garching",
+   "kind": "amenity",
+   "tier": 1,
+   "banner": true,
+   "x": 288.5,
+   "z": -538.7,
+   "y": 4.6,
+   "building": true,
+   "bids": [
+    716
+   ]
+  },
+  {
+   "id": "atom-ei",
+   "name": "Atom-Ei (FRM)",
+   "de": "Atom-Ei, Forschungsreaktor München",
+   "kind": "landmark",
+   "tier": 1,
+   "banner": true,
+   "x": 456.2,
+   "z": -309.8,
+   "y": 4.3,
+   "building": true,
+   "bids": [
+    487,
+    749,
+    750,
+    751,
+    752,
+    753,
+    754
+   ]
+  },
+  {
+   "id": "frm2",
+   "name": "FRM II and Heinz Maier-Leibnitz Zentrum",
+   "de": "Forschungs-Neutronenquelle Heinz Maier-Leibnitz",
+   "kind": "centre",
+   "tier": 1,
+   "banner": true,
+   "x": 538.9,
+   "z": -301.6,
+   "y": 4.4,
+   "building": true,
+   "bids": [
+    584,
+    761,
+    762,
+    766
+   ]
+  },
+  {
+   "id": "galileo",
+   "name": "Galileo",
+   "de": "Galileo Garching",
+   "kind": "amenity",
+   "tier": 1,
+   "banner": true,
+   "x": 305.9,
+   "z": -252.3,
+   "y": 5.1,
+   "building": true,
+   "bids": [
+    694,
+    695
+   ]
+  },
+  {
+   "id": "sports",
+   "name": "Sports area",
+   "de": "Sportanlage Garching",
+   "kind": "sport",
+   "tier": 1,
+   "banner": true,
+   "x": 12.7,
+   "z": -29.5,
+   "y": 4.8,
+   "building": false,
+   "bids": []
+  },
+  {
+   "id": "basketball",
+   "name": "Basketball court",
+   "de": null,
+   "kind": "sport",
+   "tier": 1,
+   "banner": false,
+   "x": 20.8,
+   "z": -32,
+   "y": 4.7,
+   "building": false,
+   "bids": []
+  },
+  {
+   "id": "boulder-ei",
+   "name": "Boulder-Ei",
+   "de": null,
+   "kind": "sport",
+   "tier": 1,
+   "banner": false,
+   "x": 5.4,
+   "z": -49.3,
+   "y": 4.7,
+   "building": false,
+   "bids": []
+  },
+  {
+   "id": "hirsch",
+   "name": "Rœhren:der Hirsch (Roland Fuhrmann)",
+   "de": null,
+   "kind": "art",
+   "tier": 1,
+   "banner": true,
+   "x": 306.3,
+   "z": -646.2,
+   "y": 5,
+   "building": false,
+   "bids": []
+  },
+  {
+   "id": "ovm-tower",
+   "name": "Oskar-von-Miller-Turm",
+   "de": null,
+   "kind": "landmark",
+   "tier": 1,
+   "banner": true,
+   "x": -284.5,
+   "z": 224.5,
+   "y": 6.3,
+   "building": true,
+   "bids": [
+    391
+   ]
+  },
+  {
+   "id": "lrz",
+   "name": "Leibniz Supercomputing Centre (LRZ)",
+   "de": "Leibniz-Rechenzentrum",
+   "kind": "institute",
+   "tier": 1,
+   "banner": true,
+   "x": -107.6,
+   "z": 162.7,
+   "y": 5.5,
+   "building": true,
+   "bids": [
+    5,
+    397
+   ]
+  },
+  {
+   "id": "chemie",
+   "name": "Chemistry",
+   "de": "Chemie",
+   "kind": "faculty",
+   "tier": 2,
+   "banner": true,
+   "x": 109.5,
+   "z": -622.6,
+   "y": 2,
+   "building": true,
+   "bids": [
+    568,
+    769
+   ]
+  },
+  {
+   "id": "physik-1",
+   "name": "Physics I",
+   "de": "Physik I",
+   "kind": "faculty",
+   "tier": 2,
+   "banner": true,
+   "x": 568.2,
+   "z": -462.8,
+   "y": 6.4,
+   "building": true,
+   "bids": [
+    572,
+    585
+   ]
+  },
+  {
+   "id": "physik-2",
+   "name": "Physics II",
+   "de": "Physik II",
+   "kind": "faculty",
+   "tier": 2,
+   "banner": true,
+   "x": 550.3,
+   "z": -550.1,
+   "y": 3.3,
+   "building": true,
+   "bids": [
+    570,
+    646,
+    647
+   ]
+  },
+  {
+   "id": "physik-3",
+   "name": "Physics III",
+   "de": "Physik III",
+   "kind": "faculty",
+   "tier": 2,
+   "banner": true,
+   "x": 621.2,
+   "z": -519.2,
+   "y": 2.8,
+   "building": true,
+   "bids": [
+    730
+   ]
+  },
+  {
+   "id": "ei",
+   "name": "Electrical and Computer Engineering",
+   "de": "Elektro- und Informationstechnik",
+   "kind": "faculty",
+   "tier": 2,
+   "banner": true,
+   "x": -414.9,
+   "z": -255,
+   "y": 5.7,
+   "building": true,
+   "bids": [
+    447
+   ]
+  },
+  {
+   "id": "studitum",
+   "name": "StudiTUM Garching",
+   "de": null,
+   "kind": "amenity",
+   "tier": 2,
+   "banner": true,
+   "x": 149.1,
+   "z": -402.6,
+   "y": 4.7,
+   "building": true,
+   "bids": [
+    721
+   ]
+  },
+  {
+   "id": "ias",
+   "name": "TUM Institute for Advanced Study",
+   "de": "Institute for Advanced Study",
+   "kind": "centre",
+   "tier": 2,
+   "banner": true,
+   "x": 283,
+   "z": -417.3,
+   "y": 5.4,
+   "building": true,
+   "bids": [
+    637
+   ]
+  },
+  {
+   "id": "crc",
+   "name": "Catalysis Research Center",
+   "de": null,
+   "kind": "centre",
+   "tier": 2,
+   "banner": true,
+   "x": 252.9,
+   "z": -665.5,
+   "y": 6.6,
+   "building": true,
+   "bids": [
+    668
+   ]
+  },
+  {
+   "id": "nmr",
+   "name": "Bavarian NMR Center",
+   "de": "Bayerisches NMR-Zentrum",
+   "kind": "centre",
+   "tier": 2,
+   "banner": true,
+   "x": 77.8,
+   "z": -743.9,
+   "y": 2.7,
+   "building": true,
+   "bids": [
+    715
+   ]
+  },
+  {
+   "id": "cpa",
+   "name": "Center for Functional Protein Assemblies",
+   "de": null,
+   "kind": "centre",
+   "tier": 2,
+   "banner": true,
+   "x": 301.3,
+   "z": -723.9,
+   "y": 4.1,
+   "building": true,
+   "bids": [
+    720
+   ]
+  },
+  {
+   "id": "wsi",
+   "name": "Walter Schottky Institute",
+   "de": "Walter-Schottky-Institut",
+   "kind": "centre",
+   "tier": 2,
+   "banner": true,
+   "x": 556.6,
+   "z": -626,
+   "y": 4.4,
+   "building": true,
+   "bids": [
+    571
+   ]
+  },
+  {
+   "id": "znn",
+   "name": "Center for Nanotechnology and Nanomaterials",
+   "de": "Zentrum für Nanotechnologie und Nanomaterialien",
+   "kind": "centre",
+   "tier": 2,
+   "banner": true,
+   "x": 622.8,
+   "z": -601.6,
+   "y": 4.2,
+   "building": true,
+   "bids": [
+    631
+   ]
+  },
+  {
+   "id": "zqe",
+   "name": "Center for Quantum Engineering",
+   "de": "Zentrum für Quantum Engineering",
+   "kind": "centre",
+   "tier": 2,
+   "banner": true,
+   "x": 687.3,
+   "z": -670.6,
+   "y": -1.3,
+   "building": true,
+   "bids": [
+    735
+   ]
+  },
+  {
+   "id": "cos",
+   "name": "Center for Organoid Systems",
+   "de": null,
+   "kind": "centre",
+   "tier": 2,
+   "banner": true,
+   "x": 374.1,
+   "z": -510.6,
+   "y": 3.7,
+   "building": true,
+   "bids": [
+    743
+   ]
+  },
+  {
+   "id": "zei",
+   "name": "Center for Energy and Information",
+   "de": "Zentrum für Energie und Information",
+   "kind": "centre",
+   "tier": 2,
+   "banner": true,
+   "x": 7,
+   "z": -473.3,
+   "y": 4.4,
+   "building": true,
+   "bids": [
+    683
+   ]
+  },
+  {
+   "id": "msb",
+   "name": "Munich School of BioEngineering",
+   "de": null,
+   "kind": "centre",
+   "tier": 2,
+   "banner": true,
+   "x": 136.8,
+   "z": -92.8,
+   "y": 5.2,
+   "building": true,
+   "bids": [
+    470,
+    471
+   ]
+  },
+  {
+   "id": "entrepreneurship",
+   "name": "Entrepreneurship Center (UnternehmerTUM)",
+   "de": "Entrepreneurship Center",
+   "kind": "centre",
+   "tier": 2,
+   "banner": true,
+   "x": -204,
+   "z": -514.9,
+   "y": 5,
+   "building": true,
+   "bids": [
+    434,
+    435
+   ]
+  },
+  {
+   "id": "exzellenzzentrum",
+   "name": "Exzellenzzentrum",
+   "de": null,
+   "kind": "centre",
+   "tier": 2,
+   "banner": true,
+   "x": 217.1,
+   "z": -370.5,
+   "y": 5.1,
+   "building": true,
+   "bids": [
+    636
+   ]
+  },
+  {
+   "id": "cbm",
+   "name": "Centre for Building Materials",
+   "de": "Centrum Baustoffe und Materialprüfung",
+   "kind": "centre",
+   "tier": 2,
+   "banner": true,
+   "x": 221.2,
+   "z": -485.2,
+   "y": 5.1,
+   "building": true,
+   "bids": [
+    466
+   ]
+  },
+  {
+   "id": "interims-audimax",
+   "name": "Interim Audimax",
+   "de": "Interims-Audimax",
+   "kind": "lecture",
+   "tier": 2,
+   "banner": true,
+   "x": 90.3,
+   "z": -22.2,
+   "y": 5.2,
+   "building": true,
+   "bids": [
+    669
+   ]
+  },
+  {
+   "id": "manchot",
+   "name": "Jürgen Manchot Lecture Hall Building",
+   "de": "Interimshörsäle II, Jürgen-Manchot-Hörsaalgebäude",
+   "kind": "lecture",
+   "tier": 2,
+   "banner": true,
+   "x": 97.6,
+   "z": -453.1,
+   "y": 4.1,
+   "building": true,
+   "bids": [
+    722
+   ]
+  },
+  {
+   "id": "tentomax",
+   "name": "Interim Tentomax",
+   "de": "Interims-Tentomax MW",
+   "kind": "lecture",
+   "tier": 2,
+   "banner": true,
+   "x": 230.1,
+   "z": -358.7,
+   "y": 5,
+   "building": true,
+   "bids": []
+  },
+  {
+   "id": "interims-nat",
+   "name": "Interim COS / NAT",
+   "de": null,
+   "kind": "lecture",
+   "tier": 2,
+   "banner": false,
+   "x": 7.7,
+   "z": -516.7,
+   "y": 5,
+   "building": true,
+   "bids": []
+  },
+  {
+   "id": "lmu-physik",
+   "name": "LMU Physics",
+   "de": "Physik LMU",
+   "kind": "institute",
+   "tier": 2,
+   "banner": true,
+   "x": 412.3,
+   "z": -608.7,
+   "y": 4.4,
+   "building": true,
+   "bids": [
+    481
+   ]
+  },
+  {
+   "id": "cala",
+   "name": "Centre for Advanced Laser Applications (LMU)",
+   "de": null,
+   "kind": "institute",
+   "tier": 2,
+   "banner": true,
+   "x": 463.7,
+   "z": -689.5,
+   "y": 7.3,
+   "building": true,
+   "bids": [
+    718
+   ]
+  },
+  {
+   "id": "lex",
+   "name": "Laboratory for Extreme Photonics (LMU)",
+   "de": null,
+   "kind": "institute",
+   "tier": 2,
+   "banner": true,
+   "x": 402.1,
+   "z": -689.6,
+   "y": 5.5,
+   "building": true,
+   "bids": [
+    643
+   ]
+  },
+  {
+   "id": "mll",
+   "name": "Maier-Leibnitz Laboratory",
+   "de": "Maier-Leibnitz-Laboratorium",
+   "kind": "institute",
+   "tier": 2,
+   "banner": true,
+   "x": 733.6,
+   "z": -598.8,
+   "y": 4.2,
+   "building": true,
+   "bids": [
+    574,
+    575
+   ]
+  },
+  {
+   "id": "mpa",
+   "name": "Max Planck Institute for Astrophysics",
+   "de": null,
+   "kind": "institute",
+   "tier": 2,
+   "banner": true,
+   "x": 258.7,
+   "z": 229,
+   "y": 4.6,
+   "building": true,
+   "bids": [
+    491
+   ]
+  },
+  {
+   "id": "mpe",
+   "name": "Max Planck Institute for Extraterrestrial Physics",
+   "de": null,
+   "kind": "institute",
+   "tier": 2,
+   "banner": true,
+   "x": 286.3,
+   "z": 165.7,
+   "y": 4.3,
+   "building": true,
+   "bids": [
+    494,
+    666
+   ]
+  },
+  {
+   "id": "ipp",
+   "name": "Max Planck Institute for Plasma Physics",
+   "de": null,
+   "kind": "institute",
+   "tier": 2,
+   "banner": true,
+   "x": 299.8,
+   "z": 0.5,
+   "y": 4.8,
+   "building": false,
+   "bids": []
+  },
+  {
+   "id": "mpq",
+   "name": "Max Planck Institute of Quantum Optics",
+   "de": null,
+   "kind": "institute",
+   "tier": 2,
+   "banner": true,
+   "x": -62.4,
+   "z": 395.9,
+   "y": 5.8,
+   "building": false,
+   "bids": []
+  },
+  {
+   "id": "eso",
+   "name": "ESO Headquarters",
+   "de": "Europäische Südsternwarte",
+   "kind": "institute",
+   "tier": 2,
+   "banner": true,
+   "x": 230.4,
+   "z": 332.3,
+   "y": 5.5,
+   "building": false,
+   "bids": []
+  },
+  {
+   "id": "eso-supernova",
+   "name": "ESO Supernova Planetarium",
+   "de": null,
+   "kind": "institute",
+   "tier": 2,
+   "banner": true,
+   "x": 174.6,
+   "z": 416.6,
+   "y": 4.4,
+   "building": true,
+   "bids": [
+    687,
+    696
+   ]
+  },
+  {
+   "id": "siemens",
+   "name": "Siemens Technology Center",
+   "de": null,
+   "kind": "company",
+   "tier": 2,
+   "banner": true,
+   "x": -515.5,
+   "z": -178.1,
+   "y": 5.8,
+   "building": true,
+   "bids": [
+    452
+   ]
+  },
+  {
+   "id": "sap",
+   "name": "SAP Labs Munich",
+   "de": null,
+   "kind": "company",
+   "tier": 2,
+   "banner": true,
+   "x": -519.1,
+   "z": -90.1,
+   "y": 6.1,
+   "building": true,
+   "bids": [
+    451
+   ]
+  },
+  {
+   "id": "kinderhaus",
+   "name": "Ingeborg Ortner Children's House",
+   "de": "Ingeborg-Ortner-Kinderhaus",
+   "kind": "amenity",
+   "tier": 2,
+   "banner": false,
+   "x": -142.8,
+   "z": -421.4,
+   "y": 5.1,
+   "building": true,
+   "bids": [
+    392,
+    411,
+    412,
+    413,
+    414
+   ]
+  }
+ ],
+ "spawn": {
+  "place": "u6-a",
+  "yaw": -86.1,
+  "pitch": 2
+ },
+ "files": [
+  {
+   "path": "terrain.bin.gz",
+   "bytes": 396803
+  },
+  {
+   "path": "ground.bin.gz",
+   "bytes": 126551
+  },
+  {
+   "path": "trees.bin.gz",
+   "bytes": 119939
+  },
+  {
+   "path": "bld_3_0.bin.gz",
+   "bytes": 423
+  },
+  {
+   "path": "bld_2_1.bin.gz",
+   "bytes": 1136
+  },
+  {
+   "path": "bld_3_1.bin.gz",
+   "bytes": 14940
+  },
+  {
+   "path": "bld_4_1.bin.gz",
+   "bytes": 30653
+  },
+  {
+   "path": "bld_5_1.bin.gz",
+   "bytes": 10236
+  },
+  {
+   "path": "bld_6_1.bin.gz",
+   "bytes": 12595
+  },
+  {
+   "path": "bld_7_1.bin.gz",
+   "bytes": 5323
+  },
+  {
+   "path": "bld_2_2.bin.gz",
+   "bytes": 6688
+  },
+  {
+   "path": "bld_3_2.bin.gz",
+   "bytes": 6716
+  },
+  {
+   "path": "bld_4_2.bin.gz",
+   "bytes": 25740
+  },
+  {
+   "path": "bld_5_2.bin.gz",
+   "bytes": 35694
+  },
+  {
+   "path": "bld_6_2.bin.gz",
+   "bytes": 14212
+  },
+  {
+   "path": "bld_7_2.bin.gz",
+   "bytes": 390
+  },
+  {
+   "path": "bld_1_3.bin.gz",
+   "bytes": 4497
+  },
+  {
+   "path": "bld_2_3.bin.gz",
+   "bytes": 571
+  },
+  {
+   "path": "bld_3_3.bin.gz",
+   "bytes": 3322
+  },
+  {
+   "path": "bld_4_3.bin.gz",
+   "bytes": 12710
+  },
+  {
+   "path": "bld_5_3.bin.gz",
+   "bytes": 20515
+  },
+  {
+   "path": "bld_6_3.bin.gz",
+   "bytes": 8672
+  },
+  {
+   "path": "bld_2_4.bin.gz",
+   "bytes": 3173
+  },
+  {
+   "path": "bld_3_4.bin.gz",
+   "bytes": 7339
+  },
+  {
+   "path": "bld_4_4.bin.gz",
+   "bytes": 12503
+  },
+  {
+   "path": "bld_5_4.bin.gz",
+   "bytes": 38485
+  },
+  {
+   "path": "bld_6_4.bin.gz",
+   "bytes": 13401
+  },
+  {
+   "path": "bld_0_5.bin.gz",
+   "bytes": 412
+  },
+  {
+   "path": "bld_1_5.bin.gz",
+   "bytes": 5450
+  },
+  {
+   "path": "bld_2_5.bin.gz",
+   "bytes": 9672
+  },
+  {
+   "path": "bld_3_5.bin.gz",
+   "bytes": 8186
+  },
+  {
+   "path": "bld_4_5.bin.gz",
+   "bytes": 37117
+  },
+  {
+   "path": "bld_5_5.bin.gz",
+   "bytes": 21118
+  },
+  {
+   "path": "bld_6_5.bin.gz",
+   "bytes": 5592
+  },
+  {
+   "path": "bld_0_6.bin.gz",
+   "bytes": 34669
+  },
+  {
+   "path": "bld_1_6.bin.gz",
+   "bytes": 30439
+  },
+  {
+   "path": "bld_3_6.bin.gz",
+   "bytes": 773
+  },
+  {
+   "path": "bld_0_7.bin.gz",
+   "bytes": 40420
+  },
+  {
+   "path": "bld_1_7.bin.gz",
+   "bytes": 69755
+  },
+  {
+   "path": "buildings.json.gz",
+   "bytes": 29604
+  }
+ ]
+}
