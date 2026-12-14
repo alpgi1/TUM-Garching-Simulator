@@ -17,10 +17,10 @@ courtyard.
 | Source | Used for | Licence |
 |---|---|---|
 | Laser points 2022 (Bayerische Vermessungsverwaltung) | outline, roof, coping, plant deck, ledges, courtyard, ground | CC BY 4.0 |
-| DOP20 aerial photo (same) | roof boxes, solar rows, paving around the building | CC BY 4.0 |
-| meck architekten, project page "Mensa Campus Garching": ground and upper floor plans, photos by Michael Heinrich | layout of the ground floor (passage, hall, arcade, lobby, columns), facade details, courtyard (pose solved) | reference only, not copied |
-| heinze.de, object page "Mensa Campus Garching": photos, product list (RAICO facade, WAREMA ZIP screens, Metsä Wood Kerto) | north-west view (pose solved), materials | reference only, not copied |
-| Commons: "Neue Mensa Garching.jpg" (Vuxi, March 2020) | south-east view (pose solved), screens on the east side | CC BY-SA 4.0 |
+| DOP20 aerial photo (same) | roof boxes, solar rows, paving around the building, places of the courtyard tables | CC BY 4.0 |
+| meck architekten, project page "Mensa Campus Garching": ground and upper floor plans, photos by Michael Heinrich | layout of the ground floor (passage, hall, arcade, lobby, columns), facade details, courtyard and its furniture (pose solved), the letters (close-up) | reference only, not copied |
+| heinze.de, object page "Mensa Campus Garching": photos, product list (RAICO facade, WAREMA ZIP screens, Metsä Wood Kerto) | north-west view (pose solved), the weathered colour of the timber, materials | reference only, not copied |
+| Commons: "Neue Mensa Garching.jpg" (Vuxi, March 2020) | south-east view (pose solved), screens on the east side, the place of the letters | CC BY-SA 4.0 |
 | Single-tree survey (as baked) | the three pines in the courtyard | as in `CREDITS.md` |
 | OpenStreetMap | paths around the building | ODbL |
 
@@ -79,19 +79,61 @@ All three are shift-corrected (vertical lines upright), so the renders use pitch
 
 ## Surfaces
 
-- `mensaTimber`: colour and panel joints only (1.30 m × 3.1 m, joints at 7.4, 10.5, 13.6). **There is no timber texture yet**; the
-  real panels show the blotchy veneer of Kerto and rows of screw heads, and a timber texture layer would help most at player height.
-  The colour is a pale honey between the architects' photos (2019) and the overcast photo from the north-west; untreated, the panels
-  may have greyed since.
-- `mensaGlass` (2.607 m panes), `mensaGlassLow` (1.30 m, ground floor), `mensaAlu` (frames, ladders, coping), `mensaScreen`,
-  `mensaRoof` (light membrane), `mensaSoffit` (wood-wool panels over the open parts), `mensaLed` (the red signs).
+- `mensaTimber`: the `timber` texture (plywood veneer, 1.2 m tile) under panel joints (1.30 m × 3.1 m, joints at 7.4, 10.5, 13.6).
+  The colour is the weathered state of the photo from the north-west (2023): a pale greyish beige. The panels of the architects'
+  photos (2019) and of the Commons photo (2020) are golden because the wood was new and the sun low.
+- `mensaTimberDark`, `mensaTimberPale`: the panels weathered unevenly; some stand out darker and browner, some paler and greyer,
+  often a whole column of them, and the ground floor is darker on the whole (photos from the north-west and of the west front:
+  single panels differ by up to a quarter in brightness). The model lays sheets of these 12 mm in front of the closed parts of every
+  timber face, one panel each, picked by a fixed hash: in the upper rows a fifth darker and a fifth paler, mostly by column; in the
+  ground-floor row about three in four darker. 421 sheets, 842 triangles, not solid.
+- Checked against the photo from the north-west, rendered at 15:30 so that the west front is lit as in the photo: the lit timber
+  between the windows reads (169, 156, 142) in the photo and (171, 161, 146) in the render; the spread of tone between panels is 0.17
+  and 0.10 of the mean.
+- `mensaGlass` (2.607 m panes), `mensaGlassLow` (1.30 m, ground floor), `mensaAlu` (frames, ladders, coping, letters), `mensaScreen`,
+  `mensaRoof` (light membrane), `mensaSoffit` (wood-wool panels over the open parts), `mensaLed` (the red signs), `mensaSlat` (the
+  grey weathered slats of the outdoor tables), `mensaGalv` (their galvanised frames), `mensaRust` (the weathering steel of the
+  sculpture).
+
+## Courtyard and outdoor furniture
+
+From the architects' photo of the courtyard (2019, pose solved: the long tables' end posts projected onto the ground, the round
+tables placed by the size of their tops), checked against the aerial photo (2025, summer: the round tops and the long tables are
+visible north of the building's shadow). Positions are regularised so that every gap is either at most 0.34 m (no way through) or
+at least 0.74 m (the player is 0.6 m wide).
+
+- Floor: a grey surface of fine chippings. No ground class is meant for it; `asphalt` is the nearest in look (the same fine texture as
+  `path`; with `path`, the sunlit floor came out a fifth too bright against the tables). In the sunlit photo the floor reads (165, 166,
+  167) and the table tops (190, 192, 191); in the render at the same pose and a June noon, (179, 180, 179) and (195, 193, 187).
+- Tree beds: round beds of dark grey gravel, 1.6 m in radius, under the three pines; painted `rail` (ballast, the nearest look). A
+  0.2 m square under each trunk stays unpainted so that the bake keeps the surveyed tree; `trees` marks the three as conifers.
+- 13 round picnic tables between the pines: a slatted top 1.8 m across with a galvanised disc in the middle, three curved benches
+  (84° each, 1.05-1.38 m from the centre), splayed galvanised legs, top 0.76 and seats 0.46 above the ground.
+- 10 long tables with a bench on each side in a row along the cafeteria's glass (u 14.25-18.25), 1.2 m clear of the doors: top 4 m by
+  0.76 m at 0.74, seats 0.3 m deep at 0.45, two galvanised frames. They stand 2.0 m apart in twos (no way between) and 2.4-2.5 m
+  between the twos.
+- Each table stands level at the highest point of the laser ground under it; its legs reach 0.12-0.15 m lower where the ground falls.
+- The sculpture north-east of the pines: two head profiles cut from thick weathering steel, 2.0 m high, one behind the other. The
+  real one is a single block about 1.2 m wide with a figure cut through it; the model gives its outline and colour only.
+- Tables, benches and the sculpture are solid. Walking, the player stops at the benches (0.45 m is above the 0.35 m taken in
+  stride); a hop lands on a seat or straight on a table top, and one can stand on both and walk off again (checked in Node with the
+  same Body and CollisionWorld as `check:walk`).
+- Triangles: the 23 tables 4,410 (about 250 a round table, 116 a long one), the sculpture 112, the letters 38.
+
+The letters M E N S A in light steel stand on the east front south of the entrance porch, at eye height (6.25-6.54, the porch's
+edge at v 28.68, the letters from v 29.3 to 32.2): Commons photo of 2020 for the place, the architects' close-up for the letters
+(0.29 m high, strokes 35 mm, about 40 mm off the wall, letter widths and spacing from the panel width).
 
 ## Left out or unsure
 
 - Inside: no rooms, no grand stair, no coffered ceiling; doors are closed glass.
 - The north band's height (8.15-11.6) and extent come from one oblique photo and are less certain than the other fronts.
 - Column positions in the passage, hall and arcade are read from the small plan (about ±0.3 m).
-- The courtyard's three pines are drawn by the bake as broad-leaved trees (it picks the kind at random outside woods); the tree beds
-  are square patches of lawn, really round beds of gravel. Courtyard furniture (round tables, benches) and the sculpture are left out.
-- The "MENSA" letters on the east front next to the porch, the lightning rods on the roof and the lights on the walls are left out.
+- Furniture moves: the photo of 2019 shows ten long tables, the aerial photo of 2025 only four, about 5 m apart; the model follows
+  the photo. Round tables are placed to about ±0.5 m (the near ones better), their turn is a guess.
+- The tree models are generic pines with branches low down; the real ones are bare for the lower half of their height or more.
+- The grain of the `timber` texture runs across the panels (along u); on the real panels it runs up and down. The kit has no way to
+  turn a texture yet.
+- The real panels' horizontal joints are staggered from column to column; the model's are in level rows.
+- The lightning rods on the roof and the lights on the walls are left out.
 - Whether the screens are up or down changes by the hour; the model shows the east ones down.
