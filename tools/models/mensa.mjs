@@ -163,7 +163,8 @@ m.ground.push({ cls: 'paving', poly: hall }, { cls: 'paving', poly: arcade });
 m.ground.push({ cls: 'paving', poly: rect(-10, SIZE, 90, 83.5) });
 // The courtyard is paved too, except the beds of its three pines (single-tree survey), which keep their trees.
 {
-  const pits = [[22.1, 49.4], [28.8, 45.8], [24.2, 39.8]].map(([u, v]) => [u - 1.5, v - 1.5, u + 1.5, v + 1.5]);
+  const pines = [[22.1, 49.4], [28.8, 45.8], [24.2, 39.8]], pits = pines.map(([u, v]) => [u - 1.5, v - 1.5, u + 1.5, v + 1.5]);
+  for (const [u, v] of pines) m.trees.push({ at: W(u, v), r: 2.5, kind: 'conifer' });
   const vs = [...new Set([COURT.v0, COURT.v1, ...pits.flatMap(p => [p[1], p[3]])])].sort((a, b) => a - b);
   for (let i = 0; i + 1 < vs.length; i++) {
     const v0 = vs[i], v1 = vs[i + 1], mid = (v0 + v1) / 2, cut = pits.filter(p => p[1] < mid && p[3] > mid).sort((a, b) => a[0] - b[0]);
