@@ -7,5 +7,6 @@ import galileo from './galileo.mjs';
 import mi, { hall as miHall } from './mi.mjs';
 import exzellenzzentrum from './exzellenzzentrum.mjs';
 import studitum from './studitum.mjs';
+import { physics1, physics2, physics3 } from './physics.mjs';
 
-export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum];
+export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3];
