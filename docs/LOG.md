@@ -191,3 +191,48 @@ headless browser (software rendering), so shadows and grass may look slightly di
 
 **Frame time: not measured.** The second part ran in a cloud container without a GPU. It still has to be measured on a real
 machine against batch 4a (`e4956e1`), alternating; see `docs/buildings/next-steps.md`.
+
+## Batch 5b: seven buildings by hand, outdoor textures, street furniture, glass (2026-12-14)
+
+What works:
+
+- **Seven buildings modelled by hand**, each researched on its own (photos with their licences, the laser points, the aerial
+  photo) and compared with photos from the photos' own positions (poses solved with `tools/survey/pose.mjs`). Sources,
+  measurements, poses and what is unsure are in `docs/buildings/<id>.md`.
+
+  | Building | Triangles | Notes |
+  |---|---|---|
+  | Mensa | 12,708 | the timber screens, the roof membrane, the courtyard with 13 round and 10 long tables, the sculpture, the letters |
+  | Galileo | 14,460 | five bars and wings round four courtyards, the two-storey arcades, the sunken courts with stairs and escalators; window density measured on rectified photos |
+  | MI with its hall | 9,001 | the fingers, the hall's glass roof, the dark granite square |
+  | Exzellenzzentrum, StudiTUM | 1,626, 1,354 | StudiTUM's screen of expanded metal is opaque for now |
+  | Physics I-III | 12,539 | the entrance with its planter, the light wells, Physics III's galvanised panels |
+  | Chemistry | 18,098 | four towers on a turned grid, nodes with glazing and shafts, ten spiral escape stairs |
+
+  With the models of 5a: 15 models, 93,243 triangles (1.2 MB packed), in place of 41 LoD2 buildings (27 of them new in 5b).
+- **Walk check:** a pit whose steps do not run along x gives its ways down as `routes` (Galileo's courts). The bake puts no
+  entrance prop on a hand-made model, which draws its own doors.
+- **Outdoor textures at player height** (`docs/VISUALS.md` section 10): real tile sizes, new CC0 asphalt, plaster, timber,
+  formwork concrete and hornbeam bark, made stones with their own tilt and wear, anti-tiling on the ground, panels that differ
+  in shade, two-channel normal and ORM arrays (texture memory down from 384 to about 309 MiB).
+- **Street furniture, second version** (section 11), after photos of the campus: column lamps, the timber-on-concrete campus
+  bench, benches with backrests, concrete benches, galvanised bins, Sheffield stands, picnic tables. Two levels of detail and
+  culling: 9,000 to 52,000 furniture triangles at ground level instead of 463,000.
+- **Glass mirrors the sky** (section 12): large glass read as dark grey where photos show the sky.
+- **Research dossiers for the next waves** (35 files in `docs/buildings/`): the reactor area (Atom-Ei, FRM II and its gate,
+  the Zyklotron, MLL, the fence), ESO and its Supernova, the Max Planck institutes, LRZ, the weather tower, IAS, CRC, the old
+  Mensa, the south-east science buildings, the west of the campus and more. Each lists its LoD2 ids, sources, difficulty and
+  what is missing; the data problems they found (out-of-date laser in new areas, merged or flat LoD2 bodies, misplaced names)
+  are noted per building.
+- **Plans, not built:** batch 4b (bike, sounds, map) is designed in `docs/plans/4b.md` with prototypes of the bike physics
+  and the map painter. A web-swinging prototype (`?swing`) waits on its own branch for the maintainer to try it.
+- **Checks:** `npm run check:walk` (every pit and route, 48 approaches at each model, 400 random runs) and `random --campus
+  --runs 300 --seed 2`: no problems. Each model was also checked on its own (`--model <id>`, 120-300 random runs).
+
+Screenshots: `docs/shots/b5b-01` to `b5b-11` (1600x1000, pixel ratio 1), from the WebGL 2 fallback in a headless browser
+(software rendering), so shadows, grass and glass may look slightly different from WebGPU.
+
+**Frame time: not measured.** This batch ran in a cloud container without a GPU. Measure it on the test laptop against batch 5a
+(`637f22b`), alternating, at the reference views and at the Mensa, Galileo and Chemistry. The new costs: about 70,000 more
+model triangles, the furniture's two levels of detail (fewer triangles, a little CPU when the camera moves), the ground's
+anti-tiling and the sky in glass.

@@ -26,7 +26,8 @@ Moved to 5b: the **Exzellenzzentrum** (`DEBY_LOD2_8486675`), next to the forecou
 ## Batch 5b
 
 Modelled by hand, each with its own notes in `docs/buildings/`: the Mensa (with its courtyard furniture), Galileo, MI, the
-Exzellenzzentrum, StudiTUM, Physics I-III and Chemistry, in place of 41 LoD2 buildings (about 95,000 triangles for all models).
+Exzellenzzentrum, StudiTUM, Physics I-III and Chemistry, in place of 27 LoD2 buildings (41 with those of 5a; 93,000 triangles
+for all models).
 Every one was compared with photos from their own positions and passes the walk check.
 
 Needs that came up in more than one building, not done yet:
