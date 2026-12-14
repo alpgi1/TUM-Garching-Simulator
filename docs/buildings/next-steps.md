@@ -36,7 +36,9 @@ Moved to 5b: the **Exzellenzzentrum** (`DEBY_LOD2_8486675`), next to the forecou
    renders the same view in a headless browser (`fov` is vertical). Panoramax photos carry their position and heading;
    for others solve the pose with `pose.mjs`. Correct and render again until they match, from the ground and from the air.
 7. `npm run check:walk -- --model <id>`: every stair pit, 48 approaches and random runs at the model. No gap narrower than
-   about 0.7 m that the player (0.6 m wide) can walk into.
+   about 0.7 m that the player (0.6 m wide) can walk into. A pit whose steps do not run along x gives its ways down with
+   the hole: `routes: [{ name, path: [[x, z], ...] }]`, from a point outside on the ground to a point on the landing
+   (`galileo.mjs` has three).
 
 ## The next waves
 
