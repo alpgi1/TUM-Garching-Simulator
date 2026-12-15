@@ -1,5 +1,6 @@
 // main.js: load the baked campus and show it.
 import * as THREE from 'three/webgpu';
+import { STYLE, graphics, preset } from './look/style.js';
 import { loadJson, loadPack } from './data/pack.js';
 import { Terrain, groundTexture, outerRing } from './world/terrain.js';
 import { chunkMesh } from './world/buildings.js';
@@ -46,6 +47,7 @@ import { detailMaskTexture, detailFunctions, groundDetail } from './look/groundd
 
 const DATA = './data/pack/', TEXTURES = './assets/textures/';
 const params = new URLSearchParams(location.search);
+const autumn = STYLE.autumn;
 const ui = {
   loading: document.getElementById('loading'),
   bar: document.querySelector('#loading .bar > i'),
@@ -64,7 +66,7 @@ async function main() {
     antialias: false, powerPreference: 'high-performance',
     forceWebGL: params.has('webgl'), trackTimestamp: params.has('debug') && !params.has('webgl'),
   });
-  const maxDpr = Math.min(devicePixelRatio, +(params.get('dpr') || 1.5));
+  const maxDpr = Math.min(devicePixelRatio, +(params.get('dpr') || graphics.dpr));
   renderer.setPixelRatio(maxDpr);
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = { agx: THREE.AgXToneMapping, aces: THREE.ACESFilmicToneMapping }[params.get('tm')] ?? THREE.NeutralToneMapping;
@@ -83,14 +85,15 @@ async function main() {
   const total = manifest.files.reduce((a, f) => a + f.bytes, 0);
   let got = 0;
   const onBytes = n => { got += n; progress(Math.min(got / total, 1), `Loading the campus · ${(got / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`); };
-  const aoPack = MAKET && MAKET_OPT.bakedAO ? fetchOcclusion(DATA + 'ao.bin.gz') : null;   // look A: baked occlusion
+  const autumnModule = autumn ? import('./autumn/index.js').then(m => m.loadAutumn()) : null;
+  const aoPack = (MAKET && MAKET_OPT.bakedAO) || autumn ? fetchOcclusion(DATA + 'ao.bin.gz') : null;   // baked occlusion
   // batch 6, the small ground detail (decals, fallen leaves, worn grass): ?detail=0 turns all of it off, ?decals=0 the
   // decals and the aged road paint, ?leaves=0 the litter and the leaf cards, ?wear=0 the worn grass
   const off = k => params.get(k) === '0' || params.get('detail') === '0';
   const want = { decals: !off('decals'), leaves: !off('leaves'), wear: !off('wear') };
   const withDetail = manifest.detail && (want.decals || want.leaves || want.wear);
   const [avatar, groundSet, facadeSet, alpsPack, propsPack, heights, ground, streetPack, modelPack, treePack, treeModels, info, mapJson, detailPack, decalAtlas, ...chunks] = await Promise.all([
-    Avatar.load(),
+    autumn ? autumnModule.then(m => m.avatar) : Avatar.load(),
     loadTextureSet(TEXTURES, 'ground'),
     loadTextureSet(TEXTURES, 'facade'),
     loadPack(DATA + manifest.alps, onBytes),
@@ -120,7 +123,7 @@ async function main() {
   const groundMat = groundMaterial(groundTex, groundSet, {
     detail: detailMask && groundDetail(detailMask, detailPack.meta.runtime, decalAtlas, { leaves: want.leaves, wear: want.wear }),
   });
-    const models = buildModels(modelPack, facadeSet, groundSet, matchOcclusion(await aoPack, modelPack));   // hand-made buildings, see tools/models
+  const models = buildModels(modelPack, facadeSet, groundSet, matchOcclusion(await aoPack, modelPack));   // hand-made buildings, see tools/models
   const holes = models.holes.map(({ poly, floor }) => { const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), floor }; });
   scene.add(terrain.buildMeshes(groundMat, { step: 2, chunks: 4, holes }));
   scene.add(models.group);
@@ -152,6 +155,8 @@ async function main() {
   // --- light: a clear October morning, the sun in the south-east
   const when = munichTime(params.get('d') || '2026-10-15', params.get('t') || '11:00');
   const sunDir = new THREE.Vector3(...sunPosition(when).dir);
+  // The preview uses a raking key across the north-facing arc. An explicit clock restores the astronomical sun.
+  if (autumn && !params.has('t') && !params.has('d')) sunDir.set(1, 0.66, -0.39).normalize();
   const skyRig = createSky(renderer, scene, manifest.origin.h);
   const sky = skyRig.dome;
   scene.add(sky);
@@ -174,7 +179,7 @@ async function main() {
   // Cascaded shadows: the first cascade is for the player and what stands around them (about 3 cm per texel), the last
   // still covers distant buildings from the air.
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(graphics.shadow);
   sun.shadow.camera.near = 1;
   sun.shadow.camera.far = 5000;
   const csm = new CSMShadowNode(sun, {
@@ -206,7 +211,8 @@ async function main() {
   // --- post
   const post = createPipeline(renderer, scene, camera, {
     // look A leaves GTAO out (its occlusion is baked and painted; &ao=1 brings the pass back)
-    ao: MAKET ? params.get('ao') === '1' : params.get('ao') !== '0', aa: params.get('aa') || 'traa', bloom: params.get('bloom') !== '0',
+    ao: MAKET ? params.get('ao') === '1' : (params.has('ao') ? params.get('ao') !== '0' : graphics.ao),
+    aa: params.get('aa') || graphics.aa, bloom: params.has('bloom') ? params.get('bloom') !== '0' : graphics.bloom,
   });
 
   // --- player
@@ -236,6 +242,9 @@ async function main() {
       player.slide = new Slide({ player, meshes: slides, ui: createSlideUI(), mode: params.get('slidecam') === 'inside' ? 'inside' : 'chase' });
     }
   }
+  const courtyard = autumn && (await autumnModule).install({
+    scene, models, world, player, camera, sun, renderer, gradeUniforms, params,
+  });
   const app = {
     renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
     bikeModel, stations, tracks, slides, decals, leaves,
@@ -243,7 +252,9 @@ async function main() {
     frozen: false,                                                       // sim.freeze(): the world stands still, frames still drawn
     update(dt) {
       if (app.frozen) return;
+      if (courtyard) courtyard.guide(dt);
       player.update(dt);
+      if (courtyard) courtyard.update(dt);
       if (!!player.slide?.active !== sliding) { sliding = !sliding; fitShadows(sliding ? 96 : RUN_FOV); }   // the slide's widest view
       if (player.state === 'ride' || player.state === 'dismount') {
         const cls = groundTex.userData.classes;
@@ -255,6 +266,7 @@ async function main() {
     render() {
       sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); leaves?.update(camera);
       bikeModel.update(camera, player.bike.speed); stations.update(camera);
+      if (courtyard) courtyard.render();
       post.pipeline.render();
     },
   };
@@ -276,12 +288,16 @@ async function main() {
   if (at?.length > 4) sim.go([at[0], at[1]], { yaw: at[2], pitch: at[3], h: at[4] });        // a height: the free camera
   else if (at?.length >= 2) sim.play([at[0], at[1]], { yaw: at[2] ?? 0, pitch: at[3] });
   else if (shared && app.ui?.byId(shared)) app.ui.goPlace(shared, { card: false });
+  else if (autumn) sim.play([222.1, -271.35], { yaw: -99, pitch: 1 });
   else sim.play(manifest.spawn.at, { yaw: manifest.spawn.yaw });
   // the bike stands a few metres ahead and to the right, side on, where it is seen at once
   {
     const p = player.body.pos, yaw = player.follow.yaw;
-    player.parkBike(p.x + Math.sin(yaw) * 4.2 + Math.cos(yaw) * 1.6, p.z - Math.cos(yaw) * 4.2 + Math.sin(yaw) * 1.6, yaw + 1.2, 8);
+    if (autumn && !at && !shared) player.parkBike(217, -266.6, -0.7, 4);
+    else player.parkBike(p.x + Math.sin(yaw) * 4.2 + Math.cos(yaw) * 1.6, p.z - Math.cos(yaw) * 4.2 + Math.sin(yaw) * 1.6, yaw + 1.2, 8);
   }
+
+  if (courtyard) courtyard.update(0);
 
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
@@ -293,13 +309,16 @@ async function main() {
   const quality = new AutoQuality(renderer, { maxDpr, enabled: params.get('quality') !== 'fixed' });
   app.quality = quality;
 
+  const performanceFrame = courtyard && courtyard.performancePanel(app, preset);
   let last = performance.now(), frames = 0, acc = 0;
   renderer.setAnimationLoop(now => {
     const real = (now - last) / 1000, dt = Math.min(Math.max(real, 0), 0.1);   // the first frame's time can come before `last`
     last = now;
+    if (app.paused) performanceFrame && performanceFrame(0);
     if (app.paused) return;                                              // the full map is open: no 3D frames
     app.update(dt);
     app.render();
+    if (performanceFrame) performanceFrame(real);
     quality.frame(real);
     if (params.has('debug')) {
       frames++; acc += dt;

@@ -1,0 +1,76 @@
+// ?look=autumn • an art-direction trial at the engineering entrance.
+import * as T from 'three/webgpu';
+import { prepareCourtLight } from '../look/courtLight.js';
+import { performancePanel } from './performance.js';
+import { loadPack } from '../data/pack.js';
+import { doorReflections } from './reflections.js';
+import { buildHall } from './hall.js';
+import { guidedWalk } from './walk.js';
+import { contacts, packMotion } from './motion.js';
+import { buildCourt } from './court.js';
+import { student, students } from './students.js';
+
+export async function loadAutumn() {
+  const loader = new T.TextureLoader();
+  const q = new URLSearchParams(location.search);
+  const [pack, maps] = await Promise.all([
+    loadPack('./assets/character/student.bin.gz'),
+    Promise.all([loader.loadAsync('./assets/autumn/court.webp'), loader.loadAsync('./assets/autumn/lounge.webp')]),
+    !q.has('t') && !q.has('d') && q.get('gi') !== '0' ? prepareCourtLight() : null,
+  ]);
+  for (const tex of maps) {
+    tex.colorSpace = T.SRGBColorSpace;
+    tex.anisotropy = 4;
+  }
+  const { avatar, bag } = student(pack, 0);
+  return {
+    avatar,
+    install({ scene, models, world, player, camera, sun, renderer, gradeUniforms, params }) {
+      if (!params.has('sun')) sun.intensity = 3.96;
+      sun.color.set(0xffdeba);
+      if (!params.has('env')) scene.environmentIntensity = 0.73;
+      const sky = new T.HemisphereLight(0xa5ccff, 0xffb772, 0.38);
+      scene.add(sky);
+      gradeUniforms.lift.value.set(0.012, 0.021, 0.047);
+      gradeUniforms.gain.value.set(1.035, 1, 0.986);
+      gradeUniforms.saturation.value = 1.03;
+      gradeUniforms.vignette.value = 0.26;
+      player.follow.sway = params.get('sway') === '0' || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1;
+      player.follow.shoulder = 0.68;
+      player.follow.restPitch = 0.012;
+      player.follow.want = 3.45;
+      const group = new T.Group();
+      group.name = 'MW • between lectures';
+      scene.add(group);
+      const reflections = doorReflections(),
+        people = [avatar];
+      const swap = buildHall(group, models.group.getObjectByName('model_mw'), maps, reflections.map);
+      const drift = buildCourt(group, world, params.get('leaves') !== '0' && params.get('detail') !== '0');
+      const animate = params.get('crowd') === '0' ? null : students(group, pack, world, player, camera, people);
+      const shade = contacts(group, people, world, player),
+        moveBag = packMotion(avatar, bag);
+      let elapsed = 0;
+      return {
+        performancePanel,
+        render() {
+          if (!group.visible) return;
+          shade();
+          reflections.update(elapsed, camera.position, people);
+          elapsed = 0;
+        },
+        guide: guidedWalk(player, renderer.domElement),
+        update(dt) {
+          const near = Math.hypot(camera.position.x - 217, camera.position.z + 272) < 110;
+          group.visible = near;
+          swap(near);
+          if (near) {
+            animate?.(dt);
+            drift?.(dt, player.body);
+            elapsed += dt;
+          }
+          moveBag(dt, player.body, player.slide?.active);
+        },
+      };
+    },
+  };
+}

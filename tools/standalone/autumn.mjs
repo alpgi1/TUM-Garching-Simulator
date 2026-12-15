@@ -1,0 +1,61 @@
+// From the repository root run node tools/standalone/autumn.mjs to make a local, single-file demo.
+import { build } from 'esbuild';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+const read = path => readFileSync(path, 'utf8');
+const files = {};
+for (const dir of ['assets', 'data/pack']) {
+  for (const local of readdirSync(dir, { recursive: true }).sort()) {
+    const name = dir + '/' + local.replaceAll('\\', '/');
+    if (/\.(?:png|webp|jpg|json|gz|mp3)$/.test(name)) files[name] = readFileSync(name).toString('base64');
+  }
+}
+let credits = read('CREDITS.md');
+for (const [title, path] of [
+  ['Simulator', 'LICENSE'],
+  ['three.js', 'node_modules/three/LICENSE'],
+  ['three-mesh-bvh', 'node_modules/three-mesh-bvh/LICENSE'],
+]) {
+  credits += `\n\n## ${title} licence\n\n${read(path)}`;
+}
+files['CREDITS.md'] = Buffer.from(credits).toString('base64');
+
+const bundle = await build({
+  stdin: {
+    resolveDir: process.cwd(),
+    contents: `import { DefaultLoadingManager } from 'three/webgpu';
+      import { imageUrl } from './tools/standalone/files.js';
+      DefaultLoadingManager.setURLModifier(imageUrl);
+      import('./src/main.js');`,
+  },
+  bundle: true,
+  minify: true,
+  keepNames: true,
+  write: false,
+  format: 'iife',
+  inject: ['./tools/standalone/files.js'],
+  plugins: [
+    {
+      name: 'match-import-map',
+      setup(b) {
+        b.onResolve({ filter: /^three$/ }, () => ({ path: resolve('node_modules/three/build/three.webgpu.js') }));
+      },
+    },
+  ],
+});
+const html = read('index.html')
+  .replace('An unofficial campus you can walk around', 'Autumn at MW · Walk the Garching campus')
+  .replace('<html lang="en">', '<html lang="en" data-look="autumn">')
+  .replace('<title>TUM Garching Simulator</title>', '<title>Garching • Autumn at MW · 7</title><link rel="icon" href="data:,">')
+  .replace('<link rel="stylesheet" href="./src/ui/ui.css">', () => `<style>${read('src/ui/ui.css')}</style>`)
+  .replace(/<script type="importmap">[\s\S]*?<\/script>/, '')
+  .replace(
+    '<script type="module" src="./src/main.js"></script>',
+    () =>
+      `<script type="application/json" id="campus-files">${JSON.stringify(files).replaceAll('<', '\\u003c')}</script>
+    <script>${bundle.outputFiles[0].text}</script>`,
+  );
+mkdirSync('dist', { recursive: true });
+writeFileSync('dist/Garching-7.html', html);
+console.log(`dist/Garching-7.html • ${(Buffer.byteLength(html) / 1e6).toFixed(1)} MB • ${Object.keys(files).length} embedded files`);

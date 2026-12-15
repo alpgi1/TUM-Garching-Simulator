@@ -40,6 +40,16 @@ Every third-party model, texture or sound is listed here with its source and lic
 nothing that needs an account to download). Textures are fetched and resized by `npm run textures`
 (`tools/textures.mjs`), which also writes each layer's source into `assets/textures/<set>.json`.
 
+### MW autumn prototype and batch 7
+
+The two painted images in `assets/autumn/` were generated for this project with OpenAI image generation.
+`court.webp` supplies the view reflected in the windows and `lounge.webp` the distant study room and its seated figures.
+Both views are imagined. The new outfits use the character credited below. The parked bikes reuse the project’s bike model.
+The garments, trees, leaf cutouts, bags, furniture, signs and fictional posters in this scene are made in code.
+The light volume in `assets/autumn/court-light.bin.gz` was calculated from the project’s MW mesh and a ground plane
+using Blender’s BVH. The standalone Blender script in `tools/blender/` is GPL-3.0-or-later. The simulator ships only
+the computed lighting data.
+
 ### Textures (CC0)
 
 | Used as | Source | Licence |

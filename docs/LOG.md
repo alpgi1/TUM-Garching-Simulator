@@ -656,3 +656,156 @@ Unsure, per building: every face of the P1 car park, its neighbours and the Urba
 the north and east faces of LMU Physics, the ZNN's west and south sides (only an architect's rendering), the MLL's
 north, east and south faces, the ZQE's north, east and west faces. Railings, mesh and louvres are solid faces until the
 kit has a see-through surface.
+
+## Prototype 7 • Autumn at MW
+
+The owner called out four problems after batch 6. Surfaces felt plastic, the campus empty, the light artificial
+and the character out of place. The approved experiment covers a single approach to Maschinenwesen. The main
+entry point stays at the usual spawn. Open `?look=autumn` for the prototype. The separate HTML export selects
+it by default.
+
+- The low sun crosses the curved wall and the floor. Baked occlusion, warm colour near the ground, cool shade,
+  a new grade and variation in the paving accompany it. An explicit date or time restores the astronomical sun.
+- The near court draws the MW glass separately, leaving the collision model intact. View direction and the local
+  pane normal sample an illustrated panorama. The lower panes show a shallow room with desks, stools, pendants
+  and a painted rear wall. The two images add 892,820 bytes. Signs, posters and interior furnishings are provisional.
+- The same student rig carries new clothes, hair and a moving daypack. The camera looks past the player's
+  shoulder. Eight students gesture in place and four follow short loops. Eight parked bikes, six planters,
+  branches, crowns and leaf drifts fill the court. Bike and planter collisions use the existing world grid.
+- **T** starts a guided walk, about 39 m in 30 seconds of simulation time. It resets the player to the approach
+  and drives the ordinary character controller. Manual movement, a click in the view or opening the map stops it.
+  The courtyard switches off 110 m away and the original MW windows return.
+- Two visual passes covered the initial staging and a correction to the camera, sight lines, planting, signage
+  and window depth. The actual views below come from the player camera in Chromium using software WebGL 2,
+  at 1360 × 850, with temporal antialiasing and the interface hidden.
+
+| View | In the simulator |
+|---|---|
+| [Courtyard](shots/b7-01-mw-autumn.jpg) | Initial view |
+| [Beside the bikes](shots/b7-02-mw-walk.jpg) | 20.7 seconds into the walk |
+| [At the entrance](shots/b7-03-mw-doors.jpg) | 27.2 seconds into the walk |
+
+The geometry and routes are for visual review. The students can overlap or disappear near the camera,
+the panorama does not mirror moving people, and the room beyond the doors cannot be entered. Check walking
+motion and leaf shimmer on the target Mac before extending the scene. The cloud renderer provides no useful
+hardware frame times. The 30 fps target and native WebGPU path still need a device check.
+
+**Checks.** All five project checks passed (`walk`, `ride`, `map`, `sounds`, `slide`), along with 200 random
+campus walks using seed 10. The single-file check in `tools/check/autumn.mjs --standalone` served the HTML to
+Chromium with every other request blocked. Start, cast, interruption by movement or map, the return to MW and
+the credits passed. The approach ended at (203.92, −274.71) at 30, 60 and 144 fixed updates per second.
+These are simulated steps, independent of rendering speed. The export can be rebuilt with
+`node tools/standalone/autumn.mjs`. Its 47.2 MB includes the whole campus and base64 overhead.
+
+## Batch 7 • Autumn at MW
+
+The owner selected the autumn prototype for the MW approach. The optional route, the single-file build and the
+guided walk use the same scene. The campus data, collision engine, ordinary start and earlier looks remain available.
+
+### 7A • Light, materials and glass
+
+- A Blender script builds a BVH from 12,023 triangles of packed MW geometry and a ground plane. It samples 96
+  directions at each of 17,472 locations. RGB stores one diffuse bounce from approximate surface colours and the
+  fourth channel stores sky visibility. The 34 kB compressed volume fades out at the edge of the court. The
+  shader samples two adjacent slices on WebGPU and WebGL 2. Compare with `&gi=0`. Changing the date or time
+  disables this fixed-sun volume. The display has no runtime dependency on Blender.
+- Paving and building shaders vary their colour and roughness with surface detail, streaks and wear. The study
+  area has new lamps, laptops, books and cups. The flat glass doors project simplified silhouettes from the
+  characters' current poses. The reflected landscape and the back of the lounge still use the prototype paintings.
+  The low preset skips moving reflections. The entrance stays closed.
+- Press **P** to see frame time over the last 120 displayed frames. The line marks 33.3 ms. The panel includes
+  mean fps, p95 frame time, drawing buffer size, renderer counters and quality settings. Changing quality reloads
+  the page. These are display intervals and frame totals. GPU timings, memory and per-pass budgets need a device check.
+
+### 7B • People and motion
+
+- Three new clothing cuts use the existing CC0 rig. New details include cuffs, hems, headphones, hair, glasses
+  and a mountain patch on the player's daypack. The eight stationary students and four walkers vary in size,
+  colour and accessories. Walkers sidestep the player. A fade clears the camera's line of sight when it crosses
+  another student. Short walking paths can still overlap.
+- The spine and arms react to acceleration and pace. A planted ankle has a horizontal target through mid-stance
+  and releases it before toe-off. A damped spring moves the bag. The camera has a small gait offset, disabled
+  by `prefers-reduced-motion` or `&sway=0`. Soft contact marks sit below the shoes.
+
+### 7C • Trees and wind
+
+- The trees have branching crowns with maple leaf cutouts. The planters have hornbeam foliage and ornamental
+  grasses. The first run draws the cutout textures from paths. Taller grass breaks up the lawn edges.
+- Clouds, grass, trees and leaves share wind settings. The high preset adds 230 simulated leaves near MW.
+  They tumble, rest at terrain height and can lift when the player passes. The preset changes leaf density
+  independently of branch placement. The rest of the campus still needs detailed planting and local references.
+
+### Review
+
+| Player camera | Prototype | Batch 7 |
+|---|---|---|
+| Courtyard | [Initial](shots/b7-01-mw-autumn.jpg) | [Courtyard](shots/b7-04-courtyard.jpg) |
+| 20.7 s | [Bikes](shots/b7-02-mw-walk.jpg) | [Approach](shots/b7-05-approach.jpg) |
+| 27.2 s | [Doors](shots/b7-03-mw-doors.jpg) | [Canopy](shots/b7-06-canopy.jpg) |
+
+The batch 7 captures use Chromium software WebGL 2 at 1120 × 700 with SMAA and a fixed pixel ratio of one.
+The earlier images used 1360 × 850 and temporal antialiasing. Compare the artwork and staging with those differences
+in mind. The default high preset uses temporal antialiasing. Check fine leaf edges and motion on the target Mac.
+
+Implementation references included the Three.js examples for
+[light probes](https://github.com/mrdoob/three.js/blob/dev/examples/webgpu_lightprobes_sponza.html),
+[light map baking](https://github.com/mrdoob/three.js/blob/dev/examples/webgpu_lightmap_baking.html) and
+[skinning](https://github.com/mrdoob/three.js/blob/dev/examples/webgpu_skinning_instancing_individual.html).
+[Bruno Simon's portfolio](https://github.com/brunosimon/folio-2025) and
+[pmndrs' racing game](https://github.com/pmndrs/racing-game) informed the review of update order and scene effects.
+No assets were imported from these examples.
+
+### Verification
+
+- The Blender bake ran on 4.3.2. The volume size and the difference in sky visibility between the door and
+  square passed `node tools/check/season.mjs`. That check also covers rig indices and weights, the three
+  garment cuts, headwear clearance, the bag settling after a stop, falling leaves and frame statistics.
+- A five-second flat-floor test compares the same stride with and without foot locking. Mean horizontal
+  ankle speed during the middle of stance fell from 0.127–0.128 m/s to less than 0.001 m/s at 30, 60 and
+  144 fixed updates per second. Slopes, cornering and the toe-off transition are outside this metric.
+- Review of the first moving views revealed a beanie covering the eyes, thigh clipping on a coat and walkers
+  obscuring the approach. A second pass adjusted the cap, flared the parka hem, staggered the walking loops,
+  moved one group and offset the horizontal window bars from the glass.
+- The 47.2 MB export embeds 216 files. Chromium blocked direct file navigation in this environment. The
+  standalone smoke test instead served the HTML in memory with further network requests blocked. It checked
+  the cast, performance panel, leaf count, movement and map interruptions, departure and return, and credits.
+  At each of the three step rates the tour ended at (203.92, −274.71). Its sampled positions matched the
+  prototype. A separate panel check using synthetic frame intervals verified the quality buttons, reload
+  state, displayed statistics and keyboard shortcuts. None of these numbers measures hardware performance.
+- For coverage outside the entrance, see [MI](shots/b7-07-mi.jpg) and [the view from U6](shots/b7-08-u6.jpg)
+  at 960 × 600 in the same autumn mode. The player, follow camera, palette, hard surface shading, vegetation
+  wind and sky travel across the campus. The special glass, local light volume, detailed trees, planting,
+  students and simulated leaf fall are staged at MW. The MI square still lacks a local crowd.
+
+The five project checks passed (`check:walk`, `check:ride`, `check:slide`, `check:map`, `check:sounds`).
+The walking and riding checks each covered 2,544 approaches to 53 models. The random cases included 400
+walks, 300 rides and an additional 200 campus walks with seed 10. The hallway check covered 120 random
+walks and 379 railing runs. These pack-based checks are separate from the MW browser tour. The upper glass
+still shows a thin broken line from the bike rack angle with SMAA. The native WebGPU path and Mac frame
+rates remain unverified.
+
+### Open-source follow-up
+
+No new runtime dependency was added. The following are candidates for later work, pending a separate scope decision.
+
+- P4. Compare [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) with
+  [navcat](https://github.com/isaac-mason/navcat) on a U6–MW class change. Start both with the same
+  obstacles, pedestrian goals and seeds. Keep player physics separate. Include the courtyard's runtime
+  planter and rack blockers in the navigation input. Check stalls, overlaps, CPU time and download cost.
+- T4. Ran MeshoptSimplifier 1.1 from the installed Three.js r187 against copies of the 53 packed models,
+  using local positions in metres, a half-size triangle target and ErrorAbsolute. At 2, 5 and 20 cm the
+  294,030 input triangles became 290,808, 285,195 and 275,494. With LockBorder they became 292,221,
+  290,303 and 289,261. At 5 cm, 33 models stayed unchanged. Mensa and the research site fence contributed
+  7,065 of the 8,835 removed triangles. Check the image on selected distant models before using the results.
+  No collision or packed data was replaced. This measured simplification, not compression or rendering time.
+- T5. The three arrays loaded by `src/look/texarray.js` cover 13 ground, 10 facade and 4 bark layers.
+  The colour, normal and occlusion/roughness JPEG files total 18,760,611 bytes. With full mip chains,
+  RGBA8 + RG8 + RG8 requires about 288 MiB, excluding driver overhead. Three 16-byte blocks per 4 × 4
+  pixels would take about 108 MiB if supported. Check the actual transcoder target and normal Y sign on
+  WebGPU and WebGL 2. Compare a full ground array using [KTX2](https://github.com/KhronosGroup/KTX-Software).
+- Test procedural concrete, pavers and aluminium made with [Material Maker](https://github.com/RodZill4/material-maker)
+  at MI. For later photo references, use the Apache weights described in
+  [MapAnything](https://github.com/facebookresearch/map-anything#code-license) and verify scale independently.
+  The [Hunyuan3D 2.0](https://raw.githubusercontent.com/Tencent-Hunyuan/Hunyuan3D-2/HEAD/LICENSE) and
+  [2.1](https://raw.githubusercontent.com/Tencent-Hunyuan/Hunyuan3D-2.1/HEAD/LICENSE) community licences
+  exclude the EU and restrict output use there under section 5(c). No separate hosted service terms were verified.

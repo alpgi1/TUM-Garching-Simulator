@@ -20,6 +20,8 @@ const orient = (camera, yaw, pitch) => camera.rotation.set(pitch, -yaw, 0, 'YXZ'
 export class FollowCamera {
   constructor(camera, world) {
     Object.assign(this, { camera, world, yaw: 0, pitch: -0.14, want: 3.7, dist: 3.7, idle: 9, fov: FOV, shake: 0, shakeT: 0 });
+    this.shoulder = 0.22; this.restPitch = -0.14;
+    this.sway = 0; this.stride = 0; this.contact = 0;
     this.pivot = new THREE.Vector3();
     this.target = new THREE.Vector3();
     this.from = new THREE.Vector3();
@@ -30,6 +32,7 @@ export class FollowCamera {
   snap(body, yaw = body.yaw, pitch = -0.14, ride = null) {
     this.yaw = yaw; this.pitch = pitch; this.idle = 9;
     this.target.copy(body.shown).y += 1.5 + RIDE_UP * (ride?.on ?? 0);
+    this.stride = this.contact = 0;
     this.pivot.copy(this.target);
     this.dist = this.want;
     this.update(0, body, { x: 0, y: 0 }, 0, ride);
@@ -58,7 +61,7 @@ export class FollowCamera {
       const d = turnTo(this.yaw, body.yaw + ahead), along = Math.max(0, Math.cos(d)) * (1 - on) + on;
       const ease = clamp((this.idle - wait) / (0.8 - 0.4 * on), 0, 1);
       this.yaw += Math.sin(d) * along * (1 - Math.exp(-(0.9 + 1.3 * running + (1.6 + 1.6 * fast) * on) * ease * dt));
-      this.pitch += (-0.14 - 0.03 * on - this.pitch) * (1 - Math.exp(-(0.5 + 0.7 * on) * ease * dt));
+      this.pitch += (this.restPitch * (1 - on) - 0.17 * on - this.pitch) * (1 - Math.exp(-(0.5 + 0.7 * on) * ease * dt));
     }
 
     // --- following: exact for a target moving steadily through the frame
@@ -71,9 +74,19 @@ export class FollowCamera {
 
     // --- standing back, as far as there is room
     const cp = Math.cos(this.pitch), dir = this.dir.set(-Math.sin(this.yaw) * cp, -Math.sin(this.pitch), Math.cos(this.yaw) * cp);
-    const side = 0.22 * clamp(this.dist / 3, 0, 1);
+    const side = (this.shoulder * (1 - on) + 0.22 * on) * clamp(this.dist / 3, 0, 1);
     const eye = this.from.copy(this.pivot);
     eye.x += Math.cos(this.yaw) * side; eye.z += Math.sin(this.yaw) * side;
+    if (this.sway) {
+      const rate = speed / (1.816 + 0.574 * running);
+      this.stride += dt * rate * Math.PI * 2;
+      const amplitude = body.grounded ? clamp(speed / 1.4, 0, 1) * (1 - on) : 0;
+      this.contact += (amplitude - this.contact) * (1 - Math.exp(-10 * dt));
+      const drift = this.sway * this.contact * Math.sin(this.stride) * 0.016;
+      eye.x += Math.cos(this.yaw) * drift;
+      eye.z += Math.sin(this.yaw) * drift;
+      eye.y += this.sway * this.contact * (0.009 + 0.007 * running) * Math.sin(2 * this.stride);
+    }
     const room = this.world.clearance(eye, dir, this.want * (1 + 0.12 * running) * (1 + (RIDE_DIST - 1) * on));
     this.dist = dt === 0 || room < this.dist ? room : this.dist + (room - this.dist) * (1 - Math.exp(-3.5 * dt));
     this.camera.position.copy(eye).addScaledVector(dir, this.dist);
