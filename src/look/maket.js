@@ -16,7 +16,7 @@
 //
 // URL options for comparisons (with ?look=maket): &clouds=0 (no clouds, no cloud shadows), &cshadow=0 (clouds but no
 // shadows), &bao=0 (no baked occlusion), &glass=0 (today's glass), &detail=0.45 (texture contrast kept, 0 .. 1), &rim=0,
-// &haze=0 (today's haze); &ao=0 (no GTAO) and the other post options work as before.
+// &haze=0 (today's haze); look A leaves out GTAO (&ao=1 brings it back); the other post options work as before.
 import * as THREE from 'three/webgpu';
 import { LightingModel } from 'three/webgpu';
 import {
