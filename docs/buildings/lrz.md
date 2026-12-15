@@ -1,4 +1,4 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+Status: modelled by hand in batch 5c (`tools/models/lrz.mjs`, 8,252 triangles); researched in batch 5b.
 
 # Leibniz Supercomputing Centre (LRZ)
 
@@ -160,49 +160,68 @@ Würfel.jpg", "GAR Leibniz MI.jpg", "GAR Leibniz Stele.jpg", "Forschungs-Campus 
 Knappe) Garching 1.jpg" to "3.jpg" (probably the stacked stone sculpture next to the cube; not checked), "Aerial view of TUM Forschungszentrum
 (170818022-cc).tiff".
 
-## Modelling plan
+## Model (batch 5c)
 
-One model `lrz` replacing `62016`, `14766678`, `41731355`, `108899874`, `5284426`, `14766516`, `14766514`. Build every part
-in its rotated frame (a helper that maps (u, v) to world, as above), walls from `FOOT`.
+One model `lrz` in place of `62016`, `14766678`, `41731355`, `108899874`, `5284426`, `14766516`, `14766514`, every part in
+its own frame as measured above (cube 7.97 degrees, the rest 8.2), walls from 0.8 (about 4.7 m below the ground).
 
-- **Twin cube**: `block` 67.9 x 36.8 to y 33.0 with a new surface `lrzMesh` (silver grey, metal, `rib` pattern of about 4 cm
-  strands) for the outer faces. The squares: thin offset quads (2 cm proud) in three greys (`lrzMesh`, `lrzMeshDark`,
-  `lrzMeshLight`, same rib) on a 3.4 x 3.4 m grid; the digits as salmon-red quads (`lrzDigit`) in the top corner squares of
-  every face of each cube. Joint: a recessed 3.5 m strip of dark mirror glass (`glassDark` with large panes) with a thin red
-  line, slightly higher at the top (33.5). Roof: rim slab at 33.0, deck at 30.6 (`bitumen` or `plate`), coolers as `box`es
-  (`whiteSteel` sides, `louvre` tops), stacks as `tube`s, posts and the white top frame as `beam`s in `m.thin`. Base: a
-  concrete wall (`concrete`) 2 m high on the north and west, the area well not modelled (closed by the ground). About 2,500
-  triangles.
-- **Bridge**: a glazed box (`glassWhite`) 13.7 m long between y 16.4 and 19.55 with truss diagonals as `beam`s in `m.thin`,
-  portal frame on the cube. About 300 triangles.
-- **Institute 1**: walls 4 storeys of 3.2 m to 19.85 with parapet 20.25. South: a glazed wall (`ribbon` with the 3.2 m storey)
-  set back, the four louvre bands as `slab`/`box` strips 1 m deep with an `orange` edge line, the red east slab (`orange`
-  or a new `lrzRed` render, the photos read about #c8452c). North: `glassDark` with 3.2 m storeys and orange-brown parapet
-  panels (new `lrzOrangePanel`), the light well as a sunken strip (wall down to 2.55, `concrete` edge) with a hedge line.
-  About 2,000 triangles.
-- **Lecture block**: north part `block` to 17.5 with red render on the east and silver panels elsewhere (`greyPanel` or
-  `ribLight`), bar `block` to 21.6 in `ribLight` with a `louvre` band, glass stair tower (`glassBlue` or `glassTall`) at the
-  east end, entrance hall translucent (`glassWhite` with a pale `color`, or a new `lrzTranslucent`), glass canopy in
-  `m.thin` with a solid underside. Forecourt steps and ramp as geometry, ground `plate`. About 1,500 triangles.
-- **Institute 2 and V2C**: institute 2 three storeys to 15.7 with `sedum` roof, south facade `ribbon` with timber-brown
-  panes (new `lrzTimber`, there is no timber texture yet), north `glassDark`; V2C `block` to 17.1 in a new `lrzRelief`
-  (light concrete with a fine `panel` grid of 1.5 m, the relief itself as colour only); the link head a small `block`.
-  About 1,200 triangles.
-- **Ground** (`m.ground`): forecourt `plate`, paths `slabs`, the service road `asphalt`, the bike shelter's floor `plate`.
-  The sunken courtyard and the "LRZ" letters need terrain shaping that the kit does not do: leave the lawn to the terrain
-  and mention it to the lead (the DGM1 terrain already has the 1 m dip).
+- **Twin cube**: each face a grid of squares, 10 columns on the east and west faces and 9 on each side of the joint on the
+  north and south, 8 rows from the ground to 32.65, then a white fascia to 33.0. Every square is its own quad in one of
+  three greys (`lrzMesh`, `lrzMeshDark`, `lrzMeshLight`) whose coordinates start at 0, so the shader's ribs (the mesh
+  strands, 0.24 m) begin anew at every square; light aluminium bars at the row joints (the photos show the horizontal joints
+  much more than the vertical ones). The two top squares at both ends of every face of each cube are salmon (`lrzDigit`)
+  with a light "1" on the left and "0" on the right, seen from outside (all photos agree). **The mesh is see-through in
+  reality; here it is an opaque face**: the kit has no cut-out surface, so the veil and the squares behind it are one
+  layer, which reads right from about 20 m on and too solid closer. The joint: a 3.5 m recess 0.8 m deep lined with mirror
+  glass and a thin red line, capped at 33.45. The east face's deep white portal at the bridge. Roof: rim at 33.0, plant deck
+  at 30.6 inside a grey inner wall, grating at 31.9, seven dry coolers (to 35.8) and the fan and stack units of the aerial
+  photo, the white tubular rail frame (36.0, posts to 37.8) and lightning rods to 37.7 in `m.thin`.
+- **Bridge**: glazed box 16.4-19.55 with V trusses, all `m.thin` (above head height).
+- **Institute 1**: north half and south half as one outline, roof 19.85 behind a parapet to 20.25. North: concrete to 5.6,
+  then four storey bands of windows in grey frames, 2.6 m bays, about a third of the lower three storeys behind orange-brown
+  blinds (`lrzTimber`). South: glazed wall behind the sunshade: grating shelves at 8.75, 11.95, 15.15 and 18.35 (laser),
+  each carrying a band of grey perforated louvres (`lrzLouvre`) 2 m high, the top one to the parapet, with a thin dark-red
+  edge at the foot, white posts at both ends (photos 2006, 2012). East: the entrance hall's translucent glass
+  (`lrzTranslucent`) over glass doors, clear glass at its south end, the red block's rendered east face (`lrzRed`) on a light
+  plinth and its glazed north side (`lrzGlass`). The dark steel canopy over the doors at 9.7-10.0 on two rods (night photo;
+  the dossier's "glass canopy" was wrong). The light well is not cut (the terrain has no rotated holes): its concrete edge
+  and the clipped hedge (`lrzHedge`, top 5.55) stand on the terrain.
+- **Lecture block**: halls to 17.5 (red east face with its joint, silver elsewhere, white coping, photovoltaic on the roof),
+  the bar to 21.6 thickened to the north, the stair tower at its east end glazed to the north and east in teal with white
+  frames and a louvre band 20.1-21.6 at the top, silver to the south like the bar (Tag photo). In front of the bar's south
+  face the louvre screen (6.0-17.25, laser top 17.2) and a cover at 16.4 over the narrow well between bar and institute 1.
+  Two concrete walls (top 7.4) along the sunken strip, timber benches lit from below on the first one (night photo).
+- **Institute 2**: three storeys to 16.0 with a green roof at 15.6, windows all round; on the south grating shelves at
+  the floors, timber louvres in the lower half of each storey's glass, slim white columns (photo 2012).
+- **V2C**: closed block to 17.05 in light precast relief (`lrzRelief`, panels 3.4 x 4.0 m), roof 16.4 inside the rim.
+- **Link head**: concrete box to 6.4 with a glass door to the north, across the hedge line (laser: the hedge stops there).
+- **Bicycle shelter**: glass roof at 8.3 on posts, `m.thin`.
+- **Ground**: paving on the forecourt, round the red block's north side and between the two walls (aerial photo).
 
-Total about 8,000 triangles. Hard: the mesh skin (it must read as a semi-transparent veil with squares behind, not as grey
-panels: test both from 300 m and from the path along the north side), the stepped east end, and the light wells.
+Measured again in 5c (laser): the hedge runs along the light well from u -62.5 to 43 (institute 1 frame, v -9.05 to -7.95)
+and turns along the well's west end; it stops at u 28.3-33.6 for the link head. The canopy is at 9.9-10.0 over u 51.25 to
+55.6, v -5.25 to -0.45. In the lecture block frame: the sunken strip lies at 4.1 between v 7.6 and 8.6; the walls stand at v
+8.8-9.1 (u -9.75 to 19.6) and v 10.85-11.15 (u -4.5 to 20.4); the forecourt falls from 6.4 at the entrance to 5.4 at u 20.
 
-New surfaces: `lrzMesh`, `lrzMeshDark`, `lrzMeshLight`, `lrzDigit`, `lrzRed`, `lrzOrangePanel`, `lrzTimber`, `lrzRelief`,
-maybe `lrzTranslucent`. No new texture is strictly needed; a timber texture would help institute 2.
+## Same-angle checks (batch 5c)
+
+Rendered with `tools/check/views.mjs` (trees hidden where the photo predates them).
+
+| Photo | Camera | What still differs |
+|---|---|---|
+| "LRZ-Tag-Christoph-Rehbach.jpeg" (2006, east end) | `go` [142.4, 226.6], h 7.5, yaw 292.6, pitch -1, vertical fov 19.6, 1920 x 1382 | every volume, edge and colour block sits where the photo has it; the photo's stair tower glass is deeper teal and its louvre screen lighter and finer; the forecourt's steps and ramp are left to the terrain |
+| Herzog 2012, p. 21 (twin cube and institute 1 from the south-east) | solved from four corners, rms 5.7 px (the crop's centre is unknown): `go` [124.7, 7.2, 280.4], yaw 297.1, pitch 2.9, fov 10.0 | heights match (cube top 155 px above institute 1 in both); the render shows the cube's south face a little wider, so the pose is a few degrees off; the real mesh is more even in tone and the sunshade's red edges thinner and darker |
+| Haver & Boecker / Herzog 2006 (single cube, east face, from the courtyard) | compared with `go` [-95, 112], h 8, yaw 200 (north face, same build-up) | the strands, row joints and salmon squares read alike; the real veil lets the squares show through more softly |
+| Herzog 2012 (institute 1, north face from the courtyard) | `go` [-9.2, 177.1], h 1.6, yaw 245, pitch 12, fov 62 | grid, blinds and hedge read alike; the real blinds are lighter and translucent, the window grid finer (two panes a bay with transoms) |
+| DOP20 2025 (from above) | `go` [-30, 180], h 200, pitch -90, fov 33.4 | outlines and roof plant agree; the bicycle shelter's glass roof reads blue like solar panels from above |
 
 ## Left out or unsure
 
-- The exact pattern of the squares and which corner carries "1" or "0" on each face of the twin cube after 2011: the photos
-  show the single cube (2006-2009) and one south-west view of the twin; fetch "LRZ Twin Cube - HDR.jpg" and "Leibniz-
-  Rechenzentrum Westseite Herbst 2012.jpg" before modelling.
+- The exact pattern of the squares (which grey where) is not known; the model draws them at random. "1" on the left and
+  "0" on the right of every face fits all photos, but the west faces and the north face of the west cube have no photo.
+- The mesh is opaque in the model (see above); a cut-out surface would let the squares show through it.
+- The light wells (north of institute 1, south of the bar, south of institute 2) and the area well round the cube are not
+  cut into the ground; the forecourt's steps and ramp are left to the terrain.
 - The current state of the cube's facade during the renovation for "Blue Lion" (from 2025) is unknown.
 - The north facades of institute 2 and the lecture block, and the west face of the lecture block, have no photo.
 - Heights of the lower floors on the north side (light well 2.55) come from the laser; the floor levels inside are not known.

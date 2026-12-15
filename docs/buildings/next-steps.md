@@ -57,9 +57,9 @@ Needs that came up, not done yet:
   expanded metal (5b).
 - **Shaded glass reads light.** The rooms behind the glass make windows in shade light grey (under the gate's overhang, the
   Atom-Ei's entrance). A per-surface darkness for the room would fix it.
-- **The surface list is growing.** `KIT` has about 136 entries, each in six `vec4` uniform arrays (about 13 kB). WebGPU
-  allows 64 kB per uniform buffer, but WebGL 2 only guarantees 16 kB per block: before the list reaches about 160, move the
-  surfaces into a small data texture.
+- **The surface list is growing** (177 entries after the first three groups of 5c). It is not a limit yet: each of the
+  six `vec4` arrays in `src/look/kit.js` is its own uniform buffer (WebGL 2: one block per array, at least 16 kB, so about
+  1,000 entries; WebGPU: 64 kB), and the bake stores the index as int16. Reuse surfaces across buildings where they match.
 - **Fence heights** are sampled from the current terrain and written into `reactorfence.mjs`; resample them if the terrain
   is ever baked with other heights.
 - **Left out:** the Atom-Ei's ladder cage, FRM II's inner double fence, the gates (drawn as fence). No photo exists of the

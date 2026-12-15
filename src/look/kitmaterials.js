@@ -217,5 +217,29 @@ export const KIT = [
   { name: 'esohqTechRib', color: '#2a2b2c', rough: 0.5, metal: 0.35, pattern: 'rib', p: [0.35, 0.05] },
   { name: 'esohqTechGlass', color: '#1f2427', color2: '#3b3e40', rough: 0.06, pattern: 'glass', p: [1.2, 1.0, 0.05, 1.0] },
   { name: 'esohqDrumSedum', color: '#7b6a42', rough: 0.95, tex: ['sedum', 0.9, 1] },
+  // LRZ (lrz.mjs): the twin cube's stainless-steel mesh in front of large squares in three greys (the mesh is see-through
+  // in reality; here it is an opaque face: its strands are ribs, the squares one surface per grey with the joints drawn as
+  // bars by the model), the salmon-red squares behind the digits, the red render of the east ends, institute 1's grey
+  // perforated sunshade louvres, orange-brown blinds and timber louvres behind glass, the entrance hall's translucent glass,
+  // the teal glass of the stair tower, the clipped hedge on the light well's edge and the visualisation centre's light
+  // precast relief
+  { name: 'lrzMesh', color: '#adb1b4', rough: 0.5, metal: 0.5, tex: ['metal', 0.6, 0.5, true], pattern: 'rib', p: [0.24, 0.02] },
+  { name: 'lrzMeshDark', color: '#a5a9ad', rough: 0.5, metal: 0.5, tex: ['metal', 0.6, 0.5, true], pattern: 'rib', p: [0.24, 0.02] },
+  { name: 'lrzMeshLight', color: '#b5b9bc', rough: 0.5, metal: 0.5, tex: ['metal', 0.6, 0.5, true], pattern: 'rib', p: [0.24, 0.02] },
+  { name: 'lrzDigit', color: '#cf8073', rough: 0.5, metal: 0.3, tex: ['metal', 0.6, 0.5, true], pattern: 'rib', p: [0.24, 0.02] },
+  { name: 'lrzRed', color: '#d1472b', rough: 0.9, tex: ['plaster', 1.2, 0.25] },
+  { name: 'lrzLouvre', color: '#7d8286', rough: 0.5, metal: 0.4, pattern: 'panel', p: [3.2, 0.2, 0.025], vary: 0.03 },
+  { name: 'lrzTimber', color: '#a35d36', rough: 0.7, pattern: 'panel', p: [50, 0.08, 0.02] },
+  { name: 'lrzTranslucent', color: '#b6d0c9', rough: 0.2, pattern: 'panel', p: [2.25, 3.2, 0.06], vary: 0.02 },
+  { name: 'lrzGlass', color: '#4f817b', color2: '#dfe3e3', rough: 0.05, pattern: 'glass', p: [2.19, 1.75, 0.08, 3.5], mirror: 0.12 },
+  { name: 'lrzHedge', color: '#3f5a2a', rough: 1, tex: ['sedum', 0.6, 1] },
+  { name: 'lrzRelief', color: '#cfccc4', rough: 0.85, tex: ['concrete', 1.8, 0.35], pattern: 'panel', p: [3.4, 4.0, 0.03], vary: 0.025 },
+  // IAS (ias.mjs): the silver expanded-metal panels of the box (1.8 x 0.95 m, a little shingled), its windows of two panes in
+  // white frames, the loggia's glass in black frames, the light concrete paving of the plinth, the stainless water wall
+  { name: 'iasMesh', color: '#b8bbbd', rough: 0.55, metal: 0.55, pattern: 'panel', p: [1.8, 0.95, 0.03], vary: 0.07 },
+  { name: 'iasWindow', color: '#20262b', color2: '#e4e6e5', rough: 0.05, pattern: 'glass', p: [0.75, 1.73, 0.06, 3.37] },
+  { name: 'iasLoggia', color: '#20262b', color2: '#1e2023', rough: 0.05, pattern: 'glass', p: [1.95, 2.5, 0.08, 3.37] },
+  { name: 'iasPaving', color: '#cfccc5', rough: 0.85, tex: ['concrete', 2.4, 0.3], pattern: 'panel', p: [0.8, 0.4, 0.006], vary: 0.03 },
+  { name: 'iasSteel', color: '#b9bcbd', rough: 0.25, metal: 0.85, tex: ['metal', 1.2, 0.3, true] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
