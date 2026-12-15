@@ -3,8 +3,8 @@
 //
 // ---------------------------------------------------------------- the interface (for wiring the bike, batch 4b.2)
 //
-// The bike does not import anything from here. Once per frame, after the bike has moved, hand its state to the sound
-// system (src/audio/index.js, app.audio):
+// The bike does not import anything from here. Once per frame, after the bike has moved, its state goes to the sound
+// system (src/audio/index.js, app.audio; hookBike there does it from the player's bike and its events):
 //
 //   app.audio.bike.update({
 //     riding,      // boolean: someone is on it (false: parked or pushed; all rolling sounds fade out)
@@ -26,7 +26,7 @@
 //   app.audio.bike.kickstand() // getting on and off
 //
 // Nothing else is needed: the bike's sounds go to the "effects" volume, the director (director.js) turns the state
-// into the generators' settings each frame, and sim.ride() / the ?sounds page play a scripted ride (fakeRide below).
+// into the generators' settings each frame, and sim.fakeRide() / the ?sounds page play a scripted ride (fakeRide below).
 //
 // ---------------------------------------------------------------- the logic
 //
@@ -34,7 +34,7 @@
 // shots, scheduled to the sample with `when`, seconds after now) out, so tools/check/sounds.mjs runs it in Node.
 import { cover as coverOf } from './covers.js';
 
-export const WHEEL = 0.35;                             // m, tyre radius of a 28" wheel
+export const WHEEL = 0.33;                             // m, tyre radius of the MyRadl Classic's 26 x 1.75 wheels
 const TEETH = 18;                                      // freewheel pawl clicks per wheel turn
 const HORIZON = 0.12;                                  // s, how far ahead clicks are scheduled
 const BELL_GAP = 0.4;                                  // s between rings

@@ -1,7 +1,7 @@
 // minimap.js: the round map at the top left, with the compass on its rim, and under it the bearing and the place the
 // player is in. Heading-up by default (the camera's view points up), north-up with N. It is drawn only when something
 // changed (moved half a pixel or turned half a degree), at most 30 times a second.
-import { MapView, drawVectors, drawArrow, drawPin, BLUE, INK, FONT } from './map/vectors.js';
+import { MapView, drawVectors, drawArrow, drawPin, drawBike, BLUE, INK, FONT } from './map/vectors.js';
 import { el } from './panel.js';
 
 const SIZE = 176;                                     // CSS pixels across
@@ -53,9 +53,10 @@ export class Minimap {
     if (!this.shown && this.hold <= 0) return;           // (it shows up while R is held: the ring is on it)
     const north = this.settings.get('north'), ppm = SIZE / this.span;
     const rot = north ? 0 : -at.yaw;
-    const key = { x: at.x, z: at.z, yaw: at.yaw, span: this.span, hold: this.hold, name: placeName, north, n: this.markers.length };
+    const marks = this.markers.map(m => `${m.kind}${Math.round(m.x * ppm)},${Math.round(m.z * ppm)}`).join();
+    const key = { x: at.x, z: at.z, yaw: at.yaw, span: this.span, hold: this.hold, name: placeName, north, marks };
     const l = this.last;
-    const changed = !l || l.north !== north || l.name !== placeName || l.n !== key.n || Math.abs(l.span - key.span) > 0.05 || Math.abs(l.hold - key.hold) > 0.01 ||
+    const changed = !l || l.north !== north || l.name !== placeName || l.marks !== key.marks || Math.abs(l.span - key.span) > 0.05 || Math.abs(l.hold - key.hold) > 0.01 ||
       Math.hypot(l.x - at.x, l.z - at.z) * ppm >= 0.5 || Math.abs(l.yaw - at.yaw) * 180 / Math.PI >= 0.5 || this.pending;
     if (!changed || this.wait > 0) return;
     this.wait = 1 / 30;
@@ -87,6 +88,7 @@ export class Minimap {
       const d = Math.hypot(x - R, y - R), out = d > R - 12;
       if (out) { x = R + (x - R) / d * (R - 12); y = R + (y - R) / d * (R - 12); }
       if (m.kind === 'pin') drawPin(ctx, x, y + (out ? 8 : 0), out ? 16 : 20);
+      else if (m.kind === 'bike') drawBike(ctx, x, y, out ? 15 : 17, true);
     }
     // the player: pointing up in heading-up mode, along its facing in north-up
     drawArrow(ctx, R, R, this.settings.get('north') ? at.yaw : 0, 15);
