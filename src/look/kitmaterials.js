@@ -250,5 +250,17 @@ export const KIT = [
   { name: 'mppTall', color: '#20262b', color2: '#3e3733', rough: 0.05, pattern: 'glass', p: [1.3, 1.5, 0.07, 3.6], mirror: 0.2 },
   // MPI of Quantum Optics (mpq.mjs): the entrance hall's tall glass in narrow silver frames (0.95 m panes; MPQ 20151021 01)
   { name: 'mpqGlass', color: '#20262b', color2: '#c4c8ca', rough: 0.05, pattern: 'glass', p: [0.95, 3.3, 0.06, 4.4], mirror: 0.25 },
+  // Entrepreneurship Center (entrepreneurship.mjs, a+r Architekten 2015): dark brown-black corrugated metal, horizontal in
+  // the window zones (the model turns u and v on those faces, so the ribs run level) and vertical in the bands at the floors;
+  // light bronze window boxes, the windows' panes with a transom near the sill, bronze external blinds; the ground floor's
+  // shop glazing in black frames (2.73 m bays, a top light) and its louvre cladding; the light grey roof membrane
+  { name: 'entreClad', color: '#3d3833', rough: 0.5, metal: 0.35, pattern: 'rib', p: [0.135, 0.02] },
+  { name: 'entreBand', color: '#3a3531', rough: 0.5, metal: 0.35, pattern: 'rib', p: [0.065, 0.015] },
+  { name: 'entreFrame', color: '#85765f', rough: 0.45, metal: 0.5 },
+  { name: 'entreWindow', color: '#20262b', color2: '#85765f', rough: 0.05, pattern: 'glass', p: [1.1, 2.15, 0.07, 3.5], mirror: 0.2 },
+  { name: 'entreBlind', color: '#8c7a62', rough: 0.55, metal: 0.4, pattern: 'panel', p: [50, 0.08, 0.02] },
+  { name: 'entreShop', color: '#20262b', color2: '#242220', rough: 0.05, pattern: 'glass', p: [2.73, 3.0, 0.07, 4.2], mirror: 0.22 },
+  { name: 'entreLouvre', color: '#57504a', rough: 0.55, metal: 0.4, pattern: 'panel', p: [50, 0.12, 0.045] },
+  { name: 'entreRoof', color: '#b7b9b2', rough: 0.9, tex: ['bitumen', 4, 0.3] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
