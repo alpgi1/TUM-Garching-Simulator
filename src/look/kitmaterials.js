@@ -351,5 +351,15 @@ export const KIT = [
   { name: 'nmrRed', color: '#c4402f', rough: 0.45, metal: 0.15, pattern: 'panel', p: [6.6, 0.52, 0.04], vary: 0.2 },
   { name: 'nmrSiding', color: '#e2e3df', rough: 0.45, metal: 0.3, pattern: 'panel', p: [50, 0.14, 0.012], vary: 0.02 },
   { name: 'nmrGlass', color: '#8a968e', color2: '#2b2e30', rough: 0.05, pattern: 'glass', p: [1.85, 3.4, 0.07, 3.4], mirror: 0.2 },
+  // Center for Quantum Engineering (zqe.mjs): dark grey metal panels in 1.2 m lengths with fine horizontal grooves every
+  // 20 cm (site photos, south elevation), the window ribbons' 1.2 m panes in light aluminium frames (2.0 m high, 2.88 m
+  // where the windows reach down into the band below), the ground floor's glass in 3.6 m bays, the blue-grey gratings
+  // east of it and the brown patches on its roof (aerial photo)
+  { name: 'zqePanel', color: '#5d6266', rough: 0.5, metal: 0.4, pattern: 'panel', p: [1.2, 0.2, 0.006], vary: 0.02 },
+  { name: 'zqeWindow', color: '#20262b', color2: '#9aa0a4', rough: 0.05, pattern: 'glass', p: [1.2, 2.0, 0.07, 4.4], mirror: 0.22 },
+  { name: 'zqeWindowTall', color: '#20262b', color2: '#9aa0a4', rough: 0.05, pattern: 'glass', p: [1.2, 2.88, 0.07, 4.4], mirror: 0.22 },
+  { name: 'zqeGlassGF', color: '#20262b', color2: '#9aa0a4', rough: 0.05, pattern: 'glass', p: [3.6, 2.93, 0.07, 4.4], mirror: 0.2 },
+  { name: 'zqeGrating', color: '#5f6870', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.035, 0.035, 0.01], vary: 0 },
+  { name: 'zqeTerrace', color: '#8a5d48', rough: 0.95, tex: ['sedum', 0.9, 0.6] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
