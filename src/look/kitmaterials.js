@@ -261,5 +261,11 @@ export const KIT = [
   { name: 'zeiWindow', color: '#20262b', color2: '#c9cdd0', rough: 0.05, pattern: 'glass', p: [1.16, 1.95, 0.06, 4.1], mirror: 0.2 },
   { name: 'zeiCurtain', color: '#20262b', color2: '#30353b', rough: 0.05, pattern: 'glass', p: [1.0, 2.3, 0.07, 4.5] },
   { name: 'zeiPanel', color: '#cfd3d5', rough: 0.5, pattern: 'panel', p: [2.5, 3.2, 0.008] },
+  // Jürgen Manchot lecture hall building (manchot.mjs): level larch boards about 9 cm high with open joints, weathered to a
+  // brownish grey, each board a shade of its own; tall glazed doors of two leaves with a transom pane in light aluminium
+  // frames; the roof membrane, beige-grey with dirt in the aerial photo
+  { name: 'manchotLarch', color: '#958b87', rough: 0.85, tex: ['timber', 1.2, 0.7], pattern: 'panel', p: [100, 0.09, 0.012], vary: 0.3 },
+  { name: 'manchotDoor', color: '#20262b', color2: '#a3a8ac', rough: 0.05, pattern: 'glass', p: [1.17, 2.55, 0.08, 3.1] },
+  { name: 'manchotRoof', color: '#b4ae9e', rough: 0.9, tex: ['bitumen', 4, 0.35] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
