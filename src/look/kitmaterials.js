@@ -162,5 +162,21 @@ export const KIT = [
   { name: 'atomeiEntrance', color: '#1b2126', color2: '#5d8698', rough: 0.05, pattern: 'glass', p: [1.25, 2.4, 0.04, 6], mirror: 0.02 },
   { name: 'atomeiDoor', color: '#20262b', color2: '#8fb7cc', rough: 0.05, pattern: 'glass', p: [1.5, 1.25, 0.07, 3.2], mirror: 0.02 },
   { name: 'atomeiRoof', color: '#94968f', rough: 0.95, tex: ['bitumen', 4, 0.5] },
+  // FRM II (frm2.mjs): the reactor's light silver-grey metal panels (2.375 m by 0.85 m on the north and south, about
+  // 2.65 m by 1.12 m on the gables), its navy bands, the blue lunette under the barrel, the barrel's light fascia and its
+  // standing-seam roof, the glazed lean-to roofs in the corners, the stack's red bands; the access building's grey-blue
+  // panels, the guide hall's large light panels, the east hall's white panels, the guide hall's light roof membrane
+  { name: 'frm2Panel', color: '#bcc2c7', rough: 0.42, metal: 0.55, pattern: 'panel', p: [2.375, 0.85, 0.035], vary: 0.12 },
+  { name: 'frm2Gable', color: '#c9cdd0', rough: 0.42, metal: 0.4, pattern: 'panel', p: [2.65, 1.12, 0.035], vary: 0.1 },
+  { name: 'frm2Band', color: '#1d3756', rough: 0.45, metal: 0.3 },
+  { name: 'frm2Lunette', color: '#6488ad', rough: 0.45, metal: 0.3 },
+  { name: 'frm2Fascia', color: '#cfcab8', rough: 0.55, metal: 0.2 },
+  { name: 'frm2Roof', color: '#c4c8c9', rough: 0.4, metal: 0.5, pattern: 'rib', p: [0.6, 0.03] },
+  { name: 'frm2SlopeGlass', color: '#6f8395', color2: '#d5d9da', rough: 0.06, pattern: 'glass', p: [1.25, 2.5, 0.07, 40], mirror: 0.4 },
+  { name: 'frm2Red', color: '#c0442d', rough: 0.5 },
+  { name: 'frm2Access', color: '#9eabba', rough: 0.45, metal: 0.4, pattern: 'panel', p: [1.5, 0.8, 0.01], vary: 0.06 },
+  { name: 'frm2Hall', color: '#c6cacc', rough: 0.45, metal: 0.35, pattern: 'panel', p: [2.5, 1.25, 0.012], vary: 0.08 },
+  { name: 'frm2White', color: '#e2e4e2', rough: 0.5, metal: 0.1, pattern: 'panel', p: [2.5, 1.25, 0.01] },
+  { name: 'frm2Membrane', color: '#cfd0cc', rough: 0.85, tex: ['bitumen', 4, 0.25] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
