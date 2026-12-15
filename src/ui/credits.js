@@ -25,7 +25,7 @@ export function renderMarkdown(md) {
   const lines = md.replace(/\r/g, '').split('\n'), out = [];
   for (let i = 0; i < lines.length;) {
     const line = lines[i];
-    if (!line.trim()) { i++; continue; }
+    if (!line.trim() || line.trim().startsWith('<!--')) { i++; continue; }        // blank, or a marker for the tools
     const h = /^(#{1,4})\s+(.*)$/.exec(line);
     if (h) { out.push(el(`h${h[1].length}`, {}, ...inline(h[2]))); i++; continue; }
     if (line.trim().startsWith('|')) {
@@ -44,7 +44,7 @@ export function renderMarkdown(md) {
       continue;
     }
     const para = [];
-    while (i < lines.length && lines[i].trim() && !/^(#|\||\s*[-*]\s)/.test(lines[i])) para.push(lines[i++].trim());
+    while (i < lines.length && lines[i].trim() && !/^(#|\||\s*[-*]\s|\s*<!--)/.test(lines[i])) para.push(lines[i++].trim());
     out.push(el('p', {}, ...inline(para.join(' '))));
   }
   return out;

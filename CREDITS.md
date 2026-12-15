@@ -89,3 +89,41 @@ CC0 barks above replace them.
 | The student (mesh, skeleton, idle, walk and run clips; the hood, the surface and the prints are our own) | [Hoodie Character](https://poly.pizza/m/gKLBoRsyKe) by Quaternius, via Poly Pizza, 1.46 MB | CC0 1.0 |
 
 The prints (`assets/character/hoodie.png`) are drawn in code by `tools/character/prints.mjs`.
+
+### Sounds
+
+Every sound in `assets/sounds/` is cut, folded to mono, set to a loudness and encoded by `npm run sounds`
+(`tools/sounds.mjs`, recipes in `tools/sounds/recipes.mjs`), which writes each sound's source, cut and measured loudness
+into `assets/sounds.json` and the table below. The wind, the bike's tyres, freewheel, chain, brake, wind in the ears and
+the short reverb are made in code (`src/audio/`) and need no recording.
+
+Public Domain Mark items (radio aporee ::: maps on archive.org) and the public-domain recordings on Wikimedia Commons need
+no credit; they are credited here as a courtesy. The CC BY 3.0 footsteps by congusbongus (OpenGameArt) are derived from
+recordings by swuing and Eelke; the original recordings are linked for the attribution only and were not downloaded from
+there. All sounds were changed: cut, filtered, mixed to mono, loudness-normalised, looped and re-encoded.
+
+<!-- sounds:start (written by npm run sounds) -->
+
+| Recording or pack | Author | Licence | Sounds |
+|---|---|---|---|
+| [Footsteps on different surfaces (boots)](https://opengameart.org/content/footsteps-on-different-surfaces); [original recording](https://freesound.org/people/swuing/sounds/38873/) | congusbongus, from "footstep-concrete.wav" by swuing | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 9 |
+| [Footsteps on different surfaces (grass)](https://opengameart.org/content/footsteps-on-different-surfaces); [original recording](https://freesound.org/people/swuing/sounds/38874/) | congusbongus, from "footstep-grass.wav" by swuing | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 9 |
+| [Footsteps on different surfaces (gravel)](https://opengameart.org/content/footsteps-on-different-surfaces) | congusbongus, from the pack "Gravel Footsteps" by Ali_6868 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 10 |
+| [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 7 |
+| [Footsteps on different surfaces (metal)](https://opengameart.org/content/footsteps-on-different-surfaces); [original recording](https://freesound.org/people/Eelke/sounds/462598/) | congusbongus, from "fboots on aluminum ladder 01" by Eelke | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 4 |
+| [Bicycle-bell-1.wav (recorded on the Leuphana campus by Marcus Speckin)](https://commons.wikimedia.org/wiki/File:Bicycle-bell-1.wav) | Soundscape Leuphana | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
+| [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
+| [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 5 |
+| [AMB Outside 1](https://opengameart.org/content/amb-outside-1) | Kresiek | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
+| [Turdus_merula_2.ogg (a blackbird in southern Finland)](https://commons.wikimedia.org/wiki/File:Turdus_merula_2.ogg) | Oona Räisänen (Mysid) | [Public domain](https://commons.wikimedia.org/wiki/Template:PD-self) | 4 |
+| [Parus_major.ogg (a great tit in southern Finland)](https://commons.wikimedia.org/wiki/File:Parus_major.ogg) | Oona Räisänen (Mysid) | [Public domain](https://commons.wikimedia.org/wiki/Template:PD-self) | 1 |
+| [High traffic road sounds](https://opengameart.org/content/high-traffic-road-sounds) | IgnasD | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
+| [Park ambiences (park_ambience_river.wav)](https://opengameart.org/content/park-ambiences) | Thimras | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
+| [St.-Quirin-Platz, 81547 München, Deutschland - u-bahn münchen (the platform at Kolumbusplatz)](https://archive.org/details/aporee_60844_69935) | ulrich.lampen, radio aporee ::: maps | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) | 3 |
+| [Rüttenscheid, Essen, Deutschland - essen, rüttenscheider str, subway station (escalators)](https://archive.org/details/aporee_22761_26418) | Frank Schulte, radio aporee ::: maps | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) | 1 |
+| [Schwäbisch Gmünd, Deutschland - Mensa HfG Schwäbisch Gmünd](https://archive.org/details/aporee_22990_26703) | claudia.gruber (HfG Schwäbisch Gmünd), radio aporee ::: maps | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) | 1 |
+| [Muhlenberg College, Allentown - Dining hall at 7pm](https://archive.org/details/aporee_26352_30441) | Jared Loeb, radio aporee ::: maps | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) | 1 |
+| [cutlery sounds](https://opengameart.org/content/cutlery-sounds) | TinyWorlds | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 4 |
+| [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 4 |
+
+<!-- sounds:end -->
