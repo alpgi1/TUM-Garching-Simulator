@@ -18,6 +18,7 @@ export const SURFACE = {
   slab: row(0.008, 0.98, 'hard', 'joints'),
   redpaver: row(0.008, 0.98, 'hard', 'joints'),
   darkpaver: row(0.008, 0.98, 'hard', 'joints'),
+  greypaver: row(0.008, 0.98, 'hard', 'joints'),
   building: row(0.008, 0.98, 'hard', 'joints'),        // only reachable under canopies and on decks: rides like paving
   tartan: row(0.010, 0.97, 'soft', 'soft'),
   path: row(0.007, 0.99, 'hard', 'smooth'),            // footways with an asphalt surface (tools/bake/ground.mjs), drawn as asphalt

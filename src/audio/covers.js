@@ -15,6 +15,7 @@ export const COVERS = {
   slab: { step: 'hard', tyre: 'joints', joint: 1.0 },
   redpaver: { step: 'hard', tyre: 'joints', joint: 0.24 },
   darkpaver: { step: 'hard', tyre: 'joints', joint: 0.24 },
+  greypaver: { step: 'hard', tyre: 'joints', joint: 0.2 },
   sett: { step: 'hard', tyre: 'rattle', joint: 0.12 },
   darksett: { step: 'hard', tyre: 'rattle', joint: 0.12 },
   tartan: { step: 'soft', tyre: 'soft' },

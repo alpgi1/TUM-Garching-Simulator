@@ -28,9 +28,10 @@ const CLASS_SURFACE = {
   water: ['asphalt', 1, 0], gravel: ['gravel', 1, 1], building: ['plate', 1, 1], rail: ['gravel', 0.75, 1],
   tartan: ['tartan', 1, 0.7], dirt: ['dirt', 1, 1], scrub: ['forest', 1, 0.8],
   sett: ['sett', 1, 1], slab: ['plate', 1, 1], redpaver: ['block', 1, 1], darkpaver: ['block', 1, 1], darksett: ['darksett', 1, 1],
+  greypaver: ['block', 1, 1],
 };
 const SOFT = new Set(['field', 'lawn', 'meadow', 'wood', 'pitch', 'dirt', 'scrub', 'gravel']);
-const EDGED = new Set(['paving', 'path', 'sett', 'slab', 'redpaver', 'darkpaver', 'darksett']);     // laid with an edging stone to the green
+const EDGED = new Set(['paving', 'path', 'sett', 'slab', 'redpaver', 'darkpaver', 'darksett', 'greypaver']);     // laid with an edging stone to the green
 const GUTTER = new Set(['asphalt', 'parking', 'path']);                                  // dirt gathers along the kerb
 const WATER = GROUND.findIndex(g => g[0] === 'water');
 const PITCH = GROUND.findIndex(g => g[0] === 'pitch');

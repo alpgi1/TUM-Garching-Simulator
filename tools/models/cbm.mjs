@@ -302,11 +302,11 @@ rail(offset(PLAZA, -0.4), 7.8);
 }
 
 // ---------------------------------------------------------------- ground cover
-// Where the terrain carries the pavers: grey setts, the nearest ground class to the deck's small blocks
-m.ground.push({ cls: 'sett', poly: pts(DECKP) });
-m.ground.push({ cls: 'sett', poly: pts(ABUTP) });
+// Where the terrain carries the pavers: the same grey 20 x 10 cm concrete blocks as the deck
+m.ground.push({ cls: 'greypaver', poly: pts(DECKP) });
+m.ground.push({ cls: 'greypaver', poly: pts(ABUTP) });
 // the eastern deck and the plaza before the east wing (paved, aerial and photos), the IAS service yard (asphalt)
-m.ground.push({ cls: 'sett', poly: pts([[48.0, -2.0], [51.0, -4.0], [57.0, -7.0], [63.0, -10.0], [69.0, -13.0], [72.0, -16.0], [75.0, -19.0],
+m.ground.push({ cls: 'greypaver', poly: pts([[48.0, -2.0], [51.0, -4.0], [57.0, -7.0], [63.0, -10.0], [69.0, -13.0], [72.0, -16.0], [75.0, -19.0],
   [77.0, -24.0], [77.5, -37.0], [79.1, -37.0], [79.1, -50.8], [94.3, -50.8], [94.3, -22.2], [82.0, -22.2], [73.5, -9.0], [73.5, -1.5],
   [78.0, -1.5], [78.0, 12.0], [52.8, 12.0], [52.8, 10.0], [51.3, 9.0], [51.3, 7.0], [49.8, 6.0], [48.3, 4.0], [47.0, 2.0], [46.5, 0.5], [44.0, 0.5]]) });
 m.ground.push({ cls: 'asphalt', poly: pts([[82.0, -22.2], [94.3, -22.2], [94.3, -1.5], [73.5, -1.5], [73.5, -9.0]]) });
