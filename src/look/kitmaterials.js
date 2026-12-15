@@ -378,5 +378,25 @@ export const KIT = [
   { name: 'znnGlassN', color: '#20262b', color2: '#bfc3c5', rough: 0.05, pattern: 'glass', p: [0.65, 1.6, 0.04, 4.05], mirror: 0.25 },
   { name: 'znnHall', color: '#20262b', color2: '#c9ccce', rough: 0.05, pattern: 'glass', p: [1.25, 2.55, 0.06, 4.0], mirror: 0.22 },
   { name: 'znnRib', color: '#3b302a', rough: 0.4, metal: 0.45, pattern: 'panel', p: [5.15, 0.3, 0.035], vary: 0.04 },
+  // Center for Quantum Engineering (zqe.mjs): dark grey metal panels in 1.2 m lengths with fine horizontal grooves every
+  // 20 cm (site photos, south elevation), the window ribbons' 1.2 m panes in light aluminium frames (2.0 m high, 2.88 m
+  // where the windows reach down into the band below), the ground floor's glass in 3.6 m bays, the blue-grey gratings
+  // east of it and the brown patches on its roof (aerial photo)
+  { name: 'zqePanel', color: '#5d6266', rough: 0.5, metal: 0.4, pattern: 'panel', p: [1.2, 0.2, 0.006], vary: 0.02 },
+  { name: 'zqeWindow', color: '#20262b', color2: '#9aa0a4', rough: 0.05, pattern: 'glass', p: [1.2, 2.0, 0.07, 4.4], mirror: 0.22 },
+  { name: 'zqeWindowTall', color: '#20262b', color2: '#9aa0a4', rough: 0.05, pattern: 'glass', p: [1.2, 2.88, 0.07, 4.4], mirror: 0.22 },
+  { name: 'zqeGlassGF', color: '#20262b', color2: '#9aa0a4', rough: 0.05, pattern: 'glass', p: [3.6, 2.93, 0.07, 4.4], mirror: 0.2 },
+  { name: 'zqeGrating', color: '#5f6870', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.035, 0.035, 0.01], vary: 0 },
+  { name: 'zqeTerrace', color: '#8a5d48', rough: 0.95, tex: ['sedum', 0.9, 0.6] },
+  // Maier-Leibnitz-Laboratorium (mll.mjs): storey-high panels of light exposed-aggregate concrete in 1.6 m widths (photos
+  // from the west), the window band's 1.6 m panes and the ground floor's glass in black frames, roller doors in light
+  // grey slats, and the faded red sheet roofs of the garages and the UCN hut (aerial photo)
+  { name: 'mllAggregate', color: '#c2bdb1', rough: 0.9, tex: ['pebbles', 0.6, 0.8], pattern: 'panel', p: [1.6, 100, 0.014], vary: 0.06 },
+  { name: 'mllWindow', color: '#20262b', color2: '#2b2f33', rough: 0.05, pattern: 'glass', p: [1.6, 2.95, 0.07, 3.6], mirror: 0.06 },
+  { name: 'mllGlassGF', color: '#20262b', color2: '#25292d', rough: 0.05, pattern: 'glass', p: [1.6, 1.25, 0.08, 3.0], mirror: 0.1 },
+  { name: 'mllRoller', color: '#b9bcba', rough: 0.5, metal: 0.4, pattern: 'panel', p: [50, 0.11, 0.015] },
+  { name: 'mllRedRoof', color: '#9c5558', rough: 0.6, metal: 0.3, pattern: 'rib', p: [0.2, 0.03] },
+  // Chair of Urban Water Systems Engineering (mll.mjs, sww): window ribbons in light frames (assumed; no photo found)
+  { name: 'swwWindow', color: '#20262b', color2: '#a3a9ad', rough: 0.05, pattern: 'glass', p: [1.25, 1.5, 0.06, 3.0], mirror: 0.2 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
