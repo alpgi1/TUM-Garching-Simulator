@@ -3,6 +3,7 @@
 import * as THREE from 'three/webgpu';
 import { float, smoothstep, max, fwidth, mx_noise_float } from 'three/tsl';
 import { facadeNodes } from './facade.js';
+import { maket } from './maket.js';
 
 /** Value noise in [0, 1]. */
 export const noise01 = p => mx_noise_float(p).mul(0.5).add(0.5);
@@ -32,7 +33,7 @@ export function buildingMaterial(infoTex, facScale, set) {
   mat.iorNode = f.ior;
   mat.emissiveNode = f.emissive;
   mat.aoNode = f.ao;
-  return mat;
+  return maket(mat);           // look A's light (a no-op in today's look)
 }
 
 

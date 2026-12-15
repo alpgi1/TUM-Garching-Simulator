@@ -34,3 +34,49 @@ export const WALLS = ['#ddd8ce', '#e9e5dc', '#c9c4ba', '#b8bfc5', '#d8cdb8', '#a
 
 export const color = hex => new THREE.Color(hex);
 export const colors = list => list.map(h => new THREE.Color(h));
+
+// ---------------------------------------------------------------- look A (?look=maket): tone families (backlog L3)
+//
+// Every colour of a surface is pulled towards the hue and saturation of the family it belongs to, keeping its own
+// lightness, so the ~300 hand-picked colours of the models, the wall colours and the ground read as a few designed
+// tones: warm concrete and render, cool aluminium and glass, the TUM blue, two greens, the red of tiles and brick, and
+// weathered timber. Strong signal colours (yellow, orange) and near-blacks keep their own.
+export const FAMILIES = {
+  warm: '#d6cfc2',        // concrete, render, plaster, stone, gravel, paving
+  cool: '#a9b3bc',        // aluminium, steel, glass frames, grey panels
+  blue: '#3070b3',        // TUM blue
+  green: '#8fa46f',       // lawns, meadows, sedum roofs
+  darkGreen: '#566f45',   // woods, scrub, hedges
+  red: '#bf5b42',         // terracotta, brick, tartan, the red of Buren's bars
+  timber: '#b09a7e',      // weathered wood
+};
+
+const _hsl = {}, _f = {};
+const familyOf = (h, s, l) => {
+  const deg = h * 360;
+  if (l < 0.1 || l > 0.97) return null;                                     // near-black and near-white keep their own
+  if (s < 0.2) return deg > 160 && deg < 265 && s > 0.04 ? 'cool' : 'warm';
+  if (deg >= 185 && deg < 250) return 'blue';
+  if (deg >= 65 && deg < 170) return l > 0.36 ? 'green' : 'darkGreen';
+  if (deg < 22 || deg >= 335) return 'red';
+  if (deg >= 22 && deg < 48 && s < 0.45) return 'timber';
+  return null;                                                              // yellows, oranges, purples: signals
+};
+
+/** A colour pulled towards its tone family (pull 0 = itself, 1 = the family's hue and saturation). */
+export function familyColor(hex, pull = 0.6) {
+  const c = new THREE.Color(hex);
+  c.getHSL(_hsl, THREE.SRGBColorSpace);
+  const fam = familyOf(_hsl.h, _hsl.s, _hsl.l);
+  if (!fam) return c;
+  new THREE.Color(FAMILIES[fam]).getHSL(_f, THREE.SRGBColorSpace);
+  let dh = _f.h - _hsl.h;
+  if (dh > 0.5) dh -= 1; else if (dh < -0.5) dh += 1;
+  // a grey's own hue means nothing (and swings wildly): it takes the family's hue and only a hint of its colour
+  const grey = _hsl.s < 0.08;
+  const h = grey ? _f.h : (_hsl.h + dh * pull + 1) % 1, s = _hsl.s + (_f.s - _hsl.s) * pull * (grey ? 0.5 : 1);
+  // lightness keeps its own value; mid tones are drawn a little to the family's, so its members stay related
+  const mid = Math.min(Math.max((_hsl.l - 0.25) / 0.15, 0), 1) * Math.min(Math.max((0.92 - _hsl.l) / 0.1, 0), 1);
+  const l = _hsl.l + (_f.l - _hsl.l) * pull * 0.2 * mid;
+  return c.setHSL(h, s, l, THREE.SRGBColorSpace);
+}

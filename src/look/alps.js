@@ -8,6 +8,8 @@
 import * as THREE from 'three/webgpu';
 import { attribute, uniform, float, vec3, mix, smoothstep, clamp, normalize, positionWorld, cameraPosition, max, dot } from 'three/tsl';
 import { skyRadiance, hazeFactor, skyUniforms } from './sky.js';
+import { MAKET, softSteps } from './maket.js';
+import { paintedSky } from './clouds.js';
 
 export const alpsUniforms = {
   exaggeration: uniform(1.8),   // the skyline subtends about 1°; more reads like the view on a Föhn day
@@ -76,6 +78,16 @@ function material(originHeight) {
   const h = max(max(hazeFactor(distKm.mul(1000).mul(alpsUniforms.clarity), meanH), low), below.mul(0.85));
   const horizon = skyRadiance(normalize(vec3(V.x, 0.002, V.z)), float(0));
   m.colorNode = mix(radiance, horizon, h);
+  if (MAKET) {
+    // look A: flat painted layers. Two tones per ridge (the sun's side and the shade), cool blue rock, lit snow; the
+    // haze in four soft steps, so the chains stand one behind the other like stage flats, in the painted horizon
+    const rockA = mix(vec3(0.07, 0.1, 0.13), vec3(0.15, 0.19, 0.27), smoothstep(1300, 1900, alt));
+    const side = smoothstep(-0.1, 0.1, facing);
+    const shadeA = mix(rockA, vec3(0.5, 0.58, 0.72), snow), litA = mix(rockA.mul(1.7), vec3(1.05, 1.03, 1.0), snow);
+    const paint = mix(shadeA, litA, side).mul(skyUniforms.sunColor.mul(0.35).add(0.65));
+    const hA = max(max(softSteps(hazeFactor(distKm.mul(1000).mul(alpsUniforms.clarity.mul(0.8)), meanH), 4), low), below.mul(0.85));
+    m.colorNode = mix(paint, paintedSky(normalize(vec3(V.x, 0.01, V.z))), hA.mul(0.92));
+  }
   return m;
 }
 

@@ -10,6 +10,13 @@ import {
   Fn, uniform, vec3, float, max, pow, exp, mix, smoothstep, dot, normalize, clamp, positionWorld, cameraPosition,
   length, fog,
 } from 'three/tsl';
+import { STYLE } from './style.js';
+import { paintedSkyColor, paintedFog } from './clouds.js';
+
+// look A (?look=maket): the painted sky with clouds and the painted haze (src/look/clouds.js); &clouds=0, &haze=0 for
+// comparisons
+const q = new URLSearchParams(globalThis.location?.search ?? '');
+const PAINTED = STYLE.maket, CLOUDS = q.get('clouds') !== '0', PAINTED_HAZE = q.get('haze') !== '0';
 
 export const skyUniforms = {
   sunDir: uniform(new THREE.Vector3(0, 1, 0)),
@@ -82,7 +89,9 @@ export function sunTransmittance(altitudeRad, target = new THREE.Color()) {
  * Call update(sunDir) when the sun moves: it re-renders the environment map.
  */
 export function createSky(renderer, scene, originHeight = 470) {
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(8000, 48, 24), skyMaterial(false));
+  const domeMat = skyMaterial(false);
+  if (PAINTED) domeMat.colorNode = paintedSkyColor(CLOUDS);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(8000, 48, 24), domeMat);
   dome.name = 'sky';
   dome.frustumCulled = false;
   dome.renderOrder = -1;
@@ -97,7 +106,7 @@ export function createSky(renderer, scene, originHeight = 470) {
   const viewDir = normalize(toP);
   const flat = normalize(vec3(viewDir.x, max(viewDir.y, 0.015), viewDir.z));
   const meanHeight = positionWorld.y.add(cameraPosition.y).mul(0.5).add(originHeight);
-  scene.fogNode = fog(skyRadiance(flat, float(0)).mul(0.92), hazeFactor(length(toP), meanHeight));
+  scene.fogNode = PAINTED && PAINTED_HAZE ? paintedFog(originHeight) : fog(skyRadiance(flat, float(0)).mul(0.92), hazeFactor(length(toP), meanHeight));
 
   function update(sunDir) {
     skyUniforms.sunDir.value.copy(sunDir).normalize();
