@@ -5,8 +5,8 @@
 //   sim.voices()                what plays: voices, beds and their gains, the surroundings the director sees, the clock
 //   sim.ride(seconds = 30)      a scripted bike ride through the bike's generators (bike.js fakeRide): asphalt, coasting,
 //                               paving, setts, a lawn, gravel, a kerb, a hard stop
-//   sim.clock('12:15', 4)       set the sounds' clock: local time and weekday (0 Sunday); no weekday keeps it
-//   sim.unlock()                resume the audio without a gesture (headless pages, where it is allowed)
+//   sim.clock('12:15', 4)       set the sounds' clock: local time (hh:mm[:ss]) and weekday (0 Sunday); no weekday keeps it
+//   sim.unlock()                what the first gesture does: resume the audio and load the beds (headless pages)
 import { fakeRide, FAKE_RIDE_EVENTS } from './bike.js';
 
 export function installSoundDebug(sim, app) {
@@ -37,12 +37,12 @@ export function installSoundDebug(sim, app) {
     };
   };
   sim.clock = (hhmm, weekday) => {
-    const a = audio(), [h, m = 0] = String(hhmm).split(':').map(Number);
-    a.clock.seconds = h * 3600 + m * 60;
+    const a = audio(), [h, m = 0, sec = 0] = String(hhmm).split(':').map(Number);
+    a.clock.seconds = h * 3600 + m * 60 + sec;
     if (weekday != null) a.clock.weekday = weekday;
     return { time: clockText(a.clock.seconds), weekday: a.clock.weekday };
   };
-  sim.unlock = () => audio()?.engine?.ctx.resume().then(() => audio().engine.ctx.state);
+  sim.unlock = () => audio()?.unlock() ?? Promise.resolve('no sound');
   sim.ride = (seconds = 30) => new Promise(resolve => {
     const a = audio(), t0 = performance.now(), due = [...FAKE_RIDE_EVENTS];
     const tick = () => {

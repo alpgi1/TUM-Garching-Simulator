@@ -22,10 +22,12 @@ export function soundControls({ settings, keys }) {
   });
   const root = el('span.sound', {}, el('label', { title: 'Turn every sound off' }, muted, 'Mute'), sliders.map(s => s.label));
   // the panel's keys while a control has the focus
+  // (a control that kept the focus after the panel closed would keep the player's keys from the Input: let it go first)
   root.addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.code === 'KeyM') { e.preventDefault(); keys.map?.(); }
+    if (e.code === 'KeyM') { e.preventDefault(); e.target.blur?.(); keys.map?.(); }
     else if (e.code === 'KeyN') { e.preventDefault(); keys.north?.(); }
+    else if (e.code === 'Escape') e.target.blur?.();
   });
   root.addEventListener('pointerup', () => setTimeout(() => document.activeElement?.closest?.('.sound') && document.activeElement.blur(), 0));
   root.addEventListener('change', () => { if (document.activeElement?.type === 'checkbox') document.activeElement.blur(); });

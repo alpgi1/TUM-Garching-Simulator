@@ -16,7 +16,8 @@
 //    bike     the scripted ride: the tyre follows the cover, freewheel clicks only when coasting at the right rate,
 //             a squeal at the hard stop, the bell at most every 0.4 s
 // 3. engine   src/audio/engine.js on a fake AudioContext: the scripted walk plays without errors, never more than 24
-//             voices, a burst of 300 one-shots is cut to 24 without stopping a bed, one-shots skip the MP3 delay
+//             voices, a burst of 300 one-shots is cut to 24 without stopping a bed, one-shots skip the MP3 delay,
+//             a one-pass bed asked for after its end takes no voice
 import { readFileSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { decode, mono } from '../sounds/decode.mjs';
@@ -298,6 +299,13 @@ if (want('engine')) {
   const after = engine.info();
   console.log(`  a burst of 300 steps: ${after.voices} voices (${voicesBefore} before), ${after.dropped} dropped, beds ${bedsBefore} -> ${engine.beds.size}`);
   if (after.voices > MAX_VOICES || engine.beds.size !== bedsBefore) report('engine', 'the burst broke the voice limit or stopped a bed');
+  // a one-pass bed asked for after its end (a train joined in its last moment) takes no voice, frame after frame
+  const d = manifest.sounds['ubahn.arrive'].duration;
+  const run = beds => { for (let i = 0; i < 90; i++) { ctx.advance(1 / 30); engine.frame({ events: [], beds, reverb: 0 }); } return engine.info().voices; };
+  const quiet = run({});                               // the other beds fade out and the burst ends first
+  const late = run({ late: { sound: 'ubahn.arrive', id: 'late', bus: 'ambience', gain: 0.5, loop: false, offset: d } });
+  console.log(`  a train asked for after its end, for 90 frames: ${late} voices (${quiet} before), started ${engine.beds.has('late') ? 'yes' : 'no'}`);
+  if (late > quiet || engine.beds.has('late')) report('engine', 'a one-pass bed past its end took a voice');
 }
 
 console.log(fails.length ? `\n${fails.length} problems:\n${fails.join('\n')}` : '\nno problems');

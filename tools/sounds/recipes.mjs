@@ -119,8 +119,8 @@ const add = (id, r) => { R[id] = r; };
 const range = (n, f) => Array.from({ length: n }, (_, i) => f(i));
 
 // ------------------------------------------------------------------ footsteps (bus steps)
-// hard: paving, asphalt, setts, built floors; grass: lawn, meadow, pitch, woods; gravel: gravel, dirt, paths;
-// soft: the tartan of the sports ground; metal: rails, grates
+// hard: paving, asphalt, footways (class path: asphalt), setts, built floors; grass: lawn, meadow, pitch, woods;
+// gravel: gravel, dirt; soft: the tartan of the sports ground; metal: rails, grates (src/audio/covers.js)
 range(9, i => add(`step.hard.${i}`, { src: 'cb-boots', file: `footsteps/boots/${i}.ogg`, target: -25 }));
 range(9, i => add(`step.grass.${i}`, { src: 'cb-grass', file: `footsteps/grass/${i}.ogg`, target: -24 }));
 range(10, i => add(`step.gravel.${i}`, { src: 'cb-gravel', file: `footsteps/gravel/${i}.ogg`, target: -24 }));
