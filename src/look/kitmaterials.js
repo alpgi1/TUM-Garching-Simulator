@@ -254,5 +254,12 @@ export const KIT = [
   // its own; windows of three panes with a top light in anthracite frames
   { name: 'cosLarch', color: '#c9a079', rough: 0.8, tex: ['timber', 1.2, 0.55, true], pattern: 'panel', p: [0.125, 40, 0.014], vary: 0.14 },
   { name: 'cosWindow', color: '#20262b', color2: '#34383d', rough: 0.05, pattern: 'glass', p: [0.72, 1.55, 0.06, 3.9] },
+  // Center for Energy and Information (zei.mjs): deep-blue glossy cladding panels (their light horizontal joints are strips
+  // of mensaAlu in the model), ribbon windows of 1.16 m panes in light aluminium frames, the ground floor's curtain wall of
+  // 1 m bays in dark frames with a transom pane, and the ground floor's light grey panels
+  { name: 'zeiBlue', color: '#1b3582', rough: 0.22, metal: 0.25, pattern: 'panel', p: [2.5, 100, 0.008], vary: 0.04 },
+  { name: 'zeiWindow', color: '#20262b', color2: '#c9cdd0', rough: 0.05, pattern: 'glass', p: [1.16, 1.95, 0.06, 4.1], mirror: 0.2 },
+  { name: 'zeiCurtain', color: '#20262b', color2: '#30353b', rough: 0.05, pattern: 'glass', p: [1.0, 2.3, 0.07, 4.5] },
+  { name: 'zeiPanel', color: '#cfd3d5', rough: 0.5, pattern: 'panel', p: [2.5, 3.2, 0.008] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
