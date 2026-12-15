@@ -44,6 +44,6 @@ export const surfaceOf = cls => SURFACE[cls] ?? SURFACE.lawn;
  * aside and shows the damper, darker layer under it.
  */
 export const TRACKS = {
-  grass: { life: 120, opacity: 0.35, tint: [0.62, 0.6, 0.42] },
-  gravel: { life: 600, opacity: 0.3, tint: [0.72, 0.7, 0.66] },
+  grass: { life: 120, opacity: 0.6, tint: [0.5, 0.52, 0.3] },
+  gravel: { life: 600, opacity: 0.5, tint: [0.62, 0.6, 0.56] },
 };
