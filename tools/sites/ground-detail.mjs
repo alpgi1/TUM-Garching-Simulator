@@ -143,7 +143,7 @@ export const RUNTIME = {
     // the litter drawn into the ground: below `from` nothing shows, at `full` the ground is covered
     from: 0.05, full: 1.1,
     // more along edges: hard ground against walls, kerbs, hedges and grass, within `edge` metres
-    edge: 0.8, edgeGain: 1.3,
+    edge: 0.6, edgeGain: 1.3,
     // roads: tyres keep the middle of the lanes clean
     laneClean: 0.9,
     green: 0.55,                         // leaves on lawns show less (they sink into the grass)

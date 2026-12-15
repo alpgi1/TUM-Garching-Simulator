@@ -63,13 +63,15 @@ export function detailFunctions(maskTex, runtime) {
    * up, roads are swept by tyres away from the kerb, lawns hide most of it.
    */
   const leafAmount = (g, raw, p) => {
-    const ci = int(g.c), edge = select(g.c.notEqual(g.c2), float(1), float(0));
+    const ci = int(g.c);
     // patchy: leaves lie in drifts, not in an even film (two scales, about 3 m and 0.7 m)
     const n1 = tnoise(p.mul(0.33), 1), n2 = tnoise(p.mul(1.4), 3);
     const patch = n1.mul(1.2).add(n2.mul(0.6)).sub(0.05).clamp(0.15, 1.5);
-    // the pile along an edge has a ragged inner border
-    const pile = smoothstep(n2.mul(0.8).add(0.6).mul(R.edge), 0, g.s).mul(edge).mul(hard.element(ci));
-    const lane = float(1).sub(road.element(ci).mul(R.laneClean).mul(smoothstep(0.25, 1, select(edge.greaterThan(0.5), g.s, float(1)))));
+    // the pile along an edge has a ragged inner border. g.s alone says how far the edge is: the class on its other
+    // side (g.c2) is only known within a quarter metre of it, and a pile or a clean lane cut off there would follow the
+    // raster's cells as a row of teeth along every slanting kerb
+    const pile = smoothstep(n2.mul(0.8).add(0.6).mul(R.edge), 0, g.s).mul(hard.element(ci));
+    const lane = float(1).sub(road.element(ci).mul(R.laneClean).mul(smoothstep(0.25, 1, g.s)));
     const here = mix(float(1), float(R.green), green.element(ci)).mul(none.element(ci).oneMinus());
     return raw.mul(groundDetailUniforms.leaves).mul(pile.mul(R.edgeGain).add(1)).mul(lane).mul(here).mul(patch);
   };

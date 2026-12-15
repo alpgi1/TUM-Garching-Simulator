@@ -256,8 +256,9 @@ function patchTile(seed, w, h) {
 }
 function gumTile(seed, w, h) {
   const r = rng(seed), t = tile(w, h);
-  for (let k = 0; k < 34; k++) {
-    const cx = 8 + r() * (w - 16), cy = 8 + r() * (h - 16), rad = 1.4 + r() * r() * 2.6, ecc = 0.75 + r() * 0.5, col = hex(TINT.gum[Math.floor(r() * r() * TINT.gum.length)]).map(lin);
+  // flattened gum, 2-5 cm across (5 mm a pixel at the usual 1.3 m): big enough to read from standing height
+  for (let k = 0; k < 64; k++) {
+    const cx = 8 + r() * (w - 16), cy = 8 + r() * (h - 16), rad = 2.1 + r() * r() * 3.2, ecc = 0.75 + r() * 0.5, col = hex(TINT.gum[Math.floor(r() * r() * TINT.gum.length)]).map(lin);
     const cov = new Float32Array(w * h);
     for (let y = Math.floor(cy - rad - 2); y <= cy + rad + 2; y++) for (let x = Math.floor(cx - rad - 2); x <= cx + rad + 2; x++) {
       const d = Math.hypot((x + 0.5 - cx) / ecc, y + 0.5 - cy);
