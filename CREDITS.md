@@ -71,10 +71,10 @@ nothing that needs an account to download). Textures are fetched and resized by 
 
 ### Ground detail (batch 6)
 
-The decal atlas (`assets/textures/decals/atlas_color.png` 0.70 MB and `atlas_normal.png` 0.74 MB, 2048 x 1024) and the
-leaf litter (`litter.png`, 0.19 MB) are written by `npm run decals` (`tools/decals.mjs`). The scans below are fetched as
-1K JPG sets, scaled down, smoothed and recoloured to one tint per kind; the downloads stay in `data/raw/decals` and are
-not committed.
+The decal atlas (`assets/textures/decals/atlas_color.png`, 2048 x 1024, 0.69 MB, and `atlas_normal.png`, 1024 x 512,
+0.22 MB) and the leaf litter (`litter.png`, 512 x 512, 0.18 MB) are written by `npm run decals` (`tools/decals.mjs`).
+The scans below are fetched as 1K JPG sets, scaled down, smoothed and recoloured to one tint per kind; the downloads stay
+in `data/raw/decals` (or `$DECALS_CACHE`) and are not committed.
 
 | Used as | Source | Licence |
 |---|---|---|
