@@ -31,5 +31,6 @@ import crc from './crc.mjs';
 import cpa from './cpa.mjs';
 import nmr, { yard as nmrYard, canopy as nmrCanopy } from './nmr.mjs';
 import p1 from './p1.mjs';
+import { station as physicsyard, container as physicsyardContainer, shelters as physicsyardBikes } from './physicsyard.mjs';
 
-export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, atomei, frm2, frm2gate, reactorfence, esosupernova, esohq, esohq2013, lrz, ias, mpp, mpampe, mpq, cbm, ndb, entrepreneurship, kinderhaus, cos, zei, manchot, crc, cpa, nmr, nmrYard, nmrCanopy, p1];
+export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, atomei, frm2, frm2gate, reactorfence, esosupernova, esohq, esohq2013, lrz, ias, mpp, mpampe, mpq, cbm, ndb, entrepreneurship, kinderhaus, cos, zei, manchot, crc, cpa, nmr, nmrYard, nmrCanopy, p1, physicsyard, physicsyardContainer, physicsyardBikes];
