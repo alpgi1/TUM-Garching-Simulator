@@ -276,5 +276,10 @@ export const KIT = [
   // above a transom 1.39 m over the sill)
   { name: 'cpaPanel', color: '#8391d6', rough: 0.35, metal: 0.35, pattern: 'panel', p: [0.6, 0.705, 0.012], vary: 0.9 },
   { name: 'cpaGlass', color: '#20262b', color2: '#2b2724', rough: 0.05, pattern: 'glass', p: [1.2, 1.39, 0.07, 4.25], mirror: 0.3 },
+  // Bavarian NMR Center (nmr.mjs): red planks 0.52 m high in long lengths, slightly different shades (west photo), the spine's
+  // white box in fine horizontal profiles, and the west front's ground-floor glass in dark frames with pale curtains drawn
+  { name: 'nmrRed', color: '#c4402f', rough: 0.45, metal: 0.15, pattern: 'panel', p: [6.6, 0.52, 0.04], vary: 0.2 },
+  { name: 'nmrSiding', color: '#e2e3df', rough: 0.45, metal: 0.3, pattern: 'panel', p: [50, 0.14, 0.012], vary: 0.02 },
+  { name: 'nmrGlass', color: '#8a968e', color2: '#2b2e30', rough: 0.05, pattern: 'glass', p: [1.85, 3.4, 0.07, 3.4], mirror: 0.2 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
