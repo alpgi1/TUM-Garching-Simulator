@@ -491,3 +491,36 @@ west.
 Unsure: no ground photo exists of the gate building, FRM II's east and south faces or the Atom-Ei's south wedge (plain and
 consistent, not invented); the Atom-Ei's canopy is opaque and the fence draws every bar until there is a cut-out surface
 (`docs/buildings/next-steps.md`, "Batch 5c").
+
+## Batch 5c, part 2: the ESO site, the LRZ and the IAS (2026-12-15)
+
+What works (each building's notes, sources and same-angle checks in `docs/buildings/`):
+
+- **The ESO Supernova** (`esosupernova`, 15,812 triangles): the two cores in spiralling bands of champagne-bronze
+  aluminium that lap like shingles and twist against each other, the glazed waists, the entrance canopy with its lettering,
+  the glass star dome, the planetarium's roof storey, the timber deck and the green roofs.
+- **The ESO headquarters** (`esohq`, 10,679 triangles, and `esohq-2013`, 3,916): the 1980 building with its ribbed grey and
+  white wings, the round block with its rings, drum and glass pyramid, the ramp; the 2013 office building with its fins and
+  hanging floors, the round technical building, the conference drum and the bridge. One LoD2 part of 2013 no longer stands
+  (lawn in the 2025 aerial photo) and is left out. The ESO grounds are not fenced yet (open to the player).
+- **The LRZ** (`lrz`, 8,252 triangles, seven LoD2 parts): the twin computer cube under its mesh veil with the muted salmon
+  digits, the institute buildings with their window bands and coloured panels, the lecture wing and the links, all turned
+  8 degrees with the street. The veil is opaque (no cut-out surface yet) and reads right from about 20 m.
+- **The IAS** (`ias`, 4,544 triangles): the expanded-metal box on its glazed ground floor and plinth, the loggia, the roof
+  storey under its pergola, the broad steps and the colonnade.
+
+In place of 67 LoD2 buildings in all now; all hand-made models together 177,727 triangles in one draw.
+
+Checks (after the full bake): `check:walk -- --model <id> --runs 300` for each model, no problems; `npm run check:walk`,
+`npm run check:map`, `npm run check:ride` (1,008 rides at 23 models) and `random --campus --runs 200 --seed 6`: no
+problems.
+
+Screenshots: `docs/shots/b5c-06` to `b5c-10`: the Supernova's entrance, the Supernova and the ESO headquarters from the
+air, the LRZ from the air, the IAS from the south.
+
+**Frame time: not measured on a GPU.** The new models add about 43,000 triangles to the kit's one draw.
+
+Unsure: the IAS's north, east and west windows repeat the south (no photo); the LRZ's mesh squares are shaded at random
+(no record of the real pattern); the ESO headquarters' storey heights are assumed (3.1 m). Shared needs in
+`docs/buildings/next-steps.md`, "Batch 5c".
+

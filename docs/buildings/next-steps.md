@@ -46,8 +46,9 @@ Needs that came up in more than one building, not done yet:
 ## Batch 5c (in progress)
 
 Modelled by hand so far, each with its notes in `docs/buildings/`: the Atom-Ei (`atomei`), FRM II with the Heinz
-Maier-Leibnitz Zentrum (`frm2`), the FRM II gate building (`frm2gate`) and the reactor site's fence (`reactorfence`), in
-place of 14 more LoD2 buildings. The map's teleport spots for the Atom-Ei and FRM II are public spots outside the fence
+Maier-Leibnitz Zentrum (`frm2`), the FRM II gate building (`frm2gate`) and the reactor site's fence (`reactorfence`); the
+ESO Supernova (`esosupernova`) and the ESO headquarters (`esohq`, `esohq-2013`); the LRZ (`lrz`) and the IAS (`ias`): in
+place of 26 more LoD2 buildings. The map's teleport spots for the Atom-Ei and FRM II are public spots outside the fence
 (`door` in `data/places.json`); the site itself stays closed, as in reality.
 
 Needs that came up, not done yet:
@@ -60,6 +61,15 @@ Needs that came up, not done yet:
 - **The surface list is growing** (177 entries after the first three groups of 5c). It is not a limit yet: each of the
   six `vec4` arrays in `src/look/kit.js` is its own uniform buffer (WebGL 2: one block per array, at least 16 kB, so about
   1,000 entries; WebGPU: 64 kB), and the bake stores the index as int16. Reuse surfaces across buildings where they match.
+- **Fences not drawn yet**: the ESO grounds (the OSM cache lacks most of the fence's nodes). An OSM wall line 0.5-0.8 m off
+  the ESO headquarters' south face trapped the player; the model bridges the gap with a grating. Better: drop OSM wall
+  lines in the props bake where they hug a model.
+- **Place zones**: the minimap names "ESO Headquarters" at the Supernova's entrance and the IPP over the headquarters'
+  ramp; the site zones need tightening (`zone` in `data/places.json`).
+- **Ground under former LoD2 footprints** is interpolated and rough in places (along the ESO headquarters' south side);
+  the IAS's terrace and bastion are missing from the terrain (the model's plinth stands in), and the LRZ's light wells,
+  turned 8 degrees, cannot be cut (terrain holes are axis-aligned). Dry swales by the LRZ cube are classed as water.
+- **Close-up textures**: an expanded-metal diamond mesh (IAS) and a fine stainless wire mesh (LRZ).
 - **Fence heights** are sampled from the current terrain and written into `reactorfence.mjs`; resample them if the terrain
   is ever baked with other heights.
 - **Left out:** the Atom-Ei's ladder cage, FRM II's inner double fence, the gates (drawn as fence). No photo exists of the
