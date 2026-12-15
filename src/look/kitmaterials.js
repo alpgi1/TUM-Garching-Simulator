@@ -250,5 +250,26 @@ export const KIT = [
   { name: 'mppTall', color: '#20262b', color2: '#3e3733', rough: 0.05, pattern: 'glass', p: [1.3, 1.5, 0.07, 3.6], mirror: 0.2 },
   // MPI of Quantum Optics (mpq.mjs): the entrance hall's tall glass in narrow silver frames (0.95 m panes; MPQ 20151021 01)
   { name: 'mpqGlass', color: '#20262b', color2: '#c4c8ca', rough: 0.05, pattern: 'glass', p: [0.95, 3.3, 0.06, 4.4], mirror: 0.25 },
+  // Catalysis Research Center (crc.mjs): warm dark bronze panels of the long faces (2.36 m bays, a joint at every sill),
+  // their plain frames and copings, the black front panels of the east face, the court's black and silver ribs, the
+  // light louvres round the roof plant, window ribbons in bronze frames, the east face's panes in black frames, the
+  // foyer's tall glass, the teal glass of the court's bay boxes and the coloured rubber floor of the court
+  { name: 'crcBronze', color: '#675d55', rough: 0.4, metal: 0.45, pattern: 'panel', p: [2.36, 4.2, 0.012], vary: 0.03 },
+  { name: 'crcFrame', color: '#4b423b', rough: 0.4, metal: 0.45 },
+  { name: 'crcBlack', color: '#1e1f21', rough: 0.45, metal: 0.3, pattern: 'panel', p: [2.4, 1.05, 0.008], vary: 0.02 },
+  { name: 'crcRib', color: '#252628', rough: 0.5, metal: 0.35, pattern: 'rib', p: [0.3, 0.05] },
+  { name: 'crcRibSilver', color: '#a9adb0', rough: 0.4, metal: 0.55, pattern: 'rib', p: [0.2, 0.03] },
+  { name: 'crcLouvre', color: '#b3b7b9', rough: 0.45, metal: 0.5, pattern: 'panel', p: [1.25, 0.16, 0.03], vary: 0.02 },
+  { name: 'crcGlass', color: '#20262b', color2: '#3b3632', rough: 0.05, pattern: 'glass', p: [2.36, 2.95, 0.07, 4.2], mirror: 0.25 },
+  { name: 'crcPane', color: '#20262b', color2: '#1c1d1f', rough: 0.05, pattern: 'glass', p: [1.5, 4.0, 0.07, 4.2], mirror: 0.25 },
+  { name: 'crcFoyer', color: '#20262b', color2: '#1c1d1f', rough: 0.05, pattern: 'glass', p: [2.4, 4.0, 0.07, 8], mirror: 0.2 },
+  { name: 'crcFoyerTop', color: '#20262b', color2: '#1c1d1f', rough: 0.05, pattern: 'glass', p: [1.4, 2.25, 0.06, 4.2], mirror: 0.2 },
+  { name: 'crcSlot', color: '#20262b', color2: '#2a2724', rough: 0.05, pattern: 'glass', p: [1.0, 3.2, 0.06, 4.2], mirror: 0.25 },
+  { name: 'crcBay', color: '#3f7d79', rough: 0.1, metal: 0.6 },
+  { name: 'crcRubber', color: '#e39a3c', rough: 0.9 },
+  { name: 'crcRubberGreen', color: '#4f9455', rough: 0.9 },
+  { name: 'crcRubberBlue', color: '#7dbad6', rough: 0.9 },
+  { name: 'crcRubberPink', color: '#de7f72', rough: 0.9 },
+  { name: 'crcRubberGrey', color: '#cfcfc9', rough: 0.9 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
