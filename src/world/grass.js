@@ -14,15 +14,21 @@ import {
   Fn, If, varyingProperty, cameraProjectionMatrix,
 } from 'three/tsl';
 import { tnoise } from '../look/noise.js';
-import { GROUND } from '../look/palette.js';
+import { GROUND, familyColor } from '../look/palette.js';
+// look A (?look=maket): blades take the ground's own colour at their root and its light, and sway in the shared wind
+import { MAKET, maket, maketUniforms } from '../look/maket.js';
+import { greenVariation } from '../look/variation.js';
+import { gustAt, windUniforms } from '../look/wind.js';
 import { groundAt } from '../look/ground.js';
+import { inkTag, INK } from '../look/ink.js';
 
 const CLASS = name => GROUND.findIndex(g => g[0] === name);
 // where grass grows: [class, blade height factor, density (0..1), clumping (0 even .. 1 in tufts), blade colour]
 const GROWS = [
   ['lawn', 1, 1, 0, '#86a94f'], ['pitch', 0.65, 1, 0, '#6f9c47'], ['meadow', 2.2, 1, 0.2, '#97ab5c'],
   ['wood', 1.5, 0.45, 0.85, '#5f7a3c'], ['scrub', 1.8, 0.6, 0.7, '#62793f'],
-].map(([name, h, dens, clump, hex]) => ({ cls: CLASS(name), h, dens, clump, col: new THREE.Color(hex) }));
+].map(([name, h, dens, clump, hex]) => ({ cls: CLASS(name), h, dens, clump,
+  col: MAKET ? familyColor(GROUND[CLASS(name)][1], maketUniforms.groundFamily.value) : new THREE.Color(hex) }));
 
 const LAYERS = [
   { side: 16, density: 160, in0: 0, in1: 0, out0: 5.5, out1: 8, width: 1 },
@@ -49,8 +55,10 @@ function bladeGeometry() {
 /**
  * @param {Terrain} terrain             heights (world y) on a regular grid
  * @param {THREE.DataTexture} classTex  the ground class raster, userData { x0, z0, res, nx, nz }
+ * @param {object} [o]
+ * @param {Function} [o.wear]           batch 6: (cover, p) -> { h, dens } factors on worn ground (grounddetail.js)
  */
-export function createGrass(terrain, classTex) {
+export function createGrass(terrain, classTex, { wear = null } = {}) {
   const group = new THREE.Group();
   group.name = 'grass';
   const centre = uniform(new THREE.Vector3()), eyeH = uniform(1.7);   // the camera, and its height above the ground
@@ -70,7 +78,7 @@ export function createGrass(terrain, classTex) {
   };
   /** How grass grows here: { h (height factor, 0 where none grows), dens (share of blades kept), col (colour) }. */
   const growth = p => {
-    const { c } = groundAt(classTex, p);
+    const cover = groundAt(classTex, p), { c } = cover;
     const tuft = tnoise(p.mul(0.35), 2);
     let h = float(0), dens = float(0), col = vec3(0);
     for (const g of GROWS) {
@@ -79,6 +87,8 @@ export function createGrass(terrain, classTex) {
       dens = select(here, float(g.dens).mul(mix(float(1), smoothstep(0.35, 0.65, tuft).mul(1.6), g.clump)), dens);
       col = select(here, vec3(g.col.r, g.col.g, g.col.b), col);
     }
+    // batch 6: trodden grass is shorter and sparser (desire lines, lawn edges, in front of benches)
+    if (wear) { const w = wear(cover, p); h = h.mul(w.h); dens = dens.mul(w.dens); }
     return { h, dens, col };
   };
 
@@ -102,6 +112,7 @@ export function createGrass(terrain, classTex) {
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
 
     const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, roughness: 0.8 });
+    inkTag(m, INK.grass);                  // look B: no ink lines on or from grass blades (src/look/ink.js)
 
     /** World position of this vertex; blades out of sight or out of reach skip the ground lookups and collapse. */
     const place = Fn(() => {
@@ -133,12 +144,12 @@ export function createGrass(terrain, classTex) {
       const t = shape.y, t2 = t.mul(t);
       const w = float(0.012 * L.width).mul(t.mul(-0.8).add(1));
       const lean = rnd.z.sub(0.5).mul(0.9);
-      const gust = tnoise(p.mul(0.05).add(time.mul(vec2(0.21, 0.13))), 1).sub(0.45).mul(1.1)
+      const gust = MAKET ? gustAt(p).mul(windUniforms.strength) : tnoise(p.mul(0.05).add(time.mul(vec2(0.21, 0.13))), 1).sub(0.45).mul(1.1)
         .add(sin(time.mul(2.1).add(p.x.mul(0.9)).add(p.y.mul(0.6))).mul(0.07));
-      const sway = vec2(0.8, 0.6).mul(gust.mul(grassUniforms.wind)).add(fwd.mul(lean)).mul(h.mul(t2));
+      const sway = (MAKET ? windUniforms.dir : vec2(0.8, 0.6)).mul(gust.mul(grassUniforms.wind)).add(fwd.mul(lean)).mul(h.mul(t2));
       const xz = p.add(side.mul(shape.x.mul(w))).add(sway);
       const y = groundY(p).add(t.mul(h).mul(float(1).sub(lean.abs().mul(0.3)))).sub(0.015);
-      return { xyz: vec3(xz.x, y, xz.y), col: grow.col };
+      return { xyz: vec3(xz.x, y, xz.y), col: MAKET ? greenVariation(grow.col, p) : grow.col };
     };
     m.setupPosition = function (builder) {
       positionLocal.assign(place());
@@ -149,7 +160,8 @@ export function createGrass(terrain, classTex) {
     // facing: the blade's own normal, mostly turned upwards (so a lawn of blades shades like a lawn), its sideways part
     // mirrored on the back face so blades never go dark from behind
     const yawF = rnd.y.mul(6.2832), fwdF = vec3(sin(yawF).negate(), 0, cos(yawF));
-    const nW = normalize(fwdF.mul(faceDirection.mul(0.35)).add(vec3(0, 1, 0)));
+    // (look A: nearly straight up, as the ground below is lit, so the lawn and its blades share one tone)
+    const nW = normalize(fwdF.mul(faceDirection.mul(MAKET ? 0.12 : 0.35)).add(vec3(0, 1, 0)));
     m.normalNode = normalize(cameraViewMatrix.mul(vec4(nW, 0)).xyz);
 
     const t = shape.y, P = positionWorld.xz;
@@ -162,6 +174,12 @@ export function createGrass(terrain, classTex) {
     col = mix(col, dry.mul(t.mul(0.6).add(0.4)), smoothstep(0.55, 0.9, tnoise(P.mul(0.06), 2)).mul(rnd.z).mul(0.55));
     m.colorNode = col.mul(rnd.w.mul(0.35).add(0.82)).mul(tnoise(P.mul(0.035), 3).mul(0.3).add(0.85));
     m.aoNode = mix(float(0.7), float(1), smoothstep(0, 0.7, t));
+    if (MAKET) {
+      // the ground's colour (already varied at the root) from a slightly darker root to a lighter tip
+      m.colorNode = mix(base.mul(0.82), base.mul(vec3(1.1, 1.08, 1.0)), smoothstep(0.1, 1, t)).mul(rnd.w.mul(0.12).add(0.94));
+      m.aoNode = mix(float(0.85), float(1), smoothstep(0, 0.6, t));
+      maket(m, { rim: 0 });
+    }
 
     const mesh = new THREE.Mesh(g, m);
     mesh.frustumCulled = false;

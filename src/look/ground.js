@@ -16,10 +16,18 @@ import * as THREE from 'three/webgpu';
 import {
   Fn, If, float, vec2, vec3, vec4, int, uniform, uniformArray, positionWorld, textureLoad, texture, ivec2, clamp, floor,
   fract, fwidth, abs, smoothstep, mix, select, max, min, normalize, cameraViewMatrix, cameraPosition, length, time, sin, dot, property,
-  dFdx, dFdy, hash, sqrt,
+  dFdx, dFdy, hash, sqrt, reflect,
 } from 'three/tsl';
 import { tnoise, tnoise4 } from './noise.js';
-import { GROUND, colors } from './palette.js';
+import { inkTag, INK } from './ink.js';
+import { GROUND, colors, familyColor } from './palette.js';
+import { MAKET, maket, maketUniforms } from './maket.js';
+import { TONE } from './tones.js';
+import { greenVariation } from './variation.js';
+import { glassSky } from './clouds.js';
+
+// look A: water is a painted colour with the painted sky in it, not a mirror of the environment
+const WATER_A = new THREE.Color(...TONE.water);
 
 // class -> [surface layer, brightness on top of the palette colour, how much of the texture's variation to keep]
 const CLASS_SURFACE = {
@@ -78,12 +86,17 @@ export function groundAt(classTex, p) {
 /**
  * @param {THREE.DataTexture} classTex   the ground raster, see groundAt
  * @param {object} set                   texture set from loadTextureSet(..., 'ground')
+ * @param {object} [o]
+ * @param {Function} [o.detail]          batch 6 ground detail (src/look/grounddetail.js): (albedo, cl, albedoOf) -> albedo
  */
-export function groundMaterial(classTex, set) {
+export function groundMaterial(classTex, set, { detail: groundDetail = null } = {}) {
   const mat = new THREE.MeshStandardNodeMaterial();
+  inkTag(mat, INK.ground);                 // look B: no ink on the ground itself (src/look/ink.js)
   const layerOf = GROUND.map(([name]) => set.index(CLASS_SURFACE[name][0]));
   if (layerOf.some(i => i < 0)) throw new Error('ground: a class has no surface in the texture set');
-  const pal = colors(GROUND.map(g => g[1])).map((c, i) => c.multiplyScalar(CLASS_SURFACE[GROUND[i][0]][1]));
+  const pal = (MAKET ? GROUND.map(g => familyColor(g[1], maketUniforms.groundFamily.value)) : colors(GROUND.map(g => g[1])))
+    .map((c, i) => c.multiplyScalar(CLASS_SURFACE[GROUND[i][0]][1]));
+  const detail = MAKET ? groundUniforms.detail.mul(maketUniforms.detail) : groundUniforms.detail;
   const palette = uniformArray(pal, 'color');
   const layer = uniformArray(layerOf.map(Number), 'float');
   const keep = uniformArray(GROUND.map(([name]) => CLASS_SURFACE[name][2]), 'float');
@@ -139,7 +152,7 @@ export function groundMaterial(classTex, set) {
   const albedoOf = (cls, cl) => {
     const pl = place(cls, cl), col = colourOf(pl);
     const ratio = clamp(col.div(mean.element(pl.li)), 0, 2.6);
-    return { rgb: palette.element(cls).mul(mix(vec3(1), ratio, groundUniforms.detail.mul(keep.element(cls)))), h: col.g };
+    return { rgb: palette.element(cls).mul(mix(vec3(1), ratio, detail.mul(keep.element(cls)))), h: col.g };
   };
 
   // Built once and shared by colour, roughness and AO (the shader computes a node used in several places only once).
@@ -150,7 +163,8 @@ export function groundMaterial(classTex, set) {
     const { p, c, c2, s, pix } = cl;
     // evaluate the shared values here, before the branches below, so every later use finds them computed
     outRough.assign(select(c.equal(WATER), float(0.1), max(orm.y, 0.82)));
-    outAo.assign(select(c.equal(WATER), float(1), mix(float(1), orm.x, 0.8)));
+    outAo.assign(select(c.equal(WATER), float(1), mix(float(1), orm.x, MAKET ? detail.mul(0.8) : 0.8)));
+    if (MAKET) outEmit.assign(select(c.equal(WATER), glassSky(reflect(positionWorld.sub(cameraPosition).normalize(), vec3(0, 1, 0))).mul(0.3), vec3(0)));
     const near = pix.mul(0.75).add(0.006).toVar(), dist = s.toVar(), ca = c.toVar(), cb = c2.toVar();
     const here = albedoOf(ca, cl), albedo = here.rgb.toVar();
     If(ca.notEqual(cb).and(dist.lessThan(near.add(0.11))), () => {
@@ -166,13 +180,22 @@ export function groundMaterial(classTex, set) {
     const n1 = tnoise(p.mul(0.035), 3), n2 = tnoise(p.mul(0.21), 1), n3 = tnoise4(p.mul(0.55), 4);
     const stain = smoothstep(0.6, 0.78, n3.x).mul(0.1).add(smoothstep(0.66, 0.8, n3.y).mul(smoothstep(0.4, 0.6, n1)).mul(0.08));
     const hard = vec3(n2.mul(0.08).add(0.96).mul(n1.mul(0.1).add(0.95)).mul(float(1).sub(stain)));
-    albedo.mulAssign(select(soft.element(int(c)).greaterThan(0.5), vec3(n1.mul(0.3).add(0.82), n1.mul(0.22).add(0.86), n1.mul(0.1).add(0.92)).mul(n2.mul(0.12).add(0.94)), hard));
+    if (MAKET) {
+      // look A: the green's own variation (variation.js, shared with the grass); stains on hard ground kept as detail
+      const softC = soft.element(int(c));
+      albedo.assign(greenVariation(albedo, p, softC));
+      albedo.mulAssign(mix(vec3(1), hard, softC.oneMinus().mul(maketUniforms.detail)));
+    } else {
+      albedo.mulAssign(select(soft.element(int(c)).greaterThan(0.5), vec3(n1.mul(0.3).add(0.82), n1.mul(0.22).add(0.86), n1.mul(0.1).add(0.92)).mul(n2.mul(0.12).add(0.94)), hard));
+    }
     // roads and paths: grit and dirt gather in the last half metre along a kerb or an edge
     albedo.mulAssign(mix(float(1), smoothstep(0.02, 0.45, s).mul(0.14).add(0.86), gutter.element(int(c)).mul(select(c.notEqual(c2), float(1), float(0)))));
     // mowing stripes on pitches, crop rows in fields
     albedo.mulAssign(select(c.equal(PITCH), sin(p.x.mul(0.6)).sign().mul(0.05).add(1), float(1)));
     albedo.mulAssign(select(c.equal(FIELD), sin(dot(p, vec2(0.83, 0.55)).mul(9)).mul(0.06).add(1), float(1)));
-    return select(c.equal(WATER), vec3(0.016, 0.034, 0.036), albedo);
+    // batch 6: fallen leaves and worn grass on top (src/look/grounddetail.js; off with ?leaves=0&wear=0)
+    if (groundDetail) albedo.assign(groundDetail(albedo, cl, albedoOf, outAo));
+    return select(c.equal(WATER), MAKET ? vec3(WATER_A.r, WATER_A.g, WATER_A.b) : vec3(0.016, 0.034, 0.036), albedo);
   })();
 
   // Roughness and AO are written by the colour input, which the material builds first; built as inputs of their own
@@ -181,6 +204,8 @@ export function groundMaterial(classTex, set) {
   const outRough = property('float', 'gndRough'), outAo = property('float', 'gndAo');
   mat.roughnessNode = outRough;
   mat.aoNode = outAo;
+  const outEmit = property('vec3', 'gndEmit');
+  if (MAKET) mat.emissiveNode = outEmit;
 
   mat.normalNode = Fn(() => {
     const { p, c } = cl;
@@ -197,7 +222,7 @@ export function groundMaterial(classTex, set) {
     const nW = normalize(vec3(nT.x.mul(s), nT.z, nT.y.mul(s)));
     return normalize(cameraViewMatrix.mul(vec4(nW, 0)).xyz);
   })();
-  return mat;
+  return maket(mat);
 }
 
 /**
@@ -207,8 +232,9 @@ export function groundMaterial(classTex, set) {
  */
 export function fieldsMaterial(set) {
   const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.95 });
+  inkTag(mat, INK.ground);                 // look B (src/look/ink.js)
   const kinds = [['#7a6047', 'soil'], ['#c4b27c', 'soil'], ['#7d9848', 'meadow'], ['#93a65a', 'meadow']];
-  const base = uniformArray(kinds.map(([c]) => new THREE.Color(c)), 'color');
+  const base = uniformArray(kinds.map(([c]) => (MAKET ? familyColor(c, maketUniforms.groundFamily.value) : new THREE.Color(c))), 'color');
   const layerOf = uniformArray(kinds.map(([, l]) => set.index(l)), 'float');
   const tile = uniformArray(set.meta.layers.map(l => 1 / l.tile), 'float');
   const mean = uniformArray(set.meta.layers.map(l => new THREE.Color(...l.mean)), 'color');
@@ -225,7 +251,7 @@ export function fieldsMaterial(set) {
     const k = int(floor(h1.mul(4)));
     const li = int(layerOf.element(k));
     const tex = texture(set.color, p.mul(tile.element(li)).mul(0.5)).depth(li).rgb;
-    const col = base.element(k).mul(mix(vec3(1), clamp(tex.div(mean.element(li)), 0, 2.2), 0.6)).toVar();
+    const col = base.element(k).mul(mix(vec3(1), clamp(tex.div(mean.element(li)), 0, 2.2), MAKET ? maketUniforms.detail.mul(0.6) : 0.6)).toVar();
     col.mulAssign(h2.mul(0.18).add(0.91));
     // crop rows along each field, at its own spacing
     const rows = sin(qn.x.mul(h2.mul(2).add(2.2))).mul(0.5).add(0.5);
@@ -237,5 +263,5 @@ export function fieldsMaterial(set) {
     col.mulAssign(tnoise(p.mul(0.02), 6).mul(0.16).add(0.9));
     return col;
   })();
-  return mat;
+  return maket(mat);
 }

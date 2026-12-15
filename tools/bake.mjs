@@ -24,6 +24,7 @@ import { forecourt } from './sites/forecourt.mjs';
 import { CROSSINGS } from './sites/campus.mjs';
 import { readTrees } from './bake/trees.mjs';
 import { encodePack, writeGz } from './bake/pack.mjs';
+import { writeDetail } from './bake/detail.mjs';
 import { bakeTreeModels } from './bake/treemodels.mjs';
 import { bakeAlps } from './bake/alps.mjs';
 import { bakeProps } from './bake/props.mjs';
@@ -425,6 +426,13 @@ const manifest = {
   files,
 };
 writeFileSync(join(OUT, 'manifest.json'), JSON.stringify(manifest, null, 1));
+
+// batch 6: the small ground detail (decals, fallen leaves, worn grass), from the packs just written; adds itself to
+// the manifest (tools/bake/detail.mjs, also run alone by npm run bake:detail)
+{
+  const d = await writeDetail(OUT, noOsm ? null : osmRaw);
+  if (d) { files.push({ path: 'detail.bin.gz', bytes: d.bytes }); log(`detail: ${d.summary}`); }
+}
 
 const total = files.reduce((a, f) => a + f.bytes, 0);
 log(`pack: ${files.length} files, ${(total / 1e6).toFixed(2)} MB gzipped (largest quantised value ${maxQ})`);

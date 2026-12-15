@@ -8,7 +8,7 @@ import { buildingInfoTexture, buildingMaterial } from './look/materials.js';
 import { groundMaterial, fieldsMaterial } from './look/ground.js';
 import { loadTextureSet } from './look/texarray.js';
 import { createSky } from './look/sky.js';
-import { createPipeline } from './look/post.js';
+import { createPipeline, gradeUniforms } from './look/post.js';
 import { createAlps } from './look/alps.js';
 import { buildStreet } from './world/street.js';
 import { buildModels } from './world/models.js';
@@ -31,6 +31,18 @@ import { createPainter } from './ui/map/paint.js';
 import { BaseTiles } from './ui/map/tiles.js';
 import { createUI } from './ui/index.js';
 import { createAudio } from './audio/index.js';
+import { MAKET, MAKET_OPT, maketScene, maketUniforms, paintRamp, RAMPS } from './look/maket.js';
+import { fetchOcclusion, matchOcclusion } from './world/occlusion.js';
+import { buildVariation, variationUniforms } from './look/variation.js';
+import { TONE, TONE_NAME } from './look/tones.js';
+import { cloudUniforms, skyPaint } from './look/clouds.js';
+import { windUniforms } from './look/wind.js';
+import { createSlides } from './world/slides.js';
+import { Slide } from './player/slide.js';
+import { createSlideUI } from './ui/slide.js';
+import { loadDecalAtlas, createDecals } from './world/decals.js';
+import { createLeaves } from './world/leaves.js';
+import { detailMaskTexture, detailFunctions, groundDetail } from './look/grounddetail.js';
 
 const DATA = './data/pack/', TEXTURES = './assets/textures/';
 const params = new URLSearchParams(location.search);
@@ -71,7 +83,13 @@ async function main() {
   const total = manifest.files.reduce((a, f) => a + f.bytes, 0);
   let got = 0;
   const onBytes = n => { got += n; progress(Math.min(got / total, 1), `Loading the campus · ${(got / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`); };
-  const [avatar, groundSet, facadeSet, alpsPack, propsPack, heights, ground, streetPack, modelPack, treePack, treeModels, info, mapJson, ...chunks] = await Promise.all([
+  const aoPack = MAKET && MAKET_OPT.bakedAO ? fetchOcclusion(DATA + 'ao.bin.gz') : null;   // look A: baked occlusion
+  // batch 6, the small ground detail (decals, fallen leaves, worn grass): ?detail=0 turns all of it off, ?decals=0 the
+  // decals and the aged road paint, ?leaves=0 the litter and the leaf cards, ?wear=0 the worn grass
+  const off = k => params.get(k) === '0' || params.get('detail') === '0';
+  const want = { decals: !off('decals'), leaves: !off('leaves'), wear: !off('wear') };
+  const withDetail = manifest.detail && (want.decals || want.leaves || want.wear);
+  const [avatar, groundSet, facadeSet, alpsPack, propsPack, heights, ground, streetPack, modelPack, treePack, treeModels, info, mapJson, detailPack, decalAtlas, ...chunks] = await Promise.all([
     Avatar.load(),
     loadTextureSet(TEXTURES, 'ground'),
     loadTextureSet(TEXTURES, 'facade'),
@@ -85,6 +103,8 @@ async function main() {
     loadPack(DATA + manifest.treeModels, onBytes),
     loadJson(DATA + manifest.buildings.info, onBytes),
     manifest.map ? loadJson(DATA + manifest.map, onBytes) : null,             // the map's roads, zones, symbols (tools/bake/map.mjs)
+    withDetail ? loadPack(DATA + manifest.detail, onBytes) : null,           // decals and the leaf and wear masks (tools/bake/detail.mjs)
+    withDetail ? loadDecalAtlas(TEXTURES) : null,
     ...manifest.buildings.chunks.map(c => loadPack(DATA + c, onBytes)),
   ]);
   progress(1, 'Building the world');
@@ -95,12 +115,18 @@ async function main() {
   const groundTex = groundTexture(ground);
   // New classes are appended at the end, so a pack baked before one was added still matches the palette's start.
   console.assert((GROUND.map(g => g[0]).join() + ',').startsWith(ground.meta.classes.join() + ','), 'ground classes differ between bake and palette');
-  const groundMat = groundMaterial(groundTex, groundSet);
-  const models = buildModels(modelPack, facadeSet, groundSet);          // hand-made buildings, see tools/models
+  if (MAKET) buildVariation(groundTex, treePack);                     // look A: damp and dry patches on the green
+  const detailMask = detailPack && (want.leaves || want.wear) ? detailMaskTexture(detailPack) : null;
+  const groundMat = groundMaterial(groundTex, groundSet, {
+    detail: detailMask && groundDetail(detailMask, detailPack.meta.runtime, decalAtlas, { leaves: want.leaves, wear: want.wear }),
+  });
+    const models = buildModels(modelPack, facadeSet, groundSet, matchOcclusion(await aoPack, modelPack));   // hand-made buildings, see tools/models
   const holes = models.holes.map(({ poly, floor }) => { const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), floor }; });
   scene.add(terrain.buildMeshes(groundMat, { step: 2, chunks: 4, holes }));
   scene.add(models.group);
-  scene.add(buildStreet(streetPack, terrain, groundMat));
+  scene.add(buildStreet(streetPack, terrain, groundMat, { aged: !!detailPack && want.decals }));
+  const decals = detailPack && want.decals ? createDecals(detailPack, decalAtlas, terrain) : null;
+  if (decals) scene.add(decals);
 
   scene.add(outerRing(terrain, fieldsMaterial(groundSet)));
 
@@ -134,8 +160,11 @@ async function main() {
   scene.add(alps);
   const props = createProps(propsPack, facadeSet);
   scene.add(props);
-  const grass = createGrass(terrain, groundTex);
+  const detailFns = detailMask && detailFunctions(detailMask, detailPack.meta.runtime);
+  const grass = createGrass(terrain, groundTex, { wear: detailFns && want.wear ? detailFns.grassWear : null });
   if (params.get('grass') !== '0') scene.add(grass);
+  const leaves = detailMask && want.leaves ? createLeaves(terrain, groundTex, detailMask, detailPack.meta.runtime, decalAtlas) : null;
+  if (leaves) scene.add(leaves);
   scene.environmentIntensity = +(params.get('env') || 1.0);
   const hemi = null;
   const sun = new THREE.DirectionalLight(skyRig.uniforms.sunColor.value, +(params.get('sun') || 3.2));
@@ -176,12 +205,16 @@ async function main() {
 
   // --- post
   const post = createPipeline(renderer, scene, camera, {
-    ao: params.get('ao') !== '0', aa: params.get('aa') || 'traa', bloom: params.get('bloom') !== '0',
+    // look A leaves GTAO out (its occlusion is baked and painted; &ao=1 brings the pass back)
+    ao: MAKET ? params.get('ao') === '1' : params.get('ao') !== '0', aa: params.get('aa') || 'traa', bloom: params.get('bloom') !== '0',
   });
 
   // --- player
   const places = manifest.places;
-  const world = new CollisionWorld({ terrain, ground: groundTex, chunks: [...buildings.children, ...models.solids], props: propsPack, forest, campus: manifest.campus });
+  // batch 6: ?hall=0 leaves out the inside of the MI building's Magistrale (drawn and solid) and with it the slides
+  const hall = params.get('hall') !== '0', inHall = o => o.name.startsWith('model_mi-magistrale');
+  if (!hall) for (const o of models.group.children) if (inHall(o)) o.visible = false;
+  const world = new CollisionWorld({ terrain, ground: groundTex, chunks: [...buildings.children, ...models.solids.filter(o => hall || !inHall(o))], props: propsPack, forest, campus: manifest.campus });
   scene.add(avatar.group);
   // the bike (one, the player's), the rental bikes at the stations, the tyre tracks
   const bikeModel = new BikeModel();
@@ -193,14 +226,25 @@ async function main() {
   scene.add(tracks.mesh);
   player.onRide(on => fitShadows(on ? RIDE_FOV_MAX : RUN_FOV));
   player.onPlace(() => tracks.break());
+  // --- the slide record (batch 6): the slides in the MI building's Magistrale, the mats, the clock and the records.
+  // ?slide=0 keeps the slides to look at but nobody rides them; ?slidecam=inside starts with the view inside the tube
+  let slides = null, sliding = false;
+  if (hall) {
+    slides = createSlides();
+    scene.add(slides.group);
+    if (params.get('slide') !== '0') {
+      player.slide = new Slide({ player, meshes: slides, ui: createSlideUI(), mode: params.get('slidecam') === 'inside' ? 'inside' : 'chase' });
+    }
+  }
   const app = {
     renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
-    bikeModel, stations, tracks,
+    bikeModel, stations, tracks, slides, decals, leaves,
     paused: false,                                                       // a panel that stops the 3D view is open (the full map)
     frozen: false,                                                       // sim.freeze(): the world stands still, frames still drawn
     update(dt) {
       if (app.frozen) return;
       player.update(dt);
+      if (!!player.slide?.active !== sliding) { sliding = !sliding; fitShadows(sliding ? 96 : RUN_FOV); }   // the slide's widest view
       if (player.state === 'ride' || player.state === 'dismount') {
         const cls = groundTex.userData.classes;
         player.bike.wheels.forEach(([x, y, z], i) => { if (player.bike.grounded) tracks.mark(i, x, y, z, cls[world.classAt(x, z)]); else tracks.break(); });
@@ -209,14 +253,23 @@ async function main() {
       app.ui?.update(dt);
     },
     render() {
-      sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera);
+      sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); leaves?.update(camera);
       bikeModel.update(camera, player.bike.speed); stations.update(camera);
       post.pipeline.render();
     },
   };
+  // look A (?look=maket, src/look/maket.js): every lit material not switched where it is made gets the default options
+  if (MAKET) {
+    gradeUniforms.saturation.value = TONE.grade.saturation;            // the tone preset's grade
+    gradeUniforms.vignette.value = TONE.grade.vignette;
+    // objects get a rim of sky light along their outline; everything else the default options
+    const objects = [avatar.group, bikeModel.group, stations.group, props].reduce((n, o) => n + maketScene(o, { rim: 1, glint: 1 }), 0);
+    app.maket = { tone: TONE_NAME, uniforms: maketUniforms, clouds: cloudUniforms, sky: skyPaint, wind: windUniforms, variation: variationUniforms, paintRamp, RAMPS, switched: objects + maketScene(scene) };
+  }
   app.ui = mapData ? createUI(app, { data: mapData, tiles }) : null;
   // --- sound (batch 4b.3, src/audio/): footsteps, ambience, the bike's generators; ?sound=0 turns it off
   if (params.get('sound') !== '0') app.audio = createAudio(app, { trees: treePack, map: mapJson, when });
+  if (app.audio && player.slide) player.slide.sound = app.audio.slide;
   const sim = installDebug(app);
   // where to start: ?at=x,z,yaw,pitch (a shared spot), ?p=<place> (a shared place: its door), or the spawn
   const at = params.get('at')?.split(',').map(Number), shared = params.get('p');

@@ -18,6 +18,7 @@ import {
 } from 'three/tsl';
 import { loadPack } from '../data/pack.js';
 import { tnoise } from '../look/noise.js';
+import { inkTag, INK } from '../look/ink.js';
 
 const PALETTE = {                  // [colour, roughness]
   sole: ['#e6e3da', 0.75], shoe: ['#27313c', 0.8], hoodie: ['#1d5483', 0.93], hood: ['#1d5483', 0.93], cord: ['#16263a', 0.8], skin: ['#c99b79', 0.6],
@@ -33,6 +34,7 @@ const ease = (rate, dt) => 1 - Math.exp(-rate * dt);
 
 function material(parts, prints) {
   const m = new THREE.MeshStandardNodeMaterial();
+  inkTag(m, INK.hero);                     // look B: the player's outline is always drawn (src/look/ink.js)
   const colours = uniformArray(parts.map(p => new THREE.Color(PALETTE[p][0])), 'color'), rough = uniformArray(parts.map(p => PALETTE[p][1]), 'float');
   const part = varying(attribute('aPart', 'float')).add(0.5).floor(), id = int(part);
   const is = name => part.equal(parts.indexOf(name));
