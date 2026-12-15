@@ -110,10 +110,51 @@ from the photos.
   photos show the starts on the south gallery of the third floor and the run-outs on the floor towards the north
   side; the exact start and end points, and whether the tubes run along or across the hall, are not measured yet.
 
+### Modelled in batch 6 (`mi-magistrale`, `tools/models/magistrale.mjs`; numbers in `src/world/magistrale.js`)
+
+Measured again from the laser points through the roof and from the photos "TUM MI slides.jpg", "TUM MI Rutsche.jpg",
+"TUM.-.Parabelrutsche1.jpg" and "TUM.-.Parabelrutsche2.jpg" (Wikimedia Commons). NF / SF: the north and south frames
+of `mi.mjs`.
+
+- **Floor**: one level at 6.55 (laser 6.5-6.6 over most of the hall, the wings' ground floor). Dark grey tiles about
+  0.6 m (photos). The zone u -64..-47 that reads 5.0-5.3 is modelled flat (unsure: a sunken part or a laser artefact).
+- **Galleries**: decks at 11.10, 14.75 and 18.35 (laser 11.10, 14.72, 18.34), 0.35 m slabs, blue floors, white edges
+  and soffits. North edge NF v -10.35 (laser -10.6..-10.0), south edge on the SF line v 5.2. Behind the edges the
+  laser sees nothing, so the office fronts are assumed 2 m back (NF v -12.35, SF v 7.2): white walls with a blue-grey
+  door and a window every 7.2 m (not measured). The south galleries end at SF u -45.85 (the south wing's west end),
+  the north ones at NF u 46.8.
+- **Bridges** (laser decks): level 1 at u -40.68..-37.98 and 38.70..41.52, level 2 at -31.21..-28.45 and
+  29.47..32.12, level 3 at -21.28..-18.89 and 20.52..23.00. Steel sides, 0.5 m deep.
+- **Stairs**: two long steel stairs over the bridges (laser profiles), each three flights of one storey: west along
+  NF v -1.0 from the floor at u -49.3 to u -21.28; east from u 50.6 (v -4.4) to u 23.01 (v -6.4), slightly across
+  the hall. This east stair is the "sloped element" read in 5b. Open risers of 18-20 cm, 1.6 m wide.
+- **Railings** (photos): upright bars every 11 cm, a wooden handrail at 1 m, posts about every 1.6 m. The bars are one
+  quad each, drawn by a material (`src/look/bars.js`); a hidden strip over the handrail stops jumps over it.
+- **Roof steel**: girders every 5.2 m, purlins every 3 m under the glass (thin, not solid).
+- **Slides**: two tubes, 1 m inside, 12 mm wall, each 29.95 m of line: a parabola in height (drop 11.26 m over 19.03 m
+  of plan, 49.8 degrees at the top after a 1.6 m rounding), curling in plan from across the hall into a 5.2 m open
+  trough on the floor. They start beside the third-floor bridges (platforms of chequer plate, a bar to swing in by),
+  run out side by side in the north half of the hall, pointing opposite ways. Hangers to the roof girders and saddles
+  on the floor. The tubes are drawn by `src/world/slides.js`; the model holds only their solid (hidden) parts.
+- **Mats**: a stack of eight on a small table beside the run-outs (photo "TUM.-.Parabelrutsche2.jpg").
+- **Entrances**: the north porch (u 55.3..60.3), the west porch and the east gable's middle door are open (glass
+  doors left out); the other glass doors stay closed.
+
+### Unsure (photos by the owner would settle these)
+
+- Where exactly the slides start and end, which way their lanes run and in which order; the start platforms (the real
+  start is not documented). The exercise sheet's d = 15 m would give 60 degrees at the top; the plan here gives 50.
+- The supports: hangers, saddles, the bracket under the top. Where the mats really lie.
+- The office fronts: depth of the galleries, door and window rhythm, notice boards; full-height columns at the
+  gallery edges (one photo suggests them; not modelled).
+- The floor zone in the west that the laser puts 1.3 m lower; the east stair's diagonal; the lamps.
+- Photos still not fetched: "050322-tumuenchen-parabeln.jpg", "Tum-fmi-parabel.jpg".
+
+
 ## Left out or unsure
 
-- The hall's interior (floors, galleries, bridges, stairs, slides, the lamps) is not modelled; the hall cannot be
-  entered. Its glass is one part (`mi-hall`, 294 triangles) so that a later batch can replace it.
+- The hall's interior is modelled since batch 6 without furniture, lamps, shops, posters or signs (kept plain for a
+  later batch to dress). The glass stays one part (`mi-hall`), now with an inner face.
 - The photo from the south-west fits the MI corners (rms 5.3 px) but not the LRZ beside it, and the camera height of
   13 m is odd; the reading that the library's west side is silver and not black rests on it.
 - Colours: the drum and the hall's glass are darker in the software render than in the photos; the facade's blue is

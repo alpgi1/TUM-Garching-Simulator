@@ -35,8 +35,18 @@
 //   sim.link()                      the share link for where the player is
 //   sim.minimap(n)                  draw the minimap n times while walking and turning: CPU ms per draw
 //
+// The slides in the MI building's Magistrale (batch 6, src/player/slide.js; u, v: the hall's frame, src/world/magistrale.js):
+//   sim.hall(u, v, { level, yaw, pitch })   put the player in the hall: level 0 the floor, 1..3 the galleries and bridges
+//   sim.mat(true)                   give the player a mat (false: take it away)
+//   sim.slide(i, { at, view, controls, hard })   get into slide i (0 west, 1 east) and ride for `at` seconds of simulated
+//                                   time (at < 0: sit ready at the top); controls { back, brake, lean } held all the way;
+//                                   view 'chase' | 'inside'. Returns the ride's state; sim.freeze() then keeps the frame
+//   sim.slideView(mode)             'chase' or 'inside'
+//   sim.records(clear)              the local records (clear: forget them)
+//
 // The sounds: sim.sound, sim.voices, sim.fakeRide, sim.clock, sim.unlock (src/audio/debug.js).
 import { FOV } from './player/camera.js';
+import { NF, LEVELS, FLOOR, SLIDES, platformSpot } from './world/magistrale.js';
 import { installSoundDebug } from './audio/debug.js';
 
 export function installDebug(app) {
@@ -206,6 +216,41 @@ export function installDebug(app) {
       return { n, first: +ms[0].toFixed(2), avg: +avg.toFixed(2), p50: +s[n >> 1].toFixed(2), p95: +s[Math.floor(n * 0.95)].toFixed(2),
         live: { redraws: m.redraws.n, avg: +(m.redraws.ms / Math.max(1, m.redraws.n)).toFixed(2) }, dpr: devicePixelRatio, tilesMB: +app.ui.tiles.megabytes.toFixed(1) };
     },
+    // ---------------------------------------------------------------- the slides (batch 6)
+    hall(u, v, { level = 0, yaw = 0, pitch } = {}) {
+      const [x, z] = NF.w(u, v), y = app.world.support(x, z, (level ? LEVELS[level - 1] : FLOOR) + 0.3);
+      app.player.put({ x, y, z }, yaw * DEG, pitch === undefined ? undefined : pitch * DEG);
+      return sim.where();
+    },
+    mat(on = true) { const s = app.player.slide; if (!s) return null; s.carrying = on; return on; },
+    slide(i = 0, { at = 0, view, controls = {}, hard = false, fps = 120 } = {}) {
+      const s = app.player.slide;
+      if (!s) return null;
+      if (view) s.mode = view;
+      const p = platformSpot(i);
+      app.player.put({ x: p.x, y: p.y, z: p.z }, p.yaw, -0.2);
+      s.carrying = true;
+      s.start(i);
+      const { input } = app.player;
+      for (let k = 0; k < 2 * fps; k++) { app.update(1 / fps); if (s.state === 'ready') break; }
+      if (at >= 0) {
+        input.override = { x: 0, y: 1, run: hard };
+        app.update(1 / fps);
+        input.override = { x: controls.lean ?? 0, y: controls.brake ? -1 : controls.back ? 1 : 0 };
+        for (let k = 0; k < Math.round(at * fps) && s.active; k++) app.update(1 / fps);
+        input.override = null;
+      }
+      return sim.slideState();
+    },
+    slideView(mode = 'chase') { if (app.player.slide) app.player.slide.mode = mode; return mode; },
+    slideState() {
+      const s = app.player.slide;
+      if (!s) return null;
+      const r = s.ride;
+      return { ...sim.where(), state: s.state, slide: SLIDES[s.i].id, phase: r.phase, t: +r.t.toFixed(2), s: +r.s.toFixed(2), v: +r.v.toFixed(2),
+        roll: +(r.roll / DEG).toFixed(1), g: +r.g.toFixed(2), time: r.time == null ? null : +r.time.toFixed(3), mode: s.mode, carrying: s.carrying, stack: s.stack };
+    },
+    records(clear = false) { const r = app.player.slide?.ui?.records; if (!r) return null; if (clear) r.clear(); return r.data; },
     fps(seconds = 3) {
       return new Promise(resolve => {
         let n = 0; const t0 = performance.now();

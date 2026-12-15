@@ -425,5 +425,23 @@ export const KIT = [
   { name: 'calaStack', color: '#5a5f63', rough: 0.45, metal: 0.5 },
   // a blue site container by the MLL's north-west corner (aerial photo 2025), in ribbed sheet
   { name: 'mllContainer', color: '#33608c', rough: 0.5, metal: 0.35, pattern: 'rib', p: [0.28, 0.04] },
+  // Batch 6, the slide record: the inside of the MI building's Magistrale (magistrale.mjs) and its slides. The hall's dark
+  // grey floor tiles of about 60 cm (photos), the blue floor of the galleries and the bridges, the white plaster of the
+  // office fronts, slab edges and soffits, the offices' blue-grey doors and their windows, the light grey steel of the
+  // bridges, the roof's girders and the posts, the dark steel of the stairs and their gratings, the wooden handrails,
+  // the railings' upright bars (drawn by src/look/bars.js, not by the kit material), the chequer plate of the slides'
+  // platforms, and a surface that is never drawn: parts that only stop the player (the slides' tubes, railings' tops)
+  { name: 'magiFloor', color: '#45494e', rough: 0.3, tex: ['concrete', 2.4, 0.25], pattern: 'panel', p: [0.6, 0.6, 0.005], vary: 0.05 },
+  { name: 'magiDeck', color: '#6584ab', rough: 0.75, pattern: 'panel', p: [1.8, 60, 0.004], vary: 0.02 },
+  { name: 'magiWall', color: '#efefeb', rough: 0.85, tex: ['plaster', 0.9, 0.08] },
+  { name: 'magiDoor', color: '#7d93a8', rough: 0.5, pattern: 'panel', p: [1.1, 2.2, 0.012], vary: 0 },
+  { name: 'magiWindow', color: '#20262b', color2: '#cfd3d6', rough: 0.05, pattern: 'glass', p: [1.3, 1.4, 0.06, 3.6], mirror: 0.06 },
+  { name: 'magiSteel', color: '#9aa3ab', rough: 0.45, metal: 0.5 },
+  { name: 'magiDark', color: '#3c4147', rough: 0.5, metal: 0.4 },
+  { name: 'magiTread', color: '#4a4f55', rough: 0.6, metal: 0.4, pattern: 'rib', p: [0.035, 0.008] },
+  { name: 'magiWood', color: '#b88a58', rough: 0.5, tex: ['timber', 1.5, 0.4] },
+  { name: 'magiBars', color: '#8d979f', rough: 0.45, metal: 0.5 },
+  { name: 'slidePlate', color: '#a3aaaf', rough: 0.4, metal: 0.6, pattern: 'panel', p: [0.25, 0.25, 0.004], vary: 0 },
+  { name: 'magiHidden', color: '#ff00ff' },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));

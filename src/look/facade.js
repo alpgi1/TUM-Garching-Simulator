@@ -16,9 +16,18 @@ import {
   smoothstep, step, clamp, max, min, abs, fwidth, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix,
   hash, select, normalize, dot, pow, cross, length, Fn, property, sqrt, If, reflect,
 } from 'three/tsl';
-import { WALLS, colors, color } from './palette.js';
+import { WALLS, colors, color, familyColor } from './palette.js';
 import { tnoise } from './noise.js';
 import { skyRadiance, skyUniforms } from './sky.js';
+import { STYLE } from './style.js';
+import { inkWindow, inkJoint, inkAmount, inkTone } from './ink.js';
+import { MAKET, MAKET_OPT, maketUniforms } from './maket.js';
+import { glassSky, skyPaint } from './clouds.js';
+
+/** Look A keeps less of a texture's or the weather's variation (maketUniforms.detail); today's look all of it. */
+const lessA = x => (MAKET ? x.mul(maketUniforms.detail) : x);
+/** Look A pulls colours to their tone family (palette.js). */
+const tone = hex => (MAKET ? familyColor(hex, maketUniforms.family.value) : color(hex));
 
 /** Noise in 0..1 at q, its pattern shifted per building (s = building id). */
 const n2d = (q, s, ch) => tnoise(q.add(vec2(s.mul(3.71), s.mul(1.37))), ch);
@@ -54,9 +63,10 @@ export function facadeNodes(infoTex, facScale, set) {
   const aFac = attribute('aFac', 'vec4'), aBid = attribute('aBid', 'float');
   const SA = uniformArray(STYLE_A.map(a => new THREE.Vector4(...a)), 'vec4');
   const SB = uniformArray(STYLE_B.map(a => new THREE.Vector4(...a)), 'vec4');
-  const walls = uniformArray(colors(WALLS), 'color');
-  const frameCol = uniform(color('#4f565b')), sillCol = uniform(color('#c9c7c2'));
-  const roofCols = uniformArray(colors(['#a29f97', '#5d6b45', '#a9533c', '#8d9196']), 'color');
+  const walls = uniformArray(MAKET ? WALLS.map(tone) : colors(WALLS), 'color');
+  const frameCol = uniform(tone('#4f565b')), sillCol = uniform(tone('#c9c7c2'));
+  const roofList = ['#a29f97', '#5d6b45', '#a9533c', '#8d9196'];
+  const roofCols = uniformArray(MAKET ? roofList.map(tone) : colors(roofList), 'color');
   const fu = facadeUniforms;
 
   // --- surface textures
@@ -72,8 +82,10 @@ export function facadeNodes(infoTex, facScale, set) {
     const n = vec3(nxy, sqrt(max(float(1).sub(dot(nxy, nxy)), 0.04)));        // two channels: z from x and y (texarray.js)
     const orm = vec3(texture(set.orm, uv).depth(li).rg, 0);
     const ratio = clamp(c.div(meanOf.element(li)), 0, 2.6);
-    const tinted = tint.mul(mix(vec3(1), ratio, keepOf.element(li)));
-    return { albedo: mix(tinted, c, ownOf.element(li)), n, orm };
+    const tinted = tint.mul(mix(vec3(1), ratio, lessA(keepOf.element(li))));
+    // look A: surfaces with their own colour (brick, tiles) keep it, with less contrast around its mean
+    const own = MAKET ? meanOf.element(li).add(c.sub(meanOf.element(li)).mul(maketUniforms.detail.mul(0.5).add(0.5))) : c;
+    return { albedo: mix(tinted, own, ownOf.element(li)), n: MAKET ? vec3(n.xy.mul(maketUniforms.detail), n.z) : n, orm };
   };
 
   // --- per building and per wall data
@@ -181,7 +193,7 @@ export function facadeNodes(infoTex, facScale, set) {
   const roofUv = vec2(dot(positionWorld, Tr), dot(positionWorld, Br)).mul(tileOf.element(roofLayer));
   const roofBase = roofCols.element(clamp(roofKind, 0, 3)).mul(mix(0.92, 1.06, vari));
   const wallTex = surface(wallLayer, wallUv, wallTint), roofTex = surface(roofLayer, roofUv, roofBase);
-  const weather = n2d(vec2(u.mul(0.35), v.mul(1.5)), bid, 0).mul(0.1).add(0.94);
+  const weather = lessA(n2d(vec2(u.mul(0.35), v.mul(1.5)), bid, 0).sub(0.6)).mul(0.1).add(1);
   const splash = mix(0.7, 1, smoothstep(0, 0.7, v.add(n2d(vec2(u.mul(2), 0.5), bid, 1).mul(0.25))));        // dirt at the foot
   const streakN = n2d(vec2(u.mul(2.5), v.mul(0.12)), bid.add(5), 2);
   const streaks = float(1).sub(float(1).sub(smoothstep(0, 5, top.sub(v))).mul(smoothstep(0.55, 0.9, streakN)).mul(0.16));
@@ -209,6 +221,15 @@ export function facadeNodes(infoTex, facScale, set) {
   albedo = mix(albedo, mix(wallAlbedo.mul(revealAO), sillCol, capIsSill), inCap);
   const glassAlbedo = mix(vec3(0), frameCol, onFrame);
   albedo = mix(albedo, glassAlbedo, inGlass);
+  // look B: the openings' outlines, the frames and the panel joints as ink lines (ink.js)
+  let inkAmt = null;
+  if (STYLE.ink) {
+    const pu = fwidth(u).max(1e-4), pv = fwidth(v).max(1e-4);
+    const ring = inkWindow(cu, cy, x0, x1, y0, y1, max(pu, pv)).mul(storeyOK).mul(select(hasWindows, 1, 0));
+    const joints = select(style.greaterThan(2.5).and(style.lessThan(3.5)), max(inkJoint(u, float(1.5), float(0.02), pu), inkJoint(cvS, storeyH, float(0.02), pv)), float(0));
+    inkAmt = inkAmount(max(max(ring, onFrame.mul(inGlass).mul(0.7)), joints)).mul(select(isRoof.or(isTrim), 0, 1));
+    albedo = mix(albedo, inkTone(albedo), inkAmt);
+  }
   let nW = nWall;
   nW = normalize(mix(nW, N_side, inSide));
   nW = normalize(mix(nW, N_cap, inCap));
@@ -217,7 +238,7 @@ export function facadeNodes(infoTex, facScale, set) {
   rough = mix(rough, mix(float(0.04), float(0.42), onFrame), inGlass);
   const isMetal = wallLayer.equal(M);
   const metal = mix(select(isMetal, float(0.35), float(0)), mix(float(0), float(0.6), onFrame), inGlass);
-  const glassAmt = inGlass.mul(float(1).sub(onFrame));
+  const glassAmt = inGlass.mul(float(1).sub(inkAmt ? max(onFrame, inkAmt) : onFrame));
   // ior 1.5 gives F0 0.04; coated glass is closer to 0.09
   const glassIor = float(1).add(fu.glassF0.sqrt().mul(2)).div(float(1).sub(fu.glassF0.sqrt()));
   let ior = mix(float(1.5), glassIor, glassAmt);
@@ -264,6 +285,13 @@ export function facadeNodes(infoTex, facScale, set) {
     outRough.assign(rough);
     outMetal.assign(metalness);
     outIor.assign(ior);
+    if (MAKET && MAKET_OPT.glass) {
+      // look A: painted glass (no room trace, no sky lookup), and a darker wall foot in the ambient light
+      outEmissive.assign(paintedGlassA({ V, N, d, pg, x0, x1, y0, glassAmt, far, cover, isRoof, isTrim, roomId, onBlind, slats }));
+      const foot = MAKET_OPT.bakedAO ? mix(float(0.62), float(1), smoothstep(0.1, 1.6, v)) : float(1);
+      outAo.assign(mix(float(1), ao, maketUniforms.detail.mul(0.8)).mul(select(isRoof.or(isTrim), float(1), foot)));
+      return albedo;
+    }
     const sky = vec3(0).toVar();
     If(mirror.greaterThan(0.001), () => {
       const R = reflect(V, N);
@@ -282,4 +310,20 @@ export function facadeNodes(infoTex, facScale, set) {
     emissive: outEmissive,
     ao: outAo,
   };
+}
+
+/** Look A's glass on the LoD2 walls: one flat dark tone per room (brighter where the lights are on), the blinds, and
+ *  the painted sky mirrored more at grazing angles, with a glint on some panes. Far, the same averaged over the wall. */
+function paintedGlassA({ V, N, d, pg, x0, x1, y0, glassAmt, far, cover, isRoof, isTrim, roomId, onBlind, slats }) {
+  const hA = hash(roomId), hB = hash(roomId.add(11.7));
+  const flat = mix(vec3(0.026, 0.03, 0.034), vec3(0.07, 0.07, 0.066), step(0.6, hA)).mul(mix(0.8, 1.2, hB));
+  const inside = mix(flat, vec3(0.1, 0.098, 0.092).mul(slats), onBlind);
+  const sky = glassSky(reflect(V, N));
+  const coat = clamp(mix(float(0.3), float(0.85), pow(d.z.add(1).clamp(0, 1), 3)), 0, 0.95);
+  const diag = pg.x.sub(x0).add(pg.y.sub(y0).mul(0.75)).div(x1.sub(x0).max(0.5).mul(1.7)).add(hB.mul(3.7));
+  const fd = fract(diag), wd = fwidth(diag).max(1e-4);
+  const glint = smoothstep(wd.negate().add(0.09), float(0.09), fd).mul(smoothstep(wd.add(0.23), float(0.23), fd)).mul(step(0.5, hA)).mul(clamp(float(0.25).div(wd), 0, 1));
+  const near = inside.mul(coat.oneMinus()).add(sky.add(skyPaint.haze.mul(glint).mul(0.5)).mul(coat)).mul(glassAmt);
+  const farTone = mix(vec3(0.045, 0.05, 0.055), skyPaint.horizon.mul(0.6), 0.45).mul(cover);
+  return select(isRoof.or(isTrim), vec3(0), mix(near, farTone, far));
 }

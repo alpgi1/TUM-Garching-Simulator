@@ -18,6 +18,7 @@ import { Probe } from './probe.js';
 import { Director, gustAt } from './director.js';
 import { AudioEngine } from './engine.js';
 import { BikeInput } from './bike.js';
+import { SlideInput } from './slide.js';
 
 const EAR = 1.6;                                       // m above the feet
 
@@ -33,6 +34,7 @@ export function createAudio(app, { trees, map, when = new Date(), base = 'assets
   const sys = {
     engine: null, director: null, probe: null, ready: false,
     bike: new BikeInput(),
+    slide: new SlideInput(),                           // batch 6: the slides (src/player/slide.js writes it)
     clock: munichClock(when),
     last: null,                                        // the last state and frame, for sim.voices()
     cost: { frames: 0, ms: 0, max: 0 },                // main-thread time of the sounds per frame (sim.voices())
@@ -76,6 +78,7 @@ export function createAudio(app, { trees, map, when = new Date(), base = 'assets
       clock: sys.clock,
       gust: gustAt(noiseTexture.image.data, _ear.x, _ear.z, shaderTime) * Math.min(1.5, grassUniforms.wind.value),
       bike: { state: sys.bike.state, events: sys.bike.take() },
+      slide: { state: sys.slide.state, events: sys.slide.take() },
     };
     sys.steps.length = 0;
     const frame = sys.director.update(dt, state);

@@ -13,16 +13,24 @@ import {
 import { KIT } from './kitmaterials.js';
 import { facadeUniforms } from './facade.js';
 import { skyRadiance } from './sky.js';
-import { GROUND, color } from './palette.js';
+import { GROUND, color, familyColor } from './palette.js';
 import { tnoise } from './noise.js';
+import { inkTagKit, inkPanels, inkGlass } from './ink.js';
+import { STYLE } from './style.js';
+import { MAKET, MAKET_OPT, maket, maketUniforms, bakedOcclusion } from './maket.js';
+import { skyPaint, glassSky } from './clouds.js';
+import { greenVariation } from './variation.js';
 
 const PATTERN = { none: 0, panel: 1, rib: 2, stripe: 3, glass: 4, cell: 5 };
+/** Look A keeps less of a texture's or a pattern's variation (maketUniforms.detail); today's look all of it. */
+const lessA = x => (MAKET ? x.mul(maketUniforms.detail) : x);
 const safe = d => select(d.greaterThanEqual(0), max(d, 1e-5), min(d, -1e-5));
 
 /** @param {object} facade  texture set 'facade'   @param {object} ground  texture set 'ground' (colour only) */
 export function kitMaterial(facade, ground) {
   const v4 = list => uniformArray(list.map(a => new THREE.Vector4(...a)), 'vec4');
-  const rgb = hex => { const c = color(hex); return [c.r, c.g, c.b]; };
+  // look A: every colour pulled to its tone family (palette.js, backlog L3)
+  const rgb = hex => { const c = MAKET ? familyColor(hex, maketUniforms.family.value) : color(hex); return [c.r, c.g, c.b]; };
   const texOf = m => {
     const set = m.tex ? facade : m.ground ? ground : null, [name, tile, keep = 1] = m.tex ?? m.ground ?? [];
     if (!set) return [0, 1, 0, 0];
@@ -63,21 +71,23 @@ export function kitMaterial(facade, ground) {
   const fu = facadeUniforms, glassIor = float(1).add(fu.glassF0.sqrt().mul(2)).div(float(1).sub(fu.glassF0.sqrt()));
 
   const mat = new THREE.MeshPhysicalNodeMaterial();
+  inkTagKit(mat, id);                      // look B: the surface as the ink id and class (src/look/ink.js)
   mat.colorNode = Fn(() => {
     const kind = k.x, w = fwidth(uv).max(1e-4).toVar(), tb = frame(), T = tb.T.toVar(), Bt = tb.B.toVar();
     const li = int(tx.x), src = tx.w;
     const cF = texAt(facade.color, li).rgb.toVar(), oF = texAt(facade.orm, li).rg.toVar();
     const gUv = vec2(uv.x, uv.y).mul(tx.y), cG = texture(ground.color, gUv).depth(li).rgb.toVar();
     const c = select(src.greaterThan(1.5), cG, cF), ratio = clamp(c.div(M.element(id).rgb), 0, 2.6);
-    const base = a.rgb.mul(mix(vec3(1), ratio, select(src.greaterThan(0.5), tx.z, float(0)))).toVar();
+    const base = a.rgb.mul(mix(vec3(1), ratio, lessA(select(src.greaterThan(0.5), tx.z, float(0))))).toVar();
     const rough = a.w.toVar(), metal = b.w.toVar(), ior = float(1.5).toVar(), glow = a.rgb.mul(k.y).toVar(), ao = select(src.greaterThan(0.5).and(src.lessThan(1.5)), mix(float(1), oF.r, 0.7), float(1)).toVar();
 
     // a line of width g around every multiple of a pitch, as strong as the part of the pixel it covers
     const line = (x, pitch, g, pix) => { const d = min(fract(x.div(pitch)), fract(x.div(pitch)).oneMinus()).mul(pitch), h = max(g.mul(0.5), pix.mul(0.5)); return smoothstep(h.add(pix.mul(0.5)), h.sub(pix.mul(0.5)), d).mul(clamp(g.div(pix), 0, 1)); };
     If(kind.greaterThan(0.5).and(kind.lessThan(1.5)), () => {            // panels: dark joints, each sheet a shade of its own
       const j = max(line(uv.x, p.x, p.z, w.x), line(uv.y, p.y, p.z, w.y)), cell = floor(uv.div(p.xy));
-      const tone = hash(cell.x.add(cell.y.mul(57)).add(1000)).sub(0.5).mul(k.w).mul(clamp(float(1).sub(max(w.x, w.y).div(p.x)), 0, 1));
+      const tone = hash(cell.x.add(cell.y.mul(57)).add(1000)).sub(0.5).mul(lessA(k.w)).mul(clamp(float(1).sub(max(w.x, w.y).div(p.x)), 0, 1));
       base.mulAssign(tone.add(1)); base.mulAssign(j.mul(0.6).oneMinus());
+      if (STYLE.ink) base.assign(inkPanels(base, uv, p, w));          // look B: the joints as ink lines (ink.js)
     });
     If(kind.greaterThan(1.5).and(kind.lessThan(2.5)), () => {            // ribs: the groove is darker
       const r = cos(uv.x.div(p.x).mul(Math.PI * 2)).mul(0.5).add(0.5), fade = clamp(p.x.div(w.x).sub(2).div(4), 0, 1);
@@ -90,10 +100,12 @@ export function kitMaterial(facade, ground) {
     If(kind.greaterThan(4.5), () => {                                     // solar panels: frames and the fine grid of cells
       const j = max(line(uv.x, p.x, p.z, w.x), line(uv.y, p.y, p.z, w.y)), g = max(line(uv.x, p.x.div(6), float(0.008), w.x), line(uv.y, p.y.div(10), float(0.008), w.y));
       base.assign(mix(mix(base, base.mul(2.2), g), vec3(0.42, 0.44, 0.46), j));
+      if (STYLE.ink) base.assign(inkPanels(base, uv, p, w));          // look B: the frames as ink lines (ink.js)
     });
     If(kind.greaterThan(3.5).and(kind.lessThan(4.5)), () => {            // glass
       const bar = max(line(uv.x, p.x, p.z, w.x), line(uv.y, p.y, p.z, w.y)).toVar();
       const V = normalize(positionWorld.sub(cameraPosition)), d = vec3(dot(V, T), dot(V, Bt), min(dot(V, N), -0.03)).toVar();
+      if (MAKET && MAKET_OPT.glass) { paintedGlass({ bar, V, N, d, uv, p, w, a, b, k, glow, base, rough, metal, ior, glassIor }); return; }
       const rw = p.x.mul(3), rh = p.w, depth = max(p.w.mul(1.3), 4.5);
       const cell = floor(vec2(uv.x.div(rw), uv.y.div(rh))), r = vec2(uv.x.sub(cell.x.mul(rw)), uv.y.sub(cell.y.mul(rh)));
       const tBack = depth.div(d.z.negate()), tX = select(d.x.greaterThanEqual(0), rw.sub(r.x), r.x.negate()).div(safe(d.x)), tY = select(d.y.greaterThanEqual(0), rh.sub(0.35).sub(r.y), r.y.negate()).div(safe(d.y));
@@ -112,14 +124,17 @@ export function kitMaterial(facade, ground) {
       glow.assign(inside.mul(fu.interior).mul(fres.oneMinus()).mul(coat.oneMinus()).mul(tint).add(env.mul(coat)).mul(bar.oneMinus()));
       base.assign(mix(select(a.b.greaterThan(0.1), a.rgb.mul(0.55), vec3(0)), b.rgb, bar));
       rough.assign(mix(a.w, float(0.45), bar)); metal.assign(bar.mul(0.3)); ior.assign(mix(glassIor, float(1.5), bar));
+      if (STYLE.ink) inkGlass(base, glow, uv, p, w, b.rgb);           // look B: the frames' edges as ink lines (ink.js)
     });
 
     // the weather: large soft patches, a little more on rough surfaces; lawns like the ground's
     const q = positionWorld.xz.add(vec2(positionWorld.y.mul(0.7), positionWorld.y.mul(-0.4)));
     const patch = tnoise(q.mul(0.32), 1).sub(0.5).mul(0.16).add(tnoise(vec2(uv.x.mul(2.3), uv.y.mul(0.14)), 2).sub(0.5).mul(0.1)).mul(smoothstep(0.35, 0.85, a.w)).mul(step(kind, 3.5));
-    base.mulAssign(patch.add(1));
+    base.mulAssign(lessA(patch).add(1));
     const g = positionWorld.xz, n1 = tnoise(g.mul(0.035), 3), n2 = tnoise(g.mul(0.21), 1);
-    base.assign(select(lawn, base.mul(vec3(n1.mul(0.3).add(0.82), n1.mul(0.22).add(0.86), n1.mul(0.1).add(0.92))).mul(n2.mul(0.12).add(0.94)), base));
+    // (look A: the ground's own green variation, so a model's lawn matches the lawn around it)
+    base.assign(select(lawn, MAKET ? greenVariation(base, g) : base.mul(vec3(n1.mul(0.3).add(0.82), n1.mul(0.22).add(0.86), n1.mul(0.1).add(0.92))).mul(n2.mul(0.12).add(0.94)), base));
+    if (MAKET && MAKET_OPT.bakedAO) ao.mulAssign(bakedOcclusion(kit.w));          // look A: occlusion baked per vertex (L9)
     outRough.assign(rough); outMetal.assign(metal); outIor.assign(ior); outGlow.assign(glow); outAo.assign(ao);
     return base;
   })();
@@ -133,17 +148,50 @@ export function kitMaterial(facade, ground) {
     const nxy = texAt(facade.normal, int(tx.x)).rg.mul(2).sub(1);
     const nT = vec3(nxy, sqrt(max(float(1).sub(dot(nxy, nxy)), 0.04))).toVar();     // two channels (texarray.js)
     const tA = select(turned, tb.B, tb.T), tB = select(turned, tb.T.negate(), tb.B);   // the texture's x and y on the face
-    If(tx.w.greaterThan(0.5).and(tx.w.lessThan(1.5)), () => { n.assign(normalize(tA.mul(nT.x).sub(tB.mul(nT.y)).mul(tx.z.mul(0.8).add(0.2)).add(N.mul(max(nT.z, 0.2))))); });
+    If(tx.w.greaterThan(0.5).and(tx.w.lessThan(1.5)), () => { n.assign(normalize(tA.mul(nT.x).sub(tB.mul(nT.y)).mul(lessA(tx.z.mul(0.8).add(0.2))).add(N.mul(max(nT.z, 0.2))))); });
     If(k.x.greaterThan(1.5).and(k.x.lessThan(2.5)), () => {
       const fade = clamp(p.x.div(w.x).sub(3).div(5), 0, 1);
       n.assign(normalize(N.add(tb.T.mul(sin(uv.x.div(p.x).mul(Math.PI * 2)).mul(0.45).mul(fade)))));
     });
     return normalize(cameraViewMatrix.mul(vec4(n, 0)).xyz);
   })();
-  return mat;
+  return maket(mat, { glint: 1 });
+}
+
+/**
+ * Look A's glass (backlog L7): the sky as a painted vertical gradient by the height of the mirrored ray (the band of trees
+ * and buildings opposite below the horizon), two diagonal glints across some panes, a flat dark inside with some rooms a
+ * little brighter; the room behind is traced only near, in flat colours. Cheaper than today's glass: far away no room
+ * trace and no sky function, only a few smooth steps. Writes into the kit shader's variables.
+ */
+function paintedGlass({ bar, V, N, d, uv, p, w, a, b, k, glow, base, rough, metal, ior, glassIor }) {
+  const sp = skyPaint, pane = floor(uv.div(p.xy)), ph = hash(pane.x.mul(13.1).add(pane.y.mul(71.7)).add(321));
+  const R = reflect(V, N);
+  const sky = glassSky(R);
+  // glints: a wide and a narrow diagonal band on about half the panes, gone where they would be thinner than a pixel
+  const diag = uv.x.add(uv.y.mul(0.75)).div(p.x.mul(1.7)).add(ph.mul(3.7)), fd = fract(diag), wd = fwidth(diag).max(1e-4);
+  const bandAt = (c, h) => smoothstep(c.sub(h).sub(wd), c.sub(h), fd).mul(smoothstep(c.add(h).add(wd), c.add(h), fd));
+  const glint = bandAt(float(0.16), float(0.07)).add(bandAt(float(0.33), float(0.025)).mul(0.7)).mul(step(0.45, ph)).mul(clamp(float(0.25).div(wd), 0, 1));
+  // inside: one dark tone per pane, some rooms brighter; near, the room behind in flat tones
+  const flat = mix(vec3(0.026, 0.03, 0.034), vec3(0.06, 0.062, 0.058), step(0.72, ph)).toVar();
+  const fade = clamp(max(w.x.div(p.x), w.y.div(p.w)).mul(2.5).sub(0.4), 0, 1);
+  If(fade.lessThan(0.98), () => {
+    const rw = p.x.mul(3), rh = p.w, depth = max(p.w.mul(1.3), 4.5);
+    const cell = floor(vec2(uv.x.div(rw), uv.y.div(rh))), r = vec2(uv.x.sub(cell.x.mul(rw)), uv.y.sub(cell.y.mul(rh)));
+    const tBack = depth.div(d.z.negate()), tX = select(d.x.greaterThanEqual(0), rw.sub(r.x), r.x.negate()).div(safe(d.x)), tY = select(d.y.greaterThanEqual(0), rh.sub(0.35).sub(r.y), r.y.negate()).div(safe(d.y));
+    const t = max(min(tBack, min(tX, tY)), 0), h1 = hash(cell.x.add(cell.y.mul(37)).add(500));
+    const room = select(t.equal(tY), select(d.y.greaterThanEqual(0), vec3(0.16, 0.16, 0.15), vec3(0.05, 0.048, 0.045)), select(t.equal(tX), vec3(0.075, 0.078, 0.08), vec3(0.1, 0.1, 0.095)));
+    flat.assign(mix(room.mul(mix(0.6, 1.2, h1)), flat, fade));
+  });
+  const tint = mix(vec3(0.86, 0.9, 0.92), a.rgb.mul(3.2).add(0.1), step(0.1, a.b));
+  const coat = clamp(mix(float(0.3), float(0.85), pow(d.z.add(1).clamp(0, 1), 3)).mul(k.w.mul(2.5).add(0.65)), 0, 0.95);
+  const shine = sky.add(sp.haze.mul(glint).mul(0.55));
+  glow.assign(flat.mul(coat.oneMinus()).add(shine.mul(coat)).mul(tint).mul(bar.oneMinus()));
+  base.assign(mix(select(a.b.greaterThan(0.1), a.rgb.mul(0.55), vec3(0)), b.rgb, bar));
+  rough.assign(mix(a.w, float(0.45), bar)); metal.assign(bar.mul(0.3)); ior.assign(mix(glassIor, float(1.5), bar));
 }
 
 /** Clear glass one can see through: railings. */
 export function clearGlassMaterial() {
-  return new THREE.MeshPhysicalNodeMaterial({ color: '#a9c0bf', roughness: 0.06, transparent: true, opacity: 0.22, depthWrite: false });
+  return maket(new THREE.MeshPhysicalNodeMaterial({ color: '#a9c0bf', roughness: 0.06, transparent: true, opacity: 0.22, depthWrite: false }), { glint: 1 });
 }

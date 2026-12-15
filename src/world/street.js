@@ -29,8 +29,10 @@ function strip() {
  * @param {object} pack      street pack { arrays: { kerbs [x, z, h]*, kerbLens, marks [4 corners x, z]* } }
  * @param {Terrain} terrain  with its meshes built (surfaceAt must match the drawn ground)
  * @param {Material} ground  the ground material, for the ramps
+ * @param {object} [o]
+ * @param {boolean} [o.aged] batch 6 (D5): older paint, faded by stretches and chipped (off with ?decals=0)
  */
-export function buildStreet(pack, terrain, ground) {
+export function buildStreet(pack, terrain, ground, { aged = false } = {}) {
   const { kerbs, kerbLens, marks } = pack.arrays, group = new THREE.Group();
   group.name = 'street';
   const CELL = 250, chunks = new Map();
@@ -78,6 +80,15 @@ export function buildStreet(pack, terrain, ground) {
   const worn = tnoise(positionWorld.xz.mul(5.3), 2).mul(0.6).add(tnoise(positionWorld.xz.mul(19), 3).mul(0.4));
   paintMat.colorNode = mix(vec3(0.6, 0.59, 0.57), vec3(0.78, 0.78, 0.76), normalWorld.y.mul(worn));
   paintMat.opacityNode = smoothstep(0.2, 0.42, worn).mul(0.35).add(0.6);
+  if (aged) {
+    // batch 6 (D5): every stretch of paint has its own age (some lines fresh, some nearly gone), and old paint is
+    // chipped: small bare flecks that grow and join as it ages
+    const P = positionWorld.xz, age = smoothstep(0.3, 0.75, tnoise(P.mul(0.08), 1));
+    const chips = tnoise(P.mul(23), 0).mul(0.6).add(tnoise(P.mul(57), 2).mul(0.4));
+    const keep = smoothstep(age.mul(0.35).add(0.18), age.mul(0.35).add(0.26), chips);
+    paintMat.colorNode = mix(vec3(0.6, 0.59, 0.57), vec3(0.78, 0.78, 0.76), normalWorld.y.mul(worn)).mul(age.mul(-0.12).add(1));
+    paintMat.opacityNode = smoothstep(0.2, 0.42, worn).mul(0.35).add(0.6).mul(keep).mul(age.mul(-0.45).add(1));
+  }
   const m = new THREE.Mesh(paint.build(), paintMat);
   m.name = 'road-paint';
   m.receiveShadow = true;
