@@ -363,5 +363,18 @@ export const KIT = [
   { name: 'lmuWsPanel', color: '#3f4447', rough: 0.55, metal: 0.3, pattern: 'panel', p: [1.3, 50, 0.015] },
   { name: 'lmuCurtain', color: '#20262b', color2: '#33383d', rough: 0.05, pattern: 'glass', p: [1.25, 2.55, 0.07, 3.3], mirror: 0.2 },
   { name: 'lmuCladding', color: '#3c4145', rough: 0.5, metal: 0.4, pattern: 'panel', p: [50, 0.18, 0.02] },
+  // CALA and LEX (cala-lex.mjs): the facade's light grey render and the white letter fragments on it, the entrances' glass
+  // in anthracite frames with a transom, the windows in deep frames, a steel door leaf, the anthracite canopies and reveals,
+  // the grilles' fine horizontal slats, the board-marked concrete of the east wall, the meadow roof and the dark stacks
+  { name: 'calaRender', color: '#a7acb0', rough: 0.9, tex: ['plaster', 1.2, 0.35] },
+  { name: 'calaLetter', color: '#e9eaea', rough: 0.85, tex: ['plaster', 1.2, 0.2] },
+  { name: 'calaEntrance', color: '#20262b', color2: '#3a3f45', rough: 0.05, pattern: 'glass', p: [0.95, 2.45, 0.08, 3.25] },
+  { name: 'calaWindow', color: '#20262b', color2: '#3a3f45', rough: 0.05, pattern: 'glass', p: [1.45, 1.4, 0.07, 3.0] },
+  { name: 'calaDoor', color: '#6a7075', rough: 0.5, metal: 0.3 },
+  { name: 'calaCanopy', color: '#3e4348', rough: 0.45, metal: 0.35 },
+  { name: 'calaGrille', color: '#5d6266', rough: 0.5, metal: 0.4, pattern: 'panel', p: [50, 0.09, 0.03], vary: 0.02 },
+  { name: 'calaConcrete', color: '#c6c1b4', rough: 0.85, tex: ['concrete', 2.4, 0.35], pattern: 'panel', p: [5.0, 2.7, 0.01], vary: 0.05 },
+  { name: 'calaMeadow', color: '#8f9158', rough: 0.95, ground: ['meadow', 2] },
+  { name: 'calaStack', color: '#5a5f63', rough: 0.45, metal: 0.5 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
