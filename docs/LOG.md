@@ -459,3 +459,100 @@ Garching Mensa; the U-Bahn timetable at the terminus (arrival and departure time
 asphalt footways in the bake, so it plays hard steps, not the fine gravel of `docs/plans/4b.md` 2.1 (the bike's table
 should agree); the woods play the grass steps (no usable leaf set); the whole mix is about -29 to -32 LUFS at the
 default volumes, which may be quiet on laptop speakers.
+
+## Batch 5c, part 1: the reactor site (2026-12-15)
+
+What works (each building's notes, sources and same-angle checks in `docs/buildings/`):
+
+- **The Atom-Ei** (`atomei`, 17,704 triangles), in place of its seven LoD2 parts: the egg as a half ellipsoid, 30 m high
+  and 30 m across, fitted row by row to the laser profile, with its standing-seam aluminium skin, the panel rows, the
+  repair patches of 2009 (only a shade lighter than the skin) and the resealed top cover; the flat ring building with its
+  brick, ribbon windows and coping; the wedges; the glazed lean-to canopy ring on its posts; the north entrance porch.
+  Five photos matched at their own poses (from the west, north-north-east, north, north-west and above).
+- **FRM II and the Heinz Maier-Leibnitz Zentrum** (`frm2`, 3,487 triangles): the reactor building, square below and
+  octagonal above with its barrel roof and lunette, the navy bands, the guide halls, the access building, the white stack
+  with red bands and the east link to the Atom-Ei.
+- **The FRM II gate building** (`frm2gate`, 222 triangles) and **the reactor site's fence** (`reactorfence`, 19,868
+  triangles: bars, posts, Y arms and barbed wire, after two photos of the north side). The site is closed, as in reality.
+- **Teleport spots outside the fence**: the map's door spots for the Atom-Ei and FRM II were inside the fence (a teleport
+  there trapped the player); `data/places.json` now puts them at public spots, south of the egg and north of FRM II.
+
+In place of 55 LoD2 buildings in all now (14 more); all hand-made models together 134,524 triangles.
+
+Checks (after the full bake): `check:walk -- --model <id> --runs 300` for each of the four models, no problems;
+`npm run check:walk`, `npm run check:map`, `npm run check:sounds` and `random --campus --runs 200 --seed 5`: no problems.
+
+Screenshots: `docs/shots/b5c-01` to `b5c-05` (1600x1000, WebGL 2 in software): the egg over the fence from the new teleport
+spot, from the road to the north entrance, FRM II from its teleport spot, the site from the air, and egg and FRM II from the
+west.
+
+**Frame time: not measured on a GPU.** The models add 41,000 triangles in one draw (the kit's), half of them fence bars.
+
+Unsure: no ground photo exists of the gate building, FRM II's east and south faces or the Atom-Ei's south wedge (plain and
+consistent, not invented); the Atom-Ei's canopy is opaque and the fence draws every bar until there is a cut-out surface
+(`docs/buildings/next-steps.md`, "Batch 5c").
+
+## Batch 5c, part 2: the ESO site, the LRZ and the IAS (2026-12-15)
+
+What works (each building's notes, sources and same-angle checks in `docs/buildings/`):
+
+- **The ESO Supernova** (`esosupernova`, 15,812 triangles): the two cores in spiralling bands of champagne-bronze
+  aluminium that lap like shingles and twist against each other, the glazed waists, the entrance canopy with its lettering,
+  the glass star dome, the planetarium's roof storey, the timber deck and the green roofs.
+- **The ESO headquarters** (`esohq`, 10,679 triangles, and `esohq-2013`, 3,916): the 1980 building with its ribbed grey and
+  white wings, the round block with its rings, drum and glass pyramid, the ramp; the 2013 office building with its fins and
+  hanging floors, the round technical building, the conference drum and the bridge. One LoD2 part of 2013 no longer stands
+  (lawn in the 2025 aerial photo) and is left out. The ESO grounds are not fenced yet (open to the player).
+- **The LRZ** (`lrz`, 8,252 triangles, seven LoD2 parts): the twin computer cube under its mesh veil with the muted salmon
+  digits, the institute buildings with their window bands and coloured panels, the lecture wing and the links, all turned
+  8 degrees with the street. The veil is opaque (no cut-out surface yet) and reads right from about 20 m.
+- **The IAS** (`ias`, 4,544 triangles): the expanded-metal box on its glazed ground floor and plinth, the loggia, the roof
+  storey under its pergola, the broad steps and the colonnade.
+
+In place of 67 LoD2 buildings in all now; all hand-made models together 177,727 triangles in one draw.
+
+Checks (after the full bake): `check:walk -- --model <id> --runs 300` for each model, no problems; `npm run check:walk`,
+`npm run check:map`, `npm run check:ride` (1,008 rides at 23 models) and `random --campus --runs 200 --seed 6`: no
+problems.
+
+Screenshots: `docs/shots/b5c-06` to `b5c-10`: the Supernova's entrance, the Supernova and the ESO headquarters from the
+air, the LRZ from the air, the IAS from the south.
+
+**Frame time: not measured on a GPU.** The new models add about 43,000 triangles to the kit's one draw.
+
+Unsure: the IAS's north, east and west windows repeat the south (no photo); the LRZ's mesh squares are shaded at random
+(no record of the real pattern); the ESO headquarters' storey heights are assumed (3.1 m). Shared needs in
+`docs/buildings/next-steps.md`, "Batch 5c".
+
+## Batch 5c, part 3: the Max Planck institutes (2026-12-15)
+
+What works (notes, sources and same-angle checks in `docs/buildings/ipp.md` for the MPP, `mpa-mpe.md`, `mpq.md`):
+
+- **The MPI for Physics** (`mpp`, 9,320 triangles, two LoD2 parts): the new building's ring round its court, dark bronze
+  ribbed sheet in horizontal bands, window ribbons in bronze frames, the dark entrance box over the café with its perforated
+  shutters, glass ground floors and the solar panels on the roof.
+- **The MPA and the MPE** (`mpampe`, 10,233 triangles, thirteen LoD2 parts): the MPA's star with its round court, grey
+  south finger, east block and stair towers, the ramp-bridge to the entrance between red walls, the extension AE with its
+  dome, X2C; the MPE's X2 with its two north-light lanterns, flue and glazed west entrance, X2B, X2L, X5 West and Ost with
+  the glass link and the pergola. The court's footprint is split so it keeps its lawn and trees.
+- **The MPQ** (`mpq`, 6,102 triangles, two LoD2 parts): the double comb in silver panels with its lanterns, the central
+  hall with the arrow-shaped plant deck and its blue tank, the glass slope round it, the pointed prow (from the laser
+  survey; LoD2 has a flat front), the glazed entrance hall with its green roof fields and the yellow awning. Its west
+  halls, store and sheds stay LoD2 for wave 5d.
+
+In place of 86 LoD2 buildings in all now; all hand-made models together 203,382 triangles in one draw. The surface list
+has 183 entries.
+
+Checks (after the full bake): the agent ran `check:walk -- --model <id> --runs 300` for each model, no problems; after
+the merge `npm run check:walk`, `npm run check:map`, `npm run check:ride` and `random --campus --runs 200 --seed 7`: no
+problems.
+
+Screenshots: `docs/shots/b5c-11` to `b5c-15`: the MPP from the air and its entrance from the west, the MPA from the
+south-west, the MPQ's entrance and the MPQ from the east.
+
+**Frame time: not measured on a GPU.** The three models add about 25,700 triangles to the kit's one draw.
+
+Unsure: every MPQ photo was taken from the east or north-east, so its other faces and both courts copy the east faces;
+the window and blind detail; the MPA court's crescent (paving or a glass walk) and the east shaft's shape. The minimap
+still names the MPA "ESO Headquarters" (place zones, `docs/buildings/next-steps.md`).
+
