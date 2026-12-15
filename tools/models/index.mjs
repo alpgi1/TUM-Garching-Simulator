@@ -36,5 +36,7 @@ import wsi from './wsi.mjs';
 import znn from './znn.mjs';
 import zqe, { pit as zqePit } from './zqe.mjs';
 import mll, { sww } from './mll.mjs';
+import lmuPhysik from './lmu-physik.mjs';
+import cala, { lex } from './cala-lex.mjs';
 
-export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, atomei, frm2, frm2gate, reactorfence, esosupernova, esohq, esohq2013, lrz, ias, mpp, mpampe, mpq, cbm, ndb, entrepreneurship, kinderhaus, cos, zei, manchot, crc, cpa, nmr, nmrYard, nmrCanopy, p1, physicsyard, physicsyardContainer, physicsyardBikes, wsi, znn, zqe, zqePit, mll, sww];
+export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, atomei, frm2, frm2gate, reactorfence, esosupernova, esohq, esohq2013, lrz, ias, mpp, mpampe, mpq, cbm, ndb, entrepreneurship, kinderhaus, cos, zei, manchot, crc, cpa, nmr, nmrYard, nmrCanopy, p1, physicsyard, physicsyardContainer, physicsyardBikes, wsi, znn, zqe, zqePit, mll, sww, lmuPhysik, lex, cala];
