@@ -277,6 +277,8 @@ function barkMaterial(tex, color, tile) {
   const q = vec2(uv().x.div(r0.mul(Math.PI * 2)).mul(max(round(around.div(tile)), 1)), uv().y.mul(h).div(tile));
   const orm = texture(tex.orm, q);
   m.colorNode = texture(tex.color, q).rgb.mul(m.color);
+  // look A: the bark's contrast reduced around its mean (the smallest mip level)
+  if (MAKET) m.colorNode = mix(texture(tex.color, vec2(0.5)).level(12).rgb, texture(tex.color, q).rgb, maketUniforms.detail.mul(0.8).add(0.2)).mul(m.color);
   m.roughnessNode = orm.g;
   m.aoNode = orm.r;
   m.normalNode = normalMap(texture(tex.normal, q), vec2(2));

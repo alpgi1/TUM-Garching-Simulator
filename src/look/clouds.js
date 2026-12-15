@@ -29,7 +29,8 @@ export const cloudUniforms = {
   lit: uniform(lin(1.02, 1.0, 0.96)),
   shade: uniform(lin(0.56, 0.63, 0.78)),
   shadow: uniform(0.62),
-  south: uniform(0.07),              // extra density towards the Alps            // share of the sun a thick cloud takes away
+  south: uniform(0.05),              // extra density towards the Alps
+  zenithClear: uniform(0.85),       // how far the clouds thin out overhead (in the sky only, not their shadows)            // share of the sun a thick cloud takes away
 };
 
 export const skyPaint = {
@@ -103,7 +104,9 @@ export const skyClouds = Fn(([dir]) => {
   // far clouds sink into the horizon haze and thin out
   const far = smoothstep(0.03, 0.22, dir.y);
   col.assign(mix(skyPaint.haze, col, far.mul(0.7).add(0.3)));
-  return vec4(col, cover.mul(smoothstep(0.012, 0.06, dir.y)));
+  // painted skies keep the clouds low: they thin out towards the zenith, where one overhead would fill the view (the
+  // clouds that cast shadows lie towards the sun, 28 degrees up at 11:00, and stay)
+  return vec4(col, cover.mul(smoothstep(0.012, 0.06, dir.y)).mul(float(1).sub(smoothstep(0.55, 0.95, dir.y).mul(u.zenithClear))));
 });
 
 /** The sun: a flat disc with a soft halo. */
