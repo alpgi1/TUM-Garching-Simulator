@@ -10,6 +10,9 @@
 // dismount. While riding, `body` follows the saddle, so everything that follows the walker (the camera, the map, the
 // unstuck trail, sim.where) follows the rider.
 //
+// The slides (batch 6, src/player/slide.js): `slide`, when set, gets E first (the mat table, the start platforms) and,
+// while active, moves the body, the camera and the avatar in place of walking.
+//
 // Hooks: onPlace(fn) hears every teleport, unstuck and placing; onRide(fn) hears getting on and off (true, false);
 // bike.on('bell' | 'crash' | 'land' | 'hop' | 'cover') for the sounds; unstuck(fits) takes a test for the spot.
 import * as THREE from 'three';
@@ -154,6 +157,8 @@ export class Player {
   /** E: get on, get off, or call the bike, as fits where the player is. */
   interact() {
     if (this.free) return null;
+    const slid = this.slide?.interact();                // batch 6: the mats and the slides' platforms
+    if (slid) return slid;
     if (this.state === 'ride') { this.leaving = true; return 'off'; }
     if (this.state !== 'walk' || this.calling) return null;
     if (this.#near()) { this.#startMount(false); return 'on'; }
@@ -235,6 +240,7 @@ export class Player {
 
   /** Finish a change of state at once (before a teleport, a fly, unstuck). */
   #settle() {
+    this.slide?.cancel();                              // batch 6: off the slide
     if (this.calling) { const { to } = this.calling; this.bike.place(to.x, to.y, to.z, to.yaw); this.calling = null; this.look.fade = 1; this.look.lean = PARKED.lean; }
     if (this.state === 'mount') { this.state = 'ride'; this.anim = null; this.on = 1; Object.assign(this.look, { lean: 0, stand: 0 }); this.#follow(); }
     if (this.state === 'dismount') this.#getOff(true);
@@ -262,10 +268,13 @@ export class Player {
     if (input.pressed('interact')) this.interact();
     if (input.pressed('bell') && this.riding && !this.free) this.bike.emit('bell');
     const look = this.free ? null : input.takeLook(), zoom = this.free ? 0 : input.takeZoom();
+    const sliding = !this.free && !!this.slide?.active;   // batch 6: the slide moves the body, the camera and the avatar
 
     if (this.free) {
       this.flight.update(dt, input);
       if (this.state === 'walk') body.update(dt, { x: 0, z: 0, run: false, jump: false });
+    } else if (sliding) {
+      this.slide.update(dt, look);
     } else if (this.state === 'walk') {
       const m = input.move, sy = Math.sin(this.follow.yaw), cy = Math.cos(this.follow.yaw);
       body.update(dt, { x: sy * m.y + cy * m.x, z: -cy * m.y + sy * m.x, run: input.run, jump: input.pressed('jump') });
@@ -275,15 +284,17 @@ export class Player {
     }
     this.on += ((this.riding ? 1 : 0) - this.on) * (1 - Math.exp(-(this.riding ? 5 : 3) * dt));
     if (Math.abs(this.on - (this.riding ? 1 : 0)) < 1e-3) this.on = this.riding ? 1 : 0;
-    if (!this.free) this.follow.update(dt, body, look, zoom, this.on > 0 ? { on: this.on, rate: this.bike.rate } : null);
+    if (!this.free && !(sliding && this.slide.active)) this.follow.update(dt, body, sliding ? { x: 0, y: 0 } : look, zoom, this.on > 0 ? { on: this.on, rate: this.bike.rate } : null);
 
     this.#call(dt);
     this.#poseBike(dt);
     if (this.avatar) {
-      if (this.state === 'walk') this.avatar.update(dt, body, this.world);
+      const posed = sliding && this.slide.active;
+      if (posed) { /* posed on the mat by the slide */ } else if (this.state === 'walk') this.avatar.update(dt, body, this.world);
       else this.#poseRider(dt);
-      this.avatar.group.visible = this.free || this.follow.dist > 0.55;       // not from inside the head
+      this.avatar.group.visible = this.free || (posed ? this.slide.avatarVisible !== false : this.follow.dist > 0.55);   // not from inside the head
     }
+    this.slide?.after(dt);
   }
 
   /** One frame of riding, getting on or getting off. */

@@ -31,6 +31,9 @@ import { createPainter } from './ui/map/paint.js';
 import { BaseTiles } from './ui/map/tiles.js';
 import { createUI } from './ui/index.js';
 import { createAudio } from './audio/index.js';
+import { createSlides } from './world/slides.js';
+import { Slide } from './player/slide.js';
+import { createSlideUI } from './ui/slide.js';
 
 const DATA = './data/pack/', TEXTURES = './assets/textures/';
 const params = new URLSearchParams(location.search);
@@ -181,7 +184,10 @@ async function main() {
 
   // --- player
   const places = manifest.places;
-  const world = new CollisionWorld({ terrain, ground: groundTex, chunks: [...buildings.children, ...models.solids], props: propsPack, forest, campus: manifest.campus });
+  // batch 6: ?hall=0 leaves out the inside of the MI building's Magistrale (drawn and solid) and with it the slides
+  const hall = params.get('hall') !== '0', inHall = o => o.name.startsWith('model_mi-magistrale');
+  if (!hall) for (const o of models.group.children) if (inHall(o)) o.visible = false;
+  const world = new CollisionWorld({ terrain, ground: groundTex, chunks: [...buildings.children, ...models.solids.filter(o => hall || !inHall(o))], props: propsPack, forest, campus: manifest.campus });
   scene.add(avatar.group);
   // the bike (one, the player's), the rental bikes at the stations, the tyre tracks
   const bikeModel = new BikeModel();
@@ -193,14 +199,25 @@ async function main() {
   scene.add(tracks.mesh);
   player.onRide(on => fitShadows(on ? RIDE_FOV_MAX : RUN_FOV));
   player.onPlace(() => tracks.break());
+  // --- the slide record (batch 6): the slides in the MI building's Magistrale, the mats, the clock and the records.
+  // ?slide=0 keeps the slides to look at but nobody rides them; ?slidecam=inside starts with the view inside the tube
+  let slides = null, sliding = false;
+  if (hall) {
+    slides = createSlides();
+    scene.add(slides.group);
+    if (params.get('slide') !== '0') {
+      player.slide = new Slide({ player, meshes: slides, ui: createSlideUI(), mode: params.get('slidecam') === 'inside' ? 'inside' : 'chase' });
+    }
+  }
   const app = {
     renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
-    bikeModel, stations, tracks,
+    bikeModel, stations, tracks, slides,
     paused: false,                                                       // a panel that stops the 3D view is open (the full map)
     frozen: false,                                                       // sim.freeze(): the world stands still, frames still drawn
     update(dt) {
       if (app.frozen) return;
       player.update(dt);
+      if (!!player.slide?.active !== sliding) { sliding = !sliding; fitShadows(sliding ? 96 : RUN_FOV); }   // the slide's widest view
       if (player.state === 'ride' || player.state === 'dismount') {
         const cls = groundTex.userData.classes;
         player.bike.wheels.forEach(([x, y, z], i) => { if (player.bike.grounded) tracks.mark(i, x, y, z, cls[world.classAt(x, z)]); else tracks.break(); });
@@ -217,6 +234,7 @@ async function main() {
   app.ui = mapData ? createUI(app, { data: mapData, tiles }) : null;
   // --- sound (batch 4b.3, src/audio/): footsteps, ambience, the bike's generators; ?sound=0 turns it off
   if (params.get('sound') !== '0') app.audio = createAudio(app, { trees: treePack, map: mapJson, when });
+  if (app.audio && player.slide) player.slide.sound = app.audio.slide;
   const sim = installDebug(app);
   // where to start: ?at=x,z,yaw,pitch (a shared spot), ?p=<place> (a shared place: its door), or the spawn
   const at = params.get('at')?.split(',').map(Number), shared = params.get('p');
