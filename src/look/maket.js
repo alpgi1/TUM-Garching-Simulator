@@ -54,7 +54,7 @@ export const maketUniforms = {
   ambGround: uniform(lin(0.30, 0.27, 0.22)),               // warm light bounced from the sunlit ground
   sunSide: uniform(0.16),                                  // shade on the sun's side of a building is brighter by this
   shadeTint: uniform(lin(0.78, 0.92, 1.3)),                // the hue shadows lean to (Föhn blue; luminance about 1)
-  shadeShift: uniform(0.4),                                // how far the ambient light leans to it (0 none .. 1 all)
+  shadeShift: uniform(0.5),                                // how far the ambient light leans to it (0 none .. 1 all)
   rim: uniform(MAKET_OPT.rim ? 0.45 : 0),                  // sky light along the silhouettes of objects
   glint: uniform(0.6),                                     // the sun's glint on glossy surfaces
   sheen: uniform(0.35),                                    // the sky in metals
