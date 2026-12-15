@@ -236,7 +236,7 @@ async function main() {
 
   let last = performance.now(), frames = 0, acc = 0;
   renderer.setAnimationLoop(now => {
-    const real = (now - last) / 1000, dt = Math.min(real, 0.1);
+    const real = (now - last) / 1000, dt = Math.min(Math.max(real, 0), 0.1);   // the first frame's time can come before `last`
     last = now;
     if (app.paused) return;                                              // the full map is open: no 3D frames
     app.update(dt);
