@@ -241,7 +241,9 @@ export class CollisionWorld {
   }
 
   /**
-   * The free standing spot nearest to x, z: on the campus, dry, outside buildings and not touching anything.
+   * The free standing spot nearest to x, z: on the campus, dry, outside buildings and not touching anything, with 40 cm
+   * to spare above the head (a spot where the ground rises under an overhang can leave just room to stand and none to
+   * walk away: batch 5d, the ESO Supernova's south side).
    * ok(x, y, z), if given, can turn down a spot for reasons of its own (a stair pit, say).
    */
   freeSpot(x, z, r = 0.3, height = 1.8, ok = null) {
@@ -254,7 +256,7 @@ export class CollisionWorld {
         if (px < c.x0 + 1 || px > c.x1 - 1 || pz < c.z0 + 1 || pz > c.z1 - 1 || this.isWater(px, pz) || this.isInside(px, pz)) continue;
         const y = this.terrain.surfaceAt(px, pz);
         p.set(px, y, pz);
-        if (this.pushOut(p, r + 0.1, y + 0.3, y + height) > 0.01 || this.headroom(px, y + 0.4, pz, height) < height - 0.4 || this.indoors(px, y + 1, pz)) continue;
+        if (this.pushOut(p, r + 0.1, y + 0.3, y + height) > 0.01 || this.headroom(px, y + 0.4, pz, height + 0.4) < height || this.indoors(px, y + 1, pz)) continue;
         if (ok && !ok(px, y, pz)) continue;
         return { x: px, y, z: pz };
       }
