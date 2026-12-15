@@ -1,4 +1,5 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+Status: WSI modelled by hand in batch 5d (`tools/models/wsi.mjs`, id `wsi`, section "WSI as modelled"); ZNN researched in
+batch 5b, not modelled yet.
 
 # Walter Schottky Institute (WSI) and Center for Nanotechnology and Nanomaterials (ZNN)
 
@@ -30,6 +31,7 @@ service building). One file because ZNN was built as the extension of the WSI on
 | Commons: "Znn-garching.jpg" (2012-09-21; the photo of the WSI article on Wikipedia) | to fetch later: ZNN or WSI | CC BY-SA 3.0 |
 | TUM press release on the ZNN opening (2010), WSI history page | facts | facts only |
 | OpenStreetMap | entrances, benches, the container stack | ODbL |
+| "20 Jahre Walter Schottky Institut" (WSI brochure, 2008, mediaTUM 1621925), page 2: dusk photo of the south front from the south-east | WSI south front: posts, panels, windows, ledges, entrance, canopy, spiral stair, container block | reference only |
 
 Photos are reference only; none is in the repository. **Panoramax has no coverage here.** There is no ground-level
 photo of the WSI yet: this is the biggest gap.
@@ -112,8 +114,62 @@ would help most; the 2011 aerials only show roofs and the north side at a steep 
 - Hard: horizontal louvres (the kit's `rib` pattern runs along v only; a horizontal variant would need shader work or
   geometry).
 
+## WSI as modelled
+
+`tools/models/wsi.mjs`, id `wsi`, replacing `DEBY_LOD2_5323120`, `DEBY_LOD2_108698314` and `DEBY_LOD2_5323143`; about 6,050
+triangles. A local frame: origin (528.1, -620.5) on the central block's west wall, u along the long fronts (east, turned
+8.06 degrees south), v across them (south). Heights from the 2022 laser unless noted.
+
+- **Plan** (H-shaped): two three-storey bands, north v -27.75 to -20.0 and south v 1.75 to 5.25, both u -2.625 to 58.125;
+  between them the four-storey central block u 0 to 55.875, so the bands reach 2.6 m (west) and 2.25 m (east) past its
+  end walls. Bands: roof 13.6, coping 13.85. Ground 4.2-4.4 (4.0-4.2 in the east recess).
+- **Roof**: blue glass slope on the north from 13.85 at v -20 to 16.85 at v -17.25, paler glass on the south from 16.85 at
+  v -1.5 to 13.85 at v 1.75; flat roof 16.7 between, its upstand and the end walls' tops 16.95. The south slope stops at
+  three white boxes with flat tops at 16.2 (u 21.5-24.5, 25.5-30.5, 31.5-34). Four pairs of white fan hoods on the north
+  slope's west half (u 3-19, tops about 16.5). Lantern u 25-30.6, v -12.5 to -6.5, ridge 19.15 along u at v -9.5, eaves
+  17.45 (north) and 17.9 (south). Plant on the flat roof: a deck west of the lantern (17.3), four white hatches, stacks to
+  21.3, boxes to 18.0-18.6; plant on the south band's roof behind the three boxes (14.6-15.5). The 5b reading of a glass
+  canopy over the main entrance (x 551-562) is this plant: the dusk photo shows no canopy there.
+- **Fronts** (dusk photo, scaled to the laser): light aluminium posts every 5.0795 m (u = 0 + 5.0795 k, eleven bays) and
+  at the bands' ends, two narrow end bays; dark blue-black panels, two to a bay; window bands 5.15-6.85, 8.1-9.85,
+  11.1-12.95, each a row of white-framed windows of 1.19 m units in three rows; a broad light ledge over each band, a thin
+  light rail in the middle of each panel; the plinth panel 4.3-5.15; the parapet panel to 13.6, coping to 13.85. About one
+  window in eight has its blind down. The end walls of the central block carry the same grid with posts every 5.44 m and
+  a fourth window band 14.15-15.95 under the roof line (aerial photo 2011: dark glass between white posts).
+- **Entrances**: north, a 1.2 m deep recess with glass doors filling the middle bay (u 25.4-30.5; aerial photo 2011, OSM);
+  south main entrance in the same bay, a white panel and a glass door (dusk photo, OSM); a glazed side entrance with a
+  door in the bay u 5.1-10.2 under a glass canopy 1.3 m deep, u -2.25 to 12.9 at 7.35 (dusk photo; laser 7.3-7.45), and a
+  low white box at the south-east corner (laser 5.15).
+- **Spiral stair** at the east end: pole at u 58.75, v -1.8, radius 1.4 (laser), two turns of 16 steps with landings at
+  7.4 and 10.45 (dusk photo) reaching to doors in the central block's east wall.
+- **Container block** (`108698314`): white modules 2.43 m wide; the high part u 6.3-24.5, v 13.7-21.05, roof 10.21; the
+  low part u 0.3-6.3, v 13.7-18.6, roof 7.21; windows in every other module; a steel stair up the east side rising south to
+  a landing at 7.2 and a door (dusk photo, aerial photo).
+- **Transformer house** (`5323143`): u 72.5-77.5, v -14.0 to 0.6, roof 7.5; light walls, two steel doors and a louvre
+  band on the west. **Tank yard** north of it (not in LoD2): u 72.4-77.5, v -27.6 to -14, a steel fence to 7.4 on a low
+  wall; two white tanks with domed tops, centres (74.8, -16.0) radius 1.4, top 12.8 and (74.7, -21.0) radius 1.1, top 11.55
+  (laser; both on the 2011 aerial and the 2012 photo); two vaporisers.
+- **Ground**: paving in the east recess round the spiral stair. The rest of the ground was already right.
+
+**Same-angle checks** (photo and render side by side; poses solved with `tools/survey/pose.mjs` from corners measured in
+the laser):
+
+- Dusk photo, south front from the south-east (brochure page 2): camera (584.70, 5.91, -587.46), yaw 330.5, a shifted
+  lens (horizon 123 px below the image centre at f 1188 px, 1819 x 1040), rendered as a level view with fov 56.9 cropped to
+  the top 1040 rows; rms 23 px. Posts, panels, window bands, ledges, the entrance bay and the spiral stair line up; the
+  photo shows a little more of the glass slope over the parapet than the render.
+- Aerial photo 2011 "110403019-TUM.JPG", north front and roof: camera (601.65, 203.59, -1034.96), yaw 191.3, pitch -15.0,
+  f 4865 px (3840 x 2884); rms 7 px. Slopes, fan hoods, lantern, hatches and the band roofs line up; the photo's roof is
+  darker, its slope glass paler.
+- Photo 2012 "Znn-garching.jpg" from the east: the tank yard behind the ZNN (fence, the two white tanks); the photo is too
+  distorted for a good pose (rms 56 px), so only the forms are compared.
+- DOP 2025 against a render from straight above at 160 m: outlines, slopes, boxes, container block, transformer, tanks.
+
 ## Left out or unsure
 
-- WSI architect; WSI south and east facades; the tank heights.
+- WSI architect. The end walls' windows and the north front's ground floor are read from the 2011 aerial only; the side
+  entrance's doors under the canopy are guessed from the dusk photo. The basement stair along the east
+  wall (u 56-57, v -17.5 to -12.5, down to 1.6) is left out: the ground there is closed. The doors of the transformer house
+  and the container windows are guessed.
 - Whether the ZNN louvres are white or silver (renderings vs. 2011 aerial).
 - The sloped surface along the ZNN's east side in LoD2 (16.9-17.3) is probably the parapet or plant, not a real slope.
