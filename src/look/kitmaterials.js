@@ -183,5 +183,12 @@ export const KIT = [
   { name: 'frm2gateSkylight', color: '#262d33', color2: '#e6e8e6', rough: 0.06, pattern: 'glass', p: [1.0, 2.5, 0.13, 5], mirror: 0.08 },
   // the reactor site's fence (reactorfence.mjs): dark grey-green bars, rails and posts (Atomei.JPG)
   { name: 'reactorfenceGreen', color: '#59635a', rough: 0.6, metal: 0.2 },
+  // MPI for Physics (mpp.mjs): dark bronze ribbed sheet in horizontal ribs, the smooth dark panels of the entrance box and of
+  // the infills, the box's perforated shutters, window ribbons in bronze frames (1.3 m panes; the tall ones with a transom)
+  { name: 'mppClad', color: '#655b50', rough: 0.5, metal: 0.35, pattern: 'panel', p: [50, 0.28, 0.035] },
+  { name: 'mppPanel', color: '#3f3833', rough: 0.45, metal: 0.3, pattern: 'panel', p: [2.4, 1.5, 0.008] },
+  { name: 'mppMesh', color: '#2f2b28', rough: 0.55, metal: 0.4, pattern: 'panel', p: [0.06, 0.06, 0.02] },
+  { name: 'mppRibbon', color: '#20262b', color2: '#3e3733', rough: 0.05, pattern: 'glass', p: [1.3, 2.2, 0.07, 3.6], mirror: 0.2 },
+  { name: 'mppTall', color: '#20262b', color2: '#3e3733', rough: 0.05, pattern: 'glass', p: [1.3, 1.5, 0.07, 3.6], mirror: 0.2 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
