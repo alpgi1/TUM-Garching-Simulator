@@ -17,6 +17,7 @@ import { GROUND, color, familyColor } from './palette.js';
 import { tnoise } from './noise.js';
 import { MAKET, MAKET_OPT, maket, maketUniforms, bakedOcclusion } from './maket.js';
 import { skyPaint, glassSky } from './clouds.js';
+import { greenVariation } from './variation.js';
 
 const PATTERN = { none: 0, panel: 1, rib: 2, stripe: 3, glass: 4, cell: 5 };
 /** Look A keeps less of a texture's or a pattern's variation (maketUniforms.detail); today's look all of it. */
@@ -125,7 +126,8 @@ export function kitMaterial(facade, ground) {
     const patch = tnoise(q.mul(0.32), 1).sub(0.5).mul(0.16).add(tnoise(vec2(uv.x.mul(2.3), uv.y.mul(0.14)), 2).sub(0.5).mul(0.1)).mul(smoothstep(0.35, 0.85, a.w)).mul(step(kind, 3.5));
     base.mulAssign(lessA(patch).add(1));
     const g = positionWorld.xz, n1 = tnoise(g.mul(0.035), 3), n2 = tnoise(g.mul(0.21), 1);
-    base.assign(select(lawn, base.mul(vec3(n1.mul(0.3).add(0.82), n1.mul(0.22).add(0.86), n1.mul(0.1).add(0.92))).mul(n2.mul(0.12).add(0.94)), base));
+    // (look A: the ground's own green variation, so a model's lawn matches the lawn around it)
+    base.assign(select(lawn, MAKET ? greenVariation(base, g) : base.mul(vec3(n1.mul(0.3).add(0.82), n1.mul(0.22).add(0.86), n1.mul(0.1).add(0.92))).mul(n2.mul(0.12).add(0.94)), base));
     if (MAKET && MAKET_OPT.bakedAO) ao.mulAssign(bakedOcclusion(kit.w));          // look A: occlusion baked per vertex (L9)
     outRough.assign(rough); outMetal.assign(metal); outIor.assign(ior); outGlow.assign(glow); outAo.assign(ao);
     return base;

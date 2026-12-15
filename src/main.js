@@ -183,7 +183,8 @@ async function main() {
 
   // --- post
   const post = createPipeline(renderer, scene, camera, {
-    ao: params.get('ao') !== '0', aa: params.get('aa') || 'traa', bloom: params.get('bloom') !== '0',
+    // look A leaves GTAO out (its occlusion is baked and painted; &ao=1 brings the pass back)
+    ao: MAKET ? params.get('ao') === '1' : params.get('ao') !== '0', aa: params.get('aa') || 'traa', bloom: params.get('bloom') !== '0',
   });
 
   // --- player

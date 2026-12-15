@@ -4,10 +4,10 @@
 // The clouds are a flat layer at cloudUniforms.height above the campus. One density function of the position on that
 // layer draws them in the sky (the view ray meets the layer) and casts their shadows (the ray from a surface towards
 // the sun meets the same layer), so every cloud shadow belongs to a cloud one can find in the sky towards the sun.
-// The density is three octaves of the tiling noise texture (src/look/noise.js), stretched along the wind: soft-edged,
+// The density is two octaves of the tiling noise texture (src/look/noise.js), stretched along the wind: soft-edged,
 // almond-shaped clouds as the Föhn brings them, lit white at their thin edges and blue-grey under their thick middles.
 //
-// Cost: on sky pixels about six noise reads (two density lookups); on lit surfaces three reads for the cloud shadow
+// Cost: on sky pixels four noise reads (two density lookups); on lit surfaces two reads for the cloud shadow
 // (src/look/maket.js). No ray marching, no volume.
 import * as THREE from 'three/webgpu';
 import {
@@ -26,8 +26,8 @@ export const cloudUniforms = {
   scale: uniform(1 / 2300),         // noise cells per metre across the wind
   stretch: uniform(3.2),            // clouds this many times longer along the wind
   edge: uniform(0.018),              // how soft the outline is (in density)
-  lit: uniform(lin(1.25, 1.22, 1.16)),
-  shade: uniform(lin(0.6, 0.66, 0.8)),
+  lit: uniform(lin(1.02, 1.0, 0.96)),
+  shade: uniform(lin(0.56, 0.63, 0.78)),
   shadow: uniform(0.62),
   south: uniform(0.07),              // extra density towards the Alps            // share of the sun a thick cloud takes away
 };
@@ -48,7 +48,8 @@ const density = Fn(([p]) => {
   const u = cloudUniforms, d = windUniforms.dir;
   const along = dot(p, d), across = dot(p, vec2(d.y.negate(), d.x));
   const q = vec2(along.sub(time.mul(windUniforms.cloudSpeed)).div(u.stretch), across).mul(u.scale);
-  const n = tnoise(q, 0).mul(0.6).add(tnoise(q.mul(2.03).add(vec2(3.1, 7.7)), 1).mul(0.28)).add(tnoise(q.mul(4.37).add(vec2(9.2, 1.3)), 2).mul(0.12));
+  // two octaves only: smooth, lens-like outlines (a third octave tears them into wisps)
+  const n = tnoise(q, 0).mul(0.72).add(tnoise(q.mul(2.03).add(vec2(3.1, 7.7)), 1).mul(0.28));
   // a Föhn day: the sky over the campus is mostly clear, the clouds pile up towards the Alps in the south (+z)
   return n.add(smoothstep(-3000, 9000, p.y).mul(cloudUniforms.south));
 });
