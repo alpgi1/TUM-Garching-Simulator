@@ -8,7 +8,7 @@ import { buildingInfoTexture, buildingMaterial } from './look/materials.js';
 import { groundMaterial, fieldsMaterial } from './look/ground.js';
 import { loadTextureSet } from './look/texarray.js';
 import { createSky } from './look/sky.js';
-import { createPipeline } from './look/post.js';
+import { createPipeline, gradeUniforms } from './look/post.js';
 import { createAlps } from './look/alps.js';
 import { buildStreet } from './world/street.js';
 import { buildModels } from './world/models.js';
@@ -31,6 +31,12 @@ import { createPainter } from './ui/map/paint.js';
 import { BaseTiles } from './ui/map/tiles.js';
 import { createUI } from './ui/index.js';
 import { createAudio } from './audio/index.js';
+import { MAKET, MAKET_OPT, maketScene, maketUniforms, paintRamp, RAMPS } from './look/maket.js';
+import { fetchOcclusion, matchOcclusion } from './world/occlusion.js';
+import { buildVariation, variationUniforms } from './look/variation.js';
+import { TONE, TONE_NAME } from './look/tones.js';
+import { cloudUniforms, skyPaint } from './look/clouds.js';
+import { windUniforms } from './look/wind.js';
 
 const DATA = './data/pack/', TEXTURES = './assets/textures/';
 const params = new URLSearchParams(location.search);
@@ -71,6 +77,7 @@ async function main() {
   const total = manifest.files.reduce((a, f) => a + f.bytes, 0);
   let got = 0;
   const onBytes = n => { got += n; progress(Math.min(got / total, 1), `Loading the campus · ${(got / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`); };
+  const aoPack = MAKET && MAKET_OPT.bakedAO ? fetchOcclusion(DATA + 'ao.bin.gz') : null;   // look A: baked occlusion
   const [avatar, groundSet, facadeSet, alpsPack, propsPack, heights, ground, streetPack, modelPack, treePack, treeModels, info, mapJson, ...chunks] = await Promise.all([
     Avatar.load(),
     loadTextureSet(TEXTURES, 'ground'),
@@ -95,8 +102,9 @@ async function main() {
   const groundTex = groundTexture(ground);
   // New classes are appended at the end, so a pack baked before one was added still matches the palette's start.
   console.assert((GROUND.map(g => g[0]).join() + ',').startsWith(ground.meta.classes.join() + ','), 'ground classes differ between bake and palette');
+  if (MAKET) buildVariation(groundTex, treePack);                     // look A: damp and dry patches on the green
   const groundMat = groundMaterial(groundTex, groundSet);
-  const models = buildModels(modelPack, facadeSet, groundSet);          // hand-made buildings, see tools/models
+  const models = buildModels(modelPack, facadeSet, groundSet, matchOcclusion(await aoPack, modelPack));   // hand-made buildings, see tools/models
   const holes = models.holes.map(({ poly, floor }) => { const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), floor }; });
   scene.add(terrain.buildMeshes(groundMat, { step: 2, chunks: 4, holes }));
   scene.add(models.group);
@@ -176,7 +184,8 @@ async function main() {
 
   // --- post
   const post = createPipeline(renderer, scene, camera, {
-    ao: params.get('ao') !== '0', aa: params.get('aa') || 'traa', bloom: params.get('bloom') !== '0',
+    // look A leaves GTAO out (its occlusion is baked and painted; &ao=1 brings the pass back)
+    ao: MAKET ? params.get('ao') === '1' : params.get('ao') !== '0', aa: params.get('aa') || 'traa', bloom: params.get('bloom') !== '0',
   });
 
   // --- player
@@ -214,6 +223,14 @@ async function main() {
       post.pipeline.render();
     },
   };
+  // look A (?look=maket, src/look/maket.js): every lit material not switched where it is made gets the default options
+  if (MAKET) {
+    gradeUniforms.saturation.value = TONE.grade.saturation;            // the tone preset's grade
+    gradeUniforms.vignette.value = TONE.grade.vignette;
+    // objects get a rim of sky light along their outline; everything else the default options
+    const objects = [avatar.group, bikeModel.group, stations.group, props].reduce((n, o) => n + maketScene(o, { rim: 1, glint: 1 }), 0);
+    app.maket = { tone: TONE_NAME, uniforms: maketUniforms, clouds: cloudUniforms, sky: skyPaint, wind: windUniforms, variation: variationUniforms, paintRamp, RAMPS, switched: objects + maketScene(scene) };
+  }
   app.ui = mapData ? createUI(app, { data: mapData, tiles }) : null;
   // --- sound (batch 4b.3, src/audio/): footsteps, ambience, the bike's generators; ?sound=0 turns it off
   if (params.get('sound') !== '0') app.audio = createAudio(app, { trees: treePack, map: mapJson, when });
