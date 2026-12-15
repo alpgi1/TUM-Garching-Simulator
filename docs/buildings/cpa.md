@@ -98,13 +98,15 @@ faces have no photo.
 
 ## CPA as modelled (batch 5d)
 
-`tools/models/cpa.mjs`, model `cpa`, replaces `DEBY_LOD2_108180803` and `DEBY_LOD2_107614232`; 3,448 triangles. Frame:
+`tools/models/cpa.mjs`, model `cpa`, replaces `DEBY_LOD2_108180803` and `DEBY_LOD2_107614232`; 4,342 triangles. Frame:
 origin (271.5, -746.2), u along bearing 97.84 degrees (the LoD2 north edge; the 98.1 degrees above leaves it 0.3 m off at
 the east end), v at right angles to the south. World metres, y above 470 m. Walls start 3.6 m below the ground (4.05).
 
-New surfaces (`src/look/kitmaterials.js`): `cpaPanel` (the pixel panels: 0.6 by 0.705 m, each a shade of its own between
-light and dark blue; the frontal photo shows six rows a storey and twelve panels to a window step) and `cpaGlass`
-(1.2 m panes in dark frames, a transom 1.39 m over the sill). The rest reuses existing surfaces.
+New surfaces (`src/look/kitmaterials.js`): `cpaPanel` (the pixel panels: 0.6 by 0.705 m, glossy, each a shade of cobalt
+of its own from deep navy to a bright ultramarine, with no violet in it; the frontal photo shows six rows a storey and
+twelve panels to a window step), `cpaPanelPale` (pale sky-blue to near-white panels, laid 8 mm proud over about one whole
+panel in ten, in small clusters, on the outer faces and the court; after the lead's review) and `cpaGlass` (1.2 m panes
+in dark frames, a transom 1.39 m over the sill). The rest reuses existing surfaces.
 
 | Part | Form (local u, v; heights y) | Source |
 |---|---|---|
@@ -137,14 +139,16 @@ sheds and the container. The recess and an apron before it, as far as the path f
 
 - **South-east (Commons):** outline, the plant storey's place and height behind the parapet, all window groups on the
   south and east faces with the second floor's corner windows, the blinds, the rods, both sheds. Different: the real
-  panels each run from white to blue and some carry circles, and in sun they mirror the sky (deep blue); the model's
-  panels are flat shades of a mid blue. The grey shed's east face is darker in the photo.
+  panels each run from white to blue and some carry circles; the model's panels are flat shades of cobalt (east face:
+  median about #3559ba against the photo's #345db5). The south face, seen at a glancing angle, mirrors the bright sky in
+  the photo and reads pale; the model's stays blue. The grey shed's east face is darker in the photo.
 - **South, frontal (NavigaTUM):** size, the rows and the groups on the step, the entrance hall's glass at the west end,
   the plant box over the roof edge. Different: at dusk under cloud the panels read white and lavender with blue; the
   hall is lit inside; the photo has fewer blinds down.
 - **South-south-east (Hirsch photo, rendered without the app's trees, which are bare in the photo):** the face's place,
   height and window steps, the entrance hall's dark glass at the west end, the plant box over the parapet; the CRC beside
-  it sits where the photo has it. Different: the panels' pattern and gloss as above.
+  it sits where the photo has it. Different: in the photo's low spring sun the south face reads much lighter (many pale
+  panels, sky glare) than the model's cobalt; the windows read dark in the photo and light in the render.
 - **From the air (DOP 2025):** outline, plant storey, court, the raised part with its domes, the coolers' rows of fans,
   the solar fields, the sheds and the yard. Different: the court is planted with trees in the photo (the tree survey has
   none there, so the court is a lawn); the tank trailer parked in the yard is left out.

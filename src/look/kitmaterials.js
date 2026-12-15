@@ -271,10 +271,12 @@ export const KIT = [
   { name: 'crcRubberBlue', color: '#7dbad6', rough: 0.9 },
   { name: 'crcRubberPink', color: '#de7f72', rough: 0.9 },
   { name: 'crcRubberGrey', color: '#cfcfc9', rough: 0.9 },
-  // Center for Functional Protein Assemblies (cpa.mjs): the facade's small square panels, each a shade between white and
-  // blue (0.6 by 0.705 m, six rows a storey; frontal photo), and its windows in dark frames (1.2 m panes, a fixed light
-  // above a transom 1.39 m over the sill)
-  { name: 'cpaPanel', color: '#8391d6', rough: 0.35, metal: 0.35, pattern: 'panel', p: [0.6, 0.705, 0.012], vary: 0.9 },
+  // Center for Functional Protein Assemblies (cpa.mjs): the facade's small square panels (0.6 by 0.705 m, six rows a
+  // storey; frontal photo), glossy, each a shade of cobalt from deep navy to a bright ultramarine, and a few pale sky-blue
+  // to near-white ones that the model lays over single panels; its windows in dark frames (1.2 m panes, a fixed light above
+  // a transom 1.39 m over the sill)
+  { name: 'cpaPanel', color: '#4762b6', rough: 0.2, metal: 0.45, pattern: 'panel', p: [0.6, 0.705, 0.012], vary: 1.2 },
+  { name: 'cpaPanelPale', color: '#9fbbe8', rough: 0.2, metal: 0.4, pattern: 'panel', p: [0.6, 0.705, 0.012], vary: 0.4 },
   { name: 'cpaGlass', color: '#20262b', color2: '#2b2724', rough: 0.05, pattern: 'glass', p: [1.2, 1.39, 0.07, 4.25], mirror: 0.3 },
   // Bavarian NMR Center (nmr.mjs): red planks 0.52 m high in long lengths, slightly different shades (west photo), the spine's
   // white box in fine horizontal profiles, and the west front's ground-floor glass in dark frames with pale curtains drawn

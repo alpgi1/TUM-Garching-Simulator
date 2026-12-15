@@ -129,6 +129,35 @@ for (let k = 0; k < 4; k++) {
 }
 m.wall(clockwise(WR), FOOT, TOP, 'cpaPanel', { closed: true, openings, u0: -0.076, v0: HEAD[3] - 28 * 0.705 });
 
+/**
+ * A few pale sky-blue and near-white panels among the blue ones (photos): about one in ten whole panels on a closed wall
+ * (path, u0, v0 and openings as given to its `wall`), in small clusters, laid 8 mm proud of it inside the joints.
+ * skip(point, y0, y1) leaves out panels hidden by something in front.
+ */
+function pale(path, u0, v0, open, y0, y1, salt, skip = () => false) {
+  const PW = 0.6, PH = 0.705, PG = 0.012, pts = [...path, path[0]];
+  let s = 0;
+  m.thin(() => {
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const a = pts[i], b = pts[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), n = outward(a, b);
+      const P = (t, y) => [a[0] + (b[0] - a[0]) * t / len + n[0] * 0.008, y, a[1] + (b[1] - a[1]) * t / len + n[2] * 0.008];
+      for (let ci = Math.ceil(u0 / PW); (ci + 1) * PW - u0 <= len; ci++) {
+        const t0 = ci * PW - u0 + PG / 2, t1 = (ci + 1) * PW - u0 - PG / 2;
+        for (let cj = Math.ceil((y0 - v0) / PH); v0 + (cj + 1) * PH <= y1; cj++) {
+          const ya = v0 + cj * PH + PG / 2, yb = v0 + (cj + 1) * PH - PG / 2;
+          if (rnd(Math.floor(ci / 2), Math.floor(cj / 2), i, salt) > 0.16 || rnd(ci, cj, i, salt + 1) > 0.6) continue;   // in small clusters
+          if (open.some(o => o.s0 < s + t1 + 0.05 && o.s1 > s + t0 - 0.05 && o.y0 < yb + 0.05 && o.y1 > ya - 0.05)) continue;
+          const mid = P((t0 + t1) / 2, ya);
+          if (skip([mid[0], mid[2]], ya, yb)) continue;
+          face([P(t1, ya), P(t0, ya), P(t0, yb), P(t1, yb)], 'cpaPanelPale', [[u0 + t1, ya - v0], [u0 + t0, ya - v0], [u0 + t0, yb - v0], [u0 + t1, yb - v0]], n);
+        }
+      }
+      s += len;
+    }
+  });
+}
+pale(clockwise(WR), -0.076, HEAD[3] - 28 * 0.705, openings, GROUND + 0.1, TOP, 17);
+
 /** A straight run from a to b (map points), its outside on the left: P(s, y, d) is s along, at y, d behind the face. */
 function frame(a, b) {
   const len = Math.hypot(b[0] - a[0], b[1] - a[1]), t = [(b[0] - a[0]) / len, (b[1] - a[1]) / len], n = [t[1], -t[0]];
@@ -169,6 +198,7 @@ m.wall(courtRim, ROOF, CTOP, 'frm2White', { closed: true });
     s += len;
   });
   m.wall(cr, FOOT, CTOP, 'cpaPanel', { closed: true, openings: copen, u0: 0, v0: HEAD[3] - 28 * 0.705 });
+  pale(cr, 0, HEAD[3] - 28 * 0.705, copen, GROUND + 0.1, CTOP, 29, (p, y0) => y0 < 9.05 && local(p)[0] < WING + 0.1);
   // the wing: glass to the court, a flat roof with a light edge
   const wing = clockwise(Wp([[CT.u0, CT.v0], [WING, CT.v0], [WING, CT.v1], [CT.u0, CT.v1]]));
   const wf = frame(W(WING, CT.v0), W(WING, CT.v1));
