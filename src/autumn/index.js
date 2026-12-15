@@ -9,6 +9,8 @@ import { guidedWalk } from './walk.js';
 import { contacts, packMotion } from './motion.js';
 import { buildCourt } from './court.js';
 import { student, students } from './students.js';
+import { birds } from './birds.js';
+import { station } from './station.js';
 import { parkedBikes } from './parking.js';
 import { miSquare } from './miSquare.js';
 import { prepareDrum } from '../look/drum.js';
@@ -60,6 +62,8 @@ export async function loadAutumn() {
         params.get('hall') !== '0' && params.get('detail') !== '0' ? buildMagistrale(scene, world, miPrint(), person) : null;
       const detailed = params.get('detail') !== '0';
       const square = detailed ? miSquare(scene, world, person) : null;
+      const entrances = detailed ? station(scene, world, person) : null;
+      const flock = detailed && animate ? birds(scene, world) : null;
       const bikes = detailed && params.get('parking') !== '0' ? parkedBikes(scene, world, propsPack, survey) : null;
       const falling = detailed && params.get('leaves') !== '0' ? autumnLeaves(scene, world, forest) : null;
       const shade = contacts(scene, people, world, player),
@@ -77,6 +81,8 @@ export async function loadAutumn() {
         update(dt) {
           insideMI?.(camera);
           square?.(camera);
+          entrances?.(camera);
+          flock?.(dt, camera);
           bikes?.update(camera);
           falling?.(camera, dt, player.body);
           const near = Math.hypot(camera.position.x - 217, camera.position.z + 272) < 110;

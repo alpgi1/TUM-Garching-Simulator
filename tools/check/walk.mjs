@@ -64,9 +64,11 @@ if (args.includes('--autumn')) {
   const { buildMagistrale } = await import('../../src/autumn/magistrale.js');
   const { miSquare } = await import('../../src/autumn/miSquare.js');
   const { parkedBikes } = await import('../../src/autumn/parking.js');
+  const { station } = await import('../../src/autumn/station.js');
   const layout = new THREE.Group();
   buildMagistrale(layout, world);
   miSquare(layout, world, null, false);
+  station(layout, world, null, false);
   parkedBikes(layout, world, load(manifest.props), models);
 }
 
