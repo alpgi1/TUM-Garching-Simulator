@@ -260,7 +260,7 @@ const refine = (l, d) => l.flatMap((p, i) => { if (!i) return [p]; const q = l[i
 const within = polys => (x, z) => polys.some(p => pointIn(p, [x, z]));
 const kerbs = traceKerbs({
   roads: osm.roads, fillets, box: CAMPUS, classAt: clsAt, skip: within(SITES.flatMap(s => s.noKerb)),
-  kerbed: new Set(['path', 'paving', 'slab', 'sett', 'redpaver', 'darkpaver', 'lawn'].map(n => CLS[n])),
+  kerbed: new Set(['path', 'paving', 'slab', 'sett', 'redpaver', 'darkpaver', 'greypaver', 'lawn'].map(n => CLS[n])),
   carve: R => { for (const s of SITES) { for (const p of s.clear) R.fillPolygon([p], 0); for (const p of s.carriageway) R.fillPolygon([p], 1); } },
 });
 for (const s of SITES) {                             // a high kerb at the bus stop; steps are kerbs too, their back uphill
