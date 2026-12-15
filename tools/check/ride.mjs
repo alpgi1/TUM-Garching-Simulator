@@ -245,7 +245,7 @@ if (want('random')) {
       if (slow > 1.5) { w.steer = -Math.sign(w.steer || 1); w.push = -1; next = t + 1; slow = 0; }
       bad = wrong(b);
       hist.push(`${t.toFixed(2)} pos ${b.pos.x.toFixed(2)} ${b.pos.y.toFixed(2)} ${b.pos.z.toFixed(2)} yf ${b.yf.toFixed(2)} yr ${b.yr.toFixed(2)} v ${b.v.toFixed(2)} ${b.grounded ? '' : 'air'} hit ${(b.hit ?? 0).toFixed(3)} ${b.stopped ?? ''} steer ${w.steer.toFixed(2)} push ${w.push}`);
-      if (hist.length > 12) hist.shift();
+      if (hist.length > (opt("--trace", 0) ? 60 : 1)) hist.shift();
     }
     if (bad && fails.length < opt('--trace', 0)) console.log(`ride ${r}: ${bad}\n  ` + hist.join('\n  '));
     if (bad) fails.push(`random ${r}: ${bad} at ${at(b)}`);

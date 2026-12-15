@@ -292,6 +292,13 @@ export class BikeBody {
       const yf = world.support(pos.x + hx, pos.z + hz, this.yf + REACH), yr = world.support(pos.x - hx, pos.z - hz, this.yr + REACH);
       if (this.#inside(pos.x + hx, yf, pos.z + hz) || this.#inside(pos.x - hx, yr, pos.z - hz)) { back('inside'); this.#stop(Math.abs(this.v)); this.v = 0; }
       else ground = [yf, yr];
+    } else if (!this.grounded && !this.stopped) {
+      // in the air the wheels are at the bike's height: the capsules start a kerb above it, so a ledge's top can be right
+      // over a wheel; moving in under it is refused (falling straight down past it is not a move)
+      const hx = Math.sin(this.yaw) * WHEELBASE / 2, hz = -Math.cos(this.yaw) * WHEELBASE / 2, y = pos.y;
+      const into = (px, pz, qx, qz) => this.#inside(px, y, pz) && !this.#inside(qx, y, qz);
+      if (into(pos.x + hx, pos.z + hz, x0 + Math.sin(yaw0) * WHEELBASE / 2, z0 - Math.cos(yaw0) * WHEELBASE / 2) ||
+        into(pos.x - hx, pos.z - hz, x0 - Math.sin(yaw0) * WHEELBASE / 2, z0 + Math.cos(yaw0) * WHEELBASE / 2)) { back('inside'); this.#stop(Math.abs(this.v)); this.v = 0; }
     }
 
     // what was really covered along the heading is the new speed; a sudden loss is a crash
