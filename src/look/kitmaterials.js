@@ -351,5 +351,17 @@ export const KIT = [
   { name: 'nmrRed', color: '#c4402f', rough: 0.45, metal: 0.15, pattern: 'panel', p: [6.6, 0.52, 0.04], vary: 0.2 },
   { name: 'nmrSiding', color: '#e2e3df', rough: 0.45, metal: 0.3, pattern: 'panel', p: [50, 0.14, 0.012], vary: 0.02 },
   { name: 'nmrGlass', color: '#8a968e', color2: '#2b2e30', rough: 0.05, pattern: 'glass', p: [1.85, 3.4, 0.07, 3.4], mirror: 0.2 },
+  // LMU Physics (lmu-physik.mjs): the weathered fair-faced concrete of the slab edges and the cornice in precast lengths
+  // with dark streaks, the same without joints for slab faces and columns, the anthracite metal panels of the upper
+  // storeys and of the ground floor, windows of 1 m panes in light aluminium frames with a transom 1.35 m over the sill,
+  // the workshop's tall dark panels, the added storey's dark curtain wall and its horizontal cladding
+  { name: 'lmuConcrete', color: '#b3ada1', rough: 0.9, tex: ['concrete', 2.4, 0.7, 1], pattern: 'panel', p: [3.65, 50, 0.012], vary: 0.06 },
+  { name: 'lmuSlab', color: '#aca699', rough: 0.9, tex: ['concrete', 2.4, 0.6] },
+  { name: 'lmuPanel', color: '#64676a', rough: 0.55, metal: 0.2, pattern: 'panel', p: [1.36, 50, 0.012] },
+  { name: 'lmuPanelLow', color: '#63686b', rough: 0.6, metal: 0.15, pattern: 'panel', p: [1.3, 1.45, 0.012] },
+  { name: 'lmuWindow', color: '#20262b', color2: '#b8bdbf', rough: 0.05, pattern: 'glass', p: [1.0, 1.35, 0.05, 3.9] },
+  { name: 'lmuWsPanel', color: '#3f4447', rough: 0.55, metal: 0.3, pattern: 'panel', p: [1.3, 50, 0.015] },
+  { name: 'lmuCurtain', color: '#20262b', color2: '#33383d', rough: 0.05, pattern: 'glass', p: [1.25, 2.55, 0.07, 3.3], mirror: 0.2 },
+  { name: 'lmuCladding', color: '#3c4145', rough: 0.5, metal: 0.4, pattern: 'panel', p: [50, 0.18, 0.02] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
