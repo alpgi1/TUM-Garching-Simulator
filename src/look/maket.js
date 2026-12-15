@@ -5,9 +5,10 @@
 //             64 x 1 RGB ramp: cast shadows and faces turned away land in the same band and share one colour; the ramp
 //             warms up and saturates at the terminator and is flat and bright on the lit side, so a large wall gets one
 //             tone per orientation
-//   indirect  a hemisphere ambient painted in three colours (sky above, Föhn blue from the side, warm bounce from the
-//             ground below), a little brighter on the sun's side; times the material's ambient occlusion (textures,
-//             baked per vertex, GTAO). This is where the cool blue shadows come from.
+//   indirect  a hemisphere ambient painted in three colours (sky above, a light sky blue from the side, warm bounce
+//             from the ground below), a little brighter on the sun's side and more saturated than the surface itself;
+//             times the material's ambient occlusion (textures, baked per vertex). This is where the luminous blue
+//             shade comes from; the colours are the tone preset's (src/look/tones.js, &tone=sunny|clean).
 //   extras    a toon glint on glossy surfaces (smooth step on the mirror direction), a sky sheen on metals, a rim of sky
 //             light on objects (trees, people, furniture) where they turn away from the eye
 //
@@ -26,6 +27,7 @@ import {
 import { STYLE } from './style.js';
 import { skyUniforms } from './sky.js';
 import { cloudShadow } from './clouds.js';
+import { TONE } from './tones.js';
 
 const q = new URLSearchParams(globalThis.location?.search ?? '');
 const off = k => q.get(k) === '0';
@@ -49,17 +51,20 @@ const lin = (r, g, b) => new THREE.Color(r, g, b);          // linear values, as
 export const maketUniforms = {
   light: uniform(1.0),                                     // the sun through the ramp
   // ambient: what a surface facing up, sideways and down receives from the sky and the ground (times its albedo)
-  ambTop: uniform(lin(0.40, 0.50, 0.66)),
-  ambSide: uniform(lin(0.34, 0.42, 0.58)),                 // the Föhn-blue shade on walls
-  ambGround: uniform(lin(0.30, 0.27, 0.22)),               // warm light bounced from the sunlit ground
-  sunSide: uniform(0.16),                                  // shade on the sun's side of a building is brighter by this
-  shadeTint: uniform(lin(0.78, 0.92, 1.3)),                // the hue shadows lean to (Föhn blue; luminance about 1)
-  shadeShift: uniform(0.5),                                // how far the ambient light leans to it (0 none .. 1 all)
+  // (the colours come from the tone preset, src/look/tones.js)
+  ambTop: uniform(lin(...TONE.ambTop)),
+  ambSide: uniform(lin(...TONE.ambSide)),                  // the blue shade on walls
+  ambGround: uniform(lin(...TONE.ambGround)),              // warm light bounced from the sunlit ground
+  sunSide: uniform(TONE.sunSide),                          // shade on the sun's side of a building is brighter by this
+  shadeSat: uniform(TONE.shadeSat),                        // saturation of the shade (above 1: shade more colourful)
+  shadeTint: uniform(lin(0.78, 0.92, 1.3)),                // a hue shadows can lean to, keeping their lightness
+  shadeShift: uniform(TONE.shadeShift),                    // how far they lean to it (0 none .. 1 all)
   rim: uniform(MAKET_OPT.rim ? 0.45 : 0),                  // sky light along the silhouettes of objects
   glint: uniform(0.6),                                     // the sun's glint on glossy surfaces
   sheen: uniform(0.35),                                    // the sky in metals
   detail: uniform(MAKET_OPT.detail ?? 0.45),               // texture contrast kept on top of the palette colour (L3)
-  family: uniform(0.6),                                    // how far colours are pulled to their tone family (L3)
+  family: uniform(TONE.family),                            // how far colours are pulled to their tone family (L3)
+  groundFamily: uniform(TONE.groundFamily),                // the same for the ground and grass
   aoSteps: uniform(3),                                     // baked occlusion in this many soft steps (L9)
   aoStrength: uniform(0.85),
 };
@@ -69,16 +74,7 @@ export const maketUniforms = {
 // Stops [x, [r, g, b]] in linear light, as a share of the sun. x = half-Lambert times the shadow: 0 in full shadow or
 // facing away, 0.5 side-on, 1 facing the sun. The soft ramp (look A) keeps a warm, saturated terminator and a flat
 // lit side; the banded one (look B, with the ink) has three clear bands: shade, half light, full light.
-const RAMPS = {
-  soft: [
-    [0.00, [0, 0, 0]], [0.40, [0, 0, 0]], [0.46, [0.05, 0.03, 0.015]], [0.52, [0.20, 0.14, 0.09]],
-    [0.62, [0.42, 0.38, 0.33]], [0.75, [0.64, 0.62, 0.58]], [0.90, [0.86, 0.85, 0.82]], [1.00, [0.98, 0.97, 0.95]],
-  ],
-  banded: [
-    [0.00, [0, 0, 0]], [0.43, [0, 0, 0]], [0.47, [0.44, 0.35, 0.27]], [0.64, [0.50, 0.42, 0.34]],
-    [0.68, [0.98, 0.95, 0.90]], [1.00, [1.04, 1.01, 0.96]],
-  ],
-};
+const RAMPS = { soft: TONE.ramp, banded: TONE.banded };
 const RAMP_N = 64;
 
 /** Paint a ramp into the 64 x 1 texture (linear interpolation between stops). */
@@ -150,7 +146,8 @@ export class MaketLightingModel extends LightingModel {
     }
     // the shade keeps the surface's lightness but leans to the Föhn blue, as a painter cools the shadow side (the lit
     // side hardly changes: there the sun through the ramp outweighs this)
-    const shade = diffuseColor.rgb.mul(amb), luma = dot(shade, vec3(0.2126, 0.7152, 0.0722));
+    const shade0 = diffuseColor.rgb.mul(amb), luma = dot(shade0, vec3(0.2126, 0.7152, 0.0722));
+    const shade = max(mix(vec3(luma), shade0, u.shadeSat), vec3(0));
     reflectedLight.indirectDiffuse.addAssign(mix(shade, u.shadeTint.mul(luma), u.shadeShift).mul(ambientOcclusion));
     // metals show the sky: brighter where they mirror the sky above, darker where they mirror the ground
     if (!this.opts.foliage) {

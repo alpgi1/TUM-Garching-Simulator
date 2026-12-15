@@ -34,6 +34,7 @@ import { createAudio } from './audio/index.js';
 import { MAKET, MAKET_OPT, maketScene, maketUniforms, paintRamp, RAMPS } from './look/maket.js';
 import { fetchOcclusion, matchOcclusion } from './world/occlusion.js';
 import { buildVariation, variationUniforms } from './look/variation.js';
+import { TONE, TONE_NAME } from './look/tones.js';
 import { cloudUniforms, skyPaint } from './look/clouds.js';
 import { windUniforms } from './look/wind.js';
 
@@ -224,11 +225,11 @@ async function main() {
   };
   // look A (?look=maket, src/look/maket.js): every lit material not switched where it is made gets the default options
   if (MAKET) {
-    gradeUniforms.saturation.value = 0.97;             // the palette carries the colour, not the grade
-    gradeUniforms.vignette.value = 0.14;
+    gradeUniforms.saturation.value = TONE.grade.saturation;            // the tone preset's grade
+    gradeUniforms.vignette.value = TONE.grade.vignette;
     // objects get a rim of sky light along their outline; everything else the default options
     const objects = [avatar.group, bikeModel.group, stations.group, props].reduce((n, o) => n + maketScene(o, { rim: 1, glint: 1 }), 0);
-    app.maket = { uniforms: maketUniforms, clouds: cloudUniforms, sky: skyPaint, wind: windUniforms, variation: variationUniforms, paintRamp, RAMPS, switched: objects + maketScene(scene) };
+    app.maket = { tone: TONE_NAME, uniforms: maketUniforms, clouds: cloudUniforms, sky: skyPaint, wind: windUniforms, variation: variationUniforms, paintRamp, RAMPS, switched: objects + maketScene(scene) };
   }
   app.ui = mapData ? createUI(app, { data: mapData, tiles }) : null;
   // --- sound (batch 4b.3, src/audio/): footsteps, ambience, the bike's generators; ?sound=0 turns it off
