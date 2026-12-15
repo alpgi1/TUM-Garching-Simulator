@@ -13,6 +13,7 @@ import mpp from './mpp.mjs';
 import mpampe from './mpampe.mjs';
 import mpq from './mpq.mjs';
 import entrepreneurship from './entrepreneurship.mjs';
+import kinderhaus from './kinderhaus.mjs';
 import atomei from './atomei.mjs';
 import frm2 from './frm2.mjs';
 import frm2gate from './frm2gate.mjs';
@@ -22,4 +23,4 @@ import { esohq, esohq2013 } from './esohq.mjs';
 import lrz from './lrz.mjs';
 import ias from './ias.mjs';
 
-export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, atomei, frm2, frm2gate, reactorfence, esosupernova, esohq, esohq2013, lrz, ias, mpp, mpampe, mpq, entrepreneurship];
+export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, atomei, frm2, frm2gate, reactorfence, esosupernova, esohq, esohq2013, lrz, ias, mpp, mpampe, mpq, entrepreneurship, kinderhaus];
