@@ -190,5 +190,7 @@ export const KIT = [
   { name: 'mppMesh', color: '#2f2b28', rough: 0.55, metal: 0.4, pattern: 'panel', p: [0.06, 0.06, 0.02] },
   { name: 'mppRibbon', color: '#20262b', color2: '#3e3733', rough: 0.05, pattern: 'glass', p: [1.3, 2.2, 0.07, 3.6], mirror: 0.2 },
   { name: 'mppTall', color: '#20262b', color2: '#3e3733', rough: 0.05, pattern: 'glass', p: [1.3, 1.5, 0.07, 3.6], mirror: 0.2 },
+  // MPI of Quantum Optics (mpq.mjs): the entrance hall's tall glass in narrow silver frames (0.95 m panes; MPQ 20151021 01)
+  { name: 'mpqGlass', color: '#20262b', color2: '#c4c8ca', rough: 0.05, pattern: 'glass', p: [0.95, 3.3, 0.06, 4.4], mirror: 0.25 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
