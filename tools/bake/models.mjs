@@ -19,7 +19,7 @@ export function bakeModels() {
       kit.set([q(a.uv[i * 2], UV_Q), q(a.uv[i * 2 + 1], UV_Q), a.mat[i], 0], i * 4);
     }
     Object.assign(arrays, { [`${m.id}.pos`]: pos, [`${m.id}.nrm`]: nrm, [`${m.id}.kit`]: kit, [`${m.id}.idx`]: n > 65535 ? a.idx : Uint16Array.from(a.idx) });
-    models.push({ id: m.id, origin: o, solid: a.solid, tris: a.idx.length / 3, holes: m.holes });
+    models.push({ id: m.id, origin: o, solid: a.solid, tris: a.idx.length / 3, holes: m.holes, ...(m.noShadow && { noShadow: true }) });
     tris += a.idx.length / 3;
   }
   return { arrays, meta: { models, posQ: POS_Q, uvQ: UV_Q }, summary: `${models.map(m => `${m.id} ${m.tris}`).join(', ')}; ${tris} triangles` };
