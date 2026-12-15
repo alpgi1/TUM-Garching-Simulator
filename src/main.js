@@ -27,6 +27,7 @@ import { MapData } from './ui/map/vectors.js';
 import { createPainter } from './ui/map/paint.js';
 import { BaseTiles } from './ui/map/tiles.js';
 import { createUI } from './ui/index.js';
+import { createAudio } from './audio/index.js';
 
 const DATA = './data/pack/', TEXTURES = './assets/textures/';
 const params = new URLSearchParams(location.search);
@@ -40,6 +41,9 @@ const ui = {
 const progress = (f, text) => { ui.bar.style.width = `${(100 * f).toFixed(1)}%`; if (text) ui.status.textContent = text; };
 
 async function main() {
+  // --- ?sounds: the audition page (every sound with its loudness and licence) instead of the campus
+  if (params.has('sounds')) return (await import('./audio/audition.js')).audition(ui);
+
   // --- renderer, scene, camera
   const renderer = new THREE.WebGPURenderer({
     antialias: false, powerPreference: 'high-performance',
@@ -181,6 +185,8 @@ async function main() {
     render() { sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); post.pipeline.render(); },
   };
   app.ui = mapData ? createUI(app, { data: mapData, tiles }) : null;
+  // --- sound (batch 4b.3, src/audio/): footsteps, ambience, the bike's generators; ?sound=0 turns it off
+  if (params.get('sound') !== '0') app.audio = createAudio(app, { trees: treePack, map: mapJson, when });
   const sim = installDebug(app);
   // where to start: ?at=x,z,yaw,pitch (a shared spot), ?p=<place> (a shared place: its door), or the spawn
   const at = params.get('at')?.split(',').map(Number), shared = params.get('p');

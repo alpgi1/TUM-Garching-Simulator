@@ -14,6 +14,7 @@ import { FullMap } from './fullmap.js';
 import { PlaceCards } from './placecard.js';
 import { Credits } from './credits.js';
 import { shareLink } from './share.js';
+import { soundControls } from './sound.js';
 
 const HOLD = 1;                                        // seconds R is held for unstuck
 const REACHED = 8;                                     // metres from a pin that count as there
@@ -59,6 +60,9 @@ export function createUI(app, { data, tiles, settings = new Settings() }) {
   const minimap = new Minimap({ data, tiles, settings, onClick: () => fullmap.open() });
   const fullmap = new FullMap({ data, tiles, panels, settings, where, onGo: go, onUnstuck: unstuck, onCredits: () => credits.open(), link });
   const cards = new PlaceCards();
+
+  // the sound settings (batch 4b.3) in the map's footer, before the credit line
+  fullmap.panel.root.querySelector('footer .credit')?.before(soundControls({ settings, keys: { map: () => panels.closeAll(), north: () => settings.set('north', !settings.get('north')) } }));
 
   input.on('map', () => (panels.any ? panels.closeAll() : fullmap.open()));
   input.on('north', () => settings.set('north', !settings.get('north')));
