@@ -15,6 +15,8 @@ import { facadeUniforms } from './facade.js';
 import { skyRadiance } from './sky.js';
 import { GROUND, color } from './palette.js';
 import { tnoise } from './noise.js';
+import { inkTagKit, inkPanels, inkGlass } from './ink.js';
+import { STYLE } from './style.js';
 
 const PATTERN = { none: 0, panel: 1, rib: 2, stripe: 3, glass: 4, cell: 5 };
 const safe = d => select(d.greaterThanEqual(0), max(d, 1e-5), min(d, -1e-5));
@@ -63,6 +65,7 @@ export function kitMaterial(facade, ground) {
   const fu = facadeUniforms, glassIor = float(1).add(fu.glassF0.sqrt().mul(2)).div(float(1).sub(fu.glassF0.sqrt()));
 
   const mat = new THREE.MeshPhysicalNodeMaterial();
+  inkTagKit(mat, id);                      // look B: the surface as the ink id and class (src/look/ink.js)
   mat.colorNode = Fn(() => {
     const kind = k.x, w = fwidth(uv).max(1e-4).toVar(), tb = frame(), T = tb.T.toVar(), Bt = tb.B.toVar();
     const li = int(tx.x), src = tx.w;
@@ -78,6 +81,7 @@ export function kitMaterial(facade, ground) {
       const j = max(line(uv.x, p.x, p.z, w.x), line(uv.y, p.y, p.z, w.y)), cell = floor(uv.div(p.xy));
       const tone = hash(cell.x.add(cell.y.mul(57)).add(1000)).sub(0.5).mul(k.w).mul(clamp(float(1).sub(max(w.x, w.y).div(p.x)), 0, 1));
       base.mulAssign(tone.add(1)); base.mulAssign(j.mul(0.6).oneMinus());
+      if (STYLE.ink) base.assign(inkPanels(base, uv, p, w));          // look B: the joints as ink lines (ink.js)
     });
     If(kind.greaterThan(1.5).and(kind.lessThan(2.5)), () => {            // ribs: the groove is darker
       const r = cos(uv.x.div(p.x).mul(Math.PI * 2)).mul(0.5).add(0.5), fade = clamp(p.x.div(w.x).sub(2).div(4), 0, 1);
@@ -90,6 +94,7 @@ export function kitMaterial(facade, ground) {
     If(kind.greaterThan(4.5), () => {                                     // solar panels: frames and the fine grid of cells
       const j = max(line(uv.x, p.x, p.z, w.x), line(uv.y, p.y, p.z, w.y)), g = max(line(uv.x, p.x.div(6), float(0.008), w.x), line(uv.y, p.y.div(10), float(0.008), w.y));
       base.assign(mix(mix(base, base.mul(2.2), g), vec3(0.42, 0.44, 0.46), j));
+      if (STYLE.ink) base.assign(inkPanels(base, uv, p, w));          // look B: the frames as ink lines (ink.js)
     });
     If(kind.greaterThan(3.5).and(kind.lessThan(4.5)), () => {            // glass
       const bar = max(line(uv.x, p.x, p.z, w.x), line(uv.y, p.y, p.z, w.y)).toVar();
@@ -112,6 +117,7 @@ export function kitMaterial(facade, ground) {
       glow.assign(inside.mul(fu.interior).mul(fres.oneMinus()).mul(coat.oneMinus()).mul(tint).add(env.mul(coat)).mul(bar.oneMinus()));
       base.assign(mix(select(a.b.greaterThan(0.1), a.rgb.mul(0.55), vec3(0)), b.rgb, bar));
       rough.assign(mix(a.w, float(0.45), bar)); metal.assign(bar.mul(0.3)); ior.assign(mix(glassIor, float(1.5), bar));
+      if (STYLE.ink) inkGlass(base, glow, uv, p, w, b.rgb);           // look B: the frames' edges as ink lines (ink.js)
     });
 
     // the weather: large soft patches, a little more on rough surfaces; lawns like the ground's

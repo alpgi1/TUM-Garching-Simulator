@@ -19,6 +19,8 @@ import {
 import { WALLS, colors, color } from './palette.js';
 import { tnoise } from './noise.js';
 import { skyRadiance, skyUniforms } from './sky.js';
+import { STYLE } from './style.js';
+import { inkWindow, inkJoint, inkAmount, inkTone } from './ink.js';
 
 /** Noise in 0..1 at q, its pattern shifted per building (s = building id). */
 const n2d = (q, s, ch) => tnoise(q.add(vec2(s.mul(3.71), s.mul(1.37))), ch);
@@ -209,6 +211,15 @@ export function facadeNodes(infoTex, facScale, set) {
   albedo = mix(albedo, mix(wallAlbedo.mul(revealAO), sillCol, capIsSill), inCap);
   const glassAlbedo = mix(vec3(0), frameCol, onFrame);
   albedo = mix(albedo, glassAlbedo, inGlass);
+  // look B: the openings' outlines, the frames and the panel joints as ink lines (ink.js)
+  let inkAmt = null;
+  if (STYLE.ink) {
+    const pu = fwidth(u).max(1e-4), pv = fwidth(v).max(1e-4);
+    const ring = inkWindow(cu, cy, x0, x1, y0, y1, max(pu, pv)).mul(storeyOK).mul(select(hasWindows, 1, 0));
+    const joints = select(style.greaterThan(2.5).and(style.lessThan(3.5)), max(inkJoint(u, float(1.5), float(0.02), pu), inkJoint(cvS, storeyH, float(0.02), pv)), float(0));
+    inkAmt = inkAmount(max(max(ring, onFrame.mul(inGlass).mul(0.7)), joints)).mul(select(isRoof.or(isTrim), 0, 1));
+    albedo = mix(albedo, inkTone(albedo), inkAmt);
+  }
   let nW = nWall;
   nW = normalize(mix(nW, N_side, inSide));
   nW = normalize(mix(nW, N_cap, inCap));
@@ -217,7 +228,7 @@ export function facadeNodes(infoTex, facScale, set) {
   rough = mix(rough, mix(float(0.04), float(0.42), onFrame), inGlass);
   const isMetal = wallLayer.equal(M);
   const metal = mix(select(isMetal, float(0.35), float(0)), mix(float(0), float(0.6), onFrame), inGlass);
-  const glassAmt = inGlass.mul(float(1).sub(onFrame));
+  const glassAmt = inGlass.mul(float(1).sub(inkAmt ? max(onFrame, inkAmt) : onFrame));
   // ior 1.5 gives F0 0.04; coated glass is closer to 0.09
   const glassIor = float(1).add(fu.glassF0.sqrt().mul(2)).div(float(1).sub(fu.glassF0.sqrt()));
   let ior = mix(float(1.5), glassIor, glassAmt);

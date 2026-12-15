@@ -16,6 +16,7 @@ import {
 import { tnoise } from '../look/noise.js';
 import { GROUND } from '../look/palette.js';
 import { groundAt } from '../look/ground.js';
+import { inkTag, INK } from '../look/ink.js';
 
 const CLASS = name => GROUND.findIndex(g => g[0] === name);
 // where grass grows: [class, blade height factor, density (0..1), clumping (0 even .. 1 in tufts), blade colour]
@@ -102,6 +103,7 @@ export function createGrass(terrain, classTex) {
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
 
     const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, roughness: 0.8 });
+    inkTag(m, INK.grass);                  // look B: no ink lines on or from grass blades (src/look/ink.js)
 
     /** World position of this vertex; blades out of sight or out of reach skip the ground lookups and collapse. */
     const place = Fn(() => {
