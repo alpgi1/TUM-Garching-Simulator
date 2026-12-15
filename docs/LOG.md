@@ -524,3 +524,35 @@ Unsure: the IAS's north, east and west windows repeat the south (no photo); the 
 (no record of the real pattern); the ESO headquarters' storey heights are assumed (3.1 m). Shared needs in
 `docs/buildings/next-steps.md`, "Batch 5c".
 
+## Batch 5c, part 3: the Max Planck institutes (2026-12-15)
+
+What works (notes, sources and same-angle checks in `docs/buildings/ipp.md` for the MPP, `mpa-mpe.md`, `mpq.md`):
+
+- **The MPI for Physics** (`mpp`, 9,320 triangles, two LoD2 parts): the new building's ring round its court, dark bronze
+  ribbed sheet in horizontal bands, window ribbons in bronze frames, the dark entrance box over the café with its perforated
+  shutters, glass ground floors and the solar panels on the roof.
+- **The MPA and the MPE** (`mpampe`, 10,233 triangles, thirteen LoD2 parts): the MPA's star with its round court, grey
+  south finger, east block and stair towers, the ramp-bridge to the entrance between red walls, the extension AE with its
+  dome, X2C; the MPE's X2 with its two north-light lanterns, flue and glazed west entrance, X2B, X2L, X5 West and Ost with
+  the glass link and the pergola. The court's footprint is split so it keeps its lawn and trees.
+- **The MPQ** (`mpq`, 6,102 triangles, two LoD2 parts): the double comb in silver panels with its lanterns, the central
+  hall with the arrow-shaped plant deck and its blue tank, the glass slope round it, the pointed prow (from the laser
+  survey; LoD2 has a flat front), the glazed entrance hall with its green roof fields and the yellow awning. Its west
+  halls, store and sheds stay LoD2 for wave 5d.
+
+In place of 86 LoD2 buildings in all now; all hand-made models together 203,382 triangles in one draw. The surface list
+has 183 entries.
+
+Checks (after the full bake): the agent ran `check:walk -- --model <id> --runs 300` for each model, no problems; after
+the merge `npm run check:walk`, `npm run check:map`, `npm run check:ride` and `random --campus --runs 200 --seed 7`: no
+problems.
+
+Screenshots: `docs/shots/b5c-11` to `b5c-15`: the MPP from the air and its entrance from the west, the MPA from the
+south-west, the MPQ's entrance and the MPQ from the east.
+
+**Frame time: not measured on a GPU.** The three models add about 25,700 triangles to the kit's one draw.
+
+Unsure: every MPQ photo was taken from the east or north-east, so its other faces and both courts copy the east faces;
+the window and blind detail; the MPA court's crescent (paving or a glass walk) and the east shaft's shape. The minimap
+still names the MPA "ESO Headquarters" (place zones, `docs/buildings/next-steps.md`).
+

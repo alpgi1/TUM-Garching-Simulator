@@ -47,8 +47,9 @@ Needs that came up in more than one building, not done yet:
 
 Modelled by hand so far, each with its notes in `docs/buildings/`: the Atom-Ei (`atomei`), FRM II with the Heinz
 Maier-Leibnitz Zentrum (`frm2`), the FRM II gate building (`frm2gate`) and the reactor site's fence (`reactorfence`); the
-ESO Supernova (`esosupernova`) and the ESO headquarters (`esohq`, `esohq-2013`); the LRZ (`lrz`) and the IAS (`ias`): in
-place of 26 more LoD2 buildings. The map's teleport spots for the Atom-Ei and FRM II are public spots outside the fence
+ESO Supernova (`esosupernova`) and the ESO headquarters (`esohq`, `esohq-2013`); the LRZ (`lrz`) and the IAS (`ias`); the
+MPI for Physics (`mpp`), the MPA and MPE (`mpampe`) and the MPQ (`mpq`, without its west halls): in place of 45 more LoD2
+buildings. The map's teleport spots for the Atom-Ei and FRM II are public spots outside the fence
 (`door` in `data/places.json`); the site itself stays closed, as in reality.
 
 Needs that came up, not done yet:
@@ -58,17 +59,23 @@ Needs that came up, not done yet:
   expanded metal (5b).
 - **Shaded glass reads light.** The rooms behind the glass make windows in shade light grey (under the gate's overhang, the
   Atom-Ei's entrance). A per-surface darkness for the room would fix it.
-- **The surface list is growing** (177 entries after the first three groups of 5c). It is not a limit yet: each of the
+- **The surface list is growing** (183 entries after 5c). It is not a limit yet: each of the
   six `vec4` arrays in `src/look/kit.js` is its own uniform buffer (WebGL 2: one block per array, at least 16 kB, so about
   1,000 entries; WebGPU: 64 kB), and the bake stores the index as int16. Reuse surfaces across buildings where they match.
 - **Fences not drawn yet**: the ESO grounds (the OSM cache lacks most of the fence's nodes). An OSM wall line 0.5-0.8 m off
   the ESO headquarters' south face trapped the player; the model bridges the gap with a grating. Better: drop OSM wall
   lines in the props bake where they hug a model.
-- **Place zones**: the minimap names "ESO Headquarters" at the Supernova's entrance and the IPP over the headquarters'
-  ramp; the site zones need tightening (`zone` in `data/places.json`).
+- **Place zones**: the minimap names "ESO Headquarters" at the Supernova's entrance and over the MPA, and the IPP over the
+  headquarters' ramp and the MPP; the site zones need tightening (`zone` in `data/places.json`), and the MPP has no place
+  of its own yet.
 - **Ground under former LoD2 footprints** is interpolated and rough in places (along the ESO headquarters' south side);
   the IAS's terrace and bastion are missing from the terrain (the model's plinth stands in), and the LRZ's light wells,
   turned 8 degrees, cannot be cut (terrain holes are axis-aligned). Dry swales by the LRZ cube are classed as water.
+- **Courts**: the bake paints a footprint without its holes, so a court keeps its lawn and trees only if the model's
+  footprint is split into pieces round it (done for the MPA's court). Better: footprints with holes.
+- **Laser points on scaffolding** can fake building edges (seen at the MPP); check them against the aerial photo.
+- **Left out at the MPQ:** the west halls, the store, the sheds and the glass structure east of the car park stay LoD2
+  (wave 5d); a new white hall (2025, about x -142 to -100, z 437 to 455) is in neither LoD2 nor the laser survey.
 - **Close-up textures**: an expanded-metal diamond mesh (IAS) and a fine stainless wire mesh (LRZ).
 - **Fence heights** are sampled from the current terrain and written into `reactorfence.mjs`; resample them if the terrain
   is ever baked with other heights.

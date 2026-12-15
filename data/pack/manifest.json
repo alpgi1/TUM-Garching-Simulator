@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-12-15T06:03:04.773Z",
+ "generated": "2026-12-15T07:31:55.756Z",
  "origin": {
   "epsg": 25832,
   "heights": "DHHN2016",
@@ -78,7 +78,7 @@
   ],
   "facScale": 32,
   "count": 776,
-  "triangles": 51797
+  "triangles": 47309
  },
  "places": [
   {
@@ -971,9 +971,9 @@
     494
    ],
    "door": [
-    271.4,
-    155.9,
-    104
+    273.7,
+    152.3,
+    -167
    ]
   },
   {
@@ -1127,19 +1127,19 @@
   },
   {
    "path": "ground.bin.gz",
-   "bytes": 2182471
+   "bytes": 2182423
   },
   {
    "path": "street.bin.gz",
-   "bytes": 122100
+   "bytes": 122103
   },
   {
    "path": "trees.bin.gz",
-   "bytes": 120669
+   "bytes": 120662
   },
   {
    "path": "models.bin.gz",
-   "bytes": 2418514
+   "bytes": 2735437
   },
   {
    "path": "treemodels.bin.gz",
@@ -1151,7 +1151,7 @@
   },
   {
    "path": "props.bin.gz",
-   "bytes": 39828
+   "bytes": 39610
   },
   {
    "path": "bld_3_0.bin.gz",
@@ -1219,7 +1219,7 @@
   },
   {
    "path": "bld_4_3.bin.gz",
-   "bytes": 12701
+   "bytes": 11720
   },
   {
    "path": "bld_5_3.bin.gz",
@@ -1239,11 +1239,11 @@
   },
   {
    "path": "bld_4_4.bin.gz",
-   "bytes": 17474
+   "bytes": 674
   },
   {
    "path": "bld_5_4.bin.gz",
-   "bytes": 88975
+   "bytes": 56093
   },
   {
    "path": "bld_6_4.bin.gz",
@@ -1263,7 +1263,7 @@
   },
   {
    "path": "bld_3_5.bin.gz",
-   "bytes": 18339
+   "bytes": 4922
   },
   {
    "path": "bld_4_5.bin.gz",
@@ -1303,7 +1303,7 @@
   },
   {
    "path": "map.json.gz",
-   "bytes": 17541
+   "bytes": 18780
   }
  ]
 }
