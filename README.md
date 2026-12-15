@@ -49,7 +49,9 @@ at a place's door (the place ids are in `data/places.json`).
 
 The app lowers its resolution when frames take too long and raises it again when there is room (between 0.75 and
 1.5 times the screen's pixel ratio). URL options: `?dpr=2` sets the upper limit, `?quality=fixed` turns the
-automatic scaling off, `?grass=0` hides the grass blades.
+automatic scaling off, `?grass=0` hides the grass blades. The small ground detail switches off with `?detail=0`, or in
+parts: `?decals=0` (covers, drains, cracks, patches, gum, oil, tyre marks and the aged road paint), `?leaves=0` (the leaf
+litter and the single leaves) and `?wear=0` (worn grass).
 
 The baked data in `data/pack/` and the textures in `assets/` are committed, so you do not need to download anything
 to run the app.
@@ -67,7 +69,7 @@ npm run sounds     # CC0, public-domain and CC BY recordings -> assets/sounds/ a
 `fetch` checks the LoD2 and terrain tiles against the SHA-256 values in the official Bavarian metalinks. `bake`
 asks Overpass for OpenStreetMap data once and caches it in `data/cache/osm.json`; `npm run bake -- --refresh-osm`
 asks again, and `node tools/bake.mjs --no-osm` makes a quick bake without it. `npm run bake:models` rebuilds only the hand-made
-buildings and needs no raw data. `npm run check:walk` walks the player over the baked campus in Node, without a browser: down
+buildings and needs no raw data; `npm run bake:detail` rebuilds only the ground detail (decals, leaves, worn grass). `npm run check:walk` walks the player over the baked campus in Node, without a browser: down
 every stair pit and back, at every hand-made model from 48 directions, and 400 random runs (`-- random --campus --runs 400
 --seed 2` for the whole campus). It reports any place where the player ends up indoors, inside a solid, below ground or stuck.
 `npm run check:sounds` checks every sound's file, licence, loudness and loops, and plays the sound logic over the real
@@ -87,11 +89,12 @@ bike); `node tools/check/listen.mjs` renders a scripted 30 s walk to `.snaps/b4b
 | `tools/models/`, `tools/sites/` | Buildings modelled by hand and places drawn by hand; what they are based on is in `docs/buildings/` |
 | `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation (with parapets and roof plant), terrain grid, ground cover raster, canopies on posts, bridges, trees and tree models, the Alps skyline, street furniture and entrances from OSM, names, the map's roads, symbols, place zones and door spots (`map.mjs`), binary packs |
 | `tools/textures.mjs` | Downloads, resizes and packs the CC0 textures |
+| `tools/decals.mjs`, `tools/bake/detail.mjs`, `tools/sites/ground-detail.mjs` | The small ground detail: the decal atlas and the leaf litter (`npm run decals`), their placement by rules kept as data (manhole covers, gully grates, cracks, patches, gum, oil, tyre marks) and the leaf and wear masks (`npm run bake:detail`, also at the end of `npm run bake`); `docs/plans/6-ground.md` |
 | `tools/character.mjs`, `tools/character/` | Downloads the character model, keeps the needed clips, adds the hood and draws the hoodie's prints |
 | `data/places.json` | Hand-curated places (faculties, research centres, landmarks) with sources |
 | `src/main.js` | Loads the packs and builds the scene |
-| `src/world/` | Terrain, building chunks, trees, street furniture, hedges and entrances, grass; the MyRadl bike's model (`bike.js`), the stations with their parked bikes (`stations.js`), tyre tracks (`tracks.js`) and what each ground cover means for the bike (`surface.js`) |
-| `src/look/` | Palette, facades and ground (node materials on texture arrays), sky and haze, the Alps, post-processing, sun position, tiling noise, automatic quality |
+| `src/world/` | Terrain, building chunks, trees, street furniture, hedges and entrances, grass; the MyRadl bike's model (`bike.js`), the stations with their parked bikes (`stations.js`), tyre tracks (`tracks.js`) and what each ground cover means for the bike (`surface.js`); ground decals (`decals.js`) and fallen leaves near the player (`leaves.js`) |
+| `src/look/` | Palette, facades and ground (node materials on texture arrays), sky and haze, the Alps, post-processing, sun position, tiling noise, automatic quality; leaf litter and worn grass in the ground (`grounddetail.js`) |
 | `src/player/` | The player: input, body (walk, run, jump), collision with buildings, ground and street furniture, the animated student, follow and free cameras, the trail of good spots for unstuck; the bike's physics (`bike.js`), getting on, off and calling it (`riding.js`, `index.js`) |
 | `src/audio/` | Sound: the Web Audio engine (buses, limiter, 24 voices), the director that decides what sounds from the player, the ground cover, trees, roads, water, the U6 timetable and the Mensa's hours (pure, tested in Node), the bike's sound logic, sounds made in code, `sim.sound`, `sim.voices`, `sim.ride`, `sim.clock`, and the `?sounds` page |
 | `tools/sounds.mjs`, `tools/sounds/` | Downloads the recordings (cached in `data/raw/sounds/`), cuts, loops, sets the loudness (BS.1770) and encodes them to MP3 with exact loop points (`npm run sounds`); `docs/plans/4b-sounds.md` says why each was chosen |
