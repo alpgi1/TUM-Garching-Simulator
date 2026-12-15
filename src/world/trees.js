@@ -16,6 +16,11 @@ import {
 } from 'three/tsl';
 import { skyUniforms } from '../look/sky.js';
 import { inkTag, INK } from '../look/ink.js';
+// look A (?look=maket): flatter leaf colour, crowns shading as a few soft tufts, the shared wind (src/look/maket.js)
+import { MAKET, maket, maketUniforms } from '../look/maket.js';
+import { STYLE } from '../look/style.js';
+import { windUniforms, gustAt } from '../look/wind.js';
+import { familyColor } from '../look/palette.js';
 
 const LOD_NEAR = 40, LOD_MID = 120;          // metres
 const _pv = new THREE.Matrix4(), _frustum = new THREE.Frustum(), _s = new THREE.Sphere(), _v = new THREE.Vector3();
@@ -92,6 +97,7 @@ function leafGeometry(arrays, key, q, crown) {
   const uv = new Float32Array(n * 2), nrm = new Float32Array(n * 3), reach = new Float32Array(n);
   const idx = new (n > 65535 ? Uint32Array : Uint16Array)(quads * 6);
   const [cx, cy, cz, r] = crown;
+  const tufts = MAKET ? crownTufts(pos, quads, crown) : null;
   const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), card = new THREE.Vector3(), out = new THREE.Vector3();
   for (let k = 0; k < quads; k++) {
     const i = k * 4;
@@ -106,7 +112,7 @@ function leafGeometry(arrays, key, q, crown) {
       out.normalize();
       // mostly the crown's outward normal; a little of the card's own, facing the same side
       const s = Math.sign(card.dot(out)) || 1;
-      const m = out.clone().multiplyScalar(0.85).addScaledVector(card, 0.15 * s).normalize();
+      const m = tufts ? tuftNormal(tufts, pos, p, out, k) : out.clone().multiplyScalar(0.85).addScaledVector(card, 0.15 * s).normalize();
       nrm.set([m.x, m.y, m.z], p);
       reach[i + j] = Math.min(1, d / (r * 1.1));
     }
@@ -118,6 +124,71 @@ function leafGeometry(arrays, key, q, crown) {
   g.setAttribute('aReach', new THREE.BufferAttribute(reach, 1));
   g.setIndex(new THREE.BufferAttribute(idx, 1));
   return g;
+}
+
+// ---------------------------------------------------------------- look A: tufts
+
+/**
+ * Look A: the leaf cards of a crown grouped into a few tufts (k-means on the card centres, seeded on a ring around the
+ * crown), so each tuft shades as one soft blob, the way a painter blocks in a tree. With the ink (look B) the whole
+ * crown is one blob. Returns { centres (x, y, z per tuft), of (tuft per card), radius }.
+ */
+function crownTufts(pos, quads, crown) {
+  const [cx, cy, cz, r] = crown;
+  const K = STYLE.ink ? 1 : Math.max(3, Math.min(8, Math.round(quads / 60)));
+  const ctr = new Float32Array(quads * 3);
+  for (let k = 0; k < quads; k++) {
+    for (let j = 0; j < 4; j++) for (let a = 0; a < 3; a++) ctr[k * 3 + a] += pos[(k * 4 + j) * 3 + a] / 4;
+  }
+  const cen = new Float32Array(K * 3), of = new Uint8Array(quads);
+  for (let t = 0; t < K; t++) {
+    const ang = (t / K) * Math.PI * 2, up = K > 1 ? (t % 2 ? 0.35 : -0.15) : 0, rr = K > 1 ? r * 0.55 : 0;
+    cen.set([cx + Math.cos(ang) * rr, cy + up * r, cz + Math.sin(ang) * rr], t * 3);
+  }
+  const sum = new Float64Array(K * 4);
+  for (let it = 0; it < 8; it++) {
+    sum.fill(0);
+    for (let k = 0; k < quads; k++) {
+      let best = 0, bd = Infinity;
+      for (let t = 0; t < K; t++) {
+        const dx = ctr[k * 3] - cen[t * 3], dy = ctr[k * 3 + 1] - cen[t * 3 + 1], dz = ctr[k * 3 + 2] - cen[t * 3 + 2];
+        const d = dx * dx + dy * dy + dz * dz;
+        if (d < bd) { bd = d; best = t; }
+      }
+      of[k] = best;
+      sum[best * 4] += ctr[k * 3]; sum[best * 4 + 1] += ctr[k * 3 + 1]; sum[best * 4 + 2] += ctr[k * 3 + 2]; sum[best * 4 + 3]++;
+    }
+    for (let t = 0; t < K; t++) if (sum[t * 4 + 3] > 0) cen.set([sum[t * 4] / sum[t * 4 + 3], sum[t * 4 + 1] / sum[t * 4 + 3], sum[t * 4 + 2] / sum[t * 4 + 3]], t * 3);
+  }
+  return { centres: cen, of, radius: r };
+}
+
+const _t = new THREE.Vector3();
+/** A leaf corner's normal in look A: out of its tuft, leaning out of the whole crown. */
+function tuftNormal(tufts, pos, p, crownOut, quad) {
+  const t = tufts.of[quad];
+  _t.set(pos[p] - tufts.centres[t * 3], pos[p + 1] - tufts.centres[t * 3 + 1], pos[p + 2] - tufts.centres[t * 3 + 2]);
+  _t.y = _t.y * 1.2 + 0.15 * tufts.radius;
+  return _t.normalize().multiplyScalar(STYLE.ink ? 0 : 0.6).addScaledVector(crownOut, STYLE.ink ? 1 : 0.55).normalize().clone();
+}
+
+/** The alpha-weighted mean colour of a leaf picture (sRGB, 0..1), for look A's flatter crowns. */
+function leafMean(tex) {
+  const img = tex.image, n = 32;
+  const cv = Object.assign(document.createElement('canvas'), { width: n, height: n }), ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, n, n);
+  const d = ctx.getImageData(0, 0, n, n).data;
+  let r = 0, g = 0, b = 0, w = 0;
+  for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] / 255; r += d[i] * a; g += d[i + 1] * a; b += d[i + 2] * a; w += a; }
+  return w > 0 ? new THREE.Color().setRGB(r / w / 255, g / w / 255, b / w / 255, THREE.SRGBColorSpace) : new THREE.Color(0.3, 0.4, 0.2);
+}
+
+/** Look A's leaf colour: the picture's own colour, its contrast reduced around its mean, in the green family. */
+function leafColourA(texRgb, mean, tintHex) {
+  const flat = familyColor('#' + mean.clone().multiply(new THREE.Color(tintHex)).getHexString(THREE.SRGBColorSpace), maketUniforms.family.value);
+  const m = vec3(mean.r, mean.g, mean.b), f = vec3(flat.r, flat.g, flat.b);
+  // the picture relative to its mean, times the family colour: a lighter or darker leaf keeps that, its hue goes
+  return f.mul(mix(vec3(1), texRgb.div(max(m, vec3(0.02))), maketUniforms.detail.mul(STYLE.ink ? 0.3 : 0.7)));
 }
 
 /** Two crossed cards, 1 high and 2 * width wide, with crown normals at the corners. aView picks the picture. */
@@ -186,6 +257,14 @@ function windOffset(reach) {
   const sway = sin(time.mul(0.9).add(phase)).mul(0.5).add(sin(time.mul(1.7).add(phase.mul(1.3))).mul(0.25));
   const flutter = sin(time.mul(6.0).add(dot(p, vec3(17, 23, 11)))).mul(0.5).add(sin(time.mul(9.1).add(dot(p, vec3(-21, 13, 29)))).mul(0.5));
   const r2 = reach.mul(reach);
+  if (MAKET) {
+    // look A: the shared wind (src/look/wind.js); the crown leans downwind with the same gusts as the grass
+    const c = cos(iB.x), s = sin(iB.x), d = windUniforms.dir;
+    const down = vec3(d.x.mul(c).sub(d.y.mul(s)), 0, d.x.mul(s).add(d.y.mul(c)));         // the wind in the tree's frame
+    const gust = gustAt(iA.xz).add(0.5).mul(windUniforms.strength);
+    const lean = down.mul(gust.mul(0.022).add(sway.mul(0.008))).mul(r2);
+    return lean.add(vec3(flutter.mul(0.004), flutter.mul(0.003), flutter.mul(0.004)).mul(reach).mul(gust.add(0.4))).mul(w);
+  }
   return vec3(sway.mul(0.02).mul(r2).add(flutter.mul(0.004).mul(reach)), flutter.mul(0.003).mul(reach), sway.mul(0.014).mul(r2)).mul(w);
 }
 
@@ -199,6 +278,8 @@ function barkMaterial(tex, color, tile) {
   const q = vec2(uv().x.div(r0.mul(Math.PI * 2)).mul(max(round(around.div(tile)), 1)), uv().y.mul(h).div(tile));
   const orm = texture(tex.orm, q);
   m.colorNode = texture(tex.color, q).rgb.mul(m.color);
+  // look A: the bark's contrast reduced around its mean (the smallest mip level)
+  if (MAKET) m.colorNode = mix(texture(tex.color, vec2(0.5)).level(12).rgb, texture(tex.color, q).rgb, maketUniforms.detail.mul(0.8).add(0.2)).mul(m.color);
   m.roughnessNode = orm.g;
   m.aoNode = orm.r;
   m.normalNode = normalMap(texture(tex.normal, q), vec2(2));
@@ -216,7 +297,7 @@ function crownNormal() {
   return select(d.lessThan(0), normalize(n.sub(v.mul(d.mul(2)))), n);
 }
 
-function leafMaterial(map, color, alphaTest) {
+function leafMaterial(map, color, alphaTest, mean = null) {
   const m = new THREE.MeshStandardNodeMaterial({ map, color: new THREE.Color(color), side: THREE.DoubleSide, alphaTest, roughness: 0.9 });
   inkTag(m, INK.foliage);                  // look B: crowns get only their outline (src/look/ink.js)
   const reach = attribute('aReach', 'float');
@@ -230,6 +311,12 @@ function leafMaterial(map, color, alphaTest) {
   const V = normalize(positionWorld.sub(cameraPosition));
   const back = pow(max(dot(V, normalize(skyUniforms.sunDir)), 0), 4);
   m.emissiveNode = tex.rgb.mul(m.color).mul(skyUniforms.sunColor).mul(back).mul(treeUniforms.translucency).mul(reach).mul(0.6);
+  if (MAKET && mean) {
+    const leafA = leafColourA(tex.rgb, mean, color);
+    m.colorNode = leafA.mul(mix(0.72, 1, smoothstep(0.15, 0.9, reach))).mul(tint());
+    m.emissiveNode = leafA.mul(skyUniforms.sunColor).mul(back).mul(treeUniforms.translucency).mul(reach).mul(0.45);
+    maket(m, { foliage: true, rim: 0.7 });
+  }
   return m;
 }
 
@@ -246,6 +333,7 @@ function renderImpostors(renderer, archetypes, size = 256) {
     const group = new THREE.Group();
     const bark = new THREE.MeshBasicNodeMaterial({ map: a.barkMat.map, color: a.barkMat.color });
     const leaf = new THREE.MeshBasicNodeMaterial({ map: a.leafMat.map, color: a.leafMat.color, alphaTest: a.leafMat.alphaTest, side: THREE.DoubleSide });
+    if (MAKET && a.leafMean) leaf.colorNode = leafColourA(texture(a.leafMat.map).rgb, a.leafMean, a.leafMat.userData.tint);
     group.add(new THREE.Mesh(a.geo[1].branches, bark), new THREE.Mesh(a.geo[1].leaves, leaf));
     scene.add(group);
     const w = a.lods[1].width * 1.02;
@@ -278,7 +366,7 @@ function impostorMaterial(texA, texB) {
   const V = normalize(positionWorld.sub(cameraPosition));
   const back = pow(max(dot(V, normalize(skyUniforms.sunDir)), 0), 4);
   m.emissiveNode = c.rgb.mul(skyUniforms.sunColor).mul(back).mul(treeUniforms.translucency).mul(0.35);
-  return m;
+  return maket(m, { foliage: true, rim: 0.7 });
 }
 
 // ---------------------------------------------------------------- the forest
@@ -315,7 +403,7 @@ export class Forest {
   }
 
   constructor(renderer, models, points, bark, leaf) {
-    const q = models.meta.quant;
+    const q = models.meta.quant, means = {};
     this.group = new THREE.Group();
     this.group.name = 'trees';
     this.archetypes = models.meta.archetypes.map(a => {
@@ -324,7 +412,10 @@ export class Forest {
         branches: branchGeometry(models.arrays, `${a.id}.${lod}`, q),
         leaves: leafGeometry(models.arrays, `${a.id}.${lod}`, q, a.lods[lod].crown),
       }));
-      return { ...a, geo, barkMat: barkMaterial(bark[l0.bark], l0.barkTint, bark[l0.bark].tile), leafMat: leafMaterial(leaf[l0.leaf], l0.leafTint, l0.alphaTest) };
+      const mean = MAKET ? (means[l0.leaf] ??= leafMean(leaf[l0.leaf])) : null;
+      const leafMat = leafMaterial(leaf[l0.leaf], l0.leafTint, l0.alphaTest, mean);
+      leafMat.userData.tint = l0.leafTint;
+      return { ...a, geo, leafMean: mean, barkMat: barkMaterial(bark[l0.bark], l0.barkTint, bark[l0.bark].tile), leafMat };
     });
     this.renderer = renderer;
     this.points = points;

@@ -11,6 +11,7 @@
   "scripts": {
     "bake": "node --no-warnings tools/bake.mjs",
     "bake:models": "node --no-warnings tools/bake-models.mjs",
+    "bake:ao": "node --no-warnings tools/bake-ao.mjs",
     "character": "node tools/character.mjs",
     "check:map": "node --no-warnings tools/check/map.mjs",
     "check:ride": "node --no-warnings tools/check/ride.mjs",
