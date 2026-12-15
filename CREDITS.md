@@ -16,6 +16,7 @@ student's hoodie shows the kind of hoodie students wear there; the name and logo
 | Street photos on [Panoramax](https://panoramax.xyz) (one walk across the campus, 2021): used to tell which benches, bins, lamps and bicycle stands stand there; not shipped | Panoramax contributors | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), reference only |
 | Names, paths, lawns, points of interest | © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors | [ODbL 1.0](https://opendatacommons.org/licenses/odbl/) |
 | Building list and coordinates (places.json) | TUM [NavigaTUM](https://nav.tum.de) and OpenStreetMap | coordinates only |
+| MyRadl stations on the campus (where each area lies, its size and bearing; `src/world/stations.js`) and the bike's type list (`docs/plans/4b-myradl.md`) | nextbike GBFS feed of MyRadl, system `nextbike_ml` (station_information, vehicle_types), fetched 2026-12-14 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (stated in the feed's system_information) |
 | Alps skyline (elevation, zoom 9, reduced to a horizon profile) | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) on AWS, built by Mapzen / [tilezen/joerd](https://github.com/tilezen/joerd/blob/master/docs/attribution.md) from: EU-DEM ("Produced using Copernicus data and information funded by the European Union - EU-DEM layers."); "© offene Daten Österreichs – Digitales Geländemodell (DGM) Österreich."; SRTM and GMTED2010 ("data courtesy of the U.S. Geological Survey"); ETOPO1 (U.S. National Oceanic and Atmospheric Administration) | Austria: [CC BY 3.0 AT](https://creativecommons.org/licenses/by/3.0/at/deed.de); SRTM, GMTED2010, ETOPO1: public domain; EU-DEM: Copernicus terms, attribution as quoted |
 
 The attribution shown in the app: "Bayerische Vermessungsverwaltung – www.geodaten.bayern.de (CC BY 4.0, Daten
@@ -73,6 +74,13 @@ nothing that needs an account to download). Textures are fetched and resized by 
 The hand-made models (`tools/models`) are our own work, measured from the open data above and checked against photos. The photos
 are reference only and not part of this project; they are named in `docs/buildings/`.
 
+### The MyRadl bike
+
+The rental bike (`src/world/bike.js`) is our own work, built in code from the side-view measurements in
+`docs/plans/4b-myradl.md`, which were taken from press photos of the MyRadl Classic. The photos are reference only, never
+shipped and never used as textures; the dossier names them. MyRadl is the regional bike-sharing scheme of Munich and the MVV
+area, run by nextbike; the name is used only to say what the bike is, and the bike carries no wordmark, logo or QR code.
+
 ### Trees
 
 | Used as | Source | Licence |
@@ -89,3 +97,41 @@ CC0 barks above replace them.
 | The student (mesh, skeleton, idle, walk and run clips; the hood, the surface and the prints are our own) | [Hoodie Character](https://poly.pizza/m/gKLBoRsyKe) by Quaternius, via Poly Pizza, 1.46 MB | CC0 1.0 |
 
 The prints (`assets/character/hoodie.png`) are drawn in code by `tools/character/prints.mjs`.
+
+### Sounds
+
+Every sound in `assets/sounds/` is cut, folded to mono, set to a loudness and encoded by `npm run sounds`
+(`tools/sounds.mjs`, recipes in `tools/sounds/recipes.mjs`), which writes each sound's source, cut and measured loudness
+into `assets/sounds.json` and the table below. The wind, the bike's tyres, freewheel, chain, brake, wind in the ears and
+the short reverb are made in code (`src/audio/`) and need no recording.
+
+Public Domain Mark items (radio aporee ::: maps on archive.org) and the public-domain recordings on Wikimedia Commons need
+no credit; they are credited here as a courtesy. The CC BY 3.0 footsteps by congusbongus (OpenGameArt) are derived from
+recordings by swuing and Eelke; the original recordings are linked for the attribution only and were not downloaded from
+there. All sounds were changed: cut, filtered, mixed to mono, loudness-normalised, looped and re-encoded.
+
+<!-- sounds:start (written by npm run sounds) -->
+
+| Recording or pack | Author | Licence | Sounds |
+|---|---|---|---|
+| [Footsteps on different surfaces (boots)](https://opengameart.org/content/footsteps-on-different-surfaces); [original recording](https://freesound.org/people/swuing/sounds/38873/) | congusbongus, from "footstep-concrete.wav" by swuing | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 9 |
+| [Footsteps on different surfaces (grass)](https://opengameart.org/content/footsteps-on-different-surfaces); [original recording](https://freesound.org/people/swuing/sounds/38874/) | congusbongus, from "footstep-grass.wav" by swuing | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 9 |
+| [Footsteps on different surfaces (gravel)](https://opengameart.org/content/footsteps-on-different-surfaces) | congusbongus, from the pack "Gravel Footsteps" by Ali_6868 | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 10 |
+| [Impact Sounds](https://kenney.nl/assets/impact-sounds) | Kenney | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 7 |
+| [Footsteps on different surfaces (metal)](https://opengameart.org/content/footsteps-on-different-surfaces); [original recording](https://freesound.org/people/Eelke/sounds/462598/) | congusbongus, from "fboots on aluminum ladder 01" by Eelke | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | 4 |
+| [Bicycle-bell-1.wav (recorded on the Leuphana campus by Marcus Speckin)](https://commons.wikimedia.org/wiki/File:Bicycle-bell-1.wav) | Soundscape Leuphana | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
+| [RPG Audio](https://kenney.nl/assets/rpg-audio) | Kenney | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
+| [Interface Sounds](https://kenney.nl/assets/interface-sounds) | Kenney | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 5 |
+| [AMB Outside 1](https://opengameart.org/content/amb-outside-1) | Kresiek | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
+| [Turdus_merula_2.ogg (a blackbird in southern Finland)](https://commons.wikimedia.org/wiki/File:Turdus_merula_2.ogg) | Oona Räisänen (Mysid) | [Public domain](https://commons.wikimedia.org/wiki/Template:PD-self) | 4 |
+| [Parus_major.ogg (a great tit in southern Finland)](https://commons.wikimedia.org/wiki/File:Parus_major.ogg) | Oona Räisänen (Mysid) | [Public domain](https://commons.wikimedia.org/wiki/Template:PD-self) | 1 |
+| [High traffic road sounds](https://opengameart.org/content/high-traffic-road-sounds) | IgnasD | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
+| [Park ambiences (park_ambience_river.wav)](https://opengameart.org/content/park-ambiences) | Thimras | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
+| [St.-Quirin-Platz, 81547 München, Deutschland - u-bahn münchen (the platform at Kolumbusplatz)](https://archive.org/details/aporee_60844_69935) | ulrich.lampen, radio aporee ::: maps | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) | 3 |
+| [Rüttenscheid, Essen, Deutschland - essen, rüttenscheider str, subway station (escalators)](https://archive.org/details/aporee_22761_26418) | Frank Schulte, radio aporee ::: maps | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) | 1 |
+| [Schwäbisch Gmünd, Deutschland - Mensa HfG Schwäbisch Gmünd](https://archive.org/details/aporee_22990_26703) | claudia.gruber (HfG Schwäbisch Gmünd), radio aporee ::: maps | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) | 1 |
+| [Muhlenberg College, Allentown - Dining hall at 7pm](https://archive.org/details/aporee_26352_30441) | Jared Loeb, radio aporee ::: maps | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) | 1 |
+| [cutlery sounds](https://opengameart.org/content/cutlery-sounds) | TinyWorlds | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 4 |
+| [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 4 |
+
+<!-- sounds:end -->
