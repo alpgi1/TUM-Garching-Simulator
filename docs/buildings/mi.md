@@ -170,6 +170,19 @@ and approximates the broad blur between the galleries. It does not reflect movin
 fronts are closed. No photographs are embedded, and no occupant or announcement was transcribed.
 
 
+## East square in autumn (batch 9)
+
+The [drone view](https://commons.wikimedia.org/wiki/File:TUM-Mathe-Informatik_2016-08-15_1.jpg),
+[view of the square](https://commons.wikimedia.org/wiki/File:TU_M%C3%BCnchen_-_Institut_f%C3%BCr_Informatik.jpg)
+and [entrance](https://commons.wikimedia.org/wiki/File:TUM-FMI.jpg) informed the four poles, low concrete
+seats, grate and porch. The existing surveyed footprint, tree rows and drum fix the layout. Flag cloth,
+seat lengths, fixings, sign layouts and people are interpretations. The red porch stays open to the hall.
+
+The polished drum uses four views rendered from the model with the outer shell and its roof hidden.
+Rebuild with `node tools/bake/drum.mjs` while the server is on port 5391. The reflection moves with the
+viewer, with a fixed daylight scene at the centre of the drum. It omits passing characters and changes
+of light. The steepest rays blend to a gradient. Compare with `&probe=0`.
+
 ## Left out or unsure
 
 - The exact shop and café tenants and their floor plans are unverified. The glass stays one part
@@ -182,5 +195,6 @@ fronts are closed. No photographs are embedded, and no occupant or announcement 
   eaves on the hall side.
 - Interior courts of the north wing (lawns, trees) and the grove keep the baked ground and trees.
 - The lettering's glyphs are simple strokes; the TUM logo is a blue box.
-- Doors are closed glass. The passage west of the hall between the north wing and the library stays walkable.
+- The north and east entrances to the Magistrale are open. Room doors remain closed.
+  The passage west of the hall between the north wing and the library stays walkable.
 - Triangles: `mi` 8707, `mi-hall` 294.
