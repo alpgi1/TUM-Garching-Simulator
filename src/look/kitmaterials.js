@@ -142,5 +142,25 @@ export const KIT = [
   { name: 'mensaSlat', color: '#b8b2a7', rough: 0.75, tex: ['timber', 1.2, 0.4], pattern: 'panel', p: [0.145, 50, 0.012] },
   { name: 'mensaGalv', color: '#c2c5c6', rough: 0.55, metal: 0.2 },
   { name: 'mensaRust', color: '#6e5b4e', rough: 0.85, tex: ['concrete', 1.5, 0.7] },
+  // Atom-Ei (atomei.mjs): the egg's aluminium standing-seam strips (0.6 m wide at the foot, panels about 2.4 m long; the
+  // model staggers the joints per strip and gives each strip one of three shades, as the weathering differs from strip to
+  // strip), the 2009 repair patches, the resealed cover; the ring building's ochre brick, its white-framed window ribbon,
+  // the dark coping and fascia, the light coping of the wedges, the blue-grey porch, the translucent ribbed canopy on
+  // light steel, the entrance wall of glass and mesh in blue-grey frames and the light blue door, the grey roof membrane
+  { name: 'eggAlu', color: '#b3b7b7', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.6, 2.4, 0.03], vary: 0.16 },
+  { name: 'eggAluDark', color: '#a5a9aa', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.6, 2.4, 0.03], vary: 0.16 },
+  { name: 'eggAluLight', color: '#bfc2c1', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.6, 2.4, 0.03], vary: 0.16 },
+  { name: 'eggPatch', color: '#dfe2e0', rough: 0.4, metal: 0.35 },
+  { name: 'eggCover', color: '#c3c6c5', rough: 0.55, metal: 0.4 },
+  { name: 'atomeiBrick', color: '#9c7f5e', rough: 0.85, tex: ['brick', 0.8, 0.6] },
+  { name: 'atomeiRibbon', color: '#20262b', color2: '#e3e5e3', rough: 0.05, pattern: 'glass', p: [0.85, 1.05, 0.06, 4.6] },
+  { name: 'atomeiFascia', color: '#4b4f53', rough: 0.65, metal: 0.15 },
+  { name: 'atomeiFasciaLight', color: '#b4b7b6', rough: 0.6, metal: 0.2 },
+  { name: 'atomeiPorch', color: '#7d8a94', rough: 0.45, metal: 0.4 },
+  { name: 'atomeiCanopy', color: '#d3d6d2', rough: 0.35, pattern: 'rib', p: [0.65, 0.03] },
+  { name: 'atomeiSteel', color: '#c9ccca', rough: 0.45, metal: 0.3 },
+  { name: 'atomeiEntrance', color: '#1b2126', color2: '#5d8698', rough: 0.05, pattern: 'glass', p: [1.25, 2.4, 0.04, 6], mirror: 0.02 },
+  { name: 'atomeiDoor', color: '#20262b', color2: '#8fb7cc', rough: 0.05, pattern: 'glass', p: [1.5, 1.25, 0.07, 3.2], mirror: 0.02 },
+  { name: 'atomeiRoof', color: '#94968f', rough: 0.95, tex: ['bitumen', 4, 0.5] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));

@@ -9,5 +9,6 @@ import exzellenzzentrum from './exzellenzzentrum.mjs';
 import studitum from './studitum.mjs';
 import { physics1, physics2, physics3 } from './physics.mjs';
 import chemistry from './chemistry.mjs';
+import atomei from './atomei.mjs';
 
-export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry];
+export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, atomei];
