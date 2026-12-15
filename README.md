@@ -25,10 +25,27 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5391. WASD or the arrow keys walk, Shift runs, Space jumps, a click holds the mouse to look
-around (Esc lets it go), and the wheel moves the camera closer or further away. Add `?debug` to the URL for a frame
-counter and a free camera: F lets go of the player and flies (Space and C go up and down), F again puts the player
-down there. `?at=x,z,yaw` starts somewhere else.
+Then open http://localhost:5391. The keys:
+
+| Key | Does |
+|---|---|
+| WASD or the arrows | walk; Shift runs, Space jumps |
+| mouse | a click holds the mouse to look around (Esc lets it go); the wheel moves the camera closer or further away |
+| M | the full map: zoom with the wheel, drag to move, click a place or a spot and "Go here" (Enter) to teleport, search places by their English or German names, copy a link to where you stand |
+| N | the minimap north up or the way you look |
+| R (hold for a second) | unstuck: back to the last good spot you stood on (also a button on the map) |
+| Esc | closes the map or the credits |
+| E | the MyRadl bike: near it and facing it, get on; while riding, brake and get off; anywhere else, call it to your side |
+| on the bike | W pedals (Shift harder, out of the saddle when slow), S brakes and then rolls back, A and D steer, Space hops |
+| Q | the bike's bell (on the bike) |
+
+Sound starts with the first click or key press (browsers allow nothing before). The volumes (all, effects, ambience)
+and a mute switch are at the bottom of the full map (M); `?sound=0` turns sound off, and `?sounds` opens a page that
+lists and plays every sound with its loudness, licence and author.
+
+Add `?debug` to the URL for a frame counter and a free camera: F lets go of the player and flies (Space and C go up and
+down), F again puts the player down there. A shared link starts somewhere else: `?at=x,z,yaw,pitch` at a spot, `?p=mensa`
+at a place's door (the place ids are in `data/places.json`).
 
 The app lowers its resolution when frames take too long and raises it again when there is room (between 0.75 and
 1.5 times the screen's pixel ratio). URL options: `?dpr=2` sets the upper limit, `?quality=fixed` turns the
@@ -44,6 +61,7 @@ npm run fetch      # about 1 GB of open data into data/raw/ (not committed)
 npm run textures   # CC0 textures from Poly Haven and ambientCG -> assets/textures/
 npm run character  # the student: a CC0 model, reduced and dressed -> assets/character/
 npm run bake       # data/raw/ -> data/pack/, about a minute (the first run also fetches 35 elevation tiles for the Alps)
+npm run sounds     # CC0, public-domain and CC BY recordings -> assets/sounds/ and the sounds table in CREDITS.md
 ```
 
 `fetch` checks the LoD2 and terrain tiles against the SHA-256 values in the official Bavarian metalinks. `bake`
@@ -52,6 +70,10 @@ asks again, and `node tools/bake.mjs --no-osm` makes a quick bake without it. `n
 buildings and needs no raw data. `npm run check:walk` walks the player over the baked campus in Node, without a browser: down
 every stair pit and back, at every hand-made model from 48 directions, and 400 random runs (`-- random --campus --runs 400
 --seed 2` for the whole campus). It reports any place where the player ends up indoors, inside a solid, below ground or stuck.
+`npm run check:sounds` checks every sound's file, licence, loudness and loops, and plays the sound logic over the real
+campus in Node (steps per metre, cover borders, birds at night, the U-Bahn only near its exits, the Mensa's hours, the
+bike); `node tools/check/listen.mjs` renders a scripted 30 s walk to `.snaps/b4b3-walk.wav` (needs `node tools/serve.mjs
+5394` running).
 
 ## How it is put together
 
@@ -59,17 +81,24 @@ every stair pit and back, at every hand-made model from 48 directions, and 400 r
 |---|---|
 | `tools/fetch.mjs` | Downloads the raw data |
 | `tools/check/walk.mjs`, `tools/check/views.mjs` | Collision check of the baked campus without a GPU; screenshots from given cameras in a headless browser (WebGL 2 in software) |
+| `tools/check/ride.mjs` | The bike without a browser: speeds and braking, riding up to every hand-made building, stairs, water, random rides, getting off and calling the bike from a thousand spots, determinism (`npm run check:ride`) |
+| `tools/check/map.mjs` | The map without a browser: paints it to PNG, checks that labels never overlap, the place zones, teleport spots, unstuck from 500 bad spots and share links (`npm run check:map`) |
 | `tools/survey.mjs`, `tools/survey/` | Measuring: crops, height maps and sections from the aerial photo and the laser points, camera poses of photos |
 | `tools/models/`, `tools/sites/` | Buildings modelled by hand and places drawn by hand; what they are based on is in `docs/buildings/` |
-| `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation (with parapets and roof plant), terrain grid, ground cover raster, canopies on posts, bridges, trees and tree models, the Alps skyline, street furniture and entrances from OSM, names, binary packs |
+| `tools/bake.mjs`, `tools/bake/` | LoD2 parsing and triangulation (with parapets and roof plant), terrain grid, ground cover raster, canopies on posts, bridges, trees and tree models, the Alps skyline, street furniture and entrances from OSM, names, the map's roads, symbols, place zones and door spots (`map.mjs`), binary packs |
 | `tools/textures.mjs` | Downloads, resizes and packs the CC0 textures |
 | `tools/character.mjs`, `tools/character/` | Downloads the character model, keeps the needed clips, adds the hood and draws the hoodie's prints |
 | `data/places.json` | Hand-curated places (faculties, research centres, landmarks) with sources |
 | `src/main.js` | Loads the packs and builds the scene |
-| `src/world/` | Terrain, building chunks, trees, street furniture, hedges and entrances, grass |
+| `src/world/` | Terrain, building chunks, trees, street furniture, hedges and entrances, grass; the MyRadl bike's model (`bike.js`), the stations with their parked bikes (`stations.js`), tyre tracks (`tracks.js`) and what each ground cover means for the bike (`surface.js`) |
 | `src/look/` | Palette, facades and ground (node materials on texture arrays), sky and haze, the Alps, post-processing, sun position, tiling noise, automatic quality |
-| `src/player/` | The player: input, body (walk, run, jump), collision with buildings, ground and street furniture, the animated student, follow and free cameras |
-| `src/debug.js` | `window.sim`: `play`, `drive`, `go`, `look`, `where`, `snap`, `step`, `bench`, `fps` |
+| `src/player/` | The player: input, body (walk, run, jump), collision with buildings, ground and street furniture, the animated student, follow and free cameras, the trail of good spots for unstuck; the bike's physics (`bike.js`), getting on, off and calling it (`riding.js`, `index.js`) |
+| `src/audio/` | Sound: the Web Audio engine (buses, limiter, 24 voices), the director that decides what sounds from the player, the ground cover, trees, roads, water, the U6 timetable and the Mensa's hours (pure, tested in Node), the bike's sound logic, sounds made in code, `sim.sound`, `sim.voices`, `sim.ride`, `sim.clock`, and the `?sounds` page |
+| `tools/sounds.mjs`, `tools/sounds/` | Downloads the recordings (cached in `data/raw/sounds/`), cuts, loops, sets the loudness (BS.1770) and encodes them to MP3 with exact loop points (`npm run sounds`); `docs/plans/4b-sounds.md` says why each was chosen |
+| `tools/check/sounds.mjs`, `tools/check/listen.mjs` | The sound checks in Node (`npm run check:sounds`); the scripted walk rendered to a WAV in a headless browser |
+| `src/ui/` | The UI shell: panels and settings, the minimap with its compass, the full map, place cards, the credits, share links |
+| `src/ui/map/` | The map painter, shared with Node: the base from the ground raster and the trees (`paint.js`), buildings, labels and symbols drawn per view (`vectors.js`), tiles (`tiles.js`) |
+| `src/debug.js` | `window.sim`: `play`, `drive`, `go`, `look`, `where`, `snap`, `step`, `bench`, `fps`, for the UI `map`, `mapView`, `search`, `choose`, `teleport`, `unstuck`, `card`, `hold`, `credits`, `link`, `minimap`, and for the bike `bike`, `mount`, `ride`, `interact`, `bell`, `freeze`, `bikeView` |
 | `docs/LOG.md` | Progress, screenshots and measured frame times |
 | `docs/VISUALS.md` | How the look is made, what it costs, and what is next |
 | `docs/buildings/`, `docs/plans/` | Research per building (sources, measurements, what is unsure) and the next steps; designs of later batches |

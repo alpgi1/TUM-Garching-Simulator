@@ -236,3 +236,323 @@ Screenshots: `docs/shots/b5b-01` to `b5b-11` (1600x1000, pixel ratio 1), from th
 (`637f22b`), alternating, at the reference views and at the Mensa, Galileo and Chemistry. The new costs: about 70,000 more
 model triangles, the furniture's two levels of detail (fewer triangles, a little CPU when the camera moves), the ground's
 anti-tiling and the sky in glass.
+
+## Batch 4b.1: the map (2026-12-14)
+
+What works (design in `docs/plans/4b.md` section 3, look and cost in `docs/VISUALS.md` section 13):
+
+- **The Atom-Ei fix.** A place no longer spreads through an OSM id onto canopies; a canopy keeps a place only when it is the
+  place's only building, and loses a site's OSM name when that polygon is more than three times its size. Atom-Ei is now
+  one building (the egg, 1890 m²) instead of 7; MW 3 instead of 10, the children's house, Physics II, Chemistry, MPE and
+  the ESO Supernova 1 each.
+- **`data/pack/map.json.gz`** (15 kB, `tools/bake/map.mjs`): 53 named road lines (38 names), the U6 exits A, B and C, four
+  MyRadl stations, a zone per place (its buildings grown by 10 m for tier 1 and 8 m for tier 2; circles, a site or a
+  corridor where `data/places.json` says so), label points, the hand-made models' footprints with their heights, and a
+  door spot for every place: an OSM entrance on the building's wall (main first), the MW entrance by hand, else the side
+  facing the nearest road; 4 m in front of the wall, facing it.
+- **One painter for the browser and Node** (`src/ui/map/`): the base painted once while the campus loads, buildings, labels,
+  street names and symbols drawn per view; no label ever overlaps another.
+- **Minimap and compass** at the top left: heading-up (N for north-up), the rim with N in TUM blue, the bearing and the place
+  under it. Click it or press M for the full map.
+- **Full map** (M): zoom and drag, the places by kind with a search over English and German names, a click on a place or a
+  spot shows a pin and a "Go here" card (Enter, the button or a double click teleport). The 3D view stops while it is open.
+  "Copy link" gives `?p=<place>` right after a teleport to a place, else `?at=x,z,yaw,pitch`; both open the app there.
+- **Unstuck**: hold R for a second (a ring fills round the arrow on the minimap) or the button on the map: back to the newest
+  good spot of the last 32 (every 0.5 s) at least 3 m away, else the nearest free spot (`src/player/safe.js`).
+- **Place cards** at the top: when the player walks into a place's zone (90 s per place) and after a teleport there.
+- **Credits** (button on the map): `CREDITS.md` itself, rendered at run time; the attribution line always on the map.
+- **Settings** in one `localStorage` key (`tgs-settings`): minimap on or off, north-up, and the sound volumes for 4b.3.
+- **Keys**: M, N, hold R; E and Q are kept for the bike. While a panel is open the keys do not move the player.
+- **Hooks for 4b.2 and 4b.3**: `player.onPlace(fn)` (the bike follows a teleport), `player.unstuck(fits)`,
+  `ui.minimap.riding` (260 m across), `ui.minimap.markers` (the parked bike on the rim), `settings.volume`.
+
+Checks:
+
+- `npm run check:map`: paints the campus, the U6 forecourt and the minimap at the spawn (`.snaps/map-*.png`); labels at 1, 2
+  and 4 px/m in 61 views, no overlaps, no tier-1 name dropped (Laboratory for Extreme Photonics, tier 2, is dropped at
+  1 px/m); every place has a zone holding its point and a door spot; Atom-Ei is one building and the only one called so;
+  teleport to all 52 door spots and to 300 random spots on the map is free, outdoors, out of the pits and can walk away;
+  unstuck from 500 bad spots (300 inside buildings, 100 in pits, 100 in water), half along the trail; 1000 share links
+  round-trip within 0.07 m and 0.5°. No problems.
+- `npm run check:walk`: no problems; `node tools/check/walk.mjs random --campus --runs 200 --seed 4`: no problems (after the
+  full bake with the Atom-Ei fix).
+
+Screenshots: `docs/shots/b4b1-01` to `b4b1-08` (1600x1000, the app in a headless browser, WebGL 2 in software), and
+`b4b1-09`, the printed map at 1 px/m from `npm run check:map`.
+
+**Frame time: not measured on a GPU.** The minimap's redraw, measured in the headless page with `sim.minimap(300)`: 0.2 ms
+median, 0.4-0.5 ms at the 95th percentile, once 15-32 ms for the first (text widths and fine tiles); 60 redraws in 8 s of
+running. Painting the base while loading: 350-380 ms. Measure on the Mac: frame times while walking with the minimap on and
+off, the full map while dragging at pixel ratio 2, and loading time.
+
+Unsure, for the owner to look at: the MI door spot is on the north porch (from OSM); IPP, MPQ and ESO have site zones and
+their spot is the place point, inside a building, so a teleport lands up to 17 m from it; the MyRadl stations are tagged differently in OSM (Campus West is an area with `network=MVV` and
+`operator=MyRadl`, U-Bahnhof has only `network=MyRadl`, the other two only `operator=MyRadl`).
+
+## Batch 4b.2: the MyRadl bike (2026-12-15, draft)
+
+What works (design in `docs/plans/4b.md` section 4 and the dossier `docs/plans/4b-myradl.md`, look and cost in
+`docs/VISUALS.md` section 14, what was built differently in `docs/plans/4b.md` section 4.12):
+
+- **One bike, the MyRadl Classic.** It stands on its kickstand 4.5 m from the spawn, in view at the start. E near it
+  (2.5 m, facing it within 80°) gets on: the walker steps to the side of the bike it stands on and through the low
+  frame, far foot first, hands to the grips. E while riding brakes below 1.5 m/s and gets off to the left (right or behind when the left is
+  blocked); the bike goes back onto its stand, leaning 8°. E anywhere else calls it: it dissolves where it was and appears
+  at the player's right in 0.4 s. A teleport from the map and unstuck take the bike along while riding. Q rings the bell
+  (the left thumb flicks, and the bell sounds since the merge with 4b.3).
+- **Riding** (`src/player/bike.js`, `BikeBody`): fixed steps of 1/120 s, power against rolling resistance by ground cover
+  (`src/world/surface.js`), 5.5 m/s cruising and 7 m/s sprinting on asphalt, 3.9 m/s on lawn; three capsules against walls,
+  each wheel on its own ground, kerbs up to 0.17 m, stairs, water, roofs, low ceilings and steep banks stop it; a crash
+  (more than 2.5 m/s lost at once) shakes the camera. Space hops 0.19 m.
+- **The model** (`src/world/bike.js`): built in code from the dossier's side-view points, one skinned mesh with seven
+  bones (steering, both wheels, cranks, pedals), one draw call; 6,278 triangles near, 471 beyond 38 m. Spokes give way to
+  a faint disc above 3 m/s; the kickstand folds while riding. No wordmark, logo or QR code (the dossier's option A);
+  an empty lettering decal can be swapped in later (`bikeDecals(texture)`).
+- **The rider** (`avatar.ride`): hips on the saddle, back bent 12° (20° sprinting), feet on the pedals with the toes
+  dipping through the stroke, hands on the grips with the fingers closed (a new two-bone `#arm`), out of the saddle when
+  sprinting below 4.2 m/s with the bike rocking under the rider, leaning with the bike. No footstep events while riding.
+- **Camera**: 4.6 m behind and 0.3 m higher, FOV 66 to 78 with speed, faster recentring, looks into turns, a shake on a
+  crash; the shadow cascades are refitted for 78° on getting on and for 68° on getting off.
+- **Stations** (`src/world/stations.js`): the five campus stations of the GBFS feed (CC0) with their real areas, marked
+  in white, 2-5 parked bikes each, solid for the walker and the bike, the grey mobility-point stele at the U-Bahn; the map's
+  station symbols moved onto the feed's points and Campus Nord added.
+- **Tyre tracks** (`src/world/tracks.js`): front and rear wheel separately, on lawn, meadow, pitch, field, wood and scrub
+  (gone in 2 minutes) and on gravel and dirt (10 minutes); none on paving or asphalt.
+- **Map**: the minimap widens to 260 m while riding; the parked bike is a blue bike symbol on the minimap (on its rim when
+  farther away), hidden while riding it or standing beside it.
+- **Keys**: E and Q in the hint line, the full map's key line and the README.
+- **Debug**: `sim.bike(place | [x, z], { yaw })`, `sim.mount()`, `sim.ride(seconds, { push, steer, run }, { hop })`,
+  `sim.interact()`, `sim.bell()`, `sim.freeze(on)`, `sim.bikeView(dist, yaw, h, pitch, fov)`.
+
+Fixed on the way: the first frame's time could come before the loop's start and give a negative step (`src/main.js`).
+
+Checks:
+
+- `npm run check:ride`: flat ground as planned (0 to 5 m/s in 3.88 s, braking from 5.5 m/s in 4.2 m, radius 6.7 m at full
+  lock and 5.5 m/s, lean at most 25°); approach: 720 rides at the 15 hand-made models, sprinting with hops, none ends
+  inside anything and every bike can ride away (5 only after turning it); stairs: 73 rides at 7 stair pits, 68 stop before
+  them, the rest pass beside; water: 179 rides at 181 banks, 165 stop at the bank; random: 300 rides of 20 s (11.9 km);
+  getting off at 998 spots (963 to the left), every walker free to walk away; calling the bike at 1000 spots, all fit;
+  the same ride ends at the same point at 30, 60 and 144 fps. No problems. Also run with seeds 2, 3 and 4 (random and
+  approach): no problems.
+- `npm run check:walk`: no problems. `npm run check:map`: no problems.
+
+Screenshots: `docs/shots/b4b2-01` to `b4b2-08` (1600x1000, the app in a headless browser, WebGL 2 in software): the bike
+beside the spawn, getting on (side camera), riding the forecourt, a lean on Boltzmannstraße, tracks on the MI lawn with the
+bike parked, the minimap while riding, the Campus West station, and the bike side-on with the dossier's 19 points projected
+onto it (they fall on the hubs, bottom bracket, saddle, bars, basket, lamp and mudguards).
+
+**Frame time: not measured on a GPU.** CPU, measured: the bike's physics 57-70 µs a frame (2 steps; Node, the ride check);
+in the headless page a whole update is 480 µs riding against 258 µs walking, of which the rider's pose is 187 µs; the
+bike's and the stations' level-of-detail switch under 2 µs. Draw calls added: the bike 1, the tracks 1, each station in
+view 1, plus the bike's and the stations' shadow passes. Measure on the Mac: riding against walking with `?quality=fixed`,
+in turns, against `batch-4b` on port 5392; TRAA smearing of the spokes' disc and the rider at 7 m/s.
+
+Unsure, for the owner to look at: the near model has 6,278 triangles (the dossier planned about 4,400); the bars are 3 cm
+higher than measured so the short-armed student reaches them; the U-Bahnhof station's area runs through a pillar of the U6
+canopy as modelled (the feed's area is kept as it is); the parked bikes at Campus West stand on lawn because the ground
+there is drawn as lawn; tracks on long grass are partly hidden by the blades (no trample, as decided); the walker can walk
+through the player's own parked bike (it has no collision, so it can never trap the walker).
+
+## Batch 4b.3: sound (2026-12-15, draft)
+
+> **Nobody has listened to any of these sounds yet.** They were chosen and set up by measurement only (loudness,
+> spectrograms, an automatic speech check). **Before this goes to `main`, the owner listens on `?sounds`**
+> (http://localhost:5391/?sounds: every sound with a play button, its loudness, licence and author, plus mixed scenes) and
+> to `.snaps/b4b3-walk.wav` (`node tools/check/listen.mjs`). Worth hearing first:
+>
+> 1. the U-Bahn scenes and `ubahn.arrive`, `ubahn.depart`, `ubahn.platform` (a Munich platform standing in for
+>    Garching-Forschungszentrum: does it sound like a station heard up a stair pit? hiss on the platform bed?);
+> 2. the Mensa scenes, `mensa.bed.0` (the most talker-like of the canteen beds: any words?) and `mensa.bed.1`;
+> 3. `amb.water` (raised by 19.7 dB: hiss?), `amb.birds` and the bird phrases;
+> 4. the walk and run scenes: `step.hard` (the most common step on campus), `step.grass`, `step.gravel`;
+> 5. `bike.bell`, then the bike ride, the wind and the tyres, which are made in code and are first drafts.
+
+What works (design in `docs/plans/4b.md` section 5; what was built, from where and why in `docs/plans/4b-sounds.md`):
+
+- **Sounds** (`npm run sounds`, `tools/sounds.mjs`): 68 recordings from 19 sources, CC0, public domain (Public Domain Mark
+  on radio aporee ::: maps, PD-self on Commons) or CC BY 3.0 (the congusbongus footsteps), 1.94 MB of mono MP3 in
+  `assets/sounds/`. Downloads are cached in `data/raw/sounds/`; a long WAV is fetched by HTTP Range for only the seconds a
+  recipe needs; Kenney zips through their signed download link; Commons spaced and retried. Every sound is cut, filtered,
+  set to a loudness (BS.1770-4, checked against ffmpeg), limited to -1.5 dBTP, encoded, decoded again and measured again
+  until within 0.25 LU; loops are crossfaded and padded so that they are seamless whatever delay a decoder adds.
+  `CREDITS.md` gets a "Sounds" table written by the tool, with courtesy credits for the public-domain items; the in-app
+  credits show it.
+- **Engine** (`src/audio/engine.js`): one AudioContext resumed on the first click or key (one on the loading screen counts), buses (steps, bike, UI under
+  the effects volume; ambience), a limiter, a 0.6 s generated reverb under roofs and in stair pits, equal-power panners
+  for direction, at most 24 voices, the steps, bike and UI sounds loaded at start (0.1 MB), the beds after the first
+  gesture, ambience ducked while the full map is open, suspended while the tab is hidden.
+- **Footsteps**: the avatar's step event now carries the foot's position; the set follows the ground class under it
+  (hard, grass, gravel, soft on tartan, metal on rails; anything built above the terrain is hard), never the same sample
+  twice, quieter walking than running; landings play both feet, and a thud from 2.5 m/s.
+- **Ambience** (`src/audio/director.js`, pure, tested in Node): wind from the grass's own gust and the openness of the
+  ground; leaves by the trees; birds by the trees and the hour (a dawn chorus, nothing at night) with phrases from crowns
+  15-60 m away; traffic from the loudest nearby road; water within 25 m; **the U6**: a train every 10 minutes in the day
+  (arrival 30 s into each slot, departure at 300 s, none 0:50-4:30), heard only within 40 m of an exit's stair pit, faint
+  and low-passed at the top, louder and brighter down the stairs, joined mid-way when the player comes near; the platform
+  bed and the escalators; **the Mensa**: busiest 11:30-13:30 on weekdays, a café level in the morning and afternoon,
+  silent at night and at weekends, with cutlery and dishes near it. The clock is the app's `?d=` and `?t=` (default
+  Thursday 15 October, 11:00), running in real time.
+- **UI sounds** (Kenney, CC0, quiet): panels opening and closing, buttons and check boxes in them, teleports.
+- **The bike's sounds** (`src/audio/bike.js`), wired to the bike when 4b.2 and 4b.3 were merged (`hookBike` in
+  `src/audio/index.js`: the bike's state each frame, its bell, crash and landing events, the kickstand on getting on and
+  off; checked in the headless page: tyre, swish and air beds while riding, the bell rings once): tyres by cover (slab joints, setts at the stone
+  rate, gravel grains, grass), freewheel clicks while coasting at the pawl rate, scheduled to the sample, the chain, wind
+  in the ears, a brake squeal, bumps with a mudguard rattle, the bell (at most every 0.4 s), the kickstand, a crash. The
+  interface for 4b.2 is in the file's header: `app.audio.bike.update({ riding, speed, pedalling, crank, cover, braking,
+  airborne })` each frame, and `bump(v)`, `crash()`, `bell()`, `kickstand()`.
+- **Settings**: Mute and three volume sliders (all, effects, ambience) in the full map's footer, kept in `tgs-settings`;
+  M, N and Esc still work while a slider has the focus, and the focus is let go so that the player's keys work after.
+- **Debug**: `sim.sound(name)`, `sim.voices()` (voices, beds and gains, the surroundings, the clock, the cost),
+  `sim.fakeRide(seconds)` (a scripted ride through the bike's generators; `sim.ride` is the real bike's), `sim.clock('12:15', 4)`, `sim.unlock()`;
+  `?sound=0` turns sound off.
+
+Checks:
+
+- `npm run check:sounds`: no problems. Assets: 68 sounds from 19 sources, 1.94 MB, loudness at most 0.25 LU off target,
+  true peak at most -1.6 dBTP, loop seams at most -4.8 dB (a seam's jump against the sample steps around it; 0 would be
+  a click), every source in `CREDITS.md`. The director on the campus with the browser's Body and Avatar: 1.10 steps per
+  metre walking (2 / 1.816 m = 1.10), 0.82 running (2 / 2.39 m = 0.84); from a footway onto a lawn the first grass step
+  comes 0.25 m after the border (the body's position), no step on the wrong set; birds 30 phrases in 2 minutes at 7:00
+  and 13:00 in a wood, none at 23:00 and 3:00; the U-Bahn on a 10 m grid over the campus heard at 173 points, none more
+  than 40 m from a stair pit; on the landing of each exit the train is 9 times louder than at the top and low-passed at
+  6 kHz instead of 620 Hz; the timetable arrives at 30 s and 630 s, departs at 300 s and 900 s from 11:00, no train at
+  2:00; the Mensa's murmur 0.54 in its courtyard at 12:15 on a Thursday, 0.06 20 m north, nothing 60 m away, at 23:00 or
+  on Saturday; wind 0.16 calm and 0.78 in a gust on open ground, 0.39 in a gust between buildings; the bike's tyre
+  smooth on asphalt, joints on paving, a 46 Hz rattle on setts, grass and gravel, 49.3 freewheel clicks per second at
+  6 m/s (expected 49.1), none while pedalling, one squeal at the hard stop, the bell twice for three rings within
+  0.7 s. The engine on a fake AudioContext: all 68 files decode, one-shots skip 8-48 ms of codec delay, the scripted walk
+  plays with at most 10 voices, a burst of 300 steps is cut to 24 voices without stopping a bed, and a train asked for
+  after its end takes no voice (it took one per frame before this check).
+- `node tools/check/listen.mjs`: the 30 s walk (a footway onto a lawn north of exit A, the Mensa's courtyard at lunch,
+  down the stairs of exit A as a train comes in) rendered by the engine on an OfflineAudioContext in headless Chromium to
+  `.snaps/b4b3-walk.wav` in 3-4 s: 51 one-shots, at most 10 voices, no clipped sample, no click suspect (a sample step
+  six times the usual ones around it); -29.1 to -29.2, -27.0 to -28.4, -31.8 and -28.7 to -28.8 LUFS for the four parts
+  over three runs (the beds start at a random point of their loop).
+- `npm run check:walk`: no problems (every stair pit, 720 approach walks, 400 random runs). `npm run check:map`: no problems.
+- In the headless app (Chromium with software WebGL, `?webgl`): the campus loads with no page error; a key press
+  right after loading unlocks the audio, and all 68 sounds are decoded 13 s later. The first run of this check found a
+  bug: a click or key that came before `sounds.json` had arrived was lost, and the beds waited for the next one; the
+  gesture is now listened for from the start. The footer's slider and Mute are kept in `tgs-settings`; M and Esc on a
+  focused slider close the map and let the focus go, and W moves the player after that; the credits show the Sounds
+  table without the tool's markers. `sim.ride(10)` at 640x400 (0.8 frames per second in software) started 21
+  one-shots and the beds `bikeTyre` and `bikeAir`; at 1600x1000 the software renderer drew no frame in 8 s, so nothing
+  was heard there.
+
+Sizes: steps 65 kB, thuds 14 kB, the bike's recordings 16 kB, UI 10 kB, birds 240 kB, traffic and water 334 kB, the U-Bahn
+786 kB, the Mensa 476 kB. The sounds made in code are rendered once after loading: the impulse response and the short clicks at once (about
+12 ms in Node), the five noise loops (26 s in all) one per idle moment, 6-37 ms each in Node.
+
+**Cost on the main thread**: 0.022-0.040 ms per frame on average, 0.4-1.6 ms at most (a frame that asks the probe),
+from `sim.voices().cost` in the headless page over 600 frames in each of four places: exit A at 11:00, the Mensa's
+courtyard at lunch, down the stairs of exit A as a train comes in, a wood at dawn while running. `sim.drive` stepped the
+app there without rendering, and the whole of `app.update` took 0.16-0.20 ms per frame. In `sim.drive` the audio clock
+stands still, so ten seconds of one-shots pile up and the voices reach 24; that says nothing about real play (at most 10
+in the walk rendered by `listen.mjs`). Not measured on a GPU machine; the audio thread's load was not measured.
+
+Screenshots: `docs/shots/b4b3-01-sound-settings.jpg` (the map's footer with the sound settings) and
+`docs/shots/b4b3-02-credits-sounds.jpg` (the sounds in the in-app credits); the `?sounds` page in
+`docs/shots/b4b3-03-audition.jpg`. The 3D view did not change in this batch.
+
+Unsure, for the owner: everything audible (above); whether a canteen in Schwäbisch Gmünd and a US dining hall pass for the
+Garching Mensa; the U-Bahn timetable at the terminus (arrival and departure times are a stand-in); the class `path` is
+asphalt footways in the bake, so it plays hard steps, not the fine gravel of `docs/plans/4b.md` 2.1 (the bike's table
+should agree); the woods play the grass steps (no usable leaf set); the whole mix is about -29 to -32 LUFS at the
+default volumes, which may be quiet on laptop speakers.
+
+## Batch 5c, part 1: the reactor site (2026-12-15)
+
+What works (each building's notes, sources and same-angle checks in `docs/buildings/`):
+
+- **The Atom-Ei** (`atomei`, 17,704 triangles), in place of its seven LoD2 parts: the egg as a half ellipsoid, 30 m high
+  and 30 m across, fitted row by row to the laser profile, with its standing-seam aluminium skin, the panel rows, the
+  repair patches of 2009 (only a shade lighter than the skin) and the resealed top cover; the flat ring building with its
+  brick, ribbon windows and coping; the wedges; the glazed lean-to canopy ring on its posts; the north entrance porch.
+  Five photos matched at their own poses (from the west, north-north-east, north, north-west and above).
+- **FRM II and the Heinz Maier-Leibnitz Zentrum** (`frm2`, 3,487 triangles): the reactor building, square below and
+  octagonal above with its barrel roof and lunette, the navy bands, the guide halls, the access building, the white stack
+  with red bands and the east link to the Atom-Ei.
+- **The FRM II gate building** (`frm2gate`, 222 triangles) and **the reactor site's fence** (`reactorfence`, 19,868
+  triangles: bars, posts, Y arms and barbed wire, after two photos of the north side). The site is closed, as in reality.
+- **Teleport spots outside the fence**: the map's door spots for the Atom-Ei and FRM II were inside the fence (a teleport
+  there trapped the player); `data/places.json` now puts them at public spots, south of the egg and north of FRM II.
+
+In place of 55 LoD2 buildings in all now (14 more); all hand-made models together 134,524 triangles.
+
+Checks (after the full bake): `check:walk -- --model <id> --runs 300` for each of the four models, no problems;
+`npm run check:walk`, `npm run check:map`, `npm run check:sounds` and `random --campus --runs 200 --seed 5`: no problems.
+
+Screenshots: `docs/shots/b5c-01` to `b5c-05` (1600x1000, WebGL 2 in software): the egg over the fence from the new teleport
+spot, from the road to the north entrance, FRM II from its teleport spot, the site from the air, and egg and FRM II from the
+west.
+
+**Frame time: not measured on a GPU.** The models add 41,000 triangles in one draw (the kit's), half of them fence bars.
+
+Unsure: no ground photo exists of the gate building, FRM II's east and south faces or the Atom-Ei's south wedge (plain and
+consistent, not invented); the Atom-Ei's canopy is opaque and the fence draws every bar until there is a cut-out surface
+(`docs/buildings/next-steps.md`, "Batch 5c").
+
+## Batch 5c, part 2: the ESO site, the LRZ and the IAS (2026-12-15)
+
+What works (each building's notes, sources and same-angle checks in `docs/buildings/`):
+
+- **The ESO Supernova** (`esosupernova`, 15,812 triangles): the two cores in spiralling bands of champagne-bronze
+  aluminium that lap like shingles and twist against each other, the glazed waists, the entrance canopy with its lettering,
+  the glass star dome, the planetarium's roof storey, the timber deck and the green roofs.
+- **The ESO headquarters** (`esohq`, 10,679 triangles, and `esohq-2013`, 3,916): the 1980 building with its ribbed grey and
+  white wings, the round block with its rings, drum and glass pyramid, the ramp; the 2013 office building with its fins and
+  hanging floors, the round technical building, the conference drum and the bridge. One LoD2 part of 2013 no longer stands
+  (lawn in the 2025 aerial photo) and is left out. The ESO grounds are not fenced yet (open to the player).
+- **The LRZ** (`lrz`, 8,252 triangles, seven LoD2 parts): the twin computer cube under its mesh veil with the muted salmon
+  digits, the institute buildings with their window bands and coloured panels, the lecture wing and the links, all turned
+  8 degrees with the street. The veil is opaque (no cut-out surface yet) and reads right from about 20 m.
+- **The IAS** (`ias`, 4,544 triangles): the expanded-metal box on its glazed ground floor and plinth, the loggia, the roof
+  storey under its pergola, the broad steps and the colonnade.
+
+In place of 67 LoD2 buildings in all now; all hand-made models together 177,727 triangles in one draw.
+
+Checks (after the full bake): `check:walk -- --model <id> --runs 300` for each model, no problems; `npm run check:walk`,
+`npm run check:map`, `npm run check:ride` (1,008 rides at 23 models) and `random --campus --runs 200 --seed 6`: no
+problems.
+
+Screenshots: `docs/shots/b5c-06` to `b5c-10`: the Supernova's entrance, the Supernova and the ESO headquarters from the
+air, the LRZ from the air, the IAS from the south.
+
+**Frame time: not measured on a GPU.** The new models add about 43,000 triangles to the kit's one draw.
+
+Unsure: the IAS's north, east and west windows repeat the south (no photo); the LRZ's mesh squares are shaded at random
+(no record of the real pattern); the ESO headquarters' storey heights are assumed (3.1 m). Shared needs in
+`docs/buildings/next-steps.md`, "Batch 5c".
+
+## Batch 5c, part 3: the Max Planck institutes (2026-12-15)
+
+What works (notes, sources and same-angle checks in `docs/buildings/ipp.md` for the MPP, `mpa-mpe.md`, `mpq.md`):
+
+- **The MPI for Physics** (`mpp`, 9,320 triangles, two LoD2 parts): the new building's ring round its court, dark bronze
+  ribbed sheet in horizontal bands, window ribbons in bronze frames, the dark entrance box over the café with its perforated
+  shutters, glass ground floors and the solar panels on the roof.
+- **The MPA and the MPE** (`mpampe`, 10,233 triangles, thirteen LoD2 parts): the MPA's star with its round court, grey
+  south finger, east block and stair towers, the ramp-bridge to the entrance between red walls, the extension AE with its
+  dome, X2C; the MPE's X2 with its two north-light lanterns, flue and glazed west entrance, X2B, X2L, X5 West and Ost with
+  the glass link and the pergola. The court's footprint is split so it keeps its lawn and trees.
+- **The MPQ** (`mpq`, 6,102 triangles, two LoD2 parts): the double comb in silver panels with its lanterns, the central
+  hall with the arrow-shaped plant deck and its blue tank, the glass slope round it, the pointed prow (from the laser
+  survey; LoD2 has a flat front), the glazed entrance hall with its green roof fields and the yellow awning. Its west
+  halls, store and sheds stay LoD2 for wave 5d.
+
+In place of 86 LoD2 buildings in all now; all hand-made models together 203,382 triangles in one draw. The surface list
+has 183 entries.
+
+Checks (after the full bake): the agent ran `check:walk -- --model <id> --runs 300` for each model, no problems; after
+the merge `npm run check:walk`, `npm run check:map`, `npm run check:ride` and `random --campus --runs 200 --seed 7`: no
+problems.
+
+Screenshots: `docs/shots/b5c-11` to `b5c-15`: the MPP from the air and its entrance from the west, the MPA from the
+south-west, the MPQ's entrance and the MPQ from the east.
+
+**Frame time: not measured on a GPU.** The three models add about 25,700 triangles to the kit's one draw.
+
+Unsure: every MPQ photo was taken from the east or north-east, so its other faces and both courts copy the east faces;
+the window and blind detail; the MPA court's crescent (paving or a glass walk) and the east shaft's shape. The minimap
+still names the MPA "ESO Headquarters" (place zones, `docs/buildings/next-steps.md`).
+
