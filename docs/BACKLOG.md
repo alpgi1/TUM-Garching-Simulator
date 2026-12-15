@@ -30,11 +30,16 @@ Autumn at MW is the reference for light, materials and campus activity.
 | L14 | [ ] | Toon water for the ponds and the canal: colour by depth, foam where it meets the bank. |
 | L15 | [ ] | Dither dissolve for walls between the camera and the player (the bike already dissolves this way). |
 | L16 | [ ] | `?look=` switch: today's look stays as a comparison mode during the prototype; once the maintainer has chosen, the new look becomes the only one and the old path is removed. |
-| B1 | [ ] | Ink outlines: one edge pass on depth, normal and an object id; threshold growing with depth, a grazing-angle term against false edges on long facades and the ground, thinner and fading with distance; foliage, grass and terrain excluded by id; mixed in before TRAA. |
-| B2 | [ ] | Ink inside the shaders for drawn detail no buffer sees: mullions, panel joints, pane edges (kit and facade shaders). |
+| B1 | [x] 4d5ee41 | Ink outlines (`src/look/ink.js`, `docs/plans/6-ink.md`): one edge pass on depth, normal and an object id; threshold growing with depth, a grazing-angle term against false edges on long facades and the ground, thinner and fading with distance; foliage, grass and terrain excluded by id; mixed in before TRAA. |
+| B2 | [x] 4d5ee41 | Ink inside the shaders for drawn detail no buffer sees: mullions, panel joints, pane edges (kit and facade shaders). |
 | B3 | [ ] | B's extras: 2-3 light bands and blob-like tree crowns. |
 | B4 | [ ] | Show the maintainer A, B and today's look from the same frames (U6 exit, MW, MI) and ask which. |
 | B5 | [ ] | If B wins: give every hand-made building the facade structure the lines need (mullions, sunshade boxes, slab edges) and tune the line weight building by building. |
+| B6 | [ ] | A bold outline round whole tree crowns, as Messenger draws them (a crown mask in the ink target, or B3's blob crowns). |
+| B7 | [ ] | Ink for what is painted into the ground raster: kerbs, path edges, road markings (in the ground shader, as B2 does for facades). |
+| B8 | [ ] | Ink for transparent things that are not in the pre-pass: glass railings, decals, tyre tracks. |
+| B9 | [ ] | A signage class so facade lettering does not turn bold under ink; tune `tint` and `darken` on skin and white walls after look A is merged. |
+| B10 | [ ] | Owner's questions: line weight (2.4 px near / 1.2 px far, or more comic 3-3.5), and whether hedges are inked like hard surfaces or like foliage. |
 | C1 | [ ] | Diorama camera mode for the title screen, the map and aerial views: tilt-shift depth of field, a more saturated grade. Later. |
 
 ## 3. People and vehicles
