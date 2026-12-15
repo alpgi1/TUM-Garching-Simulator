@@ -1,4 +1,11 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+Status: modelled by hand in batch 5c.
+
+Models: `tools/models/esohq.mjs`, two of them, materials `esohq*` in `src/look/kitmaterials.js`.
+- `esohq`, the 1980 building with the ramp-bridge (about 10,700 triangles): replaces LoD2 `DEBY_LOD2_5284500` and
+  `DEBY_LOD2_5284411` (the ramp's landing).
+- `esohq-2013`, the office building, the technical building and the bridge (about 3,900 triangles): replaces LoD2
+  `DEBY_LOD2_107614228` and `DEBY_LOD2_108858976`; the latter no longer stands (aerial photo 2025 and laser 2022 show
+  lawn and trees where it was), so nothing takes its place.
 
 # ESO Headquarters: the 1980 building and the 2013 extension
 
@@ -40,6 +47,7 @@ old building's cafeteria to both.
 | ESO image archive (cdn.eso.org): dsc_0602-cc, dsc_0604-cc, DJI_0009-CC, potw1810a, eso1350a-e | colours, facades | CC BY 4.0, credit ESO |
 | eso.org eso1350 (press release); archdaily 552657; Bauwelt 25/2014 pp. 24-31 | facts on the extension | facts only |
 | hiddenarchitecture.net (European Southern Observatory) | facts on the 1980 building | facts only |
+| Wikimedia Commons: "ESO-Headquarters 2016-08-15 2.jpg" | the 1980 building's north and west sides | CC BY 4.0 |
 | OpenStreetMap | reception node, levels, outlines | ODbL |
 
 Photos are reference only; none is in the repository. **Panoramax has no photo of the ESO site.**
@@ -69,7 +77,8 @@ radius 17-21.
 
 **Ramp-bridge.** From about (200, 290) in the north-west to the entrance at about (230, 335): the long diagonal on the
 aerial photo. Reception node (OSM) at (230.2, 331.8). LoD2 5284411, a nine-sided outline around (226, 325) with top about
-9.3, is probably the pavilion or stair at its foot.
+9.3, is the landing at its top (laser: the deck rises from 6.5 at (190.9, 271.5) to 9.2 at the landing; about 3 m wide;
+on an embankment for its first 13 m, then a bridge over the drive).
 
 **Surfaces** (read from photos dsc_0602 and potw1810a): white or light grey panels with ribbon windows and white blinds;
 dark grey ribbed metal on the stair towers; gravel roofs with light edges; reddish parapet edges in places; the round
@@ -122,26 +131,92 @@ ESO image archive, `https://cdn.eso.org/images/screen/<id>.jpg`, CC BY 4.0, cred
 | eso1350a, eso1350b, eso1350c, eso1350e | extension, technical building |
 | 20180422-DJI_0040-CC | drone from the north: Supernova with the extension behind |
 
-Commons (not downloaded, titles from `photos.md`): "ESO-Headquarters 2016-08-15 2.jpg" (CC BY 4.0), "MPI-Astrophysik
+Commons (titles from `photos.md`; only the first was looked at, in batch 5c): "ESO-Headquarters 2016-08-15 2.jpg" (CC BY
+4.0, a drone view from the north-west), "MPI-Astrophysik
 2016-08-15 1.jpg" and "2.jpg" (CC BY 4.0, filed under ESO), "ESO Headquarters.jpg" (CC BY 3.0, 1997, before the extension),
 "Aerial view of ESO Headquarters (DJI 0009-CC).tiff", "The ESO Garching Headquarters (foto-150616-162259-cc).tiff",
 "Panorama of ESO Headquarters (PANO0001-2 PANO0034-2-34-images-2-CC).tiff" (all CC BY 4.0 ESO).
 
-## Modelling plan
+## How the model is built
 
-Two files, `tools/models/eso-hq.mjs` (original building) and `tools/models/eso-extension.mjs` (extension, technical
-building, bridge). About 8,000-11,000 triangles for the original, 6,000-9,000 for the extension.
+Heights are world metres (y above 470 m). Walls start at 3.8, below the lowest ground.
 
-- **Original.** Build each arm as a block on its LoD2 outline piece with its own height (split the 94-point outline at the
-  re-entrant corners). The concave arcs: `wall` along `arc(...)` with `closed: false`. Window bands as `ribbon` openings
-  with white panels between (`whitePanel`), stair towers in `seamDark` or `ribDark`. Round block: `wall` rings and slabs at
-  8.1, 10.6, 11.2, 13.4, 16.6; sedum slab with an octagonal pyramid (8 triangles plus frames, `glassBlue`). Gravel roofs.
-  The ramp-bridge: a sloped slab on piers from (200, 290) up to the first floor, with a railing.
-- **Extension.** Three `wall` circles (`round: true`) with the courtyards as holes in the roof slab; storeys hanging from
-  the roof: set the ground floor back 2-3 m under the cantilever. Facade: new surface `blackFin` (vertical fins, rib
-  pattern about [0.6, 0.25], anthracite) over `glassDark`; red-brown sedum (a tinted `sedum`). Technical building: a
-  ribbed cylinder (`ribDark`) with a glazing band and a mesh top. Bridge: glazed box on white `tube` columns, along the Y.
+**The 1980 building** (`esohq`). The LoD2 outline (94 points) is cut into parts of one roof height each, in this order
+(each part is the rest of the outline inside its shape); every part gets walls to 0.45 m above its roof (the parapet,
+with a light coping inside), a gravel roof and one ribbon window per storey (ground floor 5.4, storey 3.1 m):
 
-**Hard:** the original's plan (many arcs meeting at odd angles); its window rhythm needs a solved photo. **Leave out:**
-interiors, the courtyard planting beyond lawn and trees. **Unsure:** storey heights of the original (not measured), the
-exact radii of its arcs (read from the height map, ±1 m), the purpose of 5284411.
+| part | shape | roof | skin |
+|---|---|---|---|
+| light well | ring r 17.6-20.6 round (217, 356), 135-268 degrees | open | - |
+| outer ring | ring r 20.6-28.6, 132-296 degrees | 8.1 | ribbed |
+| inner ring | ring r 14.6-17.6, 132-300 degrees | 7.9 | white |
+| round block's north-east terrace | ring r 8.7-14.6, 5-118 degrees | 9.9 | white |
+| round block (drum) | disc r 14.6 | 11.25, sedum | white |
+| court | x 240.5-247.5, z 361.5-368.5 | 8.8 | ribbed |
+| north-west stair tower | x 212-220, z 329-337.5 | 19.8 | white |
+| north-west wing | x 200-220, z 316-337.5 | 17.9 | ribbed |
+| north arm, low and high | x 226-250, z 290-307 / x 236.5-250, z 307-321 | 12.9 / 19.3 | ribbed / white |
+| north-east wing | x 258-292, z 326-341.5 | 19.5 | ribbed |
+| east arc and south wing | east of x 256-257.5 and south of z 370.5 (x 228-292) | 22.9 | ribbed |
+| halls and arms | the rest | 16.4 | ribbed |
+
+- Skins: ribbed grey metal (`esohqRib`) with 1.4 m windows, or white panels (`esohqWhite`) with 1.7 m windows. A ribbed
+  part turns white on the sides that face the round block within 42 m and on the south wing's bulge over the garden
+  (x 238-266, facing south): photo dsc_0602 shows white spandrel bands round the garden courts, the 2016 drone view and
+  dsc_0604 ribbed metal on the outer sides.
+- The round block: an octagonal glass pyramid (r 3.6, apex 13.6) and eight round skylights at r 7.6 on the sedum.
+- The stair hall's glazed ridge on the halls' roof from (241.5, 346) to (248.5, 363.5), 16.85-18.4.
+- The ramp-bridge: a deck from 6.5 at (190.9, 271.5) to 9.25 at the landing, 3 m wide, with concrete walls 1.1 m high on
+  both sides (closed down to the ground for the first 30 m, open underneath beyond), a white rail cap and white piers
+  every 8 m; the nine-sided landing at 9.25 and a short deck at 9.28 to the entrance doors (closed glass doors on the
+  first floor at (230.6, 332.2)).
+- A grating at 6.6-9.8 along the south facade (x 242-257, z 380-391): OpenStreetMap has a low wall 0.5-0.8 m off the
+  facade along a sunken strip, and the grating closes the slot so that the player cannot drop into it and stay there.
+
+**The office building** (`esohq-2013`). The LoD2 outline (103 points) gives the office building, the bridge and the
+technical building's ring; the two courtyards are its inner rings.
+- Ground floor set back 2.4 m under the hanging upper floors (floor of the first storey 9.3): a light closed wall outside
+  (photo eso1350a), glass towards the courtyards, light soffits.
+- Upper floors 9.3-16.2: dark glass behind anthracite fins, one every 1.35 m, 0.6 m deep, turned 40 degrees; a dark
+  fascia to 16.9.
+- Roof: a dark edge strip at 16.8, 1.6 m wide, then the red-brown sedum at 17.9 (laser 16.7-16.9 and 17.9-18.0); the two
+  round light wells (r 3.7 at (304.3, 439.9), r 2.9 at (333.7, 454.3)); the middle lobe's conference drum (r 13.6 at
+  (325.3, 433.2)) with a light roof at 18.5 and a glazed strip.
+- Technical building: a black ribbed cylinder (centre (325.18, 371.49), r 20.83, a circle fit to the laser) to 15.9. The
+  middle, between chords at z 358 and 384, is glazed above the rim and roofed at 19.9 (laser 19.8-20.0); north and south
+  of it plant yards at 14.2 inside the rim, with louvres on the north, four white cooling units on the south and three
+  white boxes on the roof.
+- Bridge: a glazed storey 9.1-12.5 between dark fascias, soffit 8.45, a dark roof at 13.0 (laser 12.4-13.1), on seven
+  white round columns; it forks at about (297, 396) to the technical building and the office building.
+
+## Same-angle checks
+
+Rendered with `tools/check/views.mjs`. A `go` form `[x, y, z]` gives y absolute (world metres). Comparison images are
+kept out of the repository.
+
+| photo | pose | matches | still differs |
+|---|---|---|---|
+| dsc_0602-cc (round block from the south) | `go [228, 57, 425]`, yaw 357, pitch -38, fov 38, 1200x800 | the round block's rings, drum, pyramid and skylights; the white garden facades; the stair tower; the tall east part | the photo's drum is wider against the rings (a pose fit to six points leaves 30 px, so a radius or height is off by a metre or so); its sedum is greener; the real windows have white blinds; the light well is wider and the inner ring is two storeys |
+| dsc_0604-cc (extension from the west) | `go [242, 36, 404]`, yaw 95, pitch -27, fov 53, 1200x800 | the bridge's fork and columns, the technical building, the office lobe with its fins, sedum, wells and conference drum | the photo's technical building has a glazed band behind a grid round its whole upper half and a pergola on the roof; the bridge's glass alternates with dark solid panels |
+| ESO-Headquarters 2016-08-15 2 (Commons, drone from the north-west) | `go [166, 228]`, h 100, yaw 148, pitch -32, fov 52, 1200x900 | layout of the whole site: ramp, wings, round block, extension and Supernova | pose set by eye, the photo's camera stands further west and lower; the photo shows more white stair towers (four) than the model (two) and a brown cast on the ribbed metal |
+
+Player views: `play [186, 263]` yaw 147 (the foot of the ramp), `go [258, 405]` h 1.7, yaw 120 (the office building
+from the bridge's garden).
+
+Walk checks after the full bake: `npm run check:walk -- --model esohq --runs 300`, `-- --model esohq-2013 --runs 300` and
+`-- random --runs 200 --seed 2` all end with "no problems"; so does `npm run check:map`.
+
+## Left out or unsure
+
+- The fence round the grounds is not modelled: the OpenStreetMap cache lacks most of its nodes and the app has no fence
+  yet. The grounds are open to the player.
+- The parts' shapes come from the laser at about 1 m; the storey heights of the 1980 building are not measured (four rows
+  of windows under 17.9 suggest 3.1 m).
+- Two of the four white stair towers seen in the 2016 photo are modelled; the others are ribbed like their wings.
+- Which sides of the 1980 building are white and which ribbed is read from three photos; sides that none of them shows
+  are ribbed.
+- The round block's outer ring at 10.4-10.8 (on part of the south and west, from the laser) and the ring roofs at
+  13.3-13.5 north and east of the drum are folded into the neighbouring parts.
+- The office fins are drawn as flat plates of one angle; the real ones are shaped and their angle may vary.
+- The purpose of the court (8.8) between the halls.
+- No interiors; doors are closed.
