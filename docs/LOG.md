@@ -287,3 +287,68 @@ off, the full map while dragging at pixel ratio 2, and loading time.
 Unsure, for the maintainer to look at: the MI door spot is on the north porch (from OSM); IPP, MPQ and ESO have site zones and
 their spot is the place point, inside a building, so a teleport lands up to 17 m from it; the MyRadl stations are tagged differently in OSM (Campus West is an area with `network=MVV` and
 `operator=MyRadl`, U-Bahnhof has only `network=MyRadl`, the other two only `operator=MyRadl`).
+
+## Batch 4b.2: the MyRadl bike (2026-12-15, draft)
+
+What works (design in `docs/plans/4b.md` section 4 and the dossier `docs/plans/4b-myradl.md`, look and cost in
+`docs/VISUALS.md` section 14, what was built differently in `docs/plans/4b.md` section 4.12):
+
+- **One bike, the MyRadl Classic.** It stands on its kickstand 4.5 m from the spawn, in view at the start. E near it
+  (2.5 m, facing it within 80°) gets on: the walker steps to the side of the bike it stands on and through the low
+  frame, far foot first, hands to the grips. E while riding brakes below 1.5 m/s and gets off to the left (right or behind when the left is
+  blocked); the bike goes back onto its stand, leaning 8°. E anywhere else calls it: it dissolves where it was and appears
+  at the player's right in 0.4 s. A teleport from the map and unstuck take the bike along while riding. Q rings the bell
+  (the left thumb flicks; `bike.on('bell')` is the hook for the sound in 4b.3).
+- **Riding** (`src/player/bike.js`, `BikeBody`): fixed steps of 1/120 s, power against rolling resistance by ground cover
+  (`src/world/surface.js`), 5.5 m/s cruising and 7 m/s sprinting on asphalt, 3.9 m/s on lawn; three capsules against walls,
+  each wheel on its own ground, kerbs up to 0.17 m, stairs, water, roofs, low ceilings and steep banks stop it; a crash
+  (more than 2.5 m/s lost at once) shakes the camera. Space hops 0.19 m.
+- **The model** (`src/world/bike.js`): built in code from the dossier's side-view points, one skinned mesh with seven
+  bones (steering, both wheels, cranks, pedals), one draw call; 6,278 triangles near, 471 beyond 38 m. Spokes give way to
+  a faint disc above 3 m/s; the kickstand folds while riding. No wordmark, logo or QR code (the dossier's option A);
+  an empty lettering decal can be swapped in later (`bikeDecals(texture)`).
+- **The rider** (`avatar.ride`): hips on the saddle, back bent 12° (20° sprinting), feet on the pedals with the toes
+  dipping through the stroke, hands on the grips with the fingers closed (a new two-bone `#arm`), out of the saddle when
+  sprinting below 4.2 m/s with the bike rocking under the rider, leaning with the bike. No footstep events while riding.
+- **Camera**: 4.6 m behind and 0.3 m higher, FOV 66 to 78 with speed, faster recentring, looks into turns, a shake on a
+  crash; the shadow cascades are refitted for 78° on getting on and for 68° on getting off.
+- **Stations** (`src/world/stations.js`): the five campus stations of the GBFS feed (CC0) with their real areas, marked
+  in white, 2-5 parked bikes each, solid for the walker and the bike, the grey mobility-point stele at the U-Bahn; the map's
+  station symbols moved onto the feed's points and Campus Nord added.
+- **Tyre tracks** (`src/world/tracks.js`): front and rear wheel separately, on lawn, meadow, pitch, field, wood and scrub
+  (gone in 2 minutes) and on gravel and dirt (10 minutes); none on paving or asphalt.
+- **Map**: the minimap widens to 260 m while riding; the parked bike is a blue bike symbol on the minimap (on its rim when
+  farther away), hidden while riding it or standing beside it.
+- **Keys**: E and Q in the hint line, the full map's key line and the README.
+- **Debug**: `sim.bike(place | [x, z], { yaw })`, `sim.mount()`, `sim.ride(seconds, { push, steer, run }, { hop })`,
+  `sim.interact()`, `sim.bell()`, `sim.freeze(on)`, `sim.bikeView(dist, yaw, h, pitch, fov)`.
+
+Fixed on the way: the first frame's time could come before the loop's start and give a negative step (`src/main.js`).
+
+Checks:
+
+- `npm run check:ride`: flat ground as planned (0 to 5 m/s in 3.88 s, braking from 5.5 m/s in 4.2 m, radius 6.7 m at full
+  lock and 5.5 m/s, lean at most 25°); approach: 720 rides at the 15 hand-made models, sprinting with hops, none ends
+  inside anything and every bike can ride away (5 only after turning it); stairs: 73 rides at 7 stair pits, 68 stop before
+  them, the rest pass beside; water: 179 rides at 181 banks, 165 stop at the bank; random: 300 rides of 20 s (11.9 km);
+  getting off at 998 spots (963 to the left), every walker free to walk away; calling the bike at 1000 spots, all fit;
+  the same ride ends at the same point at 30, 60 and 144 fps. No problems. Also run with seeds 2, 3 and 4 (random and
+  approach): no problems.
+- `npm run check:walk`: no problems. `npm run check:map`: no problems.
+
+Screenshots: `docs/shots/b4b2-01` to `b4b2-08` (1600x1000, the app in a headless browser, WebGL 2 in software): the bike
+beside the spawn, getting on (side camera), riding the forecourt, a lean on Boltzmannstraße, tracks on the MI lawn with the
+bike parked, the minimap while riding, the Campus West station, and the bike side-on with the dossier's 19 points projected
+onto it (they fall on the hubs, bottom bracket, saddle, bars, basket, lamp and mudguards).
+
+**Frame time: not measured on a GPU.** CPU, measured: the bike's physics 57-70 µs a frame (2 steps; Node, the ride check);
+in the headless page a whole update is 480 µs riding against 258 µs walking, of which the rider's pose is 187 µs; the
+bike's and the stations' level-of-detail switch under 2 µs. Draw calls added: the bike 1, the tracks 1, each station in
+view 1, plus the bike's and the stations' shadow passes. Measure on a laptop: riding against walking with `?quality=fixed`,
+in turns, against `batch-4b` on port 5392; TRAA smearing of the spokes' disc and the rider at 7 m/s.
+
+Unsure, for the maintainer to look at: the near model has 6,278 triangles (the dossier planned about 4,400); the bars are 3 cm
+higher than measured so the short-armed student reaches them; the U-Bahnhof station's area runs through a pillar of the U6
+canopy as modelled (the feed's area is kept as it is); the parked bikes at Campus West stand on lawn because the ground
+there is drawn as lawn; tracks on long grass are partly hidden by the blades (no trample, as decided); the walker can walk
+through the player's own parked bike (it has no collision, so it can never trap the walker).
