@@ -250,9 +250,9 @@ export const KIT = [
   { name: 'mppTall', color: '#20262b', color2: '#3e3733', rough: 0.05, pattern: 'glass', p: [1.3, 1.5, 0.07, 3.6], mirror: 0.2 },
   // MPI of Quantum Optics (mpq.mjs): the entrance hall's tall glass in narrow silver frames (0.95 m panes; MPQ 20151021 01)
   { name: 'mpqGlass', color: '#20262b', color2: '#c4c8ca', rough: 0.05, pattern: 'glass', p: [0.95, 3.3, 0.06, 4.4], mirror: 0.25 },
-  // Center for Organoid Systems (cos.mjs): fresh larch boards and battens, upright, about 12.5 cm apart, each board a shade of
-  // its own; windows of three panes with a top light in anthracite frames
-  { name: 'cosLarch', color: '#c9a079', rough: 0.8, tex: ['timber', 1.2, 0.55, true], pattern: 'panel', p: [0.125, 40, 0.014], vary: 0.14 },
+  // Center for Organoid Systems (cos.mjs): pale natural larch boards and battens with grey streaks, upright, about 12.5 cm
+  // apart, each board a shade of its own; windows of three panes with a top light in anthracite frames
+  { name: 'cosLarch', color: '#c3a984', rough: 0.8, tex: ['timber', 1.2, 0.85, true], pattern: 'panel', p: [0.125, 40, 0.014], vary: 0.42 },
   { name: 'cosWindow', color: '#20262b', color2: '#34383d', rough: 0.05, pattern: 'glass', p: [0.72, 1.55, 0.06, 3.9] },
   // Center for Energy and Information (zei.mjs): deep-blue glossy cladding panels (their light horizontal joints are strips
   // of mensaAlu in the model), ribbon windows of 1.16 m panes in light aluminium frames, the ground floor's curtain wall of
@@ -262,10 +262,13 @@ export const KIT = [
   { name: 'zeiCurtain', color: '#20262b', color2: '#30353b', rough: 0.05, pattern: 'glass', p: [1.0, 2.3, 0.07, 4.5] },
   { name: 'zeiPanel', color: '#cfd3d5', rough: 0.5, pattern: 'panel', p: [2.5, 3.2, 0.008] },
   // Jürgen Manchot lecture hall building (manchot.mjs): level larch boards about 9 cm high with open joints, weathered to a
-  // brownish grey, each board a shade of its own; tall glazed doors of two leaves with a transom pane in light aluminium
-  // frames; the roof membrane, beige-grey with dirt in the aerial photo
-  { name: 'manchotLarch', color: '#958b87', rough: 0.85, tex: ['timber', 1.2, 0.7], pattern: 'panel', p: [100, 0.09, 0.012], vary: 0.3 },
+  // dark grey-brown with brown streaks, the boards in strong contrast to each other; tall glazed doors of two leaves with a
+  // transom pane in light aluminium frames; the roof membrane, beige-grey with dirt in the aerial photo
+  { name: 'manchotLarch', color: '#75695e', rough: 0.85, tex: ['timber', 1.2, 0.85], pattern: 'panel', p: [100, 0.09, 0.012], vary: 0.45 },
   { name: 'manchotDoor', color: '#20262b', color2: '#a3a8ac', rough: 0.05, pattern: 'glass', p: [1.17, 2.55, 0.08, 3.1] },
   { name: 'manchotRoof', color: '#b4ae9e', rough: 0.9, tex: ['bitumen', 4, 0.35] },
+  // Center for Organoid Systems (cos.mjs), after review: the ground floor's boards, warmer and more orange than the pale
+  // natural larch of the floors above
+  { name: 'cosLarchLow', color: '#c8975f', rough: 0.8, tex: ['timber', 1.2, 0.65, true], pattern: 'panel', p: [0.125, 40, 0.014], vary: 0.22 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));

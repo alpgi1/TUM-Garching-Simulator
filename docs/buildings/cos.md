@@ -1,4 +1,4 @@
-Status: modelled by hand in batch 5d (`tools/models/cos.mjs`, 2,780 triangles); researched in batch 5b.
+Status: modelled by hand in batch 5d (`tools/models/cos.mjs`, 2,812 triangles); researched in batch 5b.
 
 # Center for Organoid Systems (COS)
 
@@ -81,8 +81,10 @@ the north face (bearing 98.1 degrees), v at right angles (about south); the box 
 
 ## Model (batch 5d)
 
-- Larch walls (`cosLarch`) from 3.6 m below ground to the inclined plane, windows of three panes with a top light
-  (`cosWindow`, 0.2 m deep, dark reveals), glazed doors (`glassDoor`) reaching into the ground.
+- Larch walls from 3.6 m below ground to the inclined plane: below the deep band over the ground floor warmer, more orange
+  boards (`cosLarchLow`, also the annex), above it pale natural larch, light beige with grey streaks and strong
+  board-to-board variation (`cosLarch`; the overcast photo 5132_0 shows about #c8ad86 to #b9a07c there). Windows of three
+  panes with a top light (`cosWindow`, 0.2 m deep, dark reveals), glazed doors (`glassDoor`) reaching into the ground.
 - Bands as thin blocks in `darkSteel`; the floor 02 and 03 bands step back with the east face. Dark joints in the ground
   floor's boards, dark posts at the ground floor's corners.
 - The silver storey (`physics2Roof`) as a C round the court: outer walls from the larch's edge up to 24.5, inner walls from
@@ -92,7 +94,7 @@ the north face (bearing 98.1 degrees), v at right angles (about south); the box 
   The north-east steps (11.1 and 15.1, LoD2) as gravel roofs with low parapets.
 - Annex as a larch box with a dark fascia and a larch-clad door, bitumen roof; the tank as a white column with a dome.
 - Ground: paving along the south face and round the annex and tank, the car park in front of the south-west part.
-- 2,780 triangles (1,966 solid).
+- 2,812 triangles (1,998 solid).
 
 ## Same-angle checks (batch 5d)
 
@@ -107,7 +109,7 @@ of the concrete box Boltzmannstraße 10a for P1080709), rendered with `tools/che
 
 - **5132_0, from the south-west:** outline, bands, the inclined larch edge, the silver storey and its louvre, the ten bays of
   the west face, the narrow windows and the four doors of the south face, the annex, the tank and the stele sit where the
-  photo has them. Different: the photo is overcast, so its larch looks paler; the real boards are streaky; cars and the
+  photo has them. Different: the photo is overcast, so its larch looks paler than the sunlit render; the real boards are streakier; cars and the
   mulch bed along the west face are missing; the annex in the photo reaches a little further east than the LoD2 box.
 - **P1080709, from the south behind Boltzmannstraße 10a:** the south face's windows, bands and the larch edge falling to the
   east, the silver storey's end, the terrace railing, the hood and the vents agree. Different: the concrete box 10a in front

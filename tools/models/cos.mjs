@@ -36,6 +36,12 @@ const PITCH = 3.8, FIRST = 1.0, WIN = 2.2;         // ten bays on the long faces
 
 /** A wall from frame point a to b (outside to the left of a -> b on the map). */
 const wallF = (a, b, y0, y1, mat, openings = [], o = {}) => m.wall([w(...a), w(...b)], y0, y1, mat, { openings, ...o });
+/** A larch wall: the ground floor's boards, warmer and more orange, below the deep band; paler natural larch with grey
+ * streaks above it (photo 5132_0). Openings go to the part they lie in. */
+const larch = (a, b, y0, y1, openings = []) => {
+  wallF(a, b, y0, THICK[0], 'cosLarchLow', openings.filter(o => o.y1 <= THICK[0]));
+  wallF(a, b, THICK[0], y1, 'cosLarch', openings.filter(o => o.y0 >= THICK[0]));
+};
 /** Openings: one per column [s0, s1] and row [y0, y1]. */
 const win = (cols, rows, mat = 'cosWindow', depth = 0.2) => cols.flatMap(([s0, s1]) => rows.map(([y0, y1]) => ({ s0, s1, y0, y1, depth, mat, side: 'darkSteel' })));
 /** The bay columns of a long face, as [s0, s1] from its start, kept within [lo, hi] (distance from where the columns begin). */
@@ -66,7 +72,7 @@ function parapet(a, b, y0, y1, t = 0.3, cap = 'darkSteel', side = 'cosLarch') {
 // under the bands (photos 5132_0, P1080711).
 {
   const a = [0, V], b = [0, 0], cols = bays(0, V);
-  wallF(a, b, FOOT, cope, 'cosLarch', win(cols, [GF, R1, R2, R3]));
+  larch(a, b, FOOT, cope, win(cols, [GF, R1, R2, R3]));
   m.foot.push(rect(0, 0, U, V));
 }
 // South face (from the south-east corner west): two narrow windows a floor at u 12.35 and 20.95; on the ground floor three
@@ -76,23 +82,23 @@ const SOUTH = [[U, V], [0, V]];
   const s = u => U - u, cols = [[s(13.0), s(11.7)], [s(21.6), s(20.3)]];
   const doors = [[2.4, 3.7, 'glassDoor'], [5.5, 8.85, 'glassDoor'], [11.8, 13.15, 'glassDoor'], [15.35, 16.2, 'darkSteel']]
     .map(([u0, u1, mat]) => ({ s0: s(u1), s1: s(u0), y0: SILL, y1: u1 - u0 > 3 ? 6.8 : 6.7, depth: 0.25, mat, side: 'darkSteel' }));
-  wallF(...SOUTH, FOOT, cope, 'cosLarch', [...win(cols, [N1, N2, N3]), ...doors, ...win([[s(24.8), s(23.4)]], [GF])]);
+  larch(...SOUTH, FOOT, cope, [...win(cols, [N1, N2, N3]), ...doors, ...win([[s(24.8), s(23.4)]], [GF])]);
 }
 // North face: no photo. As the south face: two narrow windows a floor; on the ground floor windows and a service door. The
 // east end steps down with the east face.
 {
   const cols = [[11.7, 13.0], [20.3, 21.6]];
-  wallF([0, 0], [25.96, 0], FOOT, cope, 'cosLarch', [...win(cols, [N1, N2, N3]), ...win([[4.0, 5.4], [11.7, 13.0]], [GF]),
+  larch([0, 0], [25.96, 0], FOOT, cope, [...win(cols, [N1, N2, N3]), ...win([[4.0, 5.4], [11.7, 13.0]], [GF]),
     { s0: 21.6, s1: 23.8, y0: SILL, y1: 6.4, depth: 0.25, mat: 'glassDoor', side: 'darkSteel' }]);
-  wallF([25.96, 0], [27.48, 0], FOOT, STEP2 + 1.1, 'cosLarch');
-  wallF([27.48, 0], [U, 0], FOOT, STEP1 + 1.1, 'cosLarch');
+  larch([25.96, 0], [27.48, 0], FOOT, STEP2 + 1.1);
+  larch([27.48, 0], [U, 0], FOOT, STEP1 + 1.1);
 }
 // East face: no photo. In the south half all four floors to the terrace's parapet; in the north half the ground floor and
 // floor 01 only, floors 02 and 03 stepping back 1.5 m each (LoD2 roofs 11.1 and 15.1). The same ten bays as the west face.
 {
   const north = bays(0, 19.4, 0), south = bays(19.4, V, 19.4);
-  wallF([U, 0], [U, 19.4], FOOT, STEP1 + 1.1, 'cosLarch', win(north, [GF, R1]));
-  wallF([U, 19.4], [U, V], FOOT, cope, 'cosLarch', [...win(south, [GF, R1, R2, R3]).filter(o => !(o.y0 === GF[0] && o.s0 > 7 && o.s0 < 9)),
+  larch([U, 0], [U, 19.4], FOOT, STEP1 + 1.1, win(north, [GF, R1]));
+  larch([U, 19.4], [U, V], FOOT, cope, [...win(south, [GF, R1, R2, R3]).filter(o => !(o.y0 === GF[0] && o.s0 > 7 && o.s0 < 9)),
     { s0: 7.0, s1: 9.6, y0: SILL, y1: 6.6, depth: 0.25, mat: 'glassDoor', side: 'darkSteel' }]);
   wallF([27.48, 0], [27.48, 19.4], STEP1, STEP2 + 1.1, 'cosLarch', win(north, [R2]));
   wallF([25.96, 0], [25.96, 19.4], STEP2, TERRACE + 1.1, 'cosLarch', win(north, [R3]));
@@ -191,10 +197,10 @@ m.thin(() => {
 // in its south face; a white upright tank (liquid nitrogen) behind its east end (photo 5132_0, 2026).
 {
   const box = [[10.65, 42.9], [18.75, 42.9], [18.75, 47.6], [10.65, 47.6]], ring = box.map(p => w(...p));
-  wallF(box[0], box[1], FOOT, 6.85, 'cosLarch');
-  wallF(box[1], box[2], FOOT, 6.85, 'cosLarch');
-  wallF(box[2], box[3], FOOT, 6.85, 'cosLarch', [{ s0: 1.0, s1: 2.1, y0: 3.85, y1: 6.0, depth: 0.1, mat: 'cosLarch', side: 'darkSteel' }]);
-  wallF(box[3], box[0], FOOT, 6.85, 'cosLarch');
+  wallF(box[0], box[1], FOOT, 6.85, 'cosLarchLow');
+  wallF(box[1], box[2], FOOT, 6.85, 'cosLarchLow');
+  wallF(box[2], box[3], FOOT, 6.85, 'cosLarchLow', [{ s0: 1.0, s1: 2.1, y0: 3.85, y1: 6.0, depth: 0.1, mat: 'cosLarchLow', side: 'darkSteel' }]);
+  wallF(box[3], box[0], FOOT, 6.85, 'cosLarchLow');
   m.roof(ring, 6.55, 0.3, { top: 'bitumen', wall: 'darkSteel', cap: 'darkSteel', t: 0.15 });
   m.thin(() => { const r = box.map(p => p); for (let i = 0; i < 4; i++) band(r[i], r[(i + 1) % 4], 6.4, 6.85, 0.05, 'darkSteel'); });
   m.foot.push(ring);
