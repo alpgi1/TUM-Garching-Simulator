@@ -9,6 +9,9 @@ import { guidedWalk } from './walk.js';
 import { contacts, packMotion } from './motion.js';
 import { buildCourt } from './court.js';
 import { student, students } from './students.js';
+import { extras } from './extras.js';
+import { buildMagistrale } from './magistrale.js';
+import { miPrint } from './miPrint.js';
 
 export async function loadAutumn() {
   const loader = new T.TextureLoader();
@@ -47,19 +50,23 @@ export async function loadAutumn() {
       const swap = buildHall(group, models.group.getObjectByName('model_mw'), maps, reflections.map);
       const drift = buildCourt(group, world, params.get('leaves') !== '0' && params.get('detail') !== '0');
       const animate = params.get('crowd') === '0' ? null : students(group, pack, world, player, camera, people);
-      const shade = contacts(group, people, world, player),
+      const person = animate ? extras(pack) : null;
+      const insideMI =
+        params.get('hall') !== '0' && params.get('detail') !== '0' ? buildMagistrale(scene, world, miPrint(), person) : null;
+      const shade = contacts(scene, people, world, player),
         moveBag = packMotion(avatar, bag);
       let elapsed = 0;
       return {
         performancePanel,
         render() {
-          if (!group.visible) return;
           shade();
+          if (!group.visible) return;
           reflections.update(elapsed, camera.position, people);
           elapsed = 0;
         },
         guide: guidedWalk(player, renderer.domElement),
         update(dt) {
+          insideMI?.(camera);
           const near = Math.hypot(camera.position.x - 217, camera.position.z + 272) < 110;
           group.visible = near;
           swap(near);

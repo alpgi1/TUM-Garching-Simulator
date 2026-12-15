@@ -19,6 +19,7 @@
 //   sounds    the slides' sound logic (src/audio/slide.js): silent when not sliding, rising with speed
 import * as THREE from 'three';
 import { loadWorld } from './world.mjs';
+import { buildMagistrale } from '../../src/autumn/magistrale.js';
 import { Body } from '../../src/player/body.js';
 import { BikeBody } from '../../src/player/bike.js';
 import { wrongSpot } from '../../src/player/safe.js';
@@ -30,7 +31,8 @@ import {
 } from '../../src/world/magistrale.js';
 
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : +args[i + 1]; };
-const tests = args.filter((a, i) => !a.startsWith('--') && !(i && args[i - 1].startsWith('--')));
+// --furnished is a switch, all other options take a value.
+const tests = args.filter((a, i) => !a.startsWith('--') && !(i && args[i - 1].startsWith('--') && args[i - 1] !== '--furnished'));
 const want = t => !tests.length || tests.includes(t);
 const DT = 1 / 60;
 const fails = [];
@@ -40,6 +42,7 @@ const at = b => { const [u, v] = NF.l(b.pos.x, b.pos.z); return `(u ${u.toFixed(
 
 const needWorld = ['routes', 'edges', 'random', 'bike', 'ride'].some(want);
 const { world } = needWorld ? loadWorld() : {};
+if (needWorld && args.includes('--furnished')) buildMagistrale(new THREE.Group(), world);
 const wrong = b => wrongSpot(world, b);
 
 /** Whether the body can still walk away: tries eight directions for a second each (as walk.mjs). */

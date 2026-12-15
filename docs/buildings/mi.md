@@ -148,13 +148,32 @@ of `mi.mjs`.
 - The office fronts: depth of the galleries, door and window rhythm, notice boards; full-height columns at the
   gallery edges (one photo suggests them; not modelled).
 - The floor zone in the west that the laser puts 1.3 m lower; the east stair's diagonal; the lamps.
-- Photos still not fetched: "050322-tumuenchen-parabeln.jpg", "Tum-fmi-parabel.jpg".
+
+### Inside the hall in autumn (batch 8)
+
+The frame, heights, walkable surfaces and slide trajectories are still the surveyed batch 6 model.
+The new layer in `src/autumn/magistrale.js` uses both NF and SF so the tables do not drift away from
+the south wall towards the east. A local kit registers solids in world coordinates even when the
+camera is outside the visible group. Use `?look=autumn&crowd=0` for the furnished hall without people.
+
+| Reference checked | Evidence and interpretation |
+|---|---|
+| [Gallery looking west](https://commons.wikimedia.org/wiki/File:MI-Geb%C3%A4ude_der_TU_M%C3%BCnchen_Magistrale2.JPG) and [reverse view](https://commons.wikimedia.org/wiki/File:MI-Geb%C3%A4ude_der_TU_M%C3%BCnchen_Magistrale1.JPG) | Dark, glossy floor, slide markings, pale slab tables and long benches, notice cabinets, plain doors and bright linear lights. The two views establish the relative arrangement. |
+| [Slides](https://commons.wikimedia.org/wiki/File:TUM_MI_slides.jpg) and [hall](https://commons.wikimedia.org/wiki/File:TUM_MI_Magistrale.jpg) | Orange and two blues on the hangings, coloured wing numbers on the rails, high pendants. Hangings and table count vary by date. |
+| [West end](https://commons.wikimedia.org/wiki/File:TUM_MI_Tensegrity.jpg) | A suspended sphere just beyond the bridges. The size, cable pattern and attachment points are approximate. |
+| [2005 view](https://commons.wikimedia.org/wiki/File:050322-tumuenchen-parabeln.jpg), [other side](https://commons.wikimedia.org/wiki/File:Tum-fmi-parabel.jpg), [mouth and mats](https://commons.wikimedia.org/wiki/File:TUM.-.Parabelrutsche2.jpg) | Opposing run-outs, mat table, seating on both sides beyond the slides, indoor greenery and glazed fronts. These views do not resolve the exact start hardware or slope. |
+| [NavigaTUM](https://nav.tum.de/api/locations/5610.EG.013) | The Information Desk at 00.10.013 projects to SF (−17.2, 8.2). Its counter faces the hall. The coordinates of buildings 5605 through 5612 identify the corresponding fingers. The flags identify wings. |
+
+Desk heights (0.758 m), seat heights (0.458 m), distances, study materials, notice layouts and people
+are illustrative. The tile highlight projects the reflected view direction onto the roof or gable
+and approximates the broad blur between the galleries. It does not reflect moving objects. The room
+fronts are closed. No photographs are embedded, and no occupant or announcement was transcribed.
 
 
 ## Left out or unsure
 
-- The hall's interior is modelled since batch 6 without furniture, lamps, shops, posters or signs (kept plain for a
-  later batch to dress). The glass stays one part (`mi-hall`), now with an inner face.
+- The exact shop and café tenants and their floor plans are unverified. The glass stays one part
+  (`mi-hall`) with an inner face.
 - The photo from the south-west fits the MI corners (rms 5.3 px) but not the LRZ beside it, and the camera height of
   13 m is odd; the reading that the library's west side is silver and not black rests on it.
 - Colours: the drum and the hall's glass are darker in the software render than in the photos; the facade's blue is
