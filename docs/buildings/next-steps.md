@@ -65,9 +65,8 @@ Needs that came up, not done yet:
 - **Fences not drawn yet**: the ESO grounds (the OSM cache lacks most of the fence's nodes). An OSM wall line 0.5-0.8 m off
   the ESO headquarters' south face trapped the player; the model bridges the gap with a grating. Better: drop OSM wall
   lines in the props bake where they hug a model.
-- **Place zones**: the minimap names "ESO Headquarters" at the Supernova's entrance and over the MPA, and the IPP over the
-  headquarters' ramp and the MPP; the site zones need tightening (`zone` in `data/places.json`), and the MPP has no place
-  of its own yet.
+- **Place zones**: fixed in 5d.1 (the nearest place wins, zones follow the models). The MPP and the NDB still have no place
+  of their own, and the ESO headquarters' buildings belong to no place (only the ESO site).
 - **Ground under former LoD2 footprints** is interpolated and rough in places (along the ESO headquarters' south side);
   the IAS's terrace and bastion are missing from the terrain (the model's plinth stands in), and the LRZ's light wells,
   turned 8 degrees, cannot be cut (terrain holes are axis-aligned). Dry swales by the LRZ cube are classed as water.
@@ -81,6 +80,34 @@ Needs that came up, not done yet:
   is ever baked with other heights.
 - **Left out:** the Atom-Ei's ladder cage, FRM II's inner double fence, the gates (drawn as fence). No photo exists of the
   gate building and of FRM II's east and south faces: plain and consistent, not invented.
+
+## Batch 5d (in progress)
+
+Wave 5d models every remaining campus building, in parts ordered by what the player sees from the U6 exits: 5d.1
+Lichtenbergstraße and Ernst-Otto-Fischer-Straße (done: CBM, NDB, COS, ZEI, Manchot, CRC, CPA, NMR with its yard,
+Entrepreneurship Center, Kinderhaus); 5d.2 the east research row (WSI, ZNN, LMU Physics, CALA and LEX, ZQE, MLL, P1);
+5d.3 the reactor site's auxiliary buildings (UYA and the others, the cyclotron, IAZ); 5d.4 the centre (MSB, Interim
+Audimax, test hall 17, Rechenzentrum); 5d.5 the IPP site (about 60 buildings, to be researched first); 5d.6 the west (EI,
+Siemens, SAP, the Oskar-von-Miller tower, the storage library, Newton and the unnamed). The houses of the town in the
+north-west (about 390, outside the campus) stay LoD2.
+
+Needs that came up in 5d.1, not done yet:
+
+- **Water on sloped ground**: the stream west of the ZEI is an OSM water polygon over the whole ditch, and its water
+  follows the banks, reading as a white lumpy strip (also the LRZ's swales). Draw water flat at the channel's level, or
+  narrow such polygons to the stream line.
+- **Ground classes**: a grating and a yellow-and-black loading zone; the CBM's terrain under its western deck lies 4.8 m
+  below it, so `play` and the free-spot search land beside the deck.
+- **Patterns**: a turned rib pattern (level ribs; the Entrepreneurship Center swaps u and v), a per-cell colour mix for
+  the panel pattern (the toy bricks, the CPA's panels), diagonal panel joints (NDB), level timber boards.
+- **Gloss without glass**: `mirror` works on glass only; the ZEI's and the CPA's glossy cladding would read better with it.
+- **Trees on model ground**: the bake drops every surveyed tree on a model's ground polygon, and `m.trees` only sets the
+  kind of an existing tree; leave a pit in the polygon to keep one (as the Kinderhaus does).
+- **Views tool**: a flag to hide the minimap, a shifted principal point for photos with corrected verticals, and a free
+  camera that can look straight down (it stops at -88.8 degrees).
+- **The CRC bridge** covers Chemistry's two upper window bands; its underside at 6.1 crosses the lowest band, which shows
+  below it (`chemistry.mjs` unchanged).
+- An OSM covered bike parking point lies inside the NMR hall.
 
 ## How a building is made
 
