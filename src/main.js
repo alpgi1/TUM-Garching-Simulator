@@ -21,7 +21,10 @@ import { GROUND } from './look/palette.js';
 import { CollisionWorld } from './player/collision.js';
 import { Avatar } from './player/avatar.js';
 import { Player } from './player/index.js';
-import { FOV, RUN_FOV } from './player/camera.js';
+import { FOV, RUN_FOV, RIDE_FOV_MAX } from './player/camera.js';
+import { BikeModel } from './world/bike.js';
+import { Tracks } from './world/tracks.js';
+import { createStations, mapStations } from './world/stations.js';
 import { installDebug } from './debug.js';
 import { MapData } from './ui/map/vectors.js';
 import { createPainter } from './ui/map/paint.js';
@@ -111,7 +114,7 @@ async function main() {
   let mapData = null, tiles = null;
   if (mapJson) {
     progress(0, 'Painting the map');
-    mapData = new MapData({ manifest, buildings: info.buildings, map: mapJson });
+    mapData = new MapData({ manifest, buildings: info.buildings, map: { ...mapJson, bikes: mapStations(mapJson.bikes) } });
     tiles = new BaseTiles(createPainter(ground, treePack), mapJson.box);
     await tiles.prepare(f => progress(f));
   } else console.warn('no map in this pack: run npm run bake');
@@ -149,11 +152,14 @@ async function main() {
   sun.shadow.shadowNode = csm;
   scene.add(sun, sun.target);
   // The cascades are cut to the camera's view. Running widens it, so they are cut for the widest view once (and again
-  // when the window changes shape) instead of on every frame of a sprint.
-  const fitShadows = () => {
+  // when the window changes shape) instead of on every frame of a sprint; on the bike, for its widest view (getting on
+  // and off cut them again).
+  let shadowFov = RUN_FOV;
+  const fitShadows = (wide = shadowFov) => {
+    shadowFov = wide;
     if (!csm.camera) return;
     const fov = camera.fov;
-    camera.fov = RUN_FOV; camera.updateProjectionMatrix();
+    camera.fov = wide; camera.updateProjectionMatrix();
     csm.updateFrustums();
     camera.fov = fov; camera.updateProjectionMatrix();
     // Each cascade is biased by its own texel size: one bias for all would cut the feet off the player's shadow.
@@ -173,12 +179,36 @@ async function main() {
   const places = manifest.places;
   const world = new CollisionWorld({ terrain, ground: groundTex, chunks: [...buildings.children, ...models.solids], props: propsPack, forest, campus: manifest.campus });
   scene.add(avatar.group);
-  const player = new Player({ camera, dom: renderer.domElement, world, avatar, debug: params.has('debug') });
+  // the bike (one, the player's), the rental bikes at the stations, the tyre tracks
+  const bikeModel = new BikeModel();
+  scene.add(bikeModel.group);
+  const player = new Player({ camera, dom: renderer.domElement, world, avatar, bikeModel, debug: params.has('debug') });
+  const stations = createStations(terrain, { world, fits: (x, y, z, yaw) => player.bike.fits(x, y, z, yaw) });
+  scene.add(stations.group);
+  const tracks = new Tracks();
+  scene.add(tracks.mesh);
+  player.onRide(on => fitShadows(on ? RIDE_FOV_MAX : RUN_FOV));
+  player.onPlace(() => tracks.break());
   const app = {
     renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
+    bikeModel, stations, tracks,
     paused: false,                                                       // a panel that stops the 3D view is open (the full map)
-    update(dt) { player.update(dt); app.ui?.update(dt); },
-    render() { sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); post.pipeline.render(); },
+    frozen: false,                                                       // sim.freeze(): the world stands still, frames still drawn
+    update(dt) {
+      if (app.frozen) return;
+      player.update(dt);
+      if (player.state === 'ride' || player.state === 'dismount') {
+        const cls = groundTex.userData.classes;
+        player.bike.wheels.forEach(([x, y, z], i) => { if (player.bike.grounded) tracks.mark(i, x, y, z, cls[world.classAt(x, z)]); else tracks.break(); });
+      }
+      tracks.update(dt);
+      app.ui?.update(dt);
+    },
+    render() {
+      sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera);
+      bikeModel.update(camera, player.bike.speed); stations.update(camera);
+      post.pipeline.render();
+    },
   };
   app.ui = mapData ? createUI(app, { data: mapData, tiles }) : null;
   const sim = installDebug(app);
@@ -188,6 +218,11 @@ async function main() {
   else if (at?.length >= 2) sim.play([at[0], at[1]], { yaw: at[2] ?? 0, pitch: at[3] });
   else if (shared && app.ui?.byId(shared)) app.ui.goPlace(shared, { card: false });
   else sim.play(manifest.spawn.at, { yaw: manifest.spawn.yaw });
+  // the bike stands a few metres ahead and to the right, side on, where it is seen at once
+  {
+    const p = player.body.pos, yaw = player.follow.yaw;
+    player.parkBike(p.x + Math.sin(yaw) * 4.2 + Math.cos(yaw) * 1.6, p.z - Math.cos(yaw) * 4.2 + Math.sin(yaw) * 1.6, yaw + 1.2, 8);
+  }
 
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
@@ -216,7 +251,7 @@ async function main() {
       }
     }
   });
-  requestAnimationFrame(() => requestAnimationFrame(fitShadows));       // the cascades exist after the first frame
+  requestAnimationFrame(() => requestAnimationFrame(() => fitShadows()));   // the cascades exist after the first frame
   ui.loading.classList.add('done');
   setTimeout(() => ui.loading.remove(), 800);
   app.ui?.start();

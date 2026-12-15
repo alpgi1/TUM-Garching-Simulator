@@ -5,8 +5,8 @@
 //   ui.update(dt)                                 every frame the world runs (not while the map is open)
 //
 // app.paused is true while a panel that stops the 3D view is open (the full map); src/main.js then skips the frame.
-// Hooks for later batches: ui.minimap.riding and ui.minimap.markers (the bike, 4b.2); player.onPlace (the bike follows
-// a teleport); settings.volume and settings.muted (the sounds, 4b.3).
+// The bike (4b.2): the minimap widens while riding (minimap.riding) and shows where the bike was left (a 'bike' marker,
+// on the rim when it is out of view). Hooks for later: settings.volume and settings.muted (the sounds, 4b.3).
 import { Panels } from './panel.js';
 import { Settings } from './settings.js';
 import { Minimap } from './minimap.js';
@@ -32,7 +32,7 @@ export function createUI(app, { data, tiles, settings = new Settings() }) {
       cards.paused = open.length > 0;
       if (open.length) cards.hide();
       // a spot chosen on the map but not gone to stays on the minimap as a pin
-      if (!fullmap.isOpen && fullmap.target && !fullmap.target.place) minimap.markers = [{ kind: 'pin', x: fullmap.target.x, z: fullmap.target.z }];
+      if (!fullmap.isOpen && fullmap.target && !fullmap.target.place) minimap.markers = [...minimap.markers.filter(m => m.kind !== 'pin'), { kind: 'pin', x: fullmap.target.x, z: fullmap.target.z }];
     },
   });
 
@@ -93,7 +93,13 @@ export function createUI(app, { data, tiles, settings = new Settings() }) {
       minimap.hold = ui.holdShown ?? Math.min(hold / HOLD, 1);
       // without the minimap, it shows up while R is held: the ring is on it
       minimap.root.classList.toggle('holding', minimap.hold > 0);
-      if (minimap.markers.length) minimap.markers = minimap.markers.filter(m => Math.hypot(m.x - me.x, m.z - me.z) > REACHED);
+      if (minimap.markers.length) minimap.markers = minimap.markers.filter(m => m.kind !== 'pin' || Math.hypot(m.x - me.x, m.z - me.z) > REACHED);
+      // the bike where it stands (not while riding it, nor right beside it, under the arrow)
+      const bike = player.bike?.pos, mark = minimap.markers.find(m => m.kind === 'bike');
+      minimap.riding = !!player.riding;
+      if (!bike || player.riding || Math.hypot(bike.x - me.x, bike.z - me.z) < 6) { if (mark) minimap.markers = minimap.markers.filter(m => m !== mark); }
+      else if (!mark) minimap.markers = [...minimap.markers, { kind: 'bike', x: bike.x, z: bike.z }];
+      else { mark.x = bike.x; mark.z = bike.z; }
       minimap.update(dt, me, here?.name ?? null);
       cards.update(dt, here, !player.free && player.body.speed > 0.3);
     },

@@ -11,6 +11,16 @@
 //   await sim.bench(frames)         GPU ms per frame (timestamp queries; needs ?debug), submit-to-done ms, draw calls
 //   sim.fps(seconds)                real frame rate through requestAnimationFrame
 //
+// The bike (src/player/index.js, src/world/bike.js):
+//   sim.bike('mw' | [x, z], { yaw })   stand the bike at the spot nearest to it (on its kickstand); no target: where it is
+//   sim.mount()                     get on at once, wherever the bike is
+//   sim.ride(seconds, { push, steer, run }, { hop })   ride for a while in simulated time: push 1 pedal, -1 brake;
+//                                   steer -1 left .. 1 right (gets on first if walking)
+//   sim.interact()                  as E: get on, get off or call the bike; returns what it did
+//   sim.bell()                      as Q
+//   sim.freeze(true)                the world stands still (the frames are still drawn, so the screen settles)
+//   sim.bikeView(dist, yaw, h)      the free camera at dist metres from the bike, looking at it (yaw: compass, degrees)
+//
 // The map and the rest of the UI (src/ui):
 //   sim.map(open = true)            open or close the full map; returns its view
 //   sim.mapView(cx, cz, ppm)        move the full map's view (centre in world metres, pixels per metre)
@@ -79,7 +89,33 @@ export function installDebug(app) {
       const { free, view, body } = app.player, p = free ? camera.position : body.pos;
       return { x: +p.x.toFixed(2), y: +p.y.toFixed(2), z: +p.z.toFixed(2), ground: +app.terrain.surfaceAt(p.x, p.z).toFixed(2),
         yaw: +(view.yaw / DEG).toFixed(1), pitch: +(view.pitch / DEG).toFixed(1),
-        ...(!free && { facing: +(body.yaw / DEG).toFixed(1), speed: +body.speed.toFixed(2), grounded: body.grounded, camera: +view.dist.toFixed(2) }) };
+        ...(!free && { facing: +(body.yaw / DEG).toFixed(1), speed: +body.speed.toFixed(2), grounded: body.grounded, camera: +view.dist.toFixed(2), state: app.player.state }) };
+    },
+    bike(target, { yaw } = {}) {
+      const b = app.player.bike;
+      if (target !== undefined) {
+        const [x, , z] = spot(target);
+        app.player.parkBike(x, z, yaw === undefined ? b.yaw : yaw * DEG);
+      }
+      return { x: +b.pos.x.toFixed(2), y: +b.pos.y.toFixed(2), z: +b.pos.z.toFixed(2), yaw: +(b.yaw / DEG).toFixed(1), speed: +b.speed.toFixed(2),
+        steer: +(b.steer / DEG).toFixed(1), lean: +(b.lean / DEG).toFixed(1), cover: b.cover, state: app.player.state };
+    },
+    mount() { app.player.mount(); return sim.bike(); },
+    ride(seconds, { push = 1, steer = 0, run = false } = {}, { hop = false, fps = 60 } = {}) {
+      const { input } = app.player;
+      if (app.player.state === 'walk') app.player.mount();
+      input.override = { x: steer, y: push, run };
+      if (hop) input.press('jump');
+      for (let i = 0; i < Math.round(seconds * fps); i++) app.update(1 / fps);
+      input.override = null;
+      return sim.bike();
+    },
+    interact() { return app.player.interact(); },
+    bell() { app.player.bike.emit('bell'); return true; },
+    freeze(on = true) { app.frozen = on; return on; },
+    bikeView(dist = 3, yaw = 90, h = 1.0, pitch = -6, fov = 50) {
+      const b = app.player.bike.pos, a = yaw * DEG;
+      return sim.go([b.x - Math.sin(a) * dist, b.y + h, b.z + Math.cos(a) * dist], { yaw, pitch, fov });
     },
     step(n = 1) { for (let i = 0; i < n; i++) app.update(1 / 60); return sim.where(); },
     async snap(name = `snap-${Date.now()}`) {
