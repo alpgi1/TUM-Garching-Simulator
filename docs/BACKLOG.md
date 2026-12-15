@@ -1,0 +1,176 @@
+# Backlog: everything still to do
+
+Status: `[ ]` open, `[~]` in progress, `[x]` done, `[-]` dropped by the maintainer.
+
+Where an item is specified in more detail: the look and life research of 2026-12-15 (local notes, summarised in
+section 8 below), `docs/buildings/next-steps.md` (needs shared by building models) and `docs/plans/4b.md` (bike, map,
+sound).
+
+## 1. Visual direction
+
+Autumn at MW is the reference for light, materials and campus activity.
+
+## 2. Look
+
+| id | | item |
+|---|---|---|
+| L1 | [ ] | Own lighting model (subclass of `LightingModel`): half-Lambert, shadow visibility folded in before a painted 64x1 RGB ramp, hemisphere ambient (sky above, ground colour bounced from below), rim light. On every surface: kit, facades, ground, LoD2 buildings, props, trees, grass, the player, the bike. |
+| L2 | [ ] | Cool coloured shadows (Föhn blue). |
+| L3 | [ ] | Palette discipline: a global stylization amount that pulls texture contrast towards the palette colour; a few tone families (warm concrete and tile, cool glass and aluminium, TUM blue accent, two greens); bind the ~300 `KIT` surfaces to them. |
+| L4 | [ ] | Sky: gradient in 3-4 soft bands, a painted cloud layer (2-3 tones, lit tops, shaded bases, drifting with the wind). |
+| L5 | [ ] | Cloud shadows moving over ground and buildings (needs L4, so the clouds that cast them are in the sky). |
+| L6 | [ ] | Stylized aerial perspective (a shaping exponent on the haze): far town houses and the Alps sit behind a painted layer. |
+| L7 | [ ] | Stylized glass: a vertical sky gradient (2-3 stops), one or two diagonal glints per pane, a flat dark interior tone; room mapping only near; far windows fall back to two tones. Cheaper than today's glass. |
+| L8 | [ ] | Warm lit windows at night, per room by hash (for the calendar); off by day. |
+| L9 | [ ] | Baked ambient occlusion per vertex (sky visibility, in the Node bake with three-mesh-bvh or in Blender), 2-3 steps, ambient term only; split tall wall quads near the ground so the gradient has vertices. Then try the look without GTAO. |
+| L10 | [ ] | Optional light maps for hero buildings (needs a second UV set; the kit's UVs are int16 per wall). Later. |
+| L11 | [ ] | A 3D LUT for the final grade, replacing lift, gain and saturation; tuned after the ramp. |
+| L12 | [ ] | Trees through the ramp (2-3 bands), sphere normals per cluster; re-render the far impostors with the new light. |
+| L13 | [ ] | Grass coloured by the ground at its root and lit with the terrain normal. |
+| L14 | [ ] | Toon water for the ponds and the canal: colour by depth, foam where it meets the bank. |
+| L15 | [ ] | Dither dissolve for walls between the camera and the player (the bike already dissolves this way). |
+| L16 | [ ] | `?look=` switch: today's look stays as a comparison mode during the prototype; once the maintainer has chosen, the new look becomes the only one and the old path is removed. |
+| B1 | [ ] | Ink outlines: one edge pass on depth, normal and an object id; threshold growing with depth, a grazing-angle term against false edges on long facades and the ground, thinner and fading with distance; foliage, grass and terrain excluded by id; mixed in before TRAA. |
+| B2 | [ ] | Ink inside the shaders for drawn detail no buffer sees: mullions, panel joints, pane edges (kit and facade shaders). |
+| B3 | [ ] | B's extras: 2-3 light bands and blob-like tree crowns. |
+| B4 | [ ] | Show the maintainer A, B and today's look from the same frames (U6 exit, MW, MI) and ask which. |
+| B5 | [ ] | If B wins: give every hand-made building the facade structure the lines need (mullions, sunshade boxes, slab edges) and tune the line weight building by building. |
+| C1 | [ ] | Diorama camera mode for the title screen, the map and aerial views: tilt-shift depth of field, a more saturated grade. Later. |
+
+## 3. People and vehicles
+
+| id | | item |
+|---|---|---|
+| P1 | [ ] | Static life first: people sitting and standing at the U6 exits, the Mensa and the MI entrance. |
+| P2 | [ ] | People at real proportions: Quaternius Universal Animation Library 1 and 2 with the Universal Base Characters (CC0), reduced to 1.5-3k triangles, or bodies made with MPFB2 in Blender (CC0 assets); 10-20 base people, clothing palettes, height 0.9-1.1, body width, backpacks and bags. |
+| P3 | [ ] | Crowd animation from a baked bone texture: one instanced draw, three levels of detail (near: full skin with foot IK, at most ~30; middle: baked, ~1.5k triangles, capsule shadow; far: rigid parts or impostor); the previous pose for motion vectors. |
+| P4 | [ ] | Where people walk: a graph from the OSM footways plus building entrances, U-Bahn entrances, the bus stop, the Mensa, car parks and bike racks; A*, keep right, separation; a navigation mesh (recast) for open squares if the graph is not enough. People make way for the player. |
+| P5 | [ ] | The campus rhythm: lecture changes, the Mensa lunch flow from 11:00, a wave from the U-Bahn every 10 minutes (the timetable in `src/audio/director.js`), walking speeds by age; 300-500 people at the default 15 October 11:00. |
+| P6 | [ ] | Parked cars: a car generator in code (6-8 body types, German colours, 1.5-3k triangles near), rows 2.5 m apart in the OSM car parks, filling by time of day; 150-300 cars. |
+| P7 | [ ] | Moving cars: lanes from the OSM roads, curves at junctions, the Intelligent Driver Model (8-14 m/s on campus), right of way, stopping at crossings for people and the player; 10-25 cars. |
+| P8 | [ ] | Parked bikes: the MyRadl bike's far model instanced, with colour variants and other bikes, 300-600 in the racks, 40-90 % full near MW and MI. MyRadl logo allowed. |
+| P9 | [ ] | Cycling people using the bike's ride IK; a baked pedalling cycle for the far level of detail. |
+| P10 | [ ] | Bus 230: MAN Lion's City 12 (12.19 x 2.55 x 3.06 m), livery from a photo, a timetable, stops 20-40 s, people get on and off. |
+| P11 | [ ] | U-Bahn train (later, owner 2026-12-15): seen from the stairwells, arriving every 10 minutes; check which train type runs on the U6 now; the platform model with it. |
+| P12 | [ ] | Budget for all life: under 1.5 ms CPU and 2 ms GPU at 1920x1200, measured with `sim.bench`. |
+
+## 4. Detail (the U6 → MW → MI line first)
+
+Rings: **A** 0-15 m from the walking line (checked by hand against photos), **B** 15-60 m (placed by rules),
+**C** beyond 60 m (shader variation only). Hotspots with more density: the U6 roofs, the MW entrance, the MI entrance;
+the middle of the paths stays calm.
+
+Ground:
+
+| id | | item |
+|---|---|---|
+| D1 | [ ] | A mesh decal baker in Node with a decal atlas: quads 1-2 cm above ground or wall, one draw per material. |
+| D2 | [ ] | Manhole covers (German cast iron) on roads and paths, about every 40-60 m, and where the aerial photo shows them. |
+| D3 | [ ] | Drain gratings along asphalt edges about every 20-30 m and at low points of the terrain. |
+| D4 | [ ] | Cracks in asphalt and paving, asphalt patches, chewing gum spots, oil stains in parking bays, tyre marks. |
+| D5 | [ ] | Worn and faded road markings. |
+| D6 | [ ] | October leaf litter: a mask from the tree positions and crown sizes, pushed east by the west wind, piling up in corners and along kerbs; blended into the ground shader. |
+| D7 | [ ] | Leaves as small cards near the player (5,000-20,000 within 20-30 m). |
+| D8 | [ ] | Worn paths: grass turns to dirt along real shortcuts (from the aerial photo) and at path edges; the grass is shorter there. |
+| D9 | [ ] | Tufts of longer grass along walls, kerbs and lawn edges (geometry, not paint). |
+| D10 | [ ] | Grass colour variation in two scales (5-10 m and 30-60 m), darker damp patches under trees, light dry strips at the foot of south walls. |
+| D11 | [ ] | Puddles after rain (screen-space decals): deferred until there is weather. |
+
+Facades:
+
+| id | | item |
+|---|---|---|
+| D12 | [ ] | A 3-6 % tone and value shift per building. |
+| D13 | [ ] | Drip streaks under every ledge the model knows (slab edges, sunshade boxes, copings, sills). |
+| D14 | [ ] | Splash dirt at the wall foot by the ground beside it; moss tint on north faces near the ground and under drips. |
+| D15 | [ ] | Cavity and edge masks baked per vertex for the hand-made models. |
+| D16 | [ ] | Every new pattern fades to its average with distance (no shimmer). |
+| D17 | [ ] | Facade hardware by rule: downpipes about every 15 m on LoD2 eaves; next to each entrance a wall lamp, the fire brigade sign and key box; cameras; entrances, plinths and roof detail on LoD2 buildings. |
+| D18 | [ ] | Rooftop plant on LoD2 roofs (with a margin from the edges). |
+
+Signs:
+
+| id | | item |
+|---|---|---|
+| D19 | [ ] | A sign list `tools/sites/signs.json` (position, size, text, style, source): building numbers, faculty and institute names, direction signs, door plates, posters, the MW and MI lettering. |
+| D20 | [ ] | Text rendering: an MSDF atlas per font (TeX Gyre Heros as the Helvetica-like face, D-DIN for technical plates), glyph quads baked as decals, a small TSL shader. (troika-three-text does not work with WebGPU.) |
+| D21 | [ ] | Big lettering on MW and MI as real geometry, so it casts shadows. |
+| D22 | [ ] | The TUM logo on signs and the MyRadl logo on bikes and stations (allowed by the maintainer, 2026-12-15). |
+| D23 | [ ] | Match the real sign typefaces and layouts from reference photos. |
+
+Plants:
+
+| id | | item |
+|---|---|---|
+| D24 | [ ] | A small plant library: 4 shrubs, 2 hedge sections (brown autumn beech, green privet), 3 October bed fillings, 2 planters, 1 ivy patch; 300-1,500 triangles each, one instanced draw per species, full density to 40 m, none past 120 m. |
+| D25 | [ ] | Planters at the U6 exits, in front of MW, at the MI entrances (from photos). |
+| D26 | [ ] | Ivy only where it really grows (from photos). |
+
+Ambient life:
+
+| id | | item |
+|---|---|---|
+| D27 | [ ] | One shared wind for trees, grass, leaves, clouds and particles. |
+| D28 | [ ] | 20-60 birds circling between MW and MI. |
+| D29 | [ ] | Pigeons walking and hopping in the U6 courtyard. |
+| D30 | [ ] | 200-500 falling leaves under trees near the player. |
+| D31 | [ ] | Steam from a few roof stacks. |
+| D32 | [-] | Swinging signs, chains, cloth flags: not worth it (research, 2026-12-15; owner may revive). |
+
+Street furniture and dressing:
+
+| id | | item |
+|---|---|---|
+| D33 | [ ] | Hotspot dressing (U6 roofs, MW entrance, MI entrance): more signs, bikes, bins, posters, planters and lamps. |
+| D34 | [ ] | A `?warehouse` debug scene: every prop in a grid under the game light, to judge palette and detail. |
+| D35 | [ ] | A rule stage in the bake (after footprints, ground and OSM props): seeded, rules as data, Poisson spacing, checked by `check:walk`. |
+| D36 | [ ] | Missing prop kinds: bollards, cones, traffic mirrors, vending machines (24 in OSM), information boards (16), artworks (40), the flagpole, bicycle shelters' roofs. Today props are benches, bins, lamps, picnic tables and racks. |
+
+## 5. Tools, loading and budgets
+
+| id | | item |
+|---|---|---|
+| T1 | [~] (6) | The official Blender 5.3.1 installed in `/opt/blender` (owner, 2026-12-15); scripts in `tools/blender/`, with a licence note (scripts using its API count as GPL; baked output does not). The container is rebuilt now and then: reinstall from download.blender.org and check the SHA-256. |
+| T2 | [ ] | A Blender bake-and-props stage: vertex AO, optional light maps, a scripted props library (cars, bikes, lamps, benches, bins, signs, bollards) with 2-3 levels of detail, procedural textures baked to 512-1024 px. |
+| T3 | [ ] | Remove unused material slots before glTF export (or the mesh splits into more draws). |
+| T4 | [ ] | Compression in Node: gltf-transform with ktx2-encoder (ETC1S for colour, UASTC for normals), meshopt rather than Draco. |
+| T5 | [ ] | KTX2 for the three texture arrays (ground, facade, shell). |
+| T6 | [ ] | AI textures: StableMaterials (allowed) or SD-Turbo where they beat the CC0 scans (posters, graphic panels, stylized materials); 8-16 seeds, choose by eye; licences in `CREDITS.md`. |
+| T7 | [ ] | "Powered by Poly Haven" in `CREDITS.md` if its API is used at build time. |
+| T8 | [ ] | Loading: a boot pack of 1-2 MB (the spawn area, low-resolution textures), first playable within 5 MB, the rest streamed by distance in the `bld_x_y` tiles, whole campus within 30-40 MB; fingerprinted file names, long cache life, `index.html` not cached; optional service worker. |
+| T9 | [ ] | Budgets: at most ~150 draws in the main pass and ~150 in the shadows, 2-3 M visible triangles, 300-500 MB of GPU textures. |
+| T10 | [ ] | Test a round trip of kit geometry through Blender (UV sets, surface ids, int16 texture coordinates). |
+
+## 6. Mechanics, interiors and waves (the planned order of 2026-12-15)
+
+| id | | item |
+|---|---|---|
+| M1 | [ ] | The slide ride (Parabelrutschen): pick up a mat, climb to the 3rd floor, ride one of the two tubes, a timed run, a personal best, a local leaderboard, mat physics and speed feel (`DESIGN.md` signature mechanic; `docs/buildings/mi.md`, "The Magistrale inside"). |
+| M2 | [ ] | The MI interior (the Magistrale): floors, galleries, bridges, stairs, the slides, lamps, the roof inside; after the look decision. |
+| M3 | [ ] | More detail on the main buildings: signs and lettering, see-through railings, entrance halls (now mostly covered by section 4 and per building in `docs/buildings/next-steps.md`). |
+| M4 | [ ] | Web swinging: port `prototype-swing` to the current line, resolve the clash of the E key with the bike. |
+| M5 | [ ] | Wave 5d.3: the reactor site's auxiliary buildings (UYA..., the cyclotron, IAZ). |
+| M6 | [ ] | Wave 5d.4: the centre (MSB, Interim Audimax, test hall 17, Rechenzentrum). |
+| M7 | [ ] | Wave 5d.5: the IPP site (about 60 buildings; research first). |
+| M8 | [ ] | Wave 5d.6: the west (EI, Siemens, SAP, the OvM tower, the storage library, Newton and the unnamed). |
+| M9 | [ ] | Passages under buildings that are open in reality are still closed (Galileo, Mensa, StudiTUM). |
+| M10 | [ ] | The campus calendar (GLÜHNIX, GARNIX, hackaTUM, Campus Run, Open House), basketball, stamps, the 8 am lecture dash, the U6 arrival scene, photo mode, the title screen, publishing (`DESIGN.md` section 9). |
+
+## 7. For the maintainer
+
+| id | | item |
+|---|---|---|
+| O1 | [ ] | Campus photos (planned 2026-12-16), from a shot list Claude prepares: the U6 exits, the MW entrance, the MI entrance, signs and their typefaces, bike racks, planters, posters, manhole covers and drains, the bus 230. |
+| O2 | [ ] | Choose look A or B from the screenshots (B4). |
+| O3 | [ ] | Measure frame times on a laptop: today, A and B. |
+| O4 | [ ] | Listen to the sounds on `?sounds` before `batch-4b` goes to `main`. |
+| O5 | [ ] | Open the PRs in order: `batch-4b` → `main`, then `batch-5c`, `batch-5d`, `batch-6`. |
+| O6 | [ ] | Decide whether the Freesound credit links stay. |
+
+## 8. Facts still to check
+
+- Which train type runs on the U6 in December 2026 (the last C2 was announced for July 2026).
+- The operator and livery of bus 230.
+- The typeface of TUM's campus signs.
+- Whether lectures in Garching start on the hour or at quarter past.
+- Real spacing of manholes and drains on campus (rule values are placeholders until photos).
