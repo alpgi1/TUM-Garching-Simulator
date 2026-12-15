@@ -175,6 +175,7 @@ Street furniture and dressing:
 
 | id | | item |
 |---|---|---|
+| O7 | [x] (7) | Select a lighting study for the MW approach. |
 | O1 | [ ] | Campus photos (planned 2026-12-16), from a shot list Claude prepares: the U6 exits, the MW entrance, the MI entrance, signs and their typefaces, bike racks, planters, posters, manhole covers and drains, the bus 230. |
 | O2 | [ ] | Choose look A or B from the screenshots (B4). |
 | O3 | [ ] | Measure frame times on a laptop: today, A and B. |
