@@ -14,7 +14,11 @@ import {
   Fn, If, varyingProperty, cameraProjectionMatrix,
 } from 'three/tsl';
 import { tnoise } from '../look/noise.js';
-import { GROUND } from '../look/palette.js';
+import { GROUND, familyColor } from '../look/palette.js';
+// look A (?look=maket): blades take the ground's own colour at their root and its light, and sway in the shared wind
+import { MAKET, maket, maketUniforms } from '../look/maket.js';
+import { greenVariation } from '../look/variation.js';
+import { gustAt, windUniforms } from '../look/wind.js';
 import { groundAt } from '../look/ground.js';
 
 const CLASS = name => GROUND.findIndex(g => g[0] === name);
@@ -22,7 +26,8 @@ const CLASS = name => GROUND.findIndex(g => g[0] === name);
 const GROWS = [
   ['lawn', 1, 1, 0, '#86a94f'], ['pitch', 0.65, 1, 0, '#6f9c47'], ['meadow', 2.2, 1, 0.2, '#97ab5c'],
   ['wood', 1.5, 0.45, 0.85, '#5f7a3c'], ['scrub', 1.8, 0.6, 0.7, '#62793f'],
-].map(([name, h, dens, clump, hex]) => ({ cls: CLASS(name), h, dens, clump, col: new THREE.Color(hex) }));
+].map(([name, h, dens, clump, hex]) => ({ cls: CLASS(name), h, dens, clump,
+  col: MAKET ? familyColor(GROUND[CLASS(name)][1], maketUniforms.family.value * 0.8) : new THREE.Color(hex) }));
 
 const LAYERS = [
   { side: 16, density: 160, in0: 0, in1: 0, out0: 5.5, out1: 8, width: 1 },
@@ -133,12 +138,12 @@ export function createGrass(terrain, classTex) {
       const t = shape.y, t2 = t.mul(t);
       const w = float(0.012 * L.width).mul(t.mul(-0.8).add(1));
       const lean = rnd.z.sub(0.5).mul(0.9);
-      const gust = tnoise(p.mul(0.05).add(time.mul(vec2(0.21, 0.13))), 1).sub(0.45).mul(1.1)
+      const gust = MAKET ? gustAt(p).mul(windUniforms.strength) : tnoise(p.mul(0.05).add(time.mul(vec2(0.21, 0.13))), 1).sub(0.45).mul(1.1)
         .add(sin(time.mul(2.1).add(p.x.mul(0.9)).add(p.y.mul(0.6))).mul(0.07));
-      const sway = vec2(0.8, 0.6).mul(gust.mul(grassUniforms.wind)).add(fwd.mul(lean)).mul(h.mul(t2));
+      const sway = (MAKET ? windUniforms.dir : vec2(0.8, 0.6)).mul(gust.mul(grassUniforms.wind)).add(fwd.mul(lean)).mul(h.mul(t2));
       const xz = p.add(side.mul(shape.x.mul(w))).add(sway);
       const y = groundY(p).add(t.mul(h).mul(float(1).sub(lean.abs().mul(0.3)))).sub(0.015);
-      return { xyz: vec3(xz.x, y, xz.y), col: grow.col };
+      return { xyz: vec3(xz.x, y, xz.y), col: MAKET ? greenVariation(grow.col, p) : grow.col };
     };
     m.setupPosition = function (builder) {
       positionLocal.assign(place());
@@ -149,7 +154,8 @@ export function createGrass(terrain, classTex) {
     // facing: the blade's own normal, mostly turned upwards (so a lawn of blades shades like a lawn), its sideways part
     // mirrored on the back face so blades never go dark from behind
     const yawF = rnd.y.mul(6.2832), fwdF = vec3(sin(yawF).negate(), 0, cos(yawF));
-    const nW = normalize(fwdF.mul(faceDirection.mul(0.35)).add(vec3(0, 1, 0)));
+    // (look A: nearly straight up, as the ground below is lit, so the lawn and its blades share one tone)
+    const nW = normalize(fwdF.mul(faceDirection.mul(MAKET ? 0.12 : 0.35)).add(vec3(0, 1, 0)));
     m.normalNode = normalize(cameraViewMatrix.mul(vec4(nW, 0)).xyz);
 
     const t = shape.y, P = positionWorld.xz;
@@ -162,6 +168,12 @@ export function createGrass(terrain, classTex) {
     col = mix(col, dry.mul(t.mul(0.6).add(0.4)), smoothstep(0.55, 0.9, tnoise(P.mul(0.06), 2)).mul(rnd.z).mul(0.55));
     m.colorNode = col.mul(rnd.w.mul(0.35).add(0.82)).mul(tnoise(P.mul(0.035), 3).mul(0.3).add(0.85));
     m.aoNode = mix(float(0.7), float(1), smoothstep(0, 0.7, t));
+    if (MAKET) {
+      // the ground's colour (already varied at the root) from a slightly darker root to a lighter tip
+      m.colorNode = mix(base.mul(0.82), base.mul(vec3(1.1, 1.08, 1.0)), smoothstep(0.1, 1, t)).mul(rnd.w.mul(0.12).add(0.94));
+      m.aoNode = mix(float(0.85), float(1), smoothstep(0, 0.6, t));
+      maket(m, { rim: 0 });
+    }
 
     const mesh = new THREE.Mesh(g, m);
     mesh.frustumCulled = false;
