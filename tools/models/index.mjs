@@ -11,5 +11,7 @@ import { physics1, physics2, physics3 } from './physics.mjs';
 import chemistry from './chemistry.mjs';
 import atomei from './atomei.mjs';
 import frm2 from './frm2.mjs';
+import frm2gate from './frm2gate.mjs';
+import reactorfence from './reactorfence.mjs';
 
-export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, atomei, frm2];
+export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, atomei, frm2, frm2gate, reactorfence];
