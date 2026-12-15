@@ -1,4 +1,4 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+Status: modelled by hand in batch 5d (`tools/models/cbm.mjs`, 5,142 triangles); researched in batch 5b.
 
 # Centre for Building Materials (CBM), the former Mensa
 
@@ -22,14 +22,15 @@ Building Materials and Materials Testing (TUM School of Engineering and Design) 
 | DOP20 aerial photo 2025 (same) | roofs after the conversion, deck, planters, canopies | CC BY 4.0 |
 | LoD2 2023 (same) | footprint | CC BY 4.0 |
 | NavigaTUM image `5302_0` (south face across the deck during the conversion) | facade structure | CC0 |
-| Commons "Kopffüßler (Horst Antes) Garching 1.jpg" (2026, seen in another agent's scratch folder) | south face after the conversion: colours, frames, soffit, blue canopy | CC BY 4.0 |
+| Commons "Kopffüßler (Horst Antes) Garching 1.jpg" (2026) | south-east part after the conversion: colours, frames, soffit, the east gable of the top storey, the blue canopy (camera solved) | CC BY 4.0 |
+| Commons "Kopffüßler (Horst Antes) Garching 2.jpg" and "… 3.jpg" (2026) | the railing of the eastern deck; the west end of the deck and the NDB building next door | CC BY 4.0 |
 | ED news "TUM ED bezieht alte Mensa in Garching nach Umbau" (2025); TUM press release 35678 (2019) | dates, use, area | facts only |
 | OpenStreetMap (way 1209056336, building parts 23316550 and 191972710, roof 1325283762, footways, steps, entrances) | parts, passage under the deck, entrances | ODbL |
 
 No Panoramax coverage. Photos are reference only; none is in the repository.
 
-**Photos to fetch later** (Commons): "Kopffüßler (Horst Antes) Garching 1.jpg" (CC BY 4.0, 2026: the best view of the
-converted south face); "Kopffüßler (Horst Antes) Garching 2.jpg" and "… 3.jpg" (deck edge, neighbours); the CC0 set
+**Photos used in 5d** (Commons, single files): "Kopffüßler (Horst Antes) Garching 1.jpg", "… 2.jpg", "… 3.jpg". Not yet
+used: the CC0 set
 "Old-StuCafe-Garching.jpg", "Alte-Mensa-Garching-Verteilebeme.jpg", "Alte-Mensa-Garching-Schalter1.jpg",
 "…Schalter2-3.jpg" shows the canteen before the conversion, mostly inside. No photo of the north, east or west sides is
 known; the laser (2022) was taken during the conversion, the aerial photo (2025) after it.
@@ -109,7 +110,62 @@ top about 8.7, OSM roof 1335945608): a loading canopy on the north side; `528451
 **Next door.** `DEBY_LOD2_108899871` (x 126.8-153.8, z -516 to -437) is the new NDB building ("Naturwissenschaftliche
 Didaktik und Bauchemie", OSM 1115732914, still `building=construction`, Lichtenbergstraße 2c), not part of this dossier.
 
-## Modelling plan
+**Measured again in 5d.** The deck's sculptures stand at (54, 1.7) and (4, -8) in the frame (aerial: dark blobs, matching
+the photos' cameras within 2 m). The blue canopy has five posts a side, about 3.5 m apart, and its edge beams at about 10.8
+(one photo with a solved camera, rms 19 px). The east end of the top storey (u 58.8) is a closed concrete gable with a
+roof door and a ladder (photos 2019 and 2026). `108899895` and `108899872` are a van and a site container parked west of
+the building in the 2025 aerial photo; the 2022 laser has nothing there.
+
+## Model (batch 5d)
+
+One model `cbm` in place of `DEBY_LOD2_5284422`, `104553068`, `108899896`, `5284513`, `108899895` and `108899872`, in the
+frame above.
+
+- **Roof bands**: nine bands between the beam lines, each extruded from a profile in v from the north eave to the south
+  eave: the rims at 7.7, the middle roofs at 11.25, the top storey at 14.9 (u 28.45-58.75). The north faces of the steps
+  are sloping glass (`glassDark`); the top storey's long south slope is glazed in light frames (`ribbon`), the short ones
+  dark sheet (`seamDark`). Flat roofs in a light green membrane (`cbmMembrane`), the top storey in `mensaRoof`. Fascias and
+  band ends cream concrete (`cbmConcrete`); the soffits timber (`cbmTimber`) at 7.0 under the rims and 10.4 under the
+  middle roofs.
+- **Twin beams**: two beams 0.5 m wide with a 0.5 m gap on every grid line u = 0.4 + 7.2 k, standing 1.0 m over the rims
+  and the top storey and 1.25 m over the middle roofs, following the slopes; the heads stick out 0.5 m beyond both eaves
+  and reach 0.25-0.35 m below the fascias.
+- **Walls**: the LoD2 outline (the facades 0.5 m inside the grid lines) in cream concrete from below the ground. North,
+  east and west: a band of windows in dark green frames (`cbmWindow`, `cbmFrame`) under the rims and a second where a middle
+  roof reaches the facade; clerestories where a middle roof stands over a rim. South: the ground floor at deck level is
+  glass in dark green frames over a light sill (8.1 to 9.7) with a timber-clad band up to the soffit (photos 2026), set
+  back to v -15.4 behind square cream columns under the eaves; doors from OSM at
+  u 16.7-19.1 and 53.5-55.9; the student bar's door on the west yard. The top storey's ends are glass between the beams,
+  except the closed east gable with its door.
+- **Roof furniture**: white tube railings and green membrane upstands along the south eaves; three air handling units on
+  the north rim (u 44-64.4, aerial 2025, height a guess) with a duct; louvred plant boxes, a roof light and a flue on the
+  middle roofs and the top storey.
+- **Deck**: a solid block at 7.6 paved in `plate`, two planters (u 7.8-14.5 and 22.2-28.6) and an octagonal one at
+  (61.5, -17.5) with sedum tops; glass railings on stainless posts (the glass stops the player and the bike) along the
+  south and west edges, the IAS service yard and the east plaza; the abutment of the eastern deck with the tunnel's west mouth (OSM 191972711, the passage itself left
+  closed and dark); the retaining walls of the IAS service yard with the tunnel's east mouth, and of the east plaza; the
+  blue canopy (blue posts and edge beams, roof 11.1-11.28, brownish red on top). The terrain's ramp into the IAS service
+  yard left a pit between the yard's north wall and the box: a paved block at 7.8 fills it.
+- **Neighbours**: the loading canopy on the north yard (`108899896`: a white roof 8.3-8.7 on six steel posts) and the box
+  at the edge of the IAS service yard (`5284513`, concrete, gravel roof at 7.9). The van and the container are not drawn.
+- **Ground**: paving on the deck, the eastern deck and the east plaza; asphalt in the IAS service yard.
+
+## Same-angle checks (batch 5d)
+
+Rendered with `tools/check/views.mjs`. Cameras solved with `tools/survey/pose.mjs` where points allowed it.
+
+| Photo | Camera | What still differs |
+|---|---|---|
+| Commons "Kopffüßler (Horst Antes) Garching 1.jpg" (2026) | solved from ten points (three canopy posts, a column, a door) with the eye fixed at 9.1, rms 19 px: `go` [224.84, 9.1, -429.34], yaw 40.9, pitch -11.1, fov 49 at 1200 x 900 | column, door, eave, timber band and canopy line up; the real deck is small grey setts (the model's `plate` slabs are larger); the roof plant on the middle roof is fuller in the photo |
+| Commons "… Garching 3.jpg" (March 2026) | 3 m behind the sculpture at (4, -8) (aerial), facing it: `go` [183.88, 9.05, -448.48], yaw 304.1, pitch -5, fov 49 at 1200 x 900 | the deck's railing, the west wing's eave and the NDB's storeys line up; the photo has a stainless flue and a grey pipe at the deck's west end and white blinds on the west wing's windows |
+| NavigaTUM `5302_0` (during the conversion) | solved from two columns and a sculpture with the eye at 9.1, rms 11 px: `go` [241.96, 9.1, -431.04], yaw -46.4, pitch 3.5, fov 51.7 at 1200 x 800 | eaves, beam heads, the top storey's glazed slope and its closed east gable line up; the photo is older than the timber soffits; the slope's glass reflects a grey sky there, a blue one in the render |
+| DOP20 2025 (from above) | `go` [211.28, 182, -475.7], yaw 8.1, pitch -89.9, fov 39.3 at 1400 x 625 (the crop u -110 to 170, v -100 to 25) | plan, beam lines, the dark north slopes, the top storey, planters and canopy agree; the real roofs carry more plant and read greyer |
+
+Player views: `play` [236.55, -440.29] yaw -11.9 (the east door) and `play` [226.65, -441.7] yaw -66.9 (along the deck to
+the main entrance), pitch -5. West of u 44 the terrain lies about 4.8 m under the deck, so `play` (and any free-spot search)
+lands beside the deck there; on foot the deck is reached from the eastern deck.
+
+## Modelling plan (batch 5b)
 
 `tools/models/cbm.mjs`, replacing `5284422` and `104553068` (and the four small neighbours if they are done here).
 
@@ -132,7 +188,14 @@ is older than the conversion.
 
 ## Left out or unsure
 
-- The facades on the north, east and west, and the exact glazing line on the south.
-- Whether the roof plant of the conversion (2026 photo) is in the 2022 laser.
+- The facades on the north, east and west (no photo): the window bands are a guess. The glazing line on the south
+  (v -15.4) and the columns in front of it are read from photos, not measured.
+- The heights of the air handling units and of the roof plant (aerial 2025 only; the 2022 laser is older).
+- The blue canopy's height rests on one photo with a solved camera.
+- The deck is solid down to the ground; what is under it (storage, delivery) is not known. The footpath tunnel is two
+  dark mouths, not a passage.
+- The Horst Antes sculptures on the deck (artworks) and a stainless flue with a grey pipe at the west end of the deck
+  (2026 photo, position not measured) are not modelled.
+- The ramps beside the retaining walls are the game terrain's; a site shape in `tools/sites/` would let the terrain follow
+  the walls.
 - The architect of 1978 and of the conversion.
-- What is under the deck (storage, delivery) and how the sunken yards at its ends look.

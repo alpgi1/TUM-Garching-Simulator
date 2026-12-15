@@ -250,5 +250,13 @@ export const KIT = [
   { name: 'mppTall', color: '#20262b', color2: '#3e3733', rough: 0.05, pattern: 'glass', p: [1.3, 1.5, 0.07, 3.6], mirror: 0.2 },
   // MPI of Quantum Optics (mpq.mjs): the entrance hall's tall glass in narrow silver frames (0.95 m panes; MPQ 20151021 01)
   { name: 'mpqGlass', color: '#20262b', color2: '#c4c8ca', rough: 0.05, pattern: 'glass', p: [0.95, 3.3, 0.06, 4.4], mirror: 0.25 },
+  // Centre for Building Materials (cbm.mjs), the former Mensa: the cream concrete of the beams, fascias and columns, the
+  // timber boards of the soffits (laid along the facades, warm brown with darker and paler boards), the grey-green roof
+  // membrane, the ground floor's glass in dark green frames and the dark green reveals
+  { name: 'cbmConcrete', color: '#e2ddcc', rough: 0.85, tex: ['concrete', 2.4, 0.25] },
+  { name: 'cbmTimber', color: '#8e603b', rough: 0.8, tex: ['timber', 1.2, 0.6], pattern: 'panel', p: [4.8, 0.16, 0.012], vary: 0.3 },
+  { name: 'cbmMembrane', color: '#97a68b', rough: 0.9, tex: ['bitumen', 4, 0.35] },
+  { name: 'cbmWindow', color: '#20262b', color2: '#2e4337', rough: 0.05, pattern: 'glass', p: [1.2, 2.15, 0.07, 3.8] },
+  { name: 'cbmFrame', color: '#2e4337', rough: 0.55, metal: 0.2 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
