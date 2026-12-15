@@ -21,11 +21,12 @@ import {
 import { tnoise, tnoise4 } from './noise.js';
 import { GROUND, colors, familyColor } from './palette.js';
 import { MAKET, maket, maketUniforms } from './maket.js';
+import { TONE } from './tones.js';
 import { greenVariation } from './variation.js';
 import { glassSky } from './clouds.js';
 
 // look A: water is a painted colour with the painted sky in it, not a mirror of the environment
-const WATER_A = new THREE.Color(0.075, 0.13, 0.14);
+const WATER_A = new THREE.Color(...TONE.water);
 
 // class -> [surface layer, brightness on top of the palette colour, how much of the texture's variation to keep]
 const CLASS_SURFACE = {
@@ -89,7 +90,7 @@ export function groundMaterial(classTex, set) {
   const mat = new THREE.MeshStandardNodeMaterial();
   const layerOf = GROUND.map(([name]) => set.index(CLASS_SURFACE[name][0]));
   if (layerOf.some(i => i < 0)) throw new Error('ground: a class has no surface in the texture set');
-  const pal = (MAKET ? GROUND.map(g => familyColor(g[1], maketUniforms.family.value * 0.8)) : colors(GROUND.map(g => g[1])))
+  const pal = (MAKET ? GROUND.map(g => familyColor(g[1], maketUniforms.groundFamily.value)) : colors(GROUND.map(g => g[1])))
     .map((c, i) => c.multiplyScalar(CLASS_SURFACE[GROUND[i][0]][1]));
   const detail = MAKET ? groundUniforms.detail.mul(maketUniforms.detail) : groundUniforms.detail;
   const palette = uniformArray(pal, 'color');
@@ -226,7 +227,7 @@ export function groundMaterial(classTex, set) {
 export function fieldsMaterial(set) {
   const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.95 });
   const kinds = [['#7a6047', 'soil'], ['#c4b27c', 'soil'], ['#7d9848', 'meadow'], ['#93a65a', 'meadow']];
-  const base = uniformArray(kinds.map(([c]) => (MAKET ? familyColor(c, maketUniforms.family.value * 0.8) : new THREE.Color(c))), 'color');
+  const base = uniformArray(kinds.map(([c]) => (MAKET ? familyColor(c, maketUniforms.groundFamily.value) : new THREE.Color(c))), 'color');
   const layerOf = uniformArray(kinds.map(([, l]) => set.index(l)), 'float');
   const tile = uniformArray(set.meta.layers.map(l => 1 / l.tile), 'float');
   const mean = uniformArray(set.meta.layers.map(l => new THREE.Color(...l.mean)), 'color');

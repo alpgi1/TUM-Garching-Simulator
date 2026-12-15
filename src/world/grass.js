@@ -27,7 +27,7 @@ const GROWS = [
   ['lawn', 1, 1, 0, '#86a94f'], ['pitch', 0.65, 1, 0, '#6f9c47'], ['meadow', 2.2, 1, 0.2, '#97ab5c'],
   ['wood', 1.5, 0.45, 0.85, '#5f7a3c'], ['scrub', 1.8, 0.6, 0.7, '#62793f'],
 ].map(([name, h, dens, clump, hex]) => ({ cls: CLASS(name), h, dens, clump,
-  col: MAKET ? familyColor(GROUND[CLASS(name)][1], maketUniforms.family.value * 0.8) : new THREE.Color(hex) }));
+  col: MAKET ? familyColor(GROUND[CLASS(name)][1], maketUniforms.groundFamily.value) : new THREE.Color(hex) }));
 
 const LAYERS = [
   { side: 16, density: 160, in0: 0, in1: 0, out0: 5.5, out1: 8, width: 1 },

@@ -1,6 +1,7 @@
 // palette.js: the "Föhn day" colours. One place to tune the look.
 // Hex values are sRGB; THREE.Color converts them to linear when they are set.
 import * as THREE from 'three';
+import { TONE } from './tones.js';
 
 export const PALETTE = {
   skyZenith: '#3f7fc4',
@@ -41,15 +42,10 @@ export const colors = list => list.map(h => new THREE.Color(h));
 // lightness, so the ~300 hand-picked colours of the models, the wall colours and the ground read as a few designed
 // tones: warm concrete and render, cool aluminium and glass, the TUM blue, two greens, the red of tiles and brick, and
 // weathered timber. Strong signal colours (yellow, orange) and near-blacks keep their own.
-export const FAMILIES = {
-  warm: '#d6cfc2',        // concrete, render, plaster, stone, gravel, paving
-  cool: '#a9b3bc',        // aluminium, steel, glass frames, grey panels
-  blue: '#3070b3',        // TUM blue
-  green: '#8fa46f',       // lawns, meadows, sedum roofs
-  darkGreen: '#566f45',   // woods, scrub, hedges
-  red: '#bf5b42',         // terracotta, brick, tartan, the red of Buren's bars
-  timber: '#b09a7e',      // weathered wood
-};
+// warm: concrete, render, plaster, stone, gravel, paving; cool: aluminium, steel, glass frames, grey panels; blue: the
+// TUM blue; green: lawns, meadows, sedum roofs; darkGreen: woods, scrub, hedges; red: terracotta, brick, tartan, the
+// red of Buren's bars; timber: weathered wood. The colours are the tone preset's (src/look/tones.js).
+export const FAMILIES = TONE.families;
 
 const _hsl = {}, _f = {};
 const familyOf = (h, s, l) => {
@@ -72,9 +68,10 @@ export function familyColor(hex, pull = 0.6) {
   new THREE.Color(FAMILIES[fam]).getHSL(_f, THREE.SRGBColorSpace);
   let dh = _f.h - _hsl.h;
   if (dh > 0.5) dh -= 1; else if (dh < -0.5) dh += 1;
-  // a grey's own hue means nothing (and swings wildly): it takes the family's hue and only a hint of its colour
+  // a grey's own hue means nothing (and swings wildly): it takes the family's hue and only a hint of its colour, so
+  // grey paving stays grey
   const grey = _hsl.s < 0.08;
-  const h = grey ? _f.h : (_hsl.h + dh * pull + 1) % 1, s = _hsl.s + (_f.s - _hsl.s) * pull * (grey ? 0.5 : 1);
+  const h = grey ? _f.h : (_hsl.h + dh * pull + 1) % 1, s = _hsl.s + (_f.s - _hsl.s) * pull * (grey ? 0.2 : 1);
   // lightness keeps its own value; mid tones are drawn a little to the family's, so its members stay related
   const mid = Math.min(Math.max((_hsl.l - 0.25) / 0.15, 0), 1) * Math.min(Math.max((0.92 - _hsl.l) / 0.1, 0), 1);
   const l = _hsl.l + (_f.l - _hsl.l) * pull * 0.2 * mid;
