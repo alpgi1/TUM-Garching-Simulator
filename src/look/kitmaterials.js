@@ -183,5 +183,22 @@ export const KIT = [
   { name: 'frm2gateSkylight', color: '#262d33', color2: '#e6e8e6', rough: 0.06, pattern: 'glass', p: [1.0, 2.5, 0.13, 5], mirror: 0.08 },
   // the reactor site's fence (reactorfence.mjs): dark grey-green bars, rails and posts (Atomei.JPG)
   { name: 'reactorfenceGreen', color: '#59635a', rough: 0.6, metal: 0.2 },
+  // LRZ (lrz.mjs): the twin cube's stainless-steel mesh in front of large squares in three greys (the mesh is see-through
+  // in reality; here it is an opaque face: its strands are ribs, the squares one surface per grey with the joints drawn as
+  // bars by the model), the salmon-red squares behind the digits, the red render of the east ends, institute 1's grey
+  // perforated sunshade louvres, orange-brown blinds and timber louvres behind glass, the entrance hall's translucent glass,
+  // the teal glass of the stair tower, the clipped hedge on the light well's edge and the visualisation centre's light
+  // precast relief
+  { name: 'lrzMesh', color: '#adb1b4', rough: 0.5, metal: 0.5, tex: ['metal', 0.6, 0.5, true], pattern: 'rib', p: [0.24, 0.02] },
+  { name: 'lrzMeshDark', color: '#a5a9ad', rough: 0.5, metal: 0.5, tex: ['metal', 0.6, 0.5, true], pattern: 'rib', p: [0.24, 0.02] },
+  { name: 'lrzMeshLight', color: '#b5b9bc', rough: 0.5, metal: 0.5, tex: ['metal', 0.6, 0.5, true], pattern: 'rib', p: [0.24, 0.02] },
+  { name: 'lrzDigit', color: '#cf8073', rough: 0.5, metal: 0.3, tex: ['metal', 0.6, 0.5, true], pattern: 'rib', p: [0.24, 0.02] },
+  { name: 'lrzRed', color: '#d1472b', rough: 0.9, tex: ['plaster', 1.2, 0.25] },
+  { name: 'lrzLouvre', color: '#7d8286', rough: 0.5, metal: 0.4, pattern: 'panel', p: [3.2, 0.2, 0.025], vary: 0.03 },
+  { name: 'lrzTimber', color: '#a35d36', rough: 0.7, pattern: 'panel', p: [50, 0.08, 0.02] },
+  { name: 'lrzTranslucent', color: '#b6d0c9', rough: 0.2, pattern: 'panel', p: [2.25, 3.2, 0.06], vary: 0.02 },
+  { name: 'lrzGlass', color: '#4f817b', color2: '#dfe3e3', rough: 0.05, pattern: 'glass', p: [2.19, 1.75, 0.08, 3.5], mirror: 0.12 },
+  { name: 'lrzHedge', color: '#3f5a2a', rough: 1, tex: ['sedum', 0.6, 1] },
+  { name: 'lrzRelief', color: '#cfccc4', rough: 0.85, tex: ['concrete', 1.8, 0.35], pattern: 'panel', p: [3.4, 4.0, 0.03], vary: 0.025 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
