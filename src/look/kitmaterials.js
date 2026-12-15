@@ -150,7 +150,7 @@ export const KIT = [
   { name: 'eggAlu', color: '#b3b7b7', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.6, 2.4, 0.03], vary: 0.16 },
   { name: 'eggAluDark', color: '#a5a9aa', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.6, 2.4, 0.03], vary: 0.16 },
   { name: 'eggAluLight', color: '#bfc2c1', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.6, 2.4, 0.03], vary: 0.16 },
-  { name: 'eggPatch', color: '#c7cac9', rough: 0.6, metal: 0.5 },
+  { name: 'eggPatch', color: '#c2c5c4', rough: 0.6, metal: 0.5 },
   { name: 'eggCover', color: '#c3c6c5', rough: 0.55, metal: 0.4 },
   { name: 'atomeiBrick', color: '#9c7f5e', rough: 0.85, tex: ['brick', 0.8, 0.6] },
   { name: 'atomeiRibbon', color: '#20262b', color2: '#e3e5e3', rough: 0.05, pattern: 'glass', p: [0.85, 1.05, 0.06, 4.6] },
@@ -178,5 +178,10 @@ export const KIT = [
   { name: 'frm2Hall', color: '#c6cacc', rough: 0.45, metal: 0.35, pattern: 'panel', p: [2.5, 1.25, 0.012], vary: 0.08 },
   { name: 'frm2White', color: '#e2e4e2', rough: 0.5, metal: 0.1, pattern: 'panel', p: [2.5, 1.25, 0.01] },
   { name: 'frm2Membrane', color: '#cfd0cc', rough: 0.85, tex: ['bitumen', 4, 0.25] },
+  // FRM II's gate building (frm2gate.mjs): windows in grey aluminium frames, the roof light's white frames
+  { name: 'frm2gateGlass', color: '#252c32', color2: '#9aa1a6', rough: 0.05, pattern: 'glass', p: [1.45, 1.92, 0.07, 1.92], mirror: 0.2 },
+  { name: 'frm2gateSkylight', color: '#262d33', color2: '#e6e8e6', rough: 0.06, pattern: 'glass', p: [1.0, 2.5, 0.13, 5], mirror: 0.08 },
+  // the reactor site's fence (reactorfence.mjs): dark grey-green bars, rails and posts (Atomei.JPG)
+  { name: 'reactorfenceGreen', color: '#59635a', rough: 0.6, metal: 0.2 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
