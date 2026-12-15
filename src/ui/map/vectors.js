@@ -409,13 +409,13 @@ export function drawU(ctx, x, y, s = 14, family = FONT) {
   ctx.restore();
 }
 
-/** A rental-bike station: a small bicycle in a white disc. */
-export function drawBike(ctx, x, y, s = 15) {
+/** A rental-bike station: a small bicycle in a white disc. own: the player's bike, white on TUM blue. */
+export function drawBike(ctx, x, y, s = 15, own = false) {
   ctx.save();
   ctx.beginPath(); ctx.arc(x, y, s / 2, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = INK; ctx.globalAlpha = 0.55; ctx.stroke(); ctx.globalAlpha = 0.85;
+  ctx.fillStyle = own ? BLUE : '#ffffff'; ctx.fill(); ctx.lineWidth = own ? 1.5 : 1; ctx.strokeStyle = own ? '#ffffff' : INK; ctx.globalAlpha = own ? 1 : 0.55; ctx.stroke(); ctx.globalAlpha = own ? 1 : 0.85;
   const k = s / 15, r = 2.3 * k, w = 3.3 * k;
-  ctx.lineWidth = 1.1 * k; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  ctx.lineWidth = 1.1 * k; ctx.strokeStyle = own ? '#ffffff' : INK; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   ctx.beginPath(); ctx.arc(x - w, y + 1.4 * k, r, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath(); ctx.arc(x + w, y + 1.4 * k, r, 0, Math.PI * 2); ctx.stroke();
   ctx.beginPath();

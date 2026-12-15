@@ -4,6 +4,11 @@
 // follows the distance covered, so a foot on the ground stays where it is. On top of that the legs are solved again
 // each frame so the feet meet kerbs and slopes, and the body sinks a little when it lands.
 //
+// On the bike (ride()) the same clips give the breathing of the idle pose, and the rest is placed by hand on the bike's
+// frame: hips on the saddle, the back bent forward, the feet on the pedals and the hands on the grips, each limb solved
+// as a two-bone chain (#leg, #arm). A blend runs it from the standing pose beside the bike to the seat and back, for
+// getting on and off.
+//
 // The whole figure is one skinned mesh. A part number per vertex picks its surface; the hoodie's seams, ribbing and
 // prints are placed in the model's own rest pose, so they move with the cloth.
 import * as THREE from 'three/webgpu';
@@ -68,8 +73,25 @@ function material(parts, prints) {
 
 const _q = new THREE.Quaternion(), _pq = new THREE.Quaternion();
 const _H = new THREE.Vector3(), _K = new THREE.Vector3(), _A = new THREE.Vector3(), _D = new THREE.Vector3(), _P = new THREE.Vector3(), _K2 = new THREE.Vector3();
-const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _q2 = new THREE.Quaternion();
+const _m = new THREE.Matrix4(), _mi = new THREE.Matrix4(), _qw = new THREE.Quaternion(), _qr = new THREE.Quaternion(), _pw = new THREE.Vector3(), _pr = new THREE.Vector3();
+const _fwd = new THREE.Vector3(), _up = new THREE.Vector3(), _right = new THREE.Vector3(), _pole = new THREE.Vector3(), _e = new THREE.Euler();
 const _foot = new THREE.Vector3();                     // the foot's world position, handed to onStep (the sounds)
+const Y = new THREE.Vector3(0, 1, 0), FROM_BIKE = new THREE.Quaternion().setFromAxisAngle(Y, Math.PI / 2);
+const _feet = [new THREE.Vector3(), new THREE.Vector3()], _hands = [new THREE.Vector3(), new THREE.Vector3()], _to = [new THREE.Vector3(), new THREE.Vector3()];
+
+/** Turn a bone by the world rotation that takes dir0 to dir1 (both changed). */
+function aim(bone, dir0, dir1) {
+  _q.setFromUnitVectors(dir0.normalize(), dir1.normalize());
+  turnBy(bone, _q);
+}
+/** Turn a bone by a rotation given in world space. */
+function turnBy(bone, q) {
+  bone.parent.getWorldQuaternion(_pq);
+  bone.quaternion.premultiply(_pq).premultiply(q).premultiply(_pq.invert());
+  bone.updateWorldMatrix(false, true);
+}
+const turnAbout = (bone, axis, angle) => turnBy(bone, _q2.setFromAxisAngle(axis, angle));
 
 export class Avatar {
   static async load(base = './assets/character/') {
@@ -108,6 +130,12 @@ export class Avatar {
     const bone = name => this.bones[meta.bones.findIndex(b => b.name === name)];
     this.hips = bone('Body');
     this.legs = ['L', 'R'].map(s => ({ upper: bone(`UpperLeg.${s}`), lower: bone(`LowerLeg.${s}`), end: bone(`LowerLeg.${s}_end`), foot: bone(`Foot.${s}`), to: new THREE.Vector3(), lift: 0 }));
+    this.arms = ['L', 'R'].map(s => ({
+      shoulder: bone(`Shoulder.${s}`), upper: bone(`UpperArm.${s}`), lower: bone(`LowerArm.${s}`), end: bone(`Wrist.${s}`),
+      knuckle: bone(`Middle2.${s}`), thumb: bone(`Thumb1.${s}`),
+      fingers: ['Index', 'Middle', 'Ring', 'Pinky'].map(f => [2, 3, 4].map(k => bone(`${f}${k}.${s}`))),
+    }));
+    this.spine = { hips: bone('Hips'), neck: bone('Neck'), head: bone('Head') };
     this.time = 0; this.phase = 0; this.pace = 0; this.air = 0; this.dip = 0; this.dipSpeed = 0; this.sink = 0; this.lean = 0; this.bank = 0;
     this.onStep = null;                                // called with the side (0 left, 1 right) and the foot's world position when a foot lands
   }
@@ -128,25 +156,20 @@ export class Avatar {
     }
   }
 
-  /** Bend a leg so its ankle meets `to` (world), the knee staying on the side it is on. */
-  #leg({ upper, lower, end }, to) {
+  /** Bend a leg so its ankle meets `to` (world), the knee staying on the side it is on (or towards `pole`, world). */
+  #leg({ upper, lower, end }, to, pole = null) {
     upper.updateWorldMatrix(true, false); lower.updateWorldMatrix(false, false); end.updateWorldMatrix(false, false);
     _H.setFromMatrixPosition(upper.matrixWorld); _K.setFromMatrixPosition(lower.matrixWorld); _A.setFromMatrixPosition(end.matrixWorld);
     const l1 = _H.distanceTo(_K), l2 = _K.distanceTo(_A);
     _D.subVectors(to, _H);
     const d = Math.min(Math.max(_D.length(), Math.abs(l1 - l2) + 0.01), (l1 + l2) * 0.9995);
     _D.normalize();
-    _P.subVectors(_K, _H); _P.addScaledVector(_D, -_P.dot(_D));
+    if (pole) _P.copy(pole); else _P.subVectors(_K, _H);
+    _P.addScaledVector(_D, -_P.dot(_D));
     if (_P.lengthSq() < 1e-6) _P.set(Math.sin(this.group.rotation.y), 0, Math.cos(this.group.rotation.y));
     _P.normalize();
     const c = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), s = Math.sqrt(Math.max(0, 1 - c * c));
     _K2.copy(_H).addScaledVector(_D, l1 * c).addScaledVector(_P, l1 * s);
-    const aim = (bone, dir0, dir1) => {                 // turn a bone by the world rotation that takes dir0 to dir1
-      _q.setFromUnitVectors(dir0.normalize(), dir1.normalize());
-      bone.parent.getWorldQuaternion(_pq);
-      bone.quaternion.premultiply(_pq).premultiply(_q).premultiply(_pq.invert());
-      bone.updateWorldMatrix(false, true);
-    };
     aim(upper, _a.subVectors(_K, _H), _b.subVectors(_K2, _H));
     _K.setFromMatrixPosition(lower.matrixWorld); _A.setFromMatrixPosition(end.matrixWorld);
     _b.copy(_H).addScaledVector(_D, d).sub(_K);
@@ -204,6 +227,130 @@ export class Avatar {
     for (const leg of this.legs) this.#shift(leg.foot, leg.lift);
     this.#shift(this.hips, down);
     for (const leg of this.legs) this.#leg(leg, leg.foot.getWorldPosition(leg.to));
+  }
+
+  /**
+   * Ride the bike. The pose comes from the bike's frame (r.frame, its group's world matrix; x forward, y up, z right):
+   *   r.blend   0 standing beside the bike at r.stand { x, y, z, yaw } .. 1 on the saddle (getting on and off)
+   *   r.side    the side the rider gets on and off: 1 left, -1 right
+   *   r.pedals  [left, right] pedal centres, r.grips [left, right] hand spots, r.hips the hip joints' middle, all in the
+   *             bike's frame; r.back the forward bend of the back (radians), r.bell 0..1 through the bell's flick
+   */
+  ride(dt, r) {
+    const { clips, group, legs, arms, spine } = this;
+    this.time += dt;
+    this.pace += (0 - this.pace) * ease(12, dt);
+    this.air = 0; this.dip = 0; this.dipSpeed = 0; this.sink = 0; this.lean = 0; this.bank = 0;
+    for (const leg of legs) leg.lift = 0;
+    this.rot.fill(0); this.pos.fill(0);
+    this.#mix(clips.idle, this.time / clips.idle.duration * 0.6, 1);
+    const { bones, rot, pos } = this;
+    for (let b = 0; b < bones.length; b++) {
+      bones[b].quaternion.set(rot[b * 4], rot[b * 4 + 1], rot[b * 4 + 2], rot[b * 4 + 3]).normalize();
+      bones[b].position.set(pos[b * 3], pos[b * 3 + 1], pos[b * 3 + 2]);
+    }
+    const b = Math.min(Math.max(r.blend, 0), 1), sm = (a, c) => smooth(a, c, b);
+
+    // --- where the figure stands: from the walker's spot to the bike's frame, turned so the figure faces forward
+    _qw.setFromEuler(_e.set(0, Math.PI - r.stand.yaw, 0, 'YXZ'));
+    _pw.set(r.stand.x, r.stand.y, r.stand.z);
+    r.frame.decompose(_pr, _qr, _c);
+    _qr.multiply(FROM_BIKE);
+    _pr.add(_a.set(r.hips.x - 0.06, 0, 0).applyMatrix4(_m.extractRotation(r.frame)));
+    const g = sm(0.05, 0.85);
+    group.position.lerpVectors(_pw, _pr, g);
+    group.quaternion.slerpQuaternions(_qw, _qr, g);
+    group.updateMatrixWorld(true);
+
+    // where the feet and wrists of the standing pose are, at the walker's spot
+    _m.compose(_pw, _qw, _c.set(1, 1, 1)).multiply(_mi.copy(group.matrixWorld).invert());
+    legs.forEach((leg, i) => leg.foot.getWorldPosition(_feet[i]).applyMatrix4(_m));
+    arms.forEach((arm, i) => arm.end.getWorldPosition(_hands[i]).applyMatrix4(_m));
+
+    // the bike's axes in the world
+    _fwd.set(1, 0, 0).transformDirection(r.frame); _up.set(0, 1, 0).transformDirection(r.frame); _right.set(0, 0, 1).transformDirection(r.frame);
+    const local = (v, out) => out.copy(v).applyMatrix4(r.frame);
+
+    // --- hips onto the saddle, the back bent forward, the head up again to look ahead
+    const hb = sm(0.15, 0.8);
+    legs[0].upper.getWorldPosition(_a); legs[1].upper.getWorldPosition(_b); _a.add(_b).multiplyScalar(0.5);
+    local(r.hips, _b);
+    _c.subVectors(_b, _a).multiplyScalar(hb);
+    _a.copy(_c).applyQuaternion(this.hips.parent.getWorldQuaternion(_pq).invert());
+    this.hips.position.add(_a);
+    this.hips.updateWorldMatrix(false, true);
+    turnAbout(spine.hips, _right, -r.back * hb);          // (about the bike's right axis: negative bends forward)
+    turnAbout(spine.neck, _right, r.back * 0.45 * hb);
+    turnAbout(spine.head, _right, r.back * 0.35 * hb);
+
+    // --- the feet: the far one swings over first, the near one steps up last (and in the other order getting off)
+    const near = r.side > 0 ? 0 : 1;
+    legs.forEach((leg, i) => {
+      const t = i === near ? sm(0.5, 1) : sm(0.05, 0.6), arc = (i === near ? 0.06 : 0.3) * Math.sin(Math.PI * t);
+      local(r.pedals[i], _to[i]).addScaledVector(_fwd, -0.12).addScaledVector(_up, 0.037);
+      _to[i].lerpVectors(_feet[i], _to[i], t).addScaledVector(_up, arc);
+      // the foot itself (an IK bone of its own): moved there, its toe dipping as the pedal goes round the back
+      _a.copy(_to[i]);
+      leg.foot.parent.worldToLocal(_a);
+      leg.foot.position.copy(_a);
+      leg.foot.updateWorldMatrix(false, false);
+      turnAbout(leg.foot, _right, -(r.toe?.[i] ?? 0) * t);
+    });
+    legs.forEach((leg, i) => {
+      _pole.copy(_fwd).addScaledVector(_right, (i ? 0.12 : -0.12)).addScaledVector(_up, 0.1);
+      this.#leg(leg, leg.foot.getWorldPosition(_to[i]), _pole);
+    });
+
+    // --- the hands: to the grips first, fingers round them; the left thumb flicks the bell
+    const ab = sm(0, 0.55);
+    arms.forEach((arm, i) => {
+      local(r.grips[i], _to[i]);
+      _to[i].lerpVectors(_hands[i], _to[i], ab);
+      // the shoulder comes forward a little to reach
+      if (ab > 0) {
+        arm.upper.getWorldPosition(_a); arm.shoulder.getWorldPosition(_b);
+        _c.subVectors(_a, _b); _a.copy(_c).addScaledVector(_fwd, 0.025 * ab);
+        aim(arm.shoulder, _c, _a);
+      }
+      _pole.copy(_right).multiplyScalar(i ? 0.55 : -0.55).addScaledVector(_up, -0.6).addScaledVector(_fwd, -0.4);
+      this.#arm(arm, _to[i], _pole);
+      if (ab > 0.01) {
+        // the hand along the forward and downward line of a hand on a grip, then the fingers curled round it
+        arm.knuckle.getWorldPosition(_a); arm.end.getWorldPosition(_b);
+        _a.sub(_b);
+        _c.copy(_fwd).multiplyScalar(0.75).addScaledVector(_up, -0.45).addScaledVector(_right, i ? -0.1 : 0.1).normalize();
+        _b.copy(_a).normalize().lerp(_c, ab);
+        aim(arm.end, _a, _b);
+        arm.knuckle.getWorldPosition(_a); arm.end.getWorldPosition(_b);
+        _a.sub(_b).normalize();
+        _c.crossVectors(_a, _up).normalize();
+        for (const finger of arm.fingers) finger.forEach((bone, k) => turnAbout(bone, _c, -[1.1, 1.0, 0.6][k] * ab));
+        if (i === 0 && r.bell > 0) turnAbout(arm.thumb, _c, -0.7 * Math.sin(Math.PI * r.bell));
+      }
+    });
+  }
+
+  /** Bend an arm so its wrist meets `to` (world), the elbow towards `pole`. */
+  #arm({ upper, lower, end }, to, pole) {
+    upper.updateWorldMatrix(true, false); lower.updateWorldMatrix(false, false); end.updateWorldMatrix(false, false);
+    _H.setFromMatrixPosition(upper.matrixWorld); _K.setFromMatrixPosition(lower.matrixWorld); _A.setFromMatrixPosition(end.matrixWorld);
+    const l1 = _H.distanceTo(_K), l2 = _K.distanceTo(_A);
+    _D.subVectors(to, _H);
+    const d = Math.min(Math.max(_D.length(), Math.abs(l1 - l2) + 0.01), (l1 + l2) * 0.999);
+    _D.normalize();
+    _P.copy(pole).addScaledVector(_D, -pole.dot(_D)).normalize();
+    const c = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), s = Math.sqrt(Math.max(0, 1 - c * c));
+    _K2.copy(_H).addScaledVector(_D, l1 * c).addScaledVector(_P, l1 * s);
+    aim(upper, _a.subVectors(_K, _H), _b.subVectors(_K2, _H));
+    _K.setFromMatrixPosition(lower.matrixWorld); _A.setFromMatrixPosition(end.matrixWorld);
+    _b.copy(_H).addScaledVector(_D, d).sub(_K);
+    aim(lower, _a.subVectors(_A, _K), _b);
+  }
+
+  /** Arm reach from the shoulder joint to the wrist (m), for fitting the bars. */
+  get armLength() {
+    const [a] = this.arms;
+    return a.lower.position.length() + a.end.position.length();
   }
 
   /** Move a bone up by dy metres in the world. */

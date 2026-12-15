@@ -118,7 +118,7 @@ joint on paving, a stone-rate tremolo on setts, gravel grains from the gravel st
 while coasting at `v / (2π·0.35 m) × 18` per second scheduled 0.12 s ahead to the sample, a chain tick every half crank
 turn, wind in the ears ∝ v², a squeal when braking hard from over 3 m/s on a hard surface, a thump and a mudguard
 rattle on bumps, the bell at most every 0.4 s, the kickstand, and a clank with a thump for a crash. `fakeRide` scripts
-a 30 s ride for the checks, `sim.ride()` and the `?sounds` page.
+a 30 s ride for the checks, `sim.fakeRide()` and the `?sounds` page.
 
 ## 6. Where this differs from 4b.md section 5
 
