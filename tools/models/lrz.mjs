@@ -58,7 +58,7 @@ const GREYS = ['lrzMeshLight', 'lrzMesh', 'lrzMesh', 'lrzMeshDark'];          //
 /** The strokes of a digit in a cell [s0, s1, y0, y1] on the line a -> b, light grey on the red square, 3 cm in front. */
 function digit(a, b, len, ch, [s0, s1, y0, y1]) {
   const W = s1 - s0, H = y1 - y0, at = s => lerp2(a, b, s / len);
-  const bar = (p0, p1, q0, q1) => quad(at(s0 + p0 * W), at(s0 + p1 * W), y0 + q0 * H, y0 + q1 * H, 'lrzMeshLight', { ua: s0 + p0 * W, d: 0.03 });
+  const bar = (p0, p1, q0, q1) => quad(at(s0 + p0 * W), at(s0 + p1 * W), y0 + q0 * H, y0 + q1 * H, 'mensaAlu', { ua: s0 + p0 * W, d: 0.03 });
   // the cell runs from b's side to a's side as seen from outside: mirror the glyph so it reads the right way round
   const flip = (p0, p1) => [1 - p1, 1 - p0];
   m.thin(() => {
@@ -97,7 +97,7 @@ function meshFace(A, B, cols, { holes = [] } = {}) {
   m.thin(() => {
     for (let i = 1; i < ROWS; i++) {
       const y = FASCIA - i * rh;
-      let pieces = [[0, len, y - 0.05, y + 0.05]];
+      let pieces = [[0, len, y - 0.03, y + 0.03]];
       for (const h of holes) pieces = pieces.flatMap(p => minus(p, h));
       for (const [p0, p1, q0, q1] of pieces) quad(at(p0), at(p1), q0, q1, 'mensaAlu', { d: 0.03 });
     }

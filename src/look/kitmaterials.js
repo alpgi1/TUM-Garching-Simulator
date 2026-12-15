@@ -189,11 +189,11 @@ export const KIT = [
   // perforated sunshade louvres, orange-brown blinds and timber louvres behind glass, the entrance hall's translucent glass,
   // the teal glass of the stair tower, the clipped hedge on the light well's edge and the visualisation centre's light
   // precast relief
-  { name: 'lrzMesh', color: '#adb1b4', rough: 0.5, metal: 0.5, tex: ['metal', 0.6, 0.5, true], pattern: 'rib', p: [0.24, 0.02] },
-  { name: 'lrzMeshDark', color: '#a5a9ad', rough: 0.5, metal: 0.5, tex: ['metal', 0.6, 0.5, true], pattern: 'rib', p: [0.24, 0.02] },
-  { name: 'lrzMeshLight', color: '#b5b9bc', rough: 0.5, metal: 0.5, tex: ['metal', 0.6, 0.5, true], pattern: 'rib', p: [0.24, 0.02] },
-  { name: 'lrzDigit', color: '#cf8073', rough: 0.5, metal: 0.3, tex: ['metal', 0.6, 0.5, true], pattern: 'rib', p: [0.24, 0.02] },
-  { name: 'lrzRed', color: '#d1472b', rough: 0.9, tex: ['plaster', 1.2, 0.25] },
+  { name: 'lrzMesh', color: '#8e9295', rough: 0.5, metal: 0.5, tex: ['metal', 0.6, 0.4, true], pattern: 'rib', p: [0.1, 0.02] },
+  { name: 'lrzMeshDark', color: '#8a8e91', rough: 0.5, metal: 0.5, tex: ['metal', 0.6, 0.4, true], pattern: 'rib', p: [0.1, 0.02] },
+  { name: 'lrzMeshLight', color: '#93979a', rough: 0.5, metal: 0.5, tex: ['metal', 0.6, 0.4, true], pattern: 'rib', p: [0.1, 0.02] },
+  { name: 'lrzDigit', color: '#a37b73', rough: 0.5, metal: 0.4, tex: ['metal', 0.6, 0.4, true], pattern: 'rib', p: [0.1, 0.02] },
+  { name: 'lrzRed', color: '#c74b32', rough: 0.9, tex: ['plaster', 1.2, 0.25] },
   { name: 'lrzLouvre', color: '#7d8286', rough: 0.5, metal: 0.4, pattern: 'panel', p: [3.2, 0.2, 0.025], vary: 0.03 },
   { name: 'lrzTimber', color: '#a35d36', rough: 0.7, pattern: 'panel', p: [50, 0.08, 0.02] },
   { name: 'lrzTranslucent', color: '#b6d0c9', rough: 0.2, pattern: 'panel', p: [2.25, 3.2, 0.06], vary: 0.02 },
