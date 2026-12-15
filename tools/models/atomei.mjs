@@ -160,7 +160,7 @@ for (const [a0, a1] of SECTORS) {
 }
 
 // the wedges: brick, then under the roof edge a white lintel, a dark fascia and a light coping that stands about 0.23 m
-// above the roof (Garching 20 shows all three over the south wedge); the north one is the porch and has its own front
+// above the roof (Garching 20 shows all three over the west wedge); the north one is the porch and has its own front
 const edge = fy => ({ top: (x, z) => fy(x, z) + 0.23, cop: (x, z) => fy(x, z) - 0.12, fas: (x, z) => fy(x, z) - 0.44 });
 function bands(path, fy, round, from = FOOT) {
   const e = edge(fy);
@@ -177,13 +177,14 @@ for (const [key, w] of Object.entries(WEDGES)) {
   }
   m.slab([...arc(C[0], C[1], rf, a0, a1, n), ...arc(C[0], C[1], rIn, a1, a0, n)], fy, 'atomeiRoof');
   const Lf = 2 * Math.PI * rs * (a1 - a0) / 360, e = edge(fy);
-  if (key === 's') {
-    // a dark recess about 1 m deep under a white lintel; a wide brick pier at the west end, a narrow one at the east end
+  if (key === 'w') {
+    // a dark recess about 1 m deep under a white lintel; a wide brick pier at the north end, a narrow one at the south end
     m.wall(front, FOOT, 7.8, 'atomeiBrick', { round: true, openings: [{ s0: 0.25, s1: Lf - 1.05, y0: G - 0.05, y1: 7.8, depth: 1.0, mat: 'darkSteel', side: 'white', sill: 'darkConcrete' }] });
     m.wall(front, 7.8, e.fas, 'white', { round: true });
     m.wall(front, e.fas, e.cop, 'atomeiFascia', { round: true });
     m.wall(front, e.cop, e.top, 'atomeiFasciaLight', { round: true });
-  } else if (key === 'w') {
+  } else if (key === 's') {
+    // not photographed: a door in the middle (a guess)
     m.wall(front, FOOT, e.fas, 'atomeiBrick', { round: true, openings: [{ s0: Lf / 2 - 1.4, s1: Lf / 2 + 1.4, y0: G - 0.05, y1: 7.0, depth: 0.3, mat: 'glassDoor', side: 'white' }] });
     m.wall(front, e.fas, e.cop, 'atomeiFascia', { round: true });
     m.wall(front, e.cop, e.top, 'atomeiFasciaLight', { round: true });
