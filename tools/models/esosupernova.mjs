@@ -91,9 +91,12 @@ const UPPER_MATS = n => [PANEL, PANEL, PANEL, ...Array(n - 5).fill(PANEL), SOFFI
 
 // The lower band: from a ledge at its top it leans out to the widest line at y 11, then turns in towards its foot, where
 // it stands about 1.1 m inside the bulge (laser: ground seen under the overhang; photos). Two dark joints divide it into
-// three bands (photos: joints near 14.6 and 10.2). bottom: where it ends; above the ground it ends with a soffit over a
-// set-back glass storey.
-const lowerD = y => Math.max(-2.5, y > 11 ? -0.036 * (y - 11) ** 2 : -0.045 * (11 - y) ** 2);
+// three bands (photos: joints near 14.6 and 10.2). The upper two lap like shingles: each leans out a little more towards
+// its lower edge, which stands 0.32 m proud of the band below, with a dark step under it. bottom: where it ends; above
+// the ground it ends with a soffit over a set-back glass storey.
+const LAP = 0.32;
+const lap = y => (y > 14.6 ? LAP * Math.min(1, Math.max(0, (17.6 - y) / 3)) : y > 10.2 ? LAP * (14.6 - y) / 4.4 : 0);
+const lowerD = y => Math.max(-2.5, y > 11 ? -0.036 * (y - 11) ** 2 : -0.045 * (11 - y) ** 2) + lap(y);
 function lowerProfile(ys, bottom) {
   const ys2 = ys + 0.02, out = [[lowerD(ys) - 2.0, ys2], [lowerD(ys), ys2]], J = [14.6, 10.2];
   const ladder = [16.0, 14.6 + 0.03, 14.6 - 0.03, 13.0, 11.6, 10.2 + 0.03, 10.2 - 0.03, 9.0, 7.8, 6.6, 5.5, 4.3, 3.0, BASE];
@@ -169,7 +172,8 @@ function core(c, ups, lows) {
         return [lowerD(yy), yy];
       });
     };
-    sweep(S, fixed, ref.mats, new Set([1, ref.pts.length - 2]));
+    const steps = ref.mats.flatMap((mt, j) => (mt === JOINT ? [j, j + 1] : []));   // sharp edges round the dark steps
+    sweep(S, fixed, ref.mats, new Set([1, ref.pts.length - 2, ...steps]));
     const close = (pts, depth) => [...pts.slice(1, p.bottom > BASE ? -1 : undefined), ...pts.slice(1, p.bottom > BASE ? -1 : undefined).reverse().map(([d, y]) => [d - depth, y])];
     if (p.caps[0]) cap(S[0], close(fixed(0), p.depth0 ?? 2.6), SLOT, -1);
     if (p.caps[1]) cap(S.at(-1), close(fixed(S.length - 1), p.depth1 ?? 2.6), SLOT, 1);

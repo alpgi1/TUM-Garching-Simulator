@@ -189,7 +189,8 @@ build-up everywhere:
 - Panels about 1.2-1.5 m wide and one band (3.5-4.5 m) tall; the bands are separated by thin dark joints or slots, which
   follow the spiral rather than staying level.
 - Narrow vertical windows sit in the bulges; glass reads about #3d495f.
-- Deck #717077 (weathered grey timber); dome upstand #acad9d.
+- Deck #717077 (weathered grey timber; in the April drone photo it reads warmer, which the model follows); dome upstand
+  #acad9d.
 
 ## LoD2 against the laser
 
@@ -240,7 +241,8 @@ kinds of plate, both from the radial side views of the laser points:
   2.8 m down; a dark soffit closes its foot 3.1 m below the rim (the ledges in the laser points at 17.0-18.3).
 - *Lower plates* (solid): from a ledge just under the upper band's foot the plate leans out to its widest line at y 11,
   then turns in to its foot 1.1 m inside the bulge (the ground is seen 1.1 m under the overhang). Dark joints at 14.6 and
-  10.2 split it into three bands (photos). Where a lower plate ends above the ground (west core 137-205 degrees, at
+  10.2 split it into three bands (photos). The upper two lap like shingles: each leans out 0.32 m more towards its lower
+  edge, which stands proud of the band below over a dark step (photos: the bands' edges read strongly). Where a lower plate ends above the ground (west core 137-205 degrees, at
   5.7) a dark soffit closes it over a glazed basement storey on the sunken court.
 
 Where a plate's end stands proud of its neighbour, its end is closed by a dark glass slot (`esosupernovaSlot`): the
@@ -303,7 +305,7 @@ out of the repository.
 |---|---|---|---|
 | DOP20 crop x 145-225, z 385-450 | `go [185, 417.5]`, h 400, pitch -89.99, fov 9.29, 800x650 | both shells' outlines, the waists, dome, pavilion ring, deck, vents, court | the photo's west ring roof is darker and narrower; the pavilion roof has an inner ring that is not modelled |
 | BX-22-CC (north, dusk) | `go [172, 366]`, h 1.6, yaw 152, pitch 8, fov 65 | east core left, waist glass, canopy with lettering, west core right with its slot | the photo is wider and lit at dusk; its canopy reads as a light band in front of the glass |
-| 20180422-DJI_0040-CC (drone, north) | `go [205, 345]`, h 48, yaw 195, pitch -30, fov 38 | massing, the twisted bands, dome, pavilion, vents, deck | the pavilion's glass is darker in the photo and its roof red-brown (April) |
+| 20180422-DJI_0040-CC (drone, north) | `go [205, 345]`, h 48, yaw 195, pitch -30, fov 38 | massing, the twisted bands and their lapped edges, dome, pavilion, vents, timber deck | the pavilion's glass is darker in the photo and its roof red-brown (April); the photo's panels shine more in the low sun |
 | upr_kh9a1127-cc-crop (south-west field) | `go [160, 478]`, h 1.7, yaw 17, pitch 10, fov 50 | shell bands and ledges, the plinth at the left, the south waist glass | the photo's upper plates step out more sharply at their ends |
 | BX-01-CC2 (south court, fisheye) | `go [192, 462]`, h 4, yaw 0, pitch 12, fov 65 | basement glass under the west core, court, white cylinders, first-floor band | the real waist glass is narrower at the top, where the shells nearly meet |
 
