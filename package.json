@@ -15,6 +15,7 @@
     "character": "node tools/character.mjs",
     "check:map": "node --no-warnings tools/check/map.mjs",
     "check:ride": "node --no-warnings tools/check/ride.mjs",
+    "check:slide": "node --no-warnings tools/check/slide.mjs",
     "check:sounds": "node --no-warnings tools/check/sounds.mjs",
     "check:walk": "node --no-warnings tools/check/walk.mjs",
     "data": "npm run fetch && npm run textures && npm run bake",

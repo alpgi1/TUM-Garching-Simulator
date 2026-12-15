@@ -11,6 +11,7 @@
 //   clock     { seconds (since local midnight, running), weekday (0 Sunday .. 6 Saturday) }
 //   gust      0..1, the grass's gust at the ear (gustAt below)
 //   bike      { state, events } (bike.js) or null
+//   slide     { state, events } (slide.js, batch 6) or null
 // and returns { events, beds, reverb }:
 //   events    one-shots: { sound (an id of assets/sounds.json) | synth (a generator of procedural.js), bus, gain,
 //             rate, pan (-1..1, not positional) or at ([x, y, z], positional), when (s from now), offset, dur, lowpass }
@@ -22,6 +23,7 @@
 import { toBox } from './probe.js';
 import { cover } from './covers.js';
 import { BikeLogic } from './bike.js';
+import { SlideLogic } from './slide.js';
 
 const clamp01 = v => Math.max(0, Math.min(1, v));
 /** Inverse distance law with reference distance ref (1 inside it), as a PannerNode's 'inverse' model with rolloff 1. */
@@ -90,6 +92,7 @@ export class Director {
     this.env = null; this.envAt = -1; this.envPos = null;
     this.nextBird = 1 + 3 * rand(); this.nextMensa = 0;
     this.bike = new BikeLogic(rand);
+    this.slide = new SlideLogic();                     // batch 6: the slides
     this.stats = { steps: 0, sets: {} };
   }
 
@@ -189,6 +192,8 @@ export class Director {
 
     // --- the bike
     this.bike.update(dt, s.t ?? this.time, s.bike?.state ?? null, s.bike?.events ?? [], out, this.groups);
+    // --- the slides (batch 6)
+    this.slide.update(dt, s.slide?.state ?? null, s.slide?.events ?? [], out);
     return out;
   }
 

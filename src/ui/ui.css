@@ -95,3 +95,28 @@
 #creditspanel .body th { text-align: left; font-weight: 600; opacity: .7; border-bottom: 1px solid var(--line); padding: 4px 8px 4px 0; }
 #creditspanel .body td { vertical-align: top; border-bottom: 1px solid var(--line); padding: 5px 8px 5px 0; }
 #creditspanel .body code { font-size: .92em; background: var(--soft); padding: 0 4px; border-radius: 4px; }
+
+/* ---------------------------------------------------------------- the slide record (batch 6, src/ui/slide.js) */
+#slideprompt { position: fixed; left: 50%; bottom: 84px; translate: -50% 6px; padding: 7px 14px; font-size: 14px; white-space: nowrap;
+  opacity: 0; pointer-events: none; z-index: 4; transition: opacity .25s ease, translate .25s ease; }
+#slideprompt.on { opacity: 1; translate: -50% 0; }
+#slideprompt .keys kbd { margin: 0 1px; }
+#slideclock { position: fixed; left: 50%; top: 18px; translate: -50% 0; padding: 6px 18px 7px; font-size: 30px; font-weight: 600;
+  font-variant-numeric: tabular-nums; letter-spacing: .02em; opacity: 0; pointer-events: none; z-index: 5; transition: opacity .2s; }
+#slideclock.on { opacity: 1; }
+#slideclock.stopped { color: var(--blue); }
+#slidecard { position: fixed; right: 18px; top: 50%; translate: 8px -50%; width: 236px; padding: 14px 18px 12px; opacity: 0;
+  pointer-events: none; z-index: 4; transition: opacity .4s ease, translate .4s ease; }
+#slidecard.on { opacity: 1; translate: 0 -50%; }
+#slidecard .title { font-size: 13px; opacity: .7; }
+#slidecard .time { font-size: 34px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; margin: 2px 0 2px; }
+#slidecard.best .time { color: var(--blue); }
+#slidecard .note { font-size: 13px; opacity: .7; margin-bottom: 8px; }
+#slidecard.best .note { opacity: 1; color: var(--blue); font-weight: 600; }
+#slidecard ol { list-style: none; margin: 0; padding: 8px 0 0; border-top: 1px solid var(--line); font-size: 13px; }
+#slidecard li { display: grid; grid-template-columns: 20px 1fr auto; gap: 6px; padding: 2px 6px; margin: 0 -6px; border-radius: 6px;
+  font-variant-numeric: tabular-nums; }
+#slidecard li .rank, #slidecard li .when { opacity: .5; }
+#slidecard li b { font-weight: 500; }
+#slidecard li.me { background: var(--soft); }
+#slidecard li.me b { font-weight: 600; }
