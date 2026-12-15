@@ -154,5 +154,27 @@ export const KIT = [
   { name: 'esosupernovaCornice', color: '#cbc3b4', rough: 0.45, metal: 0.3, pattern: 'panel', p: [1.2, 100, 0.01] },
   { name: 'esosupernovaSlot', color: '#1c2024', color2: '#3a3632', rough: 0.05, pattern: 'glass', p: [1.2, 3.6, 0.03, 3.6], mirror: 0.15 },
   { name: 'esosupernovaDome', color: '#2c5a8c', color2: '#c9ced1', rough: 0.06, pattern: 'glass', p: [1.6, 1.6, 0.06, 6], mirror: 0.3 },
+  // ESO headquarters, the 1980 building (esohq): grey ribbed metal, white panels round the garden courts and on the
+  // stair towers, ribbon windows with white frames, light copings, the glass pyramid, the round block's olive and ochre
+  // sedum. The 2013 extension (esohq-2013): light ground-floor wall and glazing, light soffits under the hanging floors,
+  // dark glass behind anthracite fins, dark fascias and roof edges, the red-brown sedum, the light roofs of the technical
+  // building and the conference drum, the technical building's black ribs and its glazing behind a grid
+  { name: 'esohqRib', color: '#67645f', rough: 0.55, metal: 0.35, pattern: 'rib', p: [0.3, 0.04] },
+  { name: 'esohqWhite', color: '#d8d8d3', rough: 0.5, pattern: 'panel', p: [1.5, 1.05, 0.008] },
+  { name: 'esohqWindow', color: '#20262b', color2: '#dcdcd8', rough: 0.05, pattern: 'glass', p: [1.55, 1.4, 0.06, 1.4] },
+  { name: 'esohqCoping', color: '#cfcfca', rough: 0.45, metal: 0.3 },
+  { name: 'esohqPyramid', color: '#5f8a88', color2: '#e4e6e4', rough: 0.06, pattern: 'glass', p: [0.9, 0.9, 0.05, 3], mirror: 0.25 },
+  { name: 'esohqGround', color: '#e0dbd0', rough: 0.6, pattern: 'panel', p: [2.7, 3.9, 0.008] },
+  { name: 'esohqGroundGlass', color: '#20262b', color2: '#2b2e31', rough: 0.05, pattern: 'glass', p: [1.35, 3.5, 0.06, 4.0], mirror: 0.2 },
+  { name: 'esohqSoffit', color: '#c9c9c4', rough: 0.6, pattern: 'panel', p: [1.35, 1.35, 0.006] },
+  { name: 'esohqGlass', color: '#20262b', color2: '#2a2c2e', rough: 0.05, pattern: 'glass', p: [1.35, 2.85, 0.05, 3.45], mirror: 0.22 },
+  { name: 'esohqFascia', color: '#3a3c3e', rough: 0.5, metal: 0.4 },
+  { name: 'esohqRoofEdge', color: '#6f6d68', rough: 0.95, tex: ['pebbles', 1.5, 1] },
+  { name: 'esohqSedum', color: '#8a5a43', rough: 0.95, tex: ['sedum', 0.9, 1] },
+  { name: 'esohqTechRoof', color: '#b9bbb9', rough: 0.85, tex: ['concrete', 2.4, 0.3] },
+  { name: 'esohqFin', color: '#2c2e30', rough: 0.45, metal: 0.4 },
+  { name: 'esohqTechRib', color: '#2a2b2c', rough: 0.5, metal: 0.35, pattern: 'rib', p: [0.35, 0.05] },
+  { name: 'esohqTechGlass', color: '#1f2427', color2: '#3b3e40', rough: 0.06, pattern: 'glass', p: [1.2, 1.0, 0.05, 1.0] },
+  { name: 'esohqDrumSedum', color: '#7b6a42', rough: 0.95, tex: ['sedum', 0.9, 1] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));

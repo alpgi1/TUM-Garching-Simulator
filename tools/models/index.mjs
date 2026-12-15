@@ -10,5 +10,6 @@ import studitum from './studitum.mjs';
 import { physics1, physics2, physics3 } from './physics.mjs';
 import chemistry from './chemistry.mjs';
 import esosupernova from './esosupernova.mjs';
+import { esohq, esohq2013 } from './esohq.mjs';
 
-export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, esosupernova];
+export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, esosupernova, esohq, esohq2013];
