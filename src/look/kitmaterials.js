@@ -318,5 +318,38 @@ export const KIT = [
   // Center for Organoid Systems (cos.mjs), after review: the ground floor's boards, warmer and more orange than the pale
   // natural larch of the floors above
   { name: 'cosLarchLow', color: '#c8975f', rough: 0.8, tex: ['timber', 1.2, 0.65, true], pattern: 'panel', p: [0.125, 40, 0.014], vary: 0.22 },
+  // Catalysis Research Center (crc.mjs): warm dark bronze panels of the long faces (2.36 m bays, a joint at every sill),
+  // their plain frames and copings, the black front panels of the east face, the court's black and silver ribs, the
+  // light louvres round the roof plant, window ribbons in bronze frames, the east face's panes in black frames, the
+  // foyer's tall glass, the teal glass of the court's bay boxes and the coloured rubber floor of the court
+  { name: 'crcBronze', color: '#675d55', rough: 0.4, metal: 0.45, pattern: 'panel', p: [2.36, 4.2, 0.012], vary: 0.03 },
+  { name: 'crcFrame', color: '#4b423b', rough: 0.4, metal: 0.45 },
+  { name: 'crcBlack', color: '#1e1f21', rough: 0.45, metal: 0.3, pattern: 'panel', p: [2.4, 1.05, 0.008], vary: 0.02 },
+  { name: 'crcRib', color: '#252628', rough: 0.5, metal: 0.35, pattern: 'rib', p: [0.3, 0.05] },
+  { name: 'crcRibSilver', color: '#a9adb0', rough: 0.4, metal: 0.55, pattern: 'rib', p: [0.2, 0.03] },
+  { name: 'crcLouvre', color: '#b3b7b9', rough: 0.45, metal: 0.5, pattern: 'panel', p: [1.25, 0.16, 0.03], vary: 0.02 },
+  { name: 'crcGlass', color: '#20262b', color2: '#3b3632', rough: 0.05, pattern: 'glass', p: [2.36, 2.95, 0.07, 4.2], mirror: 0.25 },
+  { name: 'crcPane', color: '#20262b', color2: '#1c1d1f', rough: 0.05, pattern: 'glass', p: [1.5, 4.0, 0.07, 4.2], mirror: 0.25 },
+  { name: 'crcFoyer', color: '#20262b', color2: '#1c1d1f', rough: 0.05, pattern: 'glass', p: [2.4, 4.0, 0.07, 8], mirror: 0.2 },
+  { name: 'crcFoyerTop', color: '#20262b', color2: '#1c1d1f', rough: 0.05, pattern: 'glass', p: [1.4, 2.25, 0.06, 4.2], mirror: 0.2 },
+  { name: 'crcSlot', color: '#20262b', color2: '#2a2724', rough: 0.05, pattern: 'glass', p: [1.0, 3.2, 0.06, 4.2], mirror: 0.25 },
+  { name: 'crcBay', color: '#3f7d79', rough: 0.1, metal: 0.6 },
+  { name: 'crcRubber', color: '#e39a3c', rough: 0.9 },
+  { name: 'crcRubberGreen', color: '#4f9455', rough: 0.9 },
+  { name: 'crcRubberBlue', color: '#7dbad6', rough: 0.9 },
+  { name: 'crcRubberPink', color: '#de7f72', rough: 0.9 },
+  { name: 'crcRubberGrey', color: '#cfcfc9', rough: 0.9 },
+  // Center for Functional Protein Assemblies (cpa.mjs): the facade's small square panels (0.6 by 0.705 m, six rows a
+  // storey; frontal photo), glossy, each a shade of cobalt from deep navy to a bright ultramarine, and a few pale sky-blue
+  // to near-white ones that the model lays over single panels; its windows in dark frames (1.2 m panes, a fixed light above
+  // a transom 1.39 m over the sill)
+  { name: 'cpaPanel', color: '#4762b6', rough: 0.2, metal: 0.45, pattern: 'panel', p: [0.6, 0.705, 0.012], vary: 1.2 },
+  { name: 'cpaPanelPale', color: '#9fbbe8', rough: 0.2, metal: 0.4, pattern: 'panel', p: [0.6, 0.705, 0.012], vary: 0.4 },
+  { name: 'cpaGlass', color: '#20262b', color2: '#2b2724', rough: 0.05, pattern: 'glass', p: [1.2, 1.39, 0.07, 4.25], mirror: 0.3 },
+  // Bavarian NMR Center (nmr.mjs): red planks 0.52 m high in long lengths, slightly different shades (west photo), the spine's
+  // white box in fine horizontal profiles, and the west front's ground-floor glass in dark frames with pale curtains drawn
+  { name: 'nmrRed', color: '#c4402f', rough: 0.45, metal: 0.15, pattern: 'panel', p: [6.6, 0.52, 0.04], vary: 0.2 },
+  { name: 'nmrSiding', color: '#e2e3df', rough: 0.45, metal: 0.3, pattern: 'panel', p: [50, 0.14, 0.012], vary: 0.02 },
+  { name: 'nmrGlass', color: '#8a968e', color2: '#2b2e30', rough: 0.05, pattern: 'glass', p: [1.85, 3.4, 0.07, 3.4], mirror: 0.2 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
