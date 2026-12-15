@@ -856,3 +856,20 @@ survey, room directory and photographic observations from estimates. No referenc
   [flags](shots/b9-01-flags.jpg), [square](shots/b9-02-square.jpg) and [porch](shots/b9-03-porch.jpg).
   One student moved 30 cm clear of the pole after capture. The daylight reflection approximates
   distant scenery and does not include people.
+
+## Batch 10 · U6 entrances and birds
+
+- The [station notes](buildings/u6.md#street-furniture-and-waiting-areas-batch-10)
+  identify the two exterior photographs and the assumptions. All three exits gained
+  ticket machines, route displays, comb plates, handrail returns and step edges.
+  The southern entrance has a pair of paper boxes. The 17 waiting students retain a
+  clear radius beside the machines, steps and racks.
+- Eight pigeons walk, peck and hop outside A and B. Feet stop during feeding.
+  Above the approach from MI there are 26 circling birds. Their speed, turn and
+  wing beats vary. Three instanced meshes draw the pigeons and two draw the birds
+  overhead. Their updates stop with distance and `&crowd=0` omits both groups.
+- `node tools/check/outside.mjs` checked placements, finite poses over 600 frames,
+  hop heights and culling. `node tools/check/walk.mjs stairs --autumn` returned from all
+  16 flights with machines and parked bicycles in place. The U6 platform remains closed.
+- In-game views at medium with WebGL and SMAA in Chromium
+  [exit A](shots/b10-01-a.jpg), [exit B](shots/b10-02-b.jpg), [exit C](shots/b10-03-c.jpg).
