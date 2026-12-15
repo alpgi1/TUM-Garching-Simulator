@@ -13,5 +13,6 @@ import atomei from './atomei.mjs';
 import frm2 from './frm2.mjs';
 import frm2gate from './frm2gate.mjs';
 import reactorfence from './reactorfence.mjs';
+import lrz from './lrz.mjs';
 
-export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, atomei, frm2, frm2gate, reactorfence];
+export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, atomei, frm2, frm2gate, reactorfence, lrz];
