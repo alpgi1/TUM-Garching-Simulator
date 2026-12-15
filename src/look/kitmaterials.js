@@ -351,5 +351,79 @@ export const KIT = [
   { name: 'nmrRed', color: '#c4402f', rough: 0.45, metal: 0.15, pattern: 'panel', p: [6.6, 0.52, 0.04], vary: 0.2 },
   { name: 'nmrSiding', color: '#e2e3df', rough: 0.45, metal: 0.3, pattern: 'panel', p: [50, 0.14, 0.012], vary: 0.02 },
   { name: 'nmrGlass', color: '#8a968e', color2: '#2b2e30', rough: 0.05, pattern: 'glass', p: [1.85, 3.4, 0.07, 3.4], mirror: 0.2 },
+  // car park P1 (p1.mjs): galvanised bar railings with the shade of the decks behind them (bars and gaps 5 cm), the mesh
+  // panels of the ground storey between the columns, the dark depth of the decks, the barrier arms, the yard's asphalt as a
+  // surface over the levelled pits' boxes, gratings
+  { name: 'p1Rail', color: '#b4b8b9', color2: '#4a4d4f', rough: 0.5, metal: 0.4, pattern: 'stripe', p: [0.05] },
+  { name: 'p1Mesh', color: '#868b8e', rough: 0.55, metal: 0.45, tex: ['metal', 0.5, 0.5, true], pattern: 'panel', p: [2.5, 50, 0.05], vary: 0.04 },
+  { name: 'p1Inside', color: '#3a3c3d', rough: 0.9 },
+  { name: 'p1Arm', color: '#f0efea', color2: '#c0262a', rough: 0.5, pattern: 'stripe', p: [0.45] },
+  { name: 'p1Asphalt', color: '#9f9d98', rough: 0.9, ground: ['asphalt', 1.25, 0.8] },
+  { name: 'p1Grating', color: '#a7abac', rough: 0.7, metal: 0.15, pattern: 'panel', p: [0.035, 0.11, 0.006] },
+  // Walter Schottky Institute (wsi.mjs): the fronts' blue-black spandrel panels, two to a bay of 5.08 m (dusk photo 2008), the
+  // white-framed windows of three rows in units of 1.19 m, the blue glass of the north roof slope and the paler glass of the
+  // south one in panes that line up with the posts (aerial photo 2011), the white modules of the container block
+  { name: 'wsiPanel', color: '#262c36', rough: 0.3, metal: 0.35, pattern: 'panel', p: [2.53975, 100, 0.01], vary: 0.06 },
+  { name: 'wsiWindow', color: '#20262b', color2: '#dfe2e2', rough: 0.05, pattern: 'glass', p: [1.195, 0.6, 0.05, 3.05], mirror: 0.18 },
+  { name: 'wsiSlope', color: '#486d8c', color2: '#dfe4e6', rough: 0.07, pattern: 'glass', p: [1.269875, 2.04, 0.07, 6], mirror: 0.45 },
+  { name: 'wsiSlopeSouth', color: '#6f8395', color2: '#d5d9da', rough: 0.06, pattern: 'glass', p: [1.269875, 2.2, 0.07, 40], mirror: 0.4 },
+  { name: 'wsiContainer', color: '#e3e5e2', rough: 0.5, metal: 0.2, pattern: 'panel', p: [2.43, 2.95, 0.02], vary: 0.03 },
+  // Center for Nanotechnology and Nanomaterials (znn.mjs): the screen's silver-white metal panels, 2.3 m long in rows of
+  // 0.4 m, the dark strips behind its blades, the window ribbons (1.27 m panes with a rail on the long sides, narrow
+  // mullions on the north side; 2012 photo), the tall glass of the glazed corner and the top storey's dark bronze sheet
+  // with fine horizontal joints
+  { name: 'znnPanel', color: '#e3e4e1', rough: 0.35, metal: 0.35, pattern: 'panel', p: [2.3, 0.4, 0.006], vary: 0.03 },
+  { name: 'znnDark', color: '#2a2e32', rough: 0.5, metal: 0.3 },
+  { name: 'znnGlass', color: '#20262b', color2: '#c9ccce', rough: 0.05, pattern: 'glass', p: [1.27, 0.8, 0.05, 4.05], mirror: 0.25 },
+  { name: 'znnGlassN', color: '#20262b', color2: '#bfc3c5', rough: 0.05, pattern: 'glass', p: [0.65, 1.6, 0.04, 4.05], mirror: 0.25 },
+  { name: 'znnHall', color: '#20262b', color2: '#c9ccce', rough: 0.05, pattern: 'glass', p: [1.25, 2.55, 0.06, 4.0], mirror: 0.22 },
+  { name: 'znnRib', color: '#3b302a', rough: 0.4, metal: 0.45, pattern: 'panel', p: [5.15, 0.3, 0.035], vary: 0.04 },
+  // Center for Quantum Engineering (zqe.mjs): dark grey metal panels in 1.2 m lengths with fine horizontal grooves every
+  // 20 cm (site photos, south elevation), the window ribbons' 1.2 m panes in light aluminium frames (2.0 m high, 2.88 m
+  // where the windows reach down into the band below), the ground floor's glass in 3.6 m bays, the blue-grey gratings
+  // east of it and the brown patches on its roof (aerial photo)
+  { name: 'zqePanel', color: '#5d6266', rough: 0.5, metal: 0.4, pattern: 'panel', p: [1.2, 0.2, 0.006], vary: 0.02 },
+  { name: 'zqeWindow', color: '#20262b', color2: '#9aa0a4', rough: 0.05, pattern: 'glass', p: [1.2, 2.0, 0.07, 4.4], mirror: 0.22 },
+  { name: 'zqeWindowTall', color: '#20262b', color2: '#9aa0a4', rough: 0.05, pattern: 'glass', p: [1.2, 2.88, 0.07, 4.4], mirror: 0.22 },
+  { name: 'zqeGlassGF', color: '#20262b', color2: '#9aa0a4', rough: 0.05, pattern: 'glass', p: [3.6, 2.93, 0.07, 4.4], mirror: 0.2 },
+  { name: 'zqeGrating', color: '#5f6870', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.035, 0.035, 0.01], vary: 0 },
+  { name: 'zqeTerrace', color: '#8a5d48', rough: 0.95, tex: ['sedum', 0.9, 0.6] },
+  // Maier-Leibnitz-Laboratorium (mll.mjs): storey-high panels of light exposed-aggregate concrete in 1.6 m widths (photos
+  // from the west), the window band's 1.6 m panes and the ground floor's glass in black frames, roller doors in light
+  // grey slats, and the faded red sheet roofs of the garages and the UCN hut (aerial photo)
+  { name: 'mllAggregate', color: '#c2bdb1', rough: 0.9, tex: ['pebbles', 0.6, 0.8], pattern: 'panel', p: [1.6, 100, 0.014], vary: 0.06 },
+  { name: 'mllWindow', color: '#20262b', color2: '#2b2f33', rough: 0.05, pattern: 'glass', p: [1.6, 2.95, 0.07, 3.6], mirror: 0.06 },
+  { name: 'mllGlassGF', color: '#20262b', color2: '#25292d', rough: 0.05, pattern: 'glass', p: [1.6, 1.25, 0.08, 3.0], mirror: 0.1 },
+  { name: 'mllRoller', color: '#b9bcba', rough: 0.5, metal: 0.4, pattern: 'panel', p: [50, 0.11, 0.015] },
+  { name: 'mllRedRoof', color: '#9c5558', rough: 0.6, metal: 0.3, pattern: 'rib', p: [0.2, 0.03] },
+  // Chair of Urban Water Systems Engineering (mll.mjs, sww): window ribbons in light frames (assumed; no photo found)
+  { name: 'swwWindow', color: '#20262b', color2: '#a3a9ad', rough: 0.05, pattern: 'glass', p: [1.25, 1.5, 0.06, 3.0], mirror: 0.2 },
+  // LMU Physics (lmu-physik.mjs): the weathered fair-faced concrete of the slab edges and the cornice in precast lengths
+  // with dark streaks, the same without joints for slab faces and columns, the anthracite metal panels of the upper
+  // storeys and of the ground floor, windows of 1 m panes in light aluminium frames with a transom 1.35 m over the sill,
+  // the workshop's tall dark panels, the added storey's dark curtain wall and its horizontal cladding
+  { name: 'lmuConcrete', color: '#adaba5', rough: 0.9, tex: ['concrete', 2.4, 0.7, 1], pattern: 'panel', p: [3.65, 50, 0.012], vary: 0.06 },
+  { name: 'lmuSlab', color: '#a5a39d', rough: 0.9, tex: ['concrete', 2.4, 0.6] },
+  { name: 'lmuPanel', color: '#64676a', rough: 0.55, metal: 0.2, pattern: 'panel', p: [1.36, 50, 0.012] },
+  { name: 'lmuPanelLow', color: '#63686b', rough: 0.6, metal: 0.15, pattern: 'panel', p: [1.3, 1.45, 0.012] },
+  { name: 'lmuWindow', color: '#20262b', color2: '#b8bdbf', rough: 0.05, pattern: 'glass', p: [1.0, 1.35, 0.05, 3.9] },
+  { name: 'lmuWsPanel', color: '#3f4447', rough: 0.55, metal: 0.3, pattern: 'panel', p: [1.3, 50, 0.015] },
+  { name: 'lmuCurtain', color: '#20262b', color2: '#33383d', rough: 0.05, pattern: 'glass', p: [1.25, 2.55, 0.07, 3.3], mirror: 0.2 },
+  { name: 'lmuCladding', color: '#3c4145', rough: 0.5, metal: 0.4, pattern: 'panel', p: [50, 0.18, 0.02] },
+  // CALA and LEX (cala-lex.mjs): the facade's light grey render and the white letter fragments on it, the entrances' glass
+  // in anthracite frames with a transom, the windows in deep frames, a steel door leaf, the anthracite canopies and reveals,
+  // the grilles' fine horizontal slats, the board-marked concrete of the east wall, the meadow roof and the dark stacks
+  { name: 'calaRender', color: '#a7acb0', rough: 0.9, tex: ['plaster', 1.2, 0.35] },
+  { name: 'calaLetter', color: '#e9eaea', rough: 0.85, tex: ['plaster', 1.2, 0.2] },
+  { name: 'calaEntrance', color: '#20262b', color2: '#3a3f45', rough: 0.05, pattern: 'glass', p: [0.95, 2.45, 0.08, 3.25] },
+  { name: 'calaWindow', color: '#20262b', color2: '#3a3f45', rough: 0.05, pattern: 'glass', p: [1.45, 1.4, 0.07, 3.0] },
+  { name: 'calaDoor', color: '#6a7075', rough: 0.5, metal: 0.3 },
+  { name: 'calaCanopy', color: '#3e4348', rough: 0.45, metal: 0.35 },
+  { name: 'calaGrille', color: '#5d6266', rough: 0.5, metal: 0.4, pattern: 'panel', p: [50, 0.09, 0.03], vary: 0.02 },
+  { name: 'calaConcrete', color: '#c6c1b4', rough: 0.85, tex: ['concrete', 2.4, 0.35], pattern: 'panel', p: [5.0, 2.7, 0.01], vary: 0.05 },
+  { name: 'calaMeadow', color: '#8f9158', rough: 0.95, ground: ['meadow', 2] },
+  { name: 'calaStack', color: '#5a5f63', rough: 0.45, metal: 0.5 },
+  // a blue site container by the MLL's north-west corner (aerial photo 2025), in ribbed sheet
+  { name: 'mllContainer', color: '#33608c', rough: 0.5, metal: 0.35, pattern: 'rib', p: [0.28, 0.04] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));

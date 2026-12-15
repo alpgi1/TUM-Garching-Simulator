@@ -60,8 +60,10 @@ export class Model {
   constructor(id, { replaces = [] } = {}) {
     // foot: closed outlines; holes: stair pits; ground: { cls, poly } ground cover painted by the bake; trees: { at: [x, z],
     // r, kind: 'conifer' | 'broadleaf' } sets the kind of the surveyed trees within r metres (the bake guesses otherwise);
-    // noWalls: polygons; an OpenStreetMap wall line lying wholly inside one is dropped, because the model draws that wall itself
-    Object.assign(this, { id, replaces, pos: [], nrm: [], uv: [], mat: [], idx: [], loose: [], foot: [], holes: [], ground: [], trees: [], noWalls: [] });
+    // noWalls: polygons; an OpenStreetMap wall line lying wholly inside one is dropped, because the model draws that wall itself;
+    // level: { poly, y, margin = 2 } sets the ground to height y inside poly, blending back to the laser's over margin metres
+    // (where the 2 m terrain grid smears a bank or an old mound into a forecourt the model needs flat)
+    Object.assign(this, { id, replaces, pos: [], nrm: [], uv: [], mat: [], idx: [], loose: [], foot: [], holes: [], ground: [], trees: [], noWalls: [], level: [] });
     this.uvAt = null;                                  // flat parts take uvs from map metres around here (the packed uvs are int16)
     this.solid = true;
   }

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-12-15T11:29:34.119Z",
+ "generated": "2026-12-15T14:52:19.112Z",
  "origin": {
   "epsg": 25832,
   "heights": "DHHN2016",
@@ -78,7 +78,7 @@
   ],
   "facScale": 32,
   "count": 776,
-  "triangles": 43054
+  "triangles": 39982
  },
  "places": [
   {
@@ -632,7 +632,7 @@
     631
    ],
    "door": [
-    605.7,
+    605.6,
     -594.8,
     98
    ]
@@ -652,7 +652,7 @@
     735
    ],
    "door": [
-    706.7,
+    706.8,
     -651.6,
     -82
    ]
@@ -890,8 +890,8 @@
     718
    ],
    "door": [
-    479.7,
-    -668.9,
+    479.1,
+    -668.7,
     8
    ]
   },
@@ -904,14 +904,14 @@
    "banner": true,
    "x": 402.1,
    "z": -689.6,
-   "y": 5.5,
+   "y": 5.3,
    "building": true,
    "bids": [
     643
    ],
    "door": [
     397.8,
-    -680.6,
+    -680.3,
     8
    ]
   },
@@ -1123,15 +1123,15 @@
  "files": [
   {
    "path": "terrain.bin.gz",
-   "bytes": 396476
+   "bytes": 396428
   },
   {
    "path": "ground.bin.gz",
-   "bytes": 2183061
+   "bytes": 2184419
   },
   {
    "path": "street.bin.gz",
-   "bytes": 121749
+   "bytes": 121314
   },
   {
    "path": "trees.bin.gz",
@@ -1139,7 +1139,7 @@
   },
   {
    "path": "models.bin.gz",
-   "bytes": 3247285
+   "bytes": 3675579
   },
   {
    "path": "treemodels.bin.gz",
@@ -1151,7 +1151,7 @@
   },
   {
    "path": "props.bin.gz",
-   "bytes": 39476
+   "bytes": 39242
   },
   {
    "path": "bld_3_0.bin.gz",
@@ -1171,15 +1171,15 @@
   },
   {
    "path": "bld_5_1.bin.gz",
-   "bytes": 16840
+   "bytes": 4676
   },
   {
    "path": "bld_6_1.bin.gz",
-   "bytes": 25528
+   "bytes": 2082
   },
   {
    "path": "bld_7_1.bin.gz",
-   "bytes": 12935
+   "bytes": 9460
   },
   {
    "path": "bld_2_2.bin.gz",
@@ -1195,11 +1195,11 @@
   },
   {
    "path": "bld_5_2.bin.gz",
-   "bytes": 33620
+   "bytes": 32839
   },
   {
    "path": "bld_6_2.bin.gz",
-   "bytes": 6836
+   "bytes": 3455
   },
   {
    "path": "bld_7_2.bin.gz",
@@ -1303,7 +1303,7 @@
   },
   {
    "path": "map.json.gz",
-   "bytes": 20168
+   "bytes": 21206
   }
  ]
 }

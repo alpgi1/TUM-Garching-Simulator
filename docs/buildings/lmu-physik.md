@@ -1,4 +1,5 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+Status: modelled by hand in batch 5d (`tools/models/lmu-physik.mjs`, id `lmu-physik`, 6,867 triangles, section "LMU
+Physics as modelled"); researched in batch 5b.
 
 # LMU Physics: main building, workshop building and links
 
@@ -19,7 +20,7 @@ north of it a long low workshop building, joined by two one-storey links. The wo
 | LoD2 2026 (same), `data/raw/lod2/698_5348.gml` | roof heights per part | CC BY 4.0 |
 | NavigaTUM photo of 5123 (`https://nav.tum.de/cdn/lg/5123_0.webp`), Alexander Pach. Despite the label it shows the **main building from the south-west** | facade: slabs, posts, rails, ground floor, LMU signs | CC BY 4.0 |
 | CALA project sheet, Bavarian State Building Ministry (`bauministerium.bayern.de`, project database, "stbam2_lmu_cala.pdf"), photos Sebastian Arlt | the added storey on the workshop, architects | facts only; photos are reference only, all rights reserved |
-| Commons: "Garching Am Coulombwall 1 LMU.jpg" (2022-06-23) | to fetch later: main building | CC BY-SA 4.0 |
+| Commons: "Garching Am Coulombwall 1 LMU.jpg" (2022-06-23) | main building from the south-west: posts, windows, ground floor; same-angle check | CC BY-SA 4.0, looked at only |
 | Commons aerial "110403019-TUM.JPG" (April 2011, looking roughly south) | the workshop before the added storey | CC BY-SA 3.0 (check the file page) |
 | NavigaTUM API (`nav.tum.de/api/locations/5109`, `5123`) | names, address, floors | ODbL / CC BY 4.0 |
 | OpenStreetMap | street, parking, lamps | ODbL |
@@ -38,7 +39,9 @@ World metres: x east, z south, y above 470 m. Ground around the main block 4.3-4
 - Slab tops (side view of the laser points at x 413): 8.2, 12.0, 15.9, roof 19.9, so storeys of 3.8-3.9 m above a
   higher ground floor (4.4 to 8.2). Four storeys above ground; NavigaTUM lists U1, EG, 01-04 (04 is probably the roof
   boxes).
-- Slab edges project about 1.1 m beyond the facade (south side at x 413: facade z -595.3, slab edge -594.2).
+- Slab edges project about 1.1 m beyond the facade (south side at x 413: facade z -595.3, slab edge -594.2). Corrected in
+  batch 5d: back-projected from two solved photos, the facade stands 1.8 m and the ground-floor wall 2.0 m behind the slab
+  edge (the laser edge at 1.1 m was a rail or a blind).
 - Rails at 9.2, 13.05, 16.9 (about 1 m above each slab).
 - Three roof boxes, 2.6 m high, top 22.6, rim 23.1-23.2, clockwise from NW:
   - (382.4, -617.4) (393.9, -615.7) (392.2, -603.5) (380.6, -605.2)
@@ -127,3 +130,60 @@ ground floor of the south side.
 - The window and post rhythm of the north and east facades: no photo yet.
 - The north side of the workshop and the area between the east link and the workshop.
 - Architect and year of the main building (1970s style; not confirmed).
+
+## LMU Physics as modelled (batch 5d)
+
+One model, `lmu-physik` (6,867 triangles), in place of `DEBY_LOD2_5284442` and `DEBY_LOD2_5284533`. The plan has its own
+frame: u along the long sides (east, turned 8.1 degrees to the south), w across them (north), from the main building's
+south-west slab corner (372.85, -599.45). The workshop lies on the same frame (u -0.2 to 83, w 43.2 to 69). New surfaces:
+`lmuConcrete`, `lmuSlab`, `lmuPanel`, `lmuPanelLow`, `lmuWindow`, `lmuWsPanel`, `lmuCurtain`, `lmuCladding`.
+
+| part | form | heights | surfaces |
+|---|---|---|---|
+| slab edges | 83.5 x 25.85 m on all four sides; the facade 1.8 m behind the edge, the ground-floor wall 2.0 m | first edge 7.3-8.2, then 11.5-12.0 and 15.4-15.9; cornice 19.25-20.45, roof 19.9 | `lmuConcrete` faces (precast lengths of 3.65 m, rain streaks), `lmuSlab` tops and undersides |
+| posts and rails | flat bars 0.07 x 0.26 in pairs 2.45 m apart: every 7.305 m from u 0.35 on the long sides (12 pairs), every 7.32 m from w 0.45 on the short ones (4 pairs); one flat rail a metre over each slab | posts 8.2-19.25, rails 9.2, 13.05, 16.9 | `mensaAlu` |
+| upper storeys | anthracite panels; window groups of 1 m panes (a transom 1.35 m over the sill), one of six layouts a bay and storey; balcony doors; about 40 % with the blind down | sills 0.85 over the slab, heads 3.05 | `lmuPanel`, `lmuWindow`, `physicsBlind` |
+| ground floor | south and west windows and doors back-projected from NavigaTUM 5123 (south: windows u 3.5-8.3, 10.1-11.7, 13.1-16.3, 25-28.2, 33-37.5, the main entrance 17.8-21.7; west: a door w 6.8-8.6, windows 10.3-15, 18.6-22.2, a blank wall south of the door); north and east a window a bay and doors to the links | windows 5.25-7.15 | `lmuPanelLow`, `lmuWindow`, `glassDoor` |
+| columns | 0.5 m square along the south and west sides only, under the first post of each pair, centres 0.85 m in; one flush with the south-west corner. North and east the slab is a cantilever (the north-west corner has no column on the photos) | to 7.3 | `lmuSlab` |
+| signs | two white boxes at the south-west corner on the first edge, 1.6 m (south) and 1.5 m (west) wide, green LMU logo and four lines of the name | 7.62-8.27 | `white`, `green`, `letters` |
+| roof | gravel; three plant boxes 11.6 x 12.3 m at u 12.76, 41.87, 70.35 (ribbed light cladding, a grey rim); two light wells 6.4 x 6.8 m at u 23.9-30.3 and 52.75-59.15 (w 9.5-16.3) down to a gravel floor, a window band a storey | boxes 22.6, rim 23.15; well rims 20.35, floors 4.6 | `gravel`, `ribLight`, `atomeiRoof` |
+| workshop | the roof outline (laser) under a concrete fascia; walls 1.5 m back in the west and south behind concrete piers every 7.3 m, 3 m back in the north behind slender round columns and glass, flush in the east with a grating over the light well (u 83-85.2) | soffit 8.9, roof 9.6, coping 10.05, railing to 11.1 | `concrete`, `lmuWsPanel`, `lmuCurtain`, `sedum`, `darkSteel` |
+| lower roof | four solar rows over the west part (u 2.5-23.5, w 52.2-64.2), a skylight, a vent; terraces of concrete slabs north of the added storey and south of its west part with a green bed, a long red-brown sedum bed and white pebbles (CALA sheet), a white plant box; posts and rails round the edge | 9.6-10.85 | `solar`, `iasPaving`, `sedum`, `esohqSedum`, `gravel` |
+| added storey | the L of the laser outline, walls 0.9 m back under a thin light fascia; curtain walls except the west part's east face and the east part's east face (dark horizontal cladding, a silver louvre panel); a raised light box | walls 9.6-12.95, roof 13.45, coping 13.55, box 14.0 | `lmuCurtain`, `lmuCladding`, `mensaAlu`, `darkSteel` soffit, `galileoRoof` |
+| links | open walkways under 0.4 m concrete roofs, u 18.2-21.9 and 61.5-65.1, from the main building's ground-floor wall to the workshop's wall, on slender steel posts | 7.0-7.4 (laser 7.4) | `lmuSlab`, `bitumen`, `darkSteel` |
+| small box | u 95.8-102.9, w 63.8-70.95, a steel door in the west | gravel roof 6.7, coping 7.0 | `concrete`, `gravel` |
+
+### Photo poses (scratch solver: position, yaw, pitch, roll, focal length)
+
+| photo | camera (x, y, z) | yaw | pitch | vertical fov | fit |
+|---|---|---|---|---|---|
+| Commons "Garching Am Coulombwall 1 LMU.jpg" | (350.87, 5.49, -588.16) | 63.12 | 9.09 | 48.6 (1920 x 1440) | slab corners, cornice and ground, roll -1.5, rms 2.5 px |
+| NavigaTUM 5123_0 | (353.46, 5.62, -585.95) | 55.07 | 13.67 | 43.8 (3840 x 1992) | seven corner points, roll -0.9, rms 2 px |
+| Commons "110403019-TUM.JPG" (aerial 2011) | (568.98, 229.5, -1082.63) | 186.4 | -16.81 | 29.26 (1920 x 1442) | eight roof corners of both buildings, roll -2.75, rms 4 px |
+| CALA sheet, the terrace looking west | (460.22, 11.93, -652.67) | 290.68 | -2.36 | 57.0 (1559 x 684) | position fixed at u 79, w 65 on the terrace; the west part's corners, rms 6 px |
+
+### Same-angle checks
+
+- **South-west (Commons 2022 and NavigaTUM 5123):** the slab edges, the cornice, every post pair, the corner column, the
+  ground-floor columns and the signs line up with the photos within a few pixels; the workshop's fascia, piers and railing
+  behind on the left too. Different: the photos' windows are longer bands in most bays and mirror the trees; the photos'
+  concrete is greyer with darker streaks; the small camera and the lightning rod on the cornice are left out.
+- **Aerial 2011 from the north:** both outlines, the plant boxes, the wells, the north overhang of the workshop with its
+  slender columns and the dark glass behind agree. The photo is older than the added storey and the green roof.
+- **Terrace (CALA sheet):** the curtain wall, the west part's cladded east face with its louvre, the beds and the railing
+  sit where the photo has them (the pose is approximate). Different: the photo's fascia carries a gutter and downpipes all
+  along and a raised metal edge on the west part; the west part's roof reaches over the north walkway on a round column.
+- **From the air (DOP 2025):** outlines, the boxes, the wells, the solar rows, the added storey, the raised box, the
+  terraces and the links agree. The real roof of the added storey is olive-brown, which `galileoRoof` follows.
+
+Player views: `play` [391.27, -588.75] yaw 8.1 (the main entrance) and `play` [361.8, -592.9] yaw 40 (the signed corner),
+pitch -5.
+
+### Unsure
+
+- The window layout of the north and east facades and of the ground floor there (no photo; the same mix as the south).
+- The workshop's south and east walls, the links' posts and the small box's walls: no photo, kept plain.
+- The railings are posts and rails only: their vertical bars are left out (no see-through surfaces).
+- Whether a column stands under the south-east corner (the photos do not reach it; modelled as a cantilever like the
+  north-west one).
+
