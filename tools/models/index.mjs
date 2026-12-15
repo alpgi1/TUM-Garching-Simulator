@@ -21,5 +21,6 @@ import { esohq, esohq2013 } from './esohq.mjs';
 import lrz from './lrz.mjs';
 import ias from './ias.mjs';
 import cbm from './cbm.mjs';
+import ndb from './ndb.mjs';
 
-export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, atomei, frm2, frm2gate, reactorfence, esosupernova, esohq, esohq2013, lrz, ias, mpp, mpampe, mpq, cbm];
+export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, atomei, frm2, frm2gate, reactorfence, esosupernova, esohq, esohq2013, lrz, ias, mpp, mpampe, mpq, cbm, ndb];
