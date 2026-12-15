@@ -250,5 +250,9 @@ export const KIT = [
   { name: 'mppTall', color: '#20262b', color2: '#3e3733', rough: 0.05, pattern: 'glass', p: [1.3, 1.5, 0.07, 3.6], mirror: 0.2 },
   // MPI of Quantum Optics (mpq.mjs): the entrance hall's tall glass in narrow silver frames (0.95 m panes; MPQ 20151021 01)
   { name: 'mpqGlass', color: '#20262b', color2: '#c4c8ca', rough: 0.05, pattern: 'glass', p: [0.95, 3.3, 0.06, 4.4], mirror: 0.25 },
+  // Center for Organoid Systems (cos.mjs): fresh larch boards and battens, upright, about 12.5 cm apart, each board a shade of
+  // its own; windows of three panes with a top light in anthracite frames
+  { name: 'cosLarch', color: '#c9a079', rough: 0.8, tex: ['timber', 1.2, 0.55, true], pattern: 'panel', p: [0.125, 40, 0.014], vary: 0.14 },
+  { name: 'cosWindow', color: '#20262b', color2: '#34383d', rough: 0.05, pattern: 'glass', p: [0.72, 1.55, 0.06, 3.9] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
