@@ -24,7 +24,10 @@
 //   sim.credits()                   open the credits
 //   sim.link()                      the share link for where the player is
 //   sim.minimap(n)                  draw the minimap n times while walking and turning: CPU ms per draw
+//
+// The sounds: sim.sound, sim.voices, sim.ride, sim.clock, sim.unlock (src/audio/debug.js).
 import { FOV } from './player/camera.js';
+import { installSoundDebug } from './audio/debug.js';
 
 export function installDebug(app) {
   const { renderer, camera } = app;
@@ -175,6 +178,7 @@ export function installDebug(app) {
       });
     },
   };
+  installSoundDebug(sim, app);
   window.sim = sim;
   return sim;
 }
