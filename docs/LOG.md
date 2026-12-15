@@ -288,3 +288,107 @@ off, the full map while dragging at pixel ratio 2, and loading time.
 Unsure, for the owner to look at: the MI door spot is on the north porch (from OSM); IPP, MPQ and ESO have site zones and
 their spot is the place point, inside a building, so a teleport lands up to 17 m from it; the MyRadl stations are tagged differently in OSM (Campus West is an area with `network=MVV` and
 `operator=MyRadl`, U-Bahnhof has only `network=MyRadl`, the other two only `operator=MyRadl`).
+
+## Batch 4b.3: sound (2026-12-15, draft)
+
+> **Nobody has listened to any of these sounds yet.** They were chosen and set up by measurement only (loudness,
+> spectrograms, an automatic speech check). **Before this goes to `main`, the owner listens on `?sounds`**
+> (http://localhost:5391/?sounds: every sound with a play button, its loudness, licence and author, plus mixed scenes) and
+> to `.snaps/b4b3-walk.wav` (`node tools/check/listen.mjs`). Worth hearing first:
+>
+> 1. the U-Bahn scenes and `ubahn.arrive`, `ubahn.depart`, `ubahn.platform` (a Munich platform standing in for
+>    Garching-Forschungszentrum: does it sound like a station heard up a stair pit? hiss on the platform bed?);
+> 2. the Mensa scenes, `mensa.bed.0` (the most talker-like of the canteen beds: any words?) and `mensa.bed.1`;
+> 3. `amb.water` (raised by 19.7 dB: hiss?), `amb.birds` and the bird phrases;
+> 4. the walk and run scenes: `step.hard` (the most common step on campus), `step.grass`, `step.gravel`;
+> 5. `bike.bell`, then the bike ride, the wind and the tyres, which are made in code and are first drafts.
+
+What works (design in `docs/plans/4b.md` section 5; what was built, from where and why in `docs/plans/4b-sounds.md`):
+
+- **Sounds** (`npm run sounds`, `tools/sounds.mjs`): 68 recordings from 19 sources, CC0, public domain (Public Domain Mark
+  on radio aporee ::: maps, PD-self on Commons) or CC BY 3.0 (the congusbongus footsteps), 1.94 MB of mono MP3 in
+  `assets/sounds/`. Downloads are cached in `data/raw/sounds/`; a long WAV is fetched by HTTP Range for only the seconds a
+  recipe needs; Kenney zips through their signed download link; Commons spaced and retried. Every sound is cut, filtered,
+  set to a loudness (BS.1770-4, checked against ffmpeg), limited to -1.5 dBTP, encoded, decoded again and measured again
+  until within 0.25 LU; loops are crossfaded and padded so that they are seamless whatever delay a decoder adds.
+  `CREDITS.md` gets a "Sounds" table written by the tool, with courtesy credits for the public-domain items; the in-app
+  credits show it.
+- **Engine** (`src/audio/engine.js`): one AudioContext resumed on the first click or key (one on the loading screen counts), buses (steps, bike, UI under
+  the effects volume; ambience), a limiter, a 0.6 s generated reverb under roofs and in stair pits, equal-power panners
+  for direction, at most 24 voices, the steps, bike and UI sounds loaded at start (0.1 MB), the beds after the first
+  gesture, ambience ducked while the full map is open, suspended while the tab is hidden.
+- **Footsteps**: the avatar's step event now carries the foot's position; the set follows the ground class under it
+  (hard, grass, gravel, soft on tartan, metal on rails; anything built above the terrain is hard), never the same sample
+  twice, quieter walking than running; landings play both feet, and a thud from 2.5 m/s.
+- **Ambience** (`src/audio/director.js`, pure, tested in Node): wind from the grass's own gust and the openness of the
+  ground; leaves by the trees; birds by the trees and the hour (a dawn chorus, nothing at night) with phrases from crowns
+  15-60 m away; traffic from the loudest nearby road; water within 25 m; **the U6**: a train every 10 minutes in the day
+  (arrival 30 s into each slot, departure at 300 s, none 0:50-4:30), heard only within 40 m of an exit's stair pit, faint
+  and low-passed at the top, louder and brighter down the stairs, joined mid-way when the player comes near; the platform
+  bed and the escalators; **the Mensa**: busiest 11:30-13:30 on weekdays, a café level in the morning and afternoon,
+  silent at night and at weekends, with cutlery and dishes near it. The clock is the app's `?d=` and `?t=` (default
+  Thursday 15 October, 11:00), running in real time.
+- **UI sounds** (Kenney, CC0, quiet): panels opening and closing, buttons and check boxes in them, teleports.
+- **The bike's sounds** (`src/audio/bike.js`), not wired to the bike: tyres by cover (slab joints, setts at the stone
+  rate, gravel grains, grass), freewheel clicks while coasting at the pawl rate, scheduled to the sample, the chain, wind
+  in the ears, a brake squeal, bumps with a mudguard rattle, the bell (at most every 0.4 s), the kickstand, a crash. The
+  interface for 4b.2 is in the file's header: `app.audio.bike.update({ riding, speed, pedalling, crank, cover, braking,
+  airborne })` each frame, and `bump(v)`, `crash()`, `bell()`, `kickstand()`.
+- **Settings**: Mute and three volume sliders (all, effects, ambience) in the full map's footer, kept in `tgs-settings`;
+  M, N and Esc still work while a slider has the focus, and the focus is let go so that the player's keys work after.
+- **Debug**: `sim.sound(name)`, `sim.voices()` (voices, beds and gains, the surroundings, the clock, the cost),
+  `sim.ride(seconds)` (a scripted ride through the bike's generators), `sim.clock('12:15', 4)`, `sim.unlock()`;
+  `?sound=0` turns sound off.
+
+Checks:
+
+- `npm run check:sounds`: no problems. Assets: 68 sounds from 19 sources, 1.94 MB, loudness at most 0.25 LU off target,
+  true peak at most -1.6 dBTP, loop seams at most -4.8 dB (a seam's jump against the sample steps around it; 0 would be
+  a click), every source in `CREDITS.md`. The director on the campus with the browser's Body and Avatar: 1.10 steps per
+  metre walking (2 / 1.816 m = 1.10), 0.82 running (2 / 2.39 m = 0.84); from a footway onto a lawn the first grass step
+  comes 0.25 m after the border (the body's position), no step on the wrong set; birds 30 phrases in 2 minutes at 7:00
+  and 13:00 in a wood, none at 23:00 and 3:00; the U-Bahn on a 10 m grid over the campus heard at 173 points, none more
+  than 40 m from a stair pit; on the landing of each exit the train is 9 times louder than at the top and low-passed at
+  6 kHz instead of 620 Hz; the timetable arrives at 30 s and 630 s, departs at 300 s and 900 s from 11:00, no train at
+  2:00; the Mensa's murmur 0.54 in its courtyard at 12:15 on a Thursday, 0.06 20 m north, nothing 60 m away, at 23:00 or
+  on Saturday; wind 0.16 calm and 0.78 in a gust on open ground, 0.39 in a gust between buildings; the bike's tyre
+  smooth on asphalt, joints on paving, a 46 Hz rattle on setts, grass and gravel, 49.3 freewheel clicks per second at
+  6 m/s (expected 49.1), none while pedalling, one squeal at the hard stop, the bell twice for three rings within
+  0.7 s. The engine on a fake AudioContext: all 68 files decode, one-shots skip 8-48 ms of codec delay, the scripted walk
+  plays with at most 10 voices, a burst of 300 steps is cut to 24 voices without stopping a bed, and a train asked for
+  after its end takes no voice (it took one per frame before this check).
+- `node tools/check/listen.mjs`: the 30 s walk (a footway onto a lawn north of exit A, the Mensa's courtyard at lunch,
+  down the stairs of exit A as a train comes in) rendered by the engine on an OfflineAudioContext in headless Chromium to
+  `.snaps/b4b3-walk.wav` in 3-4 s: 51 one-shots, at most 10 voices, no clipped sample, no click suspect (a sample step
+  six times the usual ones around it); -29.1 to -29.2, -27.0 to -28.4, -31.8 and -28.7 to -28.8 LUFS for the four parts
+  over three runs (the beds start at a random point of their loop).
+- `npm run check:walk`: no problems (every stair pit, 720 approach walks, 400 random runs). `npm run check:map`: no problems.
+- In the headless app (Chromium with software WebGL, `?webgl`): the campus loads with no page error; a key press
+  right after loading unlocks the audio, and all 68 sounds are decoded 13 s later. The first run of this check found a
+  bug: a click or key that came before `sounds.json` had arrived was lost, and the beds waited for the next one; the
+  gesture is now listened for from the start. The footer's slider and Mute are kept in `tgs-settings`; M and Esc on a
+  focused slider close the map and let the focus go, and W moves the player after that; the credits show the Sounds
+  table without the tool's markers. `sim.ride(10)` at 640x400 (0.8 frames per second in software) started 21
+  one-shots and the beds `bikeTyre` and `bikeAir`; at 1600x1000 the software renderer drew no frame in 8 s, so nothing
+  was heard there.
+
+Sizes: steps 65 kB, thuds 14 kB, the bike's recordings 16 kB, UI 10 kB, birds 240 kB, traffic and water 334 kB, the U-Bahn
+786 kB, the Mensa 476 kB. The sounds made in code are rendered once after loading: the impulse response and the short clicks at once (about
+12 ms in Node), the five noise loops (26 s in all) one per idle moment, 6-37 ms each in Node.
+
+**Cost on the main thread**: 0.022-0.040 ms per frame on average, 0.4-1.6 ms at most (a frame that asks the probe),
+from `sim.voices().cost` in the headless page over 600 frames in each of four places: exit A at 11:00, the Mensa's
+courtyard at lunch, down the stairs of exit A as a train comes in, a wood at dawn while running. `sim.drive` stepped the
+app there without rendering, and the whole of `app.update` took 0.16-0.20 ms per frame. In `sim.drive` the audio clock
+stands still, so ten seconds of one-shots pile up and the voices reach 24; that says nothing about real play (at most 10
+in the walk rendered by `listen.mjs`). Not measured on a GPU machine; the audio thread's load was not measured.
+
+Screenshots: `docs/shots/b4b3-01-sound-settings.jpg` (the map's footer with the sound settings) and
+`docs/shots/b4b3-02-credits-sounds.jpg` (the sounds in the in-app credits); the `?sounds` page in
+`docs/shots/b4b3-03-audition.jpg`. The 3D view did not change in this batch.
+
+Unsure, for the owner: everything audible (above); whether a canteen in Schwäbisch Gmünd and a US dining hall pass for the
+Garching Mensa; the U-Bahn timetable at the terminus (arrival and departure times are a stand-in); the class `path` is
+asphalt footways in the bake, so it plays hard steps, not the fine gravel of `docs/plans/4b.md` 2.1 (the bike's table
+should agree); the woods play the grass steps (no usable leaf set); the whole mix is about -29 to -32 LUFS at the
+default volumes, which may be quiet on laptop speakers.
