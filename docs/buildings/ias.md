@@ -1,4 +1,4 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+Status: modelled by hand in batch 5c (`tools/models/ias.mjs`, 4,544 triangles); researched in batch 5b.
 
 # TUM Institute for Advanced Study (IAS)
 
@@ -24,10 +24,11 @@ offices for fellows, the faculty club and a café.
 No Panoramax photos exist anywhere near the building (the API returns nothing for x 150-345, z -780 to -380). Photos are
 reference only; none is in the repository.
 
-**Photos to fetch later** (Commons, from `photos.md`): "TU München Garching - Institute for Advanced Study.jpg" (CC BY 3.0
-de, 2013) for the main view; "Garching Lichtenbergstrasse fountain.jpg" (CC BY-SA 4.0, 2022) for the plinth wall and
-the water wall; "Kopffüßler (Horst Antes) Garching 1.jpg" (CC BY 4.0) may show the plinth from the west. The north, west
-and east faces have no photo at all yet; that is the main gap.
+Fetched in 5c (Commons thumbnails, reference only): "TU München Garching - Institute for Advanced Study.jpg" (CC BY 3.0
+de, 2013), the south face from far down the path south of Lichtenbergstraße; "Garching Lichtenbergstrasse fountain.jpg"
+(CC BY-SA 4.0, 2022), the water wall: five brushed stainless panels about 2.2 m wide set into the exposed-concrete
+retaining wall, a railing of dark flat bars on top. Still to fetch: "Kopffüßler (Horst Antes) Garching 1.jpg" (CC BY 4.0),
+which may show the plinth from the west. The north, west and east faces still have no photo; that is the main gap.
 
 ## Measurements
 
@@ -89,31 +90,60 @@ in the aerial photo) on the north and east strips, paved on the terrace.
 - LoD2 gives the ground as 3.1 m; the laser shows 7.5 on the south and west plinth and 2.2-3.9 on the north. The model
   needs its own ground from `tools/sites/`.
 
-## Modelling plan
+## Model (batch 5c)
 
-`tools/models/ias.mjs`, `new Model('ias', { replaces: ['DEBY_LOD2_8486677'] })`, in the style of `mw.mjs`.
+One model `ias` in place of `DEBY_LOD2_8486677`, in the frame above (origin (266.8, -431.5), u on bearing 98.1 degrees).
 
-- Box: `wall` around the footprint from 10.9 to 22.4 with `openings` for the south windows (pattern `glass`), the three
-  small squares and the loggia; the loggia as a recess (three inner walls plus three floor slabs with railings, soffit
-  `lit`). A new surface **expandedMetal**: silver, slightly rough, a diamond mesh normal map, panel joints every 1.8 by 0.9 m
-  (`panel` pattern on a light metal base). `whitePanel` with a fine panel pattern is the stand-in.
-- Sunshade shelves: `box` per row, 0.4 m south and 1 m east, `greySteel` (perforation as a darker texture, not geometry).
-- Ground floor: glass wall set back 2 m along the south and west, `glassDark` with white frames; `column` for the round
-  white columns; underside of the box as a `slab` with `down`.
-- Roof storey: `wall` of `glassTall` with white mullions, a thin roof `slab` with the overhangs, plant `block` in
-  `greyPanel` or `louvre`; pergola as a row of `beam`s (about 60 slats) on four posts.
-- Roof: `sedum` and paving slabs on the box roof, parapet cap `whiteSteel`.
-- Ground: plinth 7.5, broad steps (draw as geometry, not paint), retaining wall in `concrete`, railing, water wall (a
-  dark wall with a thin `glassBlue` film; the animation can come later), east stair, north yard.
-- Triangles: about 8,000-10,000 (pergola slats and stair treads are most of it).
+- **Box**: expanded-metal walls (`iasMesh`: silver, panels 1.8 x 0.95 m read from the night photo, each a little different
+  in shade) from the underside at 10.9 to the parapet at 22.4, a white coping, a green roof at 22.1. Windows of two panes
+  in white frames (`iasWindow`), 1.5 m wide at a pitch of 1.81 m, on the three storeys (sills 12.87, 16.24, 19.6, heads
+  14.6, 17.97, 21.4): eight a row in the east part of the south face, three small ones stacked at u 6.07-7.47 in its closed
+  west field, and the same rows all along the north, east and west faces (no photo; see below). Shelves of perforated
+  metal over every row: 0.4 m on the south and north, 1 m on the east (laser 15.1 and 18.4), sloping blades 0.8 m on the
+  west (night photo).
+- **Loggia**: open from floor 1 (12.0) to the soffit (21.4), u 8.6 to 21.1 at the face, 3.5 m deep; its metal-clad sides
+  splay so that the back is 10 m wide (u 10.5-20.4; the night photo shows the west side much wider than the east one). The
+  back glazed in black frames (`iasLoggia`) with black slab edges at 15.4 and 18.75, a white soffit, a glass railing across
+  the front at floor 1.
+- **Ground floor**: glazed in white frames from the plinth (7.5) to 10.9; along the south 2 m back behind round white
+  columns as far as u 21.4, the main door at u 15.8-18.0 (OSM); an open colonnade at the south-west corner, 5.7 m wide and
+  (a guess) 6 m deep, with the west door at v 4.4-6.5 (OSM). The basement wall shows on the north over the yard, with a row
+  of windows. The covered walk and the colonnade are paved solid at 7.5 under a light soffit.
+- **Roof storey**: glazed in white frames from the parapet to 25.9 on the outline (4.9, 0) (17.9, 0) (17.9, 5.4) (33.6, 5.4)
+  (30.4, 20.5) (20.3, 20.5) (20.3, 15.5) (4.9, 15.5), with a closed core at u 20.3-23.9 on the south (photos); its roof 25.9
+  to 26.35 on the dossier's outline, west edge at u 3.8; two plant boxes (27.2-27.4); the sloping grille along the slanted
+  east end. The terrace under the pergola is paved behind a glass railing; the pergola: dark girders every 1.86 m, slats
+  every 0.3 m running north-south at 26.0, an edge beam, two posts at u 4.8 and 18.7.
+- **Plinth**: the broad steps (16 risers, u -6 to 19) down to the footway, built 0.3 m further out than measured so that
+  the treads stay above the terrain, which has the steps only as a ramp; the raised bastion west of them (u -17 to -6, laser
+  7.6, railing 8.6); the terrace in front of the east part (u 19 to 40.6, out to v 25.15) on a concrete retaining wall with
+  the stainless water wall (`iasSteel`, u 27.4-38.3) facing the street, its strip along the east face, the east stair (28
+  steps) up from the north yard under the east shelves; glass railings at all open edges.
+- **Ground**: paving on the west plinth, the bastion, the terrace and the east stair, light slabs on the steps.
 
-**Hard parts.** The look of the expanded metal from near and far (moiré); the loggia depth; the roof storey outline.
+Measured again in 5c (laser): the roof storey's roof overhangs the box on the north at 26.0 from u 5 to 18 and on the south
+from u 2 to 31. In front of the south face the steps run from 7.4 at v 21 to 5.0 at v 25 between u -6 and 19; the bastion
+west of them is at 7.6 from u -17 to -7 with a railing (8.6) at v 25; further west another flight belongs to the
+neighbouring plaza. The terrace east of the steps is at 7.5 out to v 25 with its railing (8.6-8.7) along the edge, and runs
+on along the east face (u 39.1-40.5) from v 10 to 25; the east stair rises along the east face from the yard (4.0 at v 0)
+to 7.5 at v 9.5. The game terrain has the west plinth at 7.5 but neither the terrace nor the bastion (4.8-6.6 there).
 
-**Leave out.** Café furniture, the charging station, the bicycle stands, the interior.
+## Same-angle checks (batch 5c)
+
+Rendered with `tools/check/views.mjs` (trees hidden).
+
+| Photo | Camera | What still differs |
+|---|---|---|
+| NavigaTUM `5301_0` (south face at night, shift lens) | solved from nine points with the eye fixed at 6.4, rms 5.7 px: `go` [276.5, 6.4, -361.2], yaw 8.56, pitch 0, vertical fov 59.8 at 1600 x 1828, top 1200 rows | box, loggia, windows, roof storey, pergola, columns, steps and terrace line up within a few pixels; the pergola reads lighter and its slats coarser, the loggia's back darker (lit at night in the photo) |
+| Commons "TU München Garching - Institute for Advanced Study.jpg" (2013, day) | `go` [264.7, -269.3], h 1.6, yaw 8.1, pitch 0.5, fov 40 at 1920 x 1274 (from the building's width at about 140 m) | the outline matches within a few pixels; the real expanded metal is a little darker and bluer, its fine diamond mesh is missing (no texture) |
+| DOP20 2025 (from above) | `go` [284.6, -418.4], h 150, pitch -90, fov 20.8 | green strips on the north and east, the roof storey, the pergola and the terrace agree; the photo's south-east corner of the box roof is darker |
 
 ## Left out or unsure
 
-- North, east and west facades: window layout unknown. Fetch the Commons photo of 2013 and look for an owner's photo.
-- Whether the loggia is open at the top or closed by a grating; its back wall layout.
-- The exact glass line of the roof storey and where its doors to the terrace are.
-- The exact pitch and colour of the expanded-metal panels (read from one night photo).
+- North, east and west facades: window layout unknown; the model repeats the south windows all along (the shelves on the
+  west and east suggest windows). An owner's photo would settle it.
+- The depth of the colonnade at the south-west corner (6 m is a guess) and the basement windows on the north.
+- The loggia's back width (read from the splay in one photo) and the exact glass line of the roof storey.
+- The expanded metal's fine diamond mesh: the kit has no such texture; the panels are drawn as plain silver sheets.
+- The plinth (terrace, bastion) is solid geometry on a terrain that slopes there; a site shape in `tools/sites/` would let
+  the terrain itself carry it.
