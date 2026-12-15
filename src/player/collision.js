@@ -80,6 +80,14 @@ export class CollisionWorld {
     }
   }
 
+  /**
+   * Add a solid box standing on the ground after the world is built (a parked bike): its middle x, z, the compass yaw
+   * of its long side, half length hx and half width hz, from y0 up to y1.
+   */
+  addBox({ x, z, yaw, hx, hz, y0, y1 }) {
+    this.#add({ x, z, hx, hz, c: Math.sin(yaw), s: Math.cos(yaw), y0, y1 });
+  }
+
   /** Calls fn(shape) for the small things whose grid cells touch the square of half width r around x, z. */
   #near(x, z, r, fn) {
     const i0 = Math.floor((x - r) / CELL), i1 = Math.floor((x + r) / CELL), j0 = Math.floor((z - r) / CELL), j1 = Math.floor((z + r) / CELL);
@@ -232,8 +240,11 @@ export class CollisionWorld {
     return Math.max(best, 0);
   }
 
-  /** The free standing spot nearest to x, z: on the campus, dry, outside buildings and not touching anything. */
-  freeSpot(x, z, r = 0.3, height = 1.8) {
+  /**
+   * The free standing spot nearest to x, z: on the campus, dry, outside buildings and not touching anything.
+   * ok(x, y, z), if given, can turn down a spot for reasons of its own (a stair pit, say).
+   */
+  freeSpot(x, z, r = 0.3, height = 1.8, ok = null) {
     const c = this.campus, p = new THREE.Vector3();
     x = Math.min(Math.max(x, c.x0 + 2), c.x1 - 2); z = Math.min(Math.max(z, c.z0 + 2), c.z1 - 2);
     for (let ring = 0; ring < 160; ring++) {
@@ -244,6 +255,7 @@ export class CollisionWorld {
         const y = this.terrain.surfaceAt(px, pz);
         p.set(px, y, pz);
         if (this.pushOut(p, r + 0.1, y + 0.3, y + height) > 0.01 || this.headroom(px, y + 0.4, pz, height) < height - 0.4 || this.indoors(px, y + 1, pz)) continue;
+        if (ok && !ok(px, y, pz)) continue;
         return { x: px, y, z: pz };
       }
     }
