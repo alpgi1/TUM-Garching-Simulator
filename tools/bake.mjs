@@ -27,6 +27,7 @@ import { encodePack, writeGz } from './bake/pack.mjs';
 import { bakeTreeModels } from './bake/treemodels.mjs';
 import { bakeAlps } from './bake/alps.mjs';
 import { bakeProps } from './bake/props.mjs';
+import { bakeMap } from './bake/map.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RAW = join(ROOT, 'data', 'raw'), OUT = join(ROOT, 'data', 'pack'), CACHE = join(ROOT, 'data', 'cache');
@@ -101,7 +102,8 @@ log(`lod2: ${buildings.length} buildings in the world, ${stats.tris} triangles, 
 // ---------------------------------------------------------------- OSM and names
 log('osm: loading');
 const noOsm = process.argv.includes('--no-osm'); // for a quick test bake while Overpass is busy: no names, roads or lawns
-const osm = parseOsm(noOsm ? { elements: [] } : await fetchOsm(join(CACHE, 'osm.json'), { refresh: refreshOsm }));
+const osmRaw = noOsm ? { elements: [] } : await fetchOsm(join(CACHE, 'osm.json'), { refresh: refreshOsm });
+const osm = parseOsm(osmRaw);
 for (const s of [forecourt]) osm.roads = osm.roads.filter(r => !(/^barrier_.*wall/.test(r.kind) && r.pts.every(p => pointIn(s.noWalls, p))));
 log(`osm: ${osm.buildings.length} building polygons, ${osm.roads.length} lines, ${osm.areas.length} areas, ${osm.points.length} points, ${osm.trees.length} trees`);
 
@@ -118,7 +120,7 @@ for (const b of buildings) {
     try { inter = multiArea(polygonClipping.intersection(b.foot, [o.rings])); } catch { continue; }
     if (inter / Math.max(1, Math.min(b.area, o.area)) >= 0.5 && inter > bestA) { best = o; bestA = inter; }
   }
-  if (best) { b.osm = best.osm; b.osmName = best.name; b.osmTags = best.tags; }
+  if (best) { b.osm = best.osm; b.osmName = best.name; b.osmTags = best.tags; b.osmArea = best.area; }
 }
 
 const inFoot = (b, x, z) => b.foot.some(poly => pointIn(poly[0], [x, z]) && !poly.slice(1).some(h => pointIn(h, [x, z])));
@@ -132,21 +134,27 @@ const distToFoot = (b, x, z) => {
   return d;
 };
 const unplaced = [];
+// A place takes the buildings its point lies in (or the nearest within 35 m), and the buildings that share their OSM
+// polygon. Canopies are left out of both: they carry the OSM id of the site they stand on, so a place would spread over
+// every canopy of its site (the Atom-Ei over the FRM II canopies). A canopy only names a place nothing else can.
+const nearest = (p, list) => list.filter(b => b.bb && Math.abs(b.cx - p.x) < 400 && Math.abs(b.cz - p.z) < 400)
+  .map(b => [b, distToFoot(b, p.x, p.z)]).sort((a, c) => a[1] - c[1])[0];
 for (const p of places) {
   p.bids = [];
   if (!p.building) continue;
-  let hit = buildings.filter(b => b.foot.length && inFoot(b, p.x, p.z));
-  if (!hit.length) {
-    const near = buildings.filter(b => b.bb && Math.abs(b.cx - p.x) < 400 && Math.abs(b.cz - p.z) < 400)
-      .map(b => [b, distToFoot(b, p.x, p.z)]).sort((a, c) => a[1] - c[1])[0];
-    if (near && near[1] < 35) hit = [near[0]];
-  }
+  const inside = buildings.filter(b => b.foot.length && inFoot(b, p.x, p.z));
+  let hit = inside.filter(b => !b.canopy);
+  if (!hit.length) { const near = nearest(p, buildings.filter(b => !b.canopy)); if (near && near[1] < 35) hit = [near[0]]; }
+  if (!hit.length) hit = inside;
+  if (!hit.length) { const near = nearest(p, buildings); if (near && near[1] < 35) hit = [near[0]]; }
   if (!hit.length) { unplaced.push(p.id); continue; }
   const osmIds = new Set(hit.map(b => b.osm).filter(Boolean));
-  for (const b of buildings) if (hit.includes(b) || (b.osm && osmIds.has(b.osm))) {
+  for (const b of buildings) if (hit.includes(b) || (!b.canopy && b.osm && osmIds.has(b.osm))) {
     if (!b.place || p.tier < b.place.tier) b.place = p;
   }
 }
+// nor is a canopy named after an OSM polygon much larger than itself (the building or site it stands by)
+for (const b of buildings) if (b.canopy && b.osmArea > 3 * b.area) b.osmName = null;
 for (const b of buildings) if (b.place) b.place.bids.push(buildings.indexOf(b));
 log(`names: ${buildings.filter(b => b.place).length} buildings carry a place, ${buildings.filter(b => b.osmName).length} have an OSM name; places without a building: ${unplaced.join(', ') || 'none'}`);
 
@@ -390,8 +398,14 @@ const infoFile = out('buildings.json.gz', JSON.stringify({
   })),
 }));
 
+// the in-app map: roads, U6 entrances, rental bikes, place zones and door spots (tools/bake/map.mjs)
+const MAP_BOX = { x0: CAMPUS.x0 - 130, x1: CAMPUS.x1 + 130, z0: CAMPUS.z0 - 130, z1: CAMPUS.z1 + 130 };
+const mapData = bakeMap({ osm, raw: osmRaw, places, buildings, models: MODELS, box: MAP_BOX, toWorld: latLonToWorld, heightAt });
+const mapFile = out('map.json.gz', JSON.stringify(mapData.map));
+log(`map: ${mapData.summary}`);
+for (const n of mapData.notes) console.warn(`map: ${n}`);
 const placeOut = places.map(p => ({ id: p.id, name: p.name, de: p.de || null, kind: p.kind, tier: p.tier, banner: !!p.banner,
-  x: r1(p.x), z: r1(p.z), y: r1(heightAt(p.x, p.z)), building: !!p.building, bids: p.bids }));
+  x: r1(p.x), z: r1(p.z), y: r1(heightAt(p.x, p.z)), building: !!p.building, bids: p.bids, door: mapData.doors[p.id] }));
 const SPAWN = [261.5, -267], LOOK = [214, -278];                        // at the edge of the U6 roof, facing the forecourt
 const manifest = {
   version: 1,
@@ -401,7 +415,7 @@ const manifest = {
   bounds: { x0: WORLD.x0, x1: WORLD.x1, z0: WORLD.z0, z1: WORLD.z1 },
   // where the player can go (the data reaches a little further on most sides)
   campus: { x0: BOUNDS_UTM.e0 - ORIGIN.e, x1: BOUNDS_UTM.e1 - ORIGIN.e, z0: ORIGIN.n - BOUNDS_UTM.n1, z1: ORIGIN.n - BOUNDS_UTM.n0 },
-  terrain: terrainFile, ground: groundFile, street: streetFile, models: modelsFile, trees: treesFile, treeModels: treeModelsFile, alps: alpsFile, props: propsFile,
+  terrain: terrainFile, ground: groundFile, street: streetFile, models: modelsFile, trees: treesFile, treeModels: treeModelsFile, alps: alpsFile, props: propsFile, map: mapFile,
   terrainEdgeHeight: +(edge / edgeN).toFixed(2),
   buildings: { info: infoFile, chunks: chunkFiles, facScale: FAC, count: buildings.length, triangles: stats.tris },
   places: placeOut,
