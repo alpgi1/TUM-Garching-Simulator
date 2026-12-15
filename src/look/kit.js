@@ -11,6 +11,7 @@ import {
   dFdx, dFdy, fwidth, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix, normalize, dot, pow, hash, property, sqrt, reflect,
 } from 'three/tsl';
 import { KIT, KIT_INDEX } from './kitmaterials.js';
+import { drumLight } from './drum.js';
 import { NF } from '../world/magistrale.js';
 import { facadeUniforms } from './facade.js';
 import { skyRadiance } from './sky.js';
@@ -151,6 +152,7 @@ export function kitMaterial(facade, ground) {
       glow.addAssign(base.mul(light.rgb).mul(vec3(.39,.32,.26)).mul(kit.w));
       base.mulAssign(vec3(1,.957,.90).mul(weather.mul(.44).oneMinus()).mul(grit.mul(.22).add(1)));
       rough.assign(rough.add(grit.mul(.17)).add(weather.mul(.21)).sub(metal.mul(.09)).clamp(.05,1));
+      If(id.equal(int(KIT_INDEX.miMirror)), () => drumLight(N,base,glow,rough));
       // Blurred reflection of the skylight between the two rails. Project the
       // reflected view ray onto the roof in the hall frame. At grazing angles
       // the glass gables continue the highlight. Keep the grout visible.

@@ -154,7 +154,7 @@ export function drift(parent, world, map, trees, palette) {
   const count = Math.round(230 * graphics.density);
   const m = new T.MeshStandardNodeMaterial({ map, side: T.DoubleSide, roughness: 0.85, alphaTest: 0.42 });
   const o = new T.InstancedMesh(new T.PlaneGeometry(1, 1), m, count);
-  o.name = 'MW • drifting leaves';
+  o.name = parent.name === 'Campus • leaf fall' ? 'Campus • drifting leaves' : 'MW • drifting leaves';
   o.receiveShadow = true;
   o.frustumCulled = false;
   parent.add(o);
@@ -177,16 +177,19 @@ export function drift(parent, world, map, trees, palette) {
     l.floor = world.terrain.surfaceAt(l.x, l.z) + 0.027;
     return l;
   }
-  const leaves = Array.from({ length: count }, (_, i) => {
-    o.setColorAt(i, new T.Color(palette[i % palette.length]).multiplyScalar(1.15));
-    const l = seed({ i });
+  function scatter(l) {
+    seed(l);
     l.age = rng() * 9;
     l.y = Math.max(l.floor, l.y - l.age * l.drop);
     return l;
+  }
+  const leaves = Array.from({ length: count }, (_, i) => {
+    o.setColorAt(i, new T.Color(palette[i % palette.length]).multiplyScalar(1.15));
+    return scatter({ i });
   });
   const point = new T.Object3D();
   let elapsed = 0;
-  return (dt, body) => {
+  const tick = (dt, body) => {
     elapsed += dt;
     const w = windNow(),
       gust = w.speed * w.strength * (0.085 + 0.044 * Math.sin(elapsed * 1.35));
@@ -221,4 +224,6 @@ export function drift(parent, world, map, trees, palette) {
     }
     o.instanceMatrix.needsUpdate = true;
   };
+  tick.reseed = () => leaves.forEach(scatter);
+  return tick;
 }

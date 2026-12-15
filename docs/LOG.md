@@ -834,3 +834,23 @@ survey, room directory and photographic observations from estimates. No referenc
   by the structural test.
 - M2 is in. M11 and M12 still lack verified retail layouts and exact slide fittings. The
   remaining campus and performance work stays in the backlog.
+
+## Batch 9 · MI square and outdoor details across campus
+
+- Compared the east square and red entrance with the three references in
+  [the MI notes](buildings/mi.md#east-square-in-autumn-batch-9). The polished ellipse reflects
+  a 2048 × 512 atlas rendered from the campus itself. Four flags move in the wind.
+  Concrete seats, 15 students, fittings and wayfinding leave both approaches clear.
+- Filled a seeded subset of bicycle racks using the existing distant bicycle in six finishes.
+  The scene keeps collision at every rack and draws bikes within 78 m of the camera.
+  A reserved circle at stair entrances fixes a blocked return from the Galileo north court.
+  Use `&parking=0` for comparison. The autumn leaf pool now follows nearby broadleaf trees
+  across campus, skips pines and the centre of the MW garden, and resets after teleporting.
+- `node tools/check/outside.mjs` checked both MI entrances, the standing groups, culling,
+  leaf relocation and all 432 bicycles in the simplified trunk fixture. The browser uses
+  species-specific trunks so the total may differ. `node tools/check/walk.mjs stairs --autumn`
+  completed 16 return trips. `node tools/check/season.mjs` passed.
+- Player views at medium with SMAA and WebGL in Chromium
+  [flags](shots/b9-01-flags.jpg), [square](shots/b9-02-square.jpg) and [porch](shots/b9-03-porch.jpg).
+  One student moved 30 cm clear of the pole after capture. The daylight reflection approximates
+  distant scenery and does not include people.

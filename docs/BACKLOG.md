@@ -50,14 +50,14 @@ Autumn at MW is the reference for light, materials and campus activity.
 
 | id | | item |
 |---|---|---|
-| P1 | [~] (8) | **8.** The MI hall has 51 instanced students.  Static life first: people sitting and standing at the U6 exits, the Mensa and the MI entrance. **MW trial.** At MW there are eight gesturing students and four walkers. Other locations and seated 3D figures remain open. |
+| P1 | [~] (9) | **8.** The MI hall has 51 instanced students.  Static life first: people sitting and standing at the U6 exits, the Mensa and the MI entrance. **MW trial.** At MW there are eight gesturing students and four walkers. **9.** Four people sit by the grove and eleven stand in the MI square. U6 and Mensa still to come. |
 | P2 | [~] (7) | People at real proportions: Quaternius Universal Animation Library 1 and 2 with the Universal Base Characters (CC0), reduced to 1.5-3k triangles, or bodies made with MPFB2 in Blender (CC0 assets); 10-20 base people, clothing palettes, height 0.9-1.1, body width, backpacks and bags. **7.** The MW cast uses one existing rig with new skinned garment cuts, head details, height, colour and accessory variations. Separate base bodies and crowd LODs remain open. |
 | P3 | [ ] | Crowd animation from a baked bone texture: one instanced draw, three levels of detail (near: full skin with foot IK, at most ~30; middle: baked, ~1.5k triangles, capsule shadow; far: rigid parts or impostor); the previous pose for motion vectors. |
 | P4 | [ ] | Where people walk: a graph from the OSM footways plus building entrances, U-Bahn entrances, the bus stop, the Mensa, car parks and bike racks; A*, keep right, separation; a navigation mesh (recast) for open squares if the graph is not enough. People make way for the player. **Research after 7.** Compare Recast JS and navcat at the U6–MW approach. Include the MW planters and parked bikes. |
 | P5 | [ ] | The campus rhythm: lecture changes, the Mensa lunch flow from 11:00, a wave from the U-Bahn every 10 minutes (the timetable in `src/audio/director.js`), walking speeds by age; 300-500 people at the default 15 October 11:00. |
 | P6 | [ ] | Parked cars: a car generator in code (6-8 body types, German colours, 1.5-3k triangles near), rows 2.5 m apart in the OSM car parks, filling by time of day; 150-300 cars. |
 | P7 | [ ] | Moving cars: lanes from the OSM roads, curves at junctions, the Intelligent Driver Model (8-14 m/s on campus), right of way, stopping at crossings for people and the player; 10-25 cars. |
-| P8 | [~] MW trial | Parked bikes: the MyRadl bike's far model instanced, with colour variants and other bikes, 300-600 in the racks, 40-90 % full near MW and MI. MyRadl logo allowed. **MW trial.** Eight recoloured bikes and stands at MW. Campus-wide placement, instancing and other models remain open. |
+| P8 | [~] (9) | Parked bikes: the MyRadl bike's far model instanced, with colour variants and other bikes, 300-600 in the racks, 40-90 % full near MW and MI. MyRadl logo allowed. **MW trial.** Eight recoloured bikes and stands at MW. **9.** Surveyed rack points across campus, six paint finishes. The collision fixture places 432. Other frame designs, logos and a rack occupancy survey remain open. |
 | P9 | [ ] | Cycling people using the bike's ride IK; a baked pedalling cycle for the far level of detail. |
 | P10 | [ ] | Bus 230: MAN Lion's City 12 (12.19 x 2.55 x 3.06 m), livery from a photo, a timetable, stops 20-40 s, people get on and off. |
 | P11 | [ ] | U-Bahn train (later, owner 2026-12-15): seen from the stairwells, arriving every 10 minutes; check which train type runs on the U6 now; the platform model with it. |
@@ -123,10 +123,10 @@ Ambient life:
 
 | id | | item |
 |---|---|---|
-| D27 | [~] 93c4fd3 | One shared wind for trees, grass, leaves, clouds and particles. **7.** The autumn route shares wind settings across clouds, trees, grass, leaf cards and falling leaves. Keep the earlier looks for comparison. |
+| D27 | [~] (9) | One shared wind for trees, grass, leaves, clouds and particles. **7.** The autumn route shares wind settings across clouds, trees, grass, leaf cards and falling leaves. Keep the earlier looks for comparison. **9.** The MI flags and leaves under broadleaf trees use the wind controls. |
 | D28 | [ ] | 20-60 birds circling between MW and MI. |
 | D29 | [ ] | Pigeons walking and hopping in the U6 courtyard. |
-| D30 | [~] (7) | 200-500 falling leaves under trees near the player. **7.** MW has 230 falling leaves on high, with terrain contact, wind and disturbance by the player. Coverage outside MW remains open. |
+| D30 | [x] (9) | 200-500 falling leaves under trees near the player. **7.** MW has 230 falling leaves on high, with terrain contact, wind and disturbance by the player. **9.** A second pool follows the player across campus, with up to 230 local leaves on high. Lower presets scale the number down. |
 | D31 | [ ] | Steam from a few roof stacks. |
 | D32 | [-] | Swinging signs, chains, cloth flags: not worth it (research, 2026-12-15; owner may revive). |
 
@@ -134,7 +134,7 @@ Street furniture and dressing:
 
 | id | | item |
 |---|---|---|
-| D33 | [~] MW trial | Hotspot dressing (U6 roofs, MW entrance, MI entrance): more signs, bikes, bins, posters, planters and lamps. **MW trial.** MW has provisional posters, lettering, racks, plants and lamps. Verify them and cover the other entrances. |
+| D33 | [~] (9) | Hotspot dressing (U6 roofs, MW entrance, MI entrance): more signs, bikes, bins, posters, planters and lamps. **MW trial.** MW has provisional posters, lettering, racks, plants and lamps. **9.** MI square has seats, flags, lights and signs. U6 and on-site comparisons remain open. |
 | D34 | [ ] | A `?warehouse` debug scene: every prop in a grid under the game light, to judge palette and detail. |
 | D35 | [ ] | A rule stage in the bake (after footprints, ground and OSM props): seeded, rules as data, Poisson spacing, checked by `check:walk`. |
 | D36 | [ ] | Missing prop kinds: bollards, cones, traffic mirrors, vending machines (24 in OSM), information boards (16), artworks (40), the flagpole, bicycle shelters' roofs. Today props are benches, bins, lamps, picnic tables and racks. |
