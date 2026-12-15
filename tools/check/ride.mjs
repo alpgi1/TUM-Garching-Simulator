@@ -185,7 +185,7 @@ if (want('stairs')) {
 
 if (want('water')) {
   // water cells with a paved cell beside them: where roads and paths meet the streams (bridges, fords, banks)
-  const g = world.ground, cls = g.classes, paved = new Set(['asphalt', 'paving', 'path', 'parking', 'slab', 'sett', 'darksett', 'redpaver', 'darkpaver', 'gravel', 'dirt'].map(c => cls.indexOf(c)));
+  const g = world.ground, cls = g.classes, paved = new Set(['asphalt', 'paving', 'path', 'parking', 'slab', 'sett', 'darksett', 'redpaver', 'darkpaver', 'greypaver', 'gravel', 'dirt'].map(c => cls.indexOf(c)));
   const c = manifest.campus, spots = [];
   for (let j = 1; j < g.nz - 1; j += 2) for (let i = 1; i < g.nx - 1; i += 2) {
     if (g.data[(j * g.nx + i) * 2] !== g.water) continue;

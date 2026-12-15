@@ -11,7 +11,7 @@ import * as shapefile from 'shapefile';
 // Keep in step with src/look/palette.js GROUND. New classes go at the end, so earlier packs keep their meaning.
 export const CLASSES = ['field', 'lawn', 'meadow', 'wood', 'paving', 'asphalt', 'path', 'parking',
   'pitch', 'water', 'gravel', 'building', 'rail', 'tartan', 'dirt', 'scrub', 'sett', 'slab', 'redpaver', 'darkpaver',
-  'darksett'];
+  'darksett', 'greypaver'];
 const C = Object.fromEntries(CLASSES.map((n, i) => [n, i]));
 
 /** ALKIS 'Tatsächliche Nutzung' (nutzart, bez) -> class. */

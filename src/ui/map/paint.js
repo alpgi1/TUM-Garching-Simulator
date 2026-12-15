@@ -11,12 +11,12 @@
 export const MAP_COLORS = {
   paper: '#f3f0e9',
   field: '#ebe7cf', lawn: '#cfe0ae', meadow: '#d5e2b2', wood: '#b4cd97', scrub: '#c1d5a2', pitch: '#bfd99c',
-  paving: '#f1eee7', slab: '#eeebe3', sett: '#e4e0d8', darksett: '#d6d3cd', redpaver: '#ecd6c9', darkpaver: '#ddd8d2',
+  paving: '#f1eee7', slab: '#eeebe3', sett: '#e4e0d8', darksett: '#d6d3cd', redpaver: '#ecd6c9', darkpaver: '#ddd8d2', greypaver: '#e2dfd8',
   path: '#f5f2eb', asphalt: '#d6d6d3', parking: '#dfdedb', gravel: '#ebe5d6', dirt: '#e6d9c1', rail: '#d8d2c8',
   tartan: '#e7ab95', water: '#a8cee3', building: '#e6e1d8',
 };
 // covers laid by people: a line where they meet green ground
-const PAVED = new Set(['paving', 'slab', 'sett', 'darksett', 'redpaver', 'darkpaver', 'path', 'asphalt', 'parking', 'tartan']);
+const PAVED = new Set(['paving', 'slab', 'sett', 'darksett', 'redpaver', 'darkpaver', 'greypaver', 'path', 'asphalt', 'parking', 'tartan']);
 const GREEN = new Set(['field', 'lawn', 'meadow', 'wood', 'scrub', 'pitch', 'dirt', 'gravel']);
 const TREE = { crown: [139, 176, 112], shade: [86, 112, 72], alpha: 0.62, shadeAlpha: 0.2 };
 
