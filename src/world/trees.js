@@ -15,6 +15,7 @@ import {
   max, mix, time, hash, normalize, positionWorld, positionView, cameraPosition, smoothstep, select, uv, vec2, float, round, normalMap,
 } from 'three/tsl';
 import { skyUniforms } from '../look/sky.js';
+import { inkTag, INK } from '../look/ink.js';
 
 const LOD_NEAR = 40, LOD_MID = 120;          // metres
 const _pv = new THREE.Matrix4(), _frustum = new THREE.Frustum(), _s = new THREE.Sphere(), _v = new THREE.Vector3();
@@ -217,6 +218,7 @@ function crownNormal() {
 
 function leafMaterial(map, color, alphaTest) {
   const m = new THREE.MeshStandardNodeMaterial({ map, color: new THREE.Color(color), side: THREE.DoubleSide, alphaTest, roughness: 0.9 });
+  inkTag(m, INK.foliage);                  // look B: crowns get only their outline (src/look/ink.js)
   const reach = attribute('aReach', 'float');
   m.normalNode = crownNormal();                      // crown normals, the same on both sides of a card
   placeTree(m, () => windOffset(reach));
@@ -266,6 +268,7 @@ function renderImpostors(renderer, archetypes, size = 256) {
 
 function impostorMaterial(texA, texB) {
   const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, alphaTest: 0.5, roughness: 0.9 });
+  inkTag(m, INK.foliage);                  // look B (src/look/ink.js)
   const view = attribute('aView', 'float');
   const c = mix(texture(texA), texture(texB), view);
   m.colorNode = c.rgb.mul(tint());
