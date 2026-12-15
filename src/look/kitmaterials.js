@@ -270,5 +270,33 @@ export const KIT = [
   { name: 'ndbLouvre', color: '#2c3652', rough: 0.45, metal: 0.4, pattern: 'panel', p: [50, 0.22, 0.07], vary: 0.02 },
   { name: 'ndbGlass', color: '#20262b', color2: '#5b4a3b', rough: 0.05, pattern: 'glass', p: [1.5, 2.25, 0.07, 4.1] },
   { name: 'ndbFrame', color: '#5b4a3b', rough: 0.55, metal: 0.2 },
+  // Entrepreneurship Center (entrepreneurship.mjs, a+r Architekten 2015): dark brown-black corrugated metal, horizontal in
+  // the window zones (the model turns u and v on those faces, so the ribs run level) and vertical in the bands at the floors;
+  // light bronze window boxes, the windows' panes with a transom near the sill, bronze external blinds; the ground floor's
+  // shop glazing in black frames (2.73 m bays, a top light) and its louvre cladding; the light grey roof membrane
+  { name: 'entreClad', color: '#3d3833', rough: 0.5, metal: 0.35, pattern: 'rib', p: [0.135, 0.02] },
+  { name: 'entreBand', color: '#3a3531', rough: 0.5, metal: 0.35, pattern: 'rib', p: [0.065, 0.015] },
+  { name: 'entreFrame', color: '#85765f', rough: 0.45, metal: 0.5 },
+  { name: 'entreWindow', color: '#20262b', color2: '#85765f', rough: 0.05, pattern: 'glass', p: [1.1, 2.15, 0.07, 3.5], mirror: 0.2 },
+  { name: 'entreBlind', color: '#8c7a62', rough: 0.55, metal: 0.4, pattern: 'panel', p: [50, 0.08, 0.02] },
+  { name: 'entreShop', color: '#20262b', color2: '#242220', rough: 0.05, pattern: 'glass', p: [2.73, 3.0, 0.07, 4.2], mirror: 0.22 },
+  { name: 'entreLouvre', color: '#57504a', rough: 0.55, metal: 0.4, pattern: 'panel', p: [50, 0.12, 0.045] },
+  { name: 'entreRoof', color: '#b7b9b2', rough: 0.9, tex: ['bitumen', 4, 0.3] },
+  // Ingeborg Ortner Children's House (kinderhaus.mjs, Hermann Kaufmann 2010): untreated upright boards, weathered brown
+  // (Commons 2022), floor-to-ceiling glass in slim dark frames, the grey front door, board-marked concrete (the formwork
+  // layer, upright boards 0.24 m), the light timber under the overhangs, the light metal roof edge; the forecourt wall's toy
+  // bricks in patches of four colours; the swing's round logs; the olive-brown sedum of the green roof (aerial photo 2025)
+  { name: 'kinderhausBoards', color: '#a47a52', rough: 0.8, tex: ['timber', 1.2, 0.7, true], pattern: 'panel', p: [0.14, 50, 0.008], vary: 0.2 },
+  { name: 'kinderhausGlass', color: '#20262b', color2: '#3a3b3b', rough: 0.05, pattern: 'glass', p: [3.1, 3.0, 0.05, 3.2], mirror: 0.18 },
+  { name: 'kinderhausDoor', color: '#6d665d', rough: 0.5, metal: 0.3 },
+  { name: 'kinderhausConcrete', color: '#cbc8c0', rough: 0.85, tex: ['formed', 2.7, 0.3], pattern: 'panel', p: [0.24, 50, 0.004], vary: 0.07 },
+  { name: 'kinderhausSoffit', color: '#c6a57c', rough: 0.8, tex: ['timber', 1.5, 0.6] },
+  { name: 'kinderhausFascia', color: '#c2c5c4', rough: 0.45, metal: 0.5 },
+  { name: 'kinderhausBrickRed', color: '#c4392f', rough: 0.5, pattern: 'panel', p: [0.16, 0.096, 0.012], vary: 0.6 },
+  { name: 'kinderhausBrickYellow', color: '#e0b22c', rough: 0.5, pattern: 'panel', p: [0.16, 0.096, 0.012], vary: 0.6 },
+  { name: 'kinderhausBrickBlue', color: '#2e5fae', rough: 0.5, pattern: 'panel', p: [0.16, 0.096, 0.012], vary: 0.6 },
+  { name: 'kinderhausBrickGreen', color: '#3f9443', rough: 0.5, pattern: 'panel', p: [0.16, 0.096, 0.012], vary: 0.6 },
+  { name: 'kinderhausLog', color: '#8c7a64', rough: 0.85, tex: ['timber', 1.0, 0.6, true] },
+  { name: 'kinderhausSedum', color: '#77753f', rough: 0.95, tex: ['sedum', 0.9, 1] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
