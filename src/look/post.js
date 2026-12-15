@@ -15,6 +15,8 @@ import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { smaa } from 'three/addons/tsl/display/SMAANode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+import { STYLE } from './style.js';
+import { inkOutput, inkPass } from './ink.js';
 
 export const gradeUniforms = {
   vignette: uniform(0.22),     // darkening at the corners
@@ -46,7 +48,8 @@ export function createPipeline(renderer, scene, camera, q = {}) {
   const prePass = pass(scene, camera, { type: THREE.UnsignedByteType });
   prePass.name = 'pre-pass';
   prePass.transparent = false;
-  prePass.setMRT(mrt({ output: packNormalToRGB(normalView), velocity }));
+  // look B (STYLE.ink): one more target, the geometric normal, an id and a class per pixel for the ink edge pass (ink.js)
+  prePass.setMRT(mrt({ output: packNormalToRGB(normalView), velocity, ...(STYLE.ink ? { ink: inkOutput } : {}) }));
   prePass.getTexture('velocity').type = THREE.HalfFloatType;
   const depth = prePass.getTextureNode('depth'), vel = prePass.getTextureNode('velocity');
 
@@ -64,8 +67,11 @@ export function createPipeline(renderer, scene, camera, q = {}) {
     nodes.ao = aoPass;
   }
 
-  let hdr = scenePass;
-  if (aa === 'traa') { const t = traa(scenePass, depth, vel, camera); t.useSubpixelCorrection = false; hdr = t; nodes.traa = t; }
+  // look B: ink lines mixed into the lit scene before TRAA, so its jitter smooths them
+  let beauty = scenePass;
+  if (STYLE.ink) { beauty = inkPass(scenePass.getTextureNode(), depth, prePass.getTextureNode('ink'), camera); nodes.ink = beauty.uniforms; }
+  let hdr = beauty;
+  if (aa === 'traa') { const t = traa(beauty, depth, vel, camera); t.useSubpixelCorrection = false; hdr = t; nodes.traa = t; }
   let lit = hdr;
   if (useBloom) { const b = bloom(hdr, 0.16, 0.55, 1.6); lit = hdr.add(b); nodes.bloom = b; }
 
