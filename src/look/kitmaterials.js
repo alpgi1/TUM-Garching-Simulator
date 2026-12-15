@@ -258,5 +258,14 @@ export const KIT = [
   { name: 'cbmMembrane', color: '#97a68b', rough: 0.9, tex: ['bitumen', 4, 0.35] },
   { name: 'cbmWindow', color: '#20262b', color2: '#2e4337', rough: 0.05, pattern: 'glass', p: [1.2, 2.15, 0.07, 3.8] },
   { name: 'cbmFrame', color: '#2e4337', rough: 0.55, metal: 0.2 },
+  // NDB building (ndb.mjs): light grey facade panels (laid with diagonal joints in reality; here upright joints), windows in
+  // anthracite frames, their blue-violet reveals and flaps, the dark blue horizontal louvres of the south block, the
+  // entrance's glass in brown frames
+  { name: 'ndbPanel', color: '#dfe1e3', rough: 0.5, metal: 0.15, pattern: 'panel', p: [1.5, 4.1, 0.006], vary: 0.03 },
+  { name: 'ndbWindow', color: '#20262b', color2: '#3b3f44', rough: 0.05, pattern: 'glass', p: [0.65, 1.95, 0.06, 4.1] },
+  { name: 'ndbBlue', color: '#5361a0', rough: 0.45, metal: 0.3 },
+  { name: 'ndbLouvre', color: '#2c3652', rough: 0.45, metal: 0.4, pattern: 'panel', p: [50, 0.22, 0.07], vary: 0.02 },
+  { name: 'ndbGlass', color: '#20262b', color2: '#5b4a3b', rough: 0.05, pattern: 'glass', p: [1.5, 2.25, 0.07, 4.1] },
+  { name: 'ndbFrame', color: '#5b4a3b', rough: 0.55, metal: 0.2 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
