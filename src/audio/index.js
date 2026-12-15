@@ -1,0 +1,140 @@
+// index.js: the sounds put together (batch 4b.3; docs/plans/4b-sounds.md).
+//
+//   app.audio = createAudio(app, { trees, map, when });   once the player and the UI exist; ?sound=0 skips it
+//
+// It loads assets/sounds.json, hooks the avatar's footsteps, follows the settings (volumes, mute), lowers the ambience
+// while the full map is open, and runs after app.update every frame: the state of the player, the camera and the clock
+// goes to the director (director.js), its commands to the engine (engine.js).
+//
+//   app.audio.bike     the bike's inputs (bike.js has the interface): update(state), bump(v), crash(), bell(), kickstand()
+//   app.audio.ui(name) a UI sound: open, close, select, toggle, go
+//   app.audio.clock    { seconds, weekday }: the audio's clock (from ?d= and ?t=, running in real time)
+import * as THREE from 'three/webgpu';
+import { loadJson } from '../data/pack.js';
+import { noiseTexture } from '../look/noise.js';
+import { grassUniforms } from '../world/grass.js';
+import { Probe } from './probe.js';
+import { Director, gustAt } from './director.js';
+import { AudioEngine } from './engine.js';
+import { BikeInput } from './bike.js';
+
+const EAR = 1.6;                                       // m above the feet
+
+/** Seconds since local midnight and the weekday, in Munich, of a Date. */
+export function munichClock(date) {
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hourCycle: 'h23', weekday: 'short',
+    hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(date).map(p => [p.type, p.value]));
+  return { seconds: +parts.hour * 3600 + +parts.minute * 60 + +parts.second, weekday: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday) };
+}
+
+export function createAudio(app, { trees, map, when = new Date(), base = 'assets/' }) {
+  const { player, camera, avatar } = app;
+  const sys = {
+    engine: null, director: null, probe: null, ready: false,
+    bike: new BikeInput(),
+    clock: munichClock(when),
+    last: null,                                        // the last state and frame, for sim.voices()
+    cost: { frames: 0, ms: 0, max: 0 },                // main-thread time of the sounds per frame (sim.voices())
+    steps: [],
+    ui(name, gain = 0.5) { if (sys.engine) sys.engine.play({ sound: `ui.${name}`, bus: 'ui', gain }); },
+  };
+
+  // --- footsteps: the avatar says when a foot lands and where
+  const before = avatar.onStep;
+  avatar.onStep = (side, foot) => {
+    before?.(side, foot);
+    const p = foot ?? player.body.pos;
+    sys.steps.push({ side, x: p.x, y: foot ? Math.min(p.y, player.body.pos.y + 0.3) : p.y, z: p.z });
+  };
+
+  // --- landings: the fastest fall seen while in the air (the avatar takes body.landed for itself)
+  let falling = 0, wasGrounded = true;
+  const _f = new THREE.Vector3(), _u = new THREE.Vector3(), _ear = new THREE.Vector3();
+
+  const update = dt => {
+    if (!sys.ready) { sys.steps.length = 0; return; }
+    const t0 = performance.now(), body = player.body, free = player.free;
+    sys.clock.seconds += dt;
+    let landed = 0;
+    if (!body.grounded) falling = Math.max(falling, -body.vel.y);
+    else if (!wasGrounded) { landed = falling; falling = 0; }
+    wasGrounded = body.grounded;
+    // the listener stands at the player's head and looks where the camera looks (in free flight: at the camera)
+    if (free) _ear.copy(camera.position); else _ear.set(body.pos.x, body.pos.y + EAR, body.pos.z);
+    camera.getWorldDirection(_f);
+    _u.set(0, 1, 0).applyQuaternion(camera.quaternion);
+    sys.engine.listen(_ear, _f, _u);
+    const shaderTime = app.renderer?._nodes?.nodeFrame?.time ?? performance.now() / 1000;
+    const state = {
+      t: sys.engine.now,
+      ear: { x: _ear.x, y: _ear.y, z: _ear.z },
+      player: free ? null : { x: body.pos.x, y: body.pos.y, z: body.pos.z, speed: body.speed, grounded: body.grounded, running: player.input.run },
+      steps: free ? [] : sys.steps.splice(0),
+      landed: free ? 0 : landed,
+      clock: sys.clock,
+      gust: gustAt(noiseTexture.image.data, _ear.x, _ear.z, shaderTime) * Math.min(1.5, grassUniforms.wind.value),
+      bike: { state: sys.bike.state, events: sys.bike.take() },
+    };
+    sys.steps.length = 0;
+    const frame = sys.director.update(dt, state);
+    sys.engine.frame(frame);
+    sys.last = { state, frame };
+    const ms = performance.now() - t0, c = sys.cost;
+    c.frames++; c.ms += ms; c.max = Math.max(c.max, ms);
+  };
+
+  // run after everything else of the frame (the bike moves in player.update)
+  const appUpdate = app.update;
+  app.update = dt => { appUpdate(dt); update(dt); };
+
+  sys.loaded = loadJson(base + 'sounds.json').then(manifest => {
+    const engine = sys.engine = new AudioEngine(manifest, { base: base + 'sounds/' });
+    sys.probe = new Probe({ world: app.world, trees, map });
+    sys.director = new Director({ manifest, probe: sys.probe });
+    sys.manifest = manifest;
+    // unlock on the first gesture, then load the beds
+    let unlocked;
+    const gesture = new Promise(res => { unlocked = res; });
+    const unlock = () => {
+      engine.ctx.resume().then(unlocked);
+      removeEventListener('pointerdown', unlock, true); removeEventListener('keydown', unlock, true);
+    };
+    addEventListener('pointerdown', unlock, true); addEventListener('keydown', unlock, true);
+    sys.gesture = gesture;
+    engine.stage(gesture);
+    document.addEventListener('visibilitychange', () => {
+      if (engine.ctx.state === 'closed') return;
+      if (document.hidden) engine.ctx.suspend(); else gesture.then(() => engine.ctx.resume());
+    });
+    // the settings: volumes and mute
+    const settings = app.ui?.settings;
+    const apply = () => engine.volumes(settings?.get('volume') ?? undefined, settings?.get('muted') ?? false);
+    apply();
+    settings?.on(k => { if (k === 'volume' || k === 'muted') apply(); });
+    // the full map open: the 3D frames stop, the ambience goes down
+    let paused = false;
+    setInterval(() => { if (!!app.paused !== paused) { paused = !!app.paused; engine.ducked(paused); } }, 200);
+    sys.ready = true;
+    return sys;
+  }).catch(err => { console.warn('Sounds are off:', err.message); return null; });
+
+  hookUI(app, sys);
+  return sys;
+}
+
+/** UI sounds: panels opening and closing, buttons and checkboxes in them, teleports. */
+function hookUI(app, sys) {
+  const ui = app.ui;
+  if (ui) {
+    const change = ui.panels.onChange;
+    let open = 0;
+    ui.panels.onChange = stack => {
+      change(stack);
+      if (stack.length !== open) sys.ui(stack.length > open ? 'open' : 'close');
+      open = stack.length;
+    };
+  }
+  addEventListener('change', e => { if (e.target.matches?.('.overlay input[type=checkbox]')) sys.ui('toggle', 0.4); });
+  addEventListener('click', e => { if (e.target.closest?.('.overlay button:not(.close)')) sys.ui('select', 0.4); }, true);
+  app.player.onPlace(({ why }) => { if (why === 'place' || why === 'unstuck') sys.ui('go', 0.5); });
+}

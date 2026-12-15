@@ -80,6 +80,9 @@
 #mappanel footer .credit { flex-basis: 100%; font-size: 11.5px; opacity: .5; }
 #mappanel footer .keys { opacity: .7; }
 #mappanel footer .done { opacity: .7; }
+/* the sound settings (batch 4b.3, sound.js) */
+#mappanel footer .sound { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; flex-basis: 100%; }
+#mappanel footer .sound .vol input { width: 92px; }
 
 #creditspanel .panel { position: relative; width: min(860px, 100%); height: min(760px, 100%); display: flex; flex-direction: column; }
 #creditspanel .body { overflow-y: auto; padding: 4px 26px 22px; font-size: 14px; line-height: 1.5; }

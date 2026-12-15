@@ -69,6 +69,7 @@ function material(parts, prints) {
 const _q = new THREE.Quaternion(), _pq = new THREE.Quaternion();
 const _H = new THREE.Vector3(), _K = new THREE.Vector3(), _A = new THREE.Vector3(), _D = new THREE.Vector3(), _P = new THREE.Vector3(), _K2 = new THREE.Vector3();
 const _a = new THREE.Vector3(), _b = new THREE.Vector3();
+const _foot = new THREE.Vector3();                     // the foot's world position, handed to onStep (the sounds)
 
 export class Avatar {
   static async load(base = './assets/character/') {
@@ -108,7 +109,7 @@ export class Avatar {
     this.hips = bone('Body');
     this.legs = ['L', 'R'].map(s => ({ upper: bone(`UpperLeg.${s}`), lower: bone(`LowerLeg.${s}`), end: bone(`LowerLeg.${s}_end`), foot: bone(`Foot.${s}`), to: new THREE.Vector3(), lift: 0 }));
     this.time = 0; this.phase = 0; this.pace = 0; this.air = 0; this.dip = 0; this.dipSpeed = 0; this.sink = 0; this.lean = 0; this.bank = 0;
-    this.onStep = null;                                // called with the side (0 left, 1 right) when a foot lands
+    this.onStep = null;                                // called with the side (0 left, 1 right) and the foot's world position when a foot lands
   }
 
   /** Add clip `c` at time t (0..1 of its length) to the pose, weighted. */
@@ -162,7 +163,7 @@ export class Avatar {
     // --- the phase of the step follows the ground covered
     const stride = clips.walk.stride * (1 - run) + clips.run.stride * run, was = this.phase;
     if (body.grounded) this.phase += speed * dt / stride;
-    if (this.onStep && body.grounded && going > 0.5) for (const side of [0, 1]) if (Math.floor(this.phase - side / 2) > Math.floor(was - side / 2)) this.onStep(side);
+    if (this.onStep && body.grounded && going > 0.5) for (const side of [0, 1]) if (Math.floor(this.phase - side / 2) > Math.floor(was - side / 2)) this.onStep(side, this.legs[side].foot.getWorldPosition(_foot));
 
     // --- mix the clips
     this.air += ((body.grounded ? 0 : 1) - this.air) * ease(body.grounded ? 16 : 10, dt);
