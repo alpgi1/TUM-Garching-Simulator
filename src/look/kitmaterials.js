@@ -150,7 +150,7 @@ export const KIT = [
   { name: 'eggAlu', color: '#b3b7b7', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.6, 2.4, 0.03], vary: 0.16 },
   { name: 'eggAluDark', color: '#a5a9aa', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.6, 2.4, 0.03], vary: 0.16 },
   { name: 'eggAluLight', color: '#bfc2c1', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.6, 2.4, 0.03], vary: 0.16 },
-  { name: 'eggPatch', color: '#dfe2e0', rough: 0.4, metal: 0.35 },
+  { name: 'eggPatch', color: '#c7cac9', rough: 0.6, metal: 0.5 },
   { name: 'eggCover', color: '#c3c6c5', rough: 0.55, metal: 0.4 },
   { name: 'atomeiBrick', color: '#9c7f5e', rough: 0.85, tex: ['brick', 0.8, 0.6] },
   { name: 'atomeiRibbon', color: '#20262b', color2: '#e3e5e3', rough: 0.05, pattern: 'glass', p: [0.85, 1.05, 0.06, 4.6] },

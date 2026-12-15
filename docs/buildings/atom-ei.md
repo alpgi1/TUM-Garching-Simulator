@@ -47,7 +47,7 @@ height 3).
 | LoD2 buildings (same) | the seven parts above | CC BY 4.0 |
 | OpenStreetMap | ref, monument number, dates, the ring road, the fence | ODbL |
 | frm2.tum.de: brochure "40 Jahre Atom-Ei" (PDF); news "Dachsanierung am Atom-Ei" (2009), "Wer ist dem Atom-Ei aufs Dach gestiegen" (8 June 2015), "Atom-Ei wird entkernt" (11 June 2014) | facts above | short facts only |
-| Commons: "Forschungsreaktor Garching 20.jpeg" (2015-10-09, from the south) | skin up close, ring facade, south wedge, canopy | CC0 |
+| Commons: "Forschungsreaktor Garching 20.jpeg" (2015-10-09, from the west, where Galileo stands now) | skin up close, ring facade, west wedge, canopy | CC0 |
 | Commons: "Atomei.JPG" (2010-09, from just outside the north fence, north-north-east) | whole egg, panel rhythm, ladder, fence | CC BY 3.0 de |
 | Commons: "Forschungsreaktor München 1.jpg", "... 2.jpg", "... 4.jpg" (2011-09-30) | north entrance from the road between the support buildings | CC BY-SA 3.0 |
 | Commons: "FRM2 2012 02.jpg", "FRM2 2012 03.jpg", "FRM2 2012 04.jpg" (2012-12-12, snow, from the south-west and south) | egg and FRM II together | CC BY-SA 3.0 |
@@ -66,11 +66,16 @@ that went up after the photo was taken:
 
 | Photo | Pose | rms | Read |
 |---|---|---|---|
-| Garching 20 (south) | go [471.24, 9.34, -173.87], yaw 353.5, pitch 4.27, fov 14.38, near 102 | 23 px on 1920 | silhouette, skin, ring facade, south wedge, canopy |
+| Garching 20 (west) | go [298.77, 8.25, -284.65], yaw 81.11, pitch 4.07, fov 12.34, near 127 | 23 px on 1920 | silhouette, skin, ring facade, west wedge, canopy |
 | Atomei.JPG (north-north-east, outside the north fence) | go [518.22, 6.5, -409.38], yaw 213.06, pitch 2.92, fov 23.34, near 75 | 23 px on 1920 | silhouette, ladder; ring hidden by a building in front |
 | München 1-4 (north, the road to the porch) | go [472.05, 5.76, -423.08], yaw 188.63, pitch 4.48, fov 37.2 | 4 px on 1920 | porch, entrance wall, door, canopy ends |
 | München 3 (north-west, inside the site) | go [419.18, 5.9, -355.6], yaw 141.49, pitch 6.69, fov 47.22, near 15 | 15 px on 1920 | ring facade, coping, ribbon, canopy |
 | DOP20 2025 (above) | go [460, 404, -299.1], yaw 0, pitch -88.8, fov 12.13 (the free camera stops at -88.8) | | ring, wedges, canopy, plant, cover |
+
+Egg and ring are round, so the egg alone does not say from which side a photo was taken. Garching 20 was first solved from
+the south; FRM II's west gable at its right edge (lunette, fascia and the middle navy band, fitted in batch 5c with `frm2`)
+puts it in the west, 157 m from the egg, where Galileo was being built in 2015. What the first solve read as the south
+wedge is the west one; the model was corrected.
 
 The Atomei.JPG pose is not unique: the silhouette alone fits a camera anywhere from 120 to 230 m out with a matching lens;
 the ladder and the fence in the foreground (about 15 m away) put it at about 118 m, just outside the north fence.
@@ -119,7 +124,7 @@ World metres, y above 470 m. Angles are compass degrees about the egg's centre (
   radial joints at the wedges. A dark grey coping at the outer edge, 8.65-9.07 (Garching 20 and München 3 at their poses).
 - Between the dome and the inner wall a gap of about 1 m, open to the ground (the laser reaches 4.0 in it), with a ledge at
   8.2-8.4 in the south-west and 7.0 in the north-east. The wedges close the gap.
-- Facade (Garching 20 south, München 3 north-west): ochre brick at the ground floor under the canopy (sunlit about
+- Facade (Garching 20 west, München 3 north-west): ochre brick at the ground floor under the canopy (sunlit about
   rgb 150, 115, 80 in both photos); above the canopy a continuous window ribbon from 7.42 to 8.65 with white frames, panes
   about 0.85 m wide, straight under the dark coping. East side: no photo; it is mostly the link to FRM II.
 - Rooftop plant: a box at (476.9, -313.25) 2.8 × 2.1 m, top 10.7, a smaller one at (466.15, -323.5) 1.3 × 1.6 m, top 9.55,
@@ -133,8 +138,8 @@ Lower blocks that cross the ring radially and reach the dome:
 |---|---|---|---|---|
 | north (entrance) | 358.3-18.0 | 9.35 + 0.083 (r - 16.5) to r 24, then 9.97 + 0.05 (r - 24): 10.12 at the front | r 26.9 | entrance wall at r 24.45, porch roof on to r 26.9 (LoD2 108698323) |
 | east (link) | 88.3-107.8; the link 86.5-109.5 | 8.35 + 0.045 (r - 16.5) to r 24, then 8.69 + 0.04 (r - 24) | the guide hall's concave west wall at r 27.9 | a closed link into FRM II's guide hall |
-| south | 178.3-198.0 | 7.97 + 0.052 (r - 16.5) | r 27.0 | Garching 20: a dark recess about 1 m deep, from 0.25 m off the east end to 1.05 m off the west end, top 7.8, under a white lintel (7.8-8.08), a dark fascia (to 8.4) and a light coping 0.23 m above the roof |
-| west | 268.3-288.1 | 8.17 + 0.024 (r - 16.5) | r 27.2 | not photographed; same edge as the south one, a door in the middle (a guess) |
+| south | 178.3-198.0 | 7.97 + 0.052 (r - 16.5) | r 27.0 | not photographed; same edge as the west one, a door in the middle (a guess) |
+| west | 268.3-288.1 | 8.17 + 0.024 (r - 16.5) | r 27.2 | Garching 20: a dark recess about 1 m deep, from 0.25 m off the south end to 1.05 m off the north end, top 7.8, under a white lintel (7.8-8.08), a dark fascia (to 8.4) and a light coping 0.23 m above the roof |
 
 North entrance (München 1/2/4, 2011, measured at their pose): the porch is 8.3 m wide between two white columns 0.4 m square
 at its front corners; a white soffit at 7.92 and a thin blue-grey fascia from 7.92 to 8.5. Under it the entrance wall at
@@ -168,13 +173,14 @@ the front, with points of an older roof at 8.7 under its inner part: the porch w
   0.15 m at the cover; each strip has its own joint offset and one of three shades (`eggAlu`, `eggAluDark` for 16 %,
   `eggAluLight` for 11 %). 9,280 triangles.
 - **Cover**: a shallow parabolic cap from r 3.89 (y 33.75) to the apex 34.77, `eggCover`, with a 6 cm lip at its edge.
-- **Patches**: 300 small quads 2.5 cm off the skin on joints and seams (`eggPatch`, thin), in runs up a seam.
+- **Patches**: 300 small quads 2.5 cm off the skin on joints and seams (`eggPatch`, thin), in runs up a seam; the same
+  metal as the skin and only a little lighter, so they show up close and fade with distance.
 - **Ladder**: two rails and rungs every 0.3 m at compass 79, thin, `darkSteel`.
 - **Ring**: per sector brick from 3.6 m below the ground to 7.42, the window ribbon (`atomeiRibbon`, white frames) to 8.65,
   the dark coping to the roof; inner wall `darkConcrete`; end walls and the roof slab rising outwards.
-- **Wedges**: brick sides and fronts with the white lintel, dark fascia and light coping; the south recess and the west door
+- **Wedges**: brick sides and fronts with the white lintel, dark fascia and light coping; the west recess and the south door
   as openings; the north one as the porch with its old fascia and the newer light edge above it (see above).
-- **East link** from the ring to the guide hall's west wall at r 27.9 (FRM II's hall is still LoD2 until `frm2` is made).
+- **East link** from the ring to the guide hall's west wall at r 27.9 (modelled by hand in `frm2`).
 - **Canopy ring**: ribbed light sheet top and bottom, gutter, wall flashing, rafters and braces (thin); posts every about
   5.5 m as solid boxes, so they stop the player.
 - **Ground**: paving under the canopy ring (r 24.3-27.6). The footprint follows the ring, the porch and the wedge fronts.
@@ -189,7 +195,7 @@ the front, with points of an older roof at 8.7 under its inner part: the porch w
 - The north porch roof: the 2011 photos show a thin fascia at 7.92-8.5, the 2022 laser a roof rising to 10.1 at the front.
   The model keeps the old fascia and closes the space above it with a light grey edge up to the laser's roof. What the newer
   roof looks like from the front is not known; a recent photo of the porch would settle it.
-- The west and east wedge fronts and the ring's east side: no photo. The west door is a guess.
+- The south and east wedge fronts and the ring's east side: no photo. The south door is a guess.
 - The canopy roofing is translucent in reality (the laser reaches the ground through it, brick under it is sunlit in the
   morning photos); the model's canopy is opaque and casts a full shadow, so the brick under it reads darker than in the photos.
 - The glass of the entrance wall lights up a little in the render (traced room and haze) where the photo is near black.
