@@ -1,4 +1,5 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+Status: MPP modelled by hand in batch 5c (`tools/models/mpp.mjs`, section "MPP as modelled"); IPP and MPCDF researched in
+batch 5b for a later wave, not modelled yet.
 
 # Max Planck site east: IPP, MPCDF and the new MPI for Physics
 
@@ -31,8 +32,12 @@ campus street; the IPP halls need their own measuring when their wave comes.
 | DOP20 aerial photo 2025, 20 cm (same) | MPP roofs, solar panels, courtyard | CC BY 4.0 |
 | ipp.mpg.de (history, ASDEX Upgrade); mpg.de 22137904 and 22137993 (MPP inauguration) | facts | facts only |
 | OpenStreetMap | building names (IPP codes), MPP architect and levels | ODbL |
+| Photo of the MPP west side with the entrance, Massimo Fiorito, on mpp.mpg.de and bauen.mpg.de (press photos, 2024) | MPP rows, box, hall, beam; same-angle check | © photographer, looked at only |
+| Photo of the MPP from U6 exit C (north-west), Massimo Fiorito, mpp.mpg.de (2024) | MPP workshop faces, belt; same-angle check | © photographer, looked at only |
+| Commons "Luftaufnahme Wiki.jpg", GradIrm, 7 August 2025 (aerial from the south-west) | MPP roofs, south face; same-angle check | CC BY-SA 4.0 |
 
-**Panoramax has no photo of this site.**
+**Panoramax has one photo near the MPP (2021, from (144, -33), before completion) and none of the rest.** Nothing
+downloaded is in the repository.
 
 ## MPP (LoD2 `DEBY_LOD2_108427330`, OSM way 887356258, 3 levels)
 
@@ -57,6 +62,57 @@ x 228-245.8, z 49.7-62. Both units are turned about 13 degrees clockwise from th
 
 **LoD2 errors:** one prism, top 25.5 = ground 1.9 + 23.6: the ground is 3 m too low and the roof is the plant's height, not
 the 22.5 of the main roof or the 19 of the workshop.
+
+## MPP as modelled (batch 5c)
+
+`tools/models/mpp.mjs`, 9,320 triangles, replaces `DEBY_LOD2_108427330` (the MPP) and `DEBY_LOD2_108427328` (the low store
+north of the workshops, the "roof" of OSM way 1125815236). Everything is laid out in the building's own frame: origin
+(215.78, 55.2) = the laboratories' north-west corner, u along the long sides (13.4 degrees clockwise from east), v across.
+
+**Lesson: the laser of 2022 is a construction site.** Scaffolds stand 1-2 m in front of the west face (decks every 2 m,
+7 to 23, railing to 25; `tools/survey/points.mjs` shows them at once) and two bays wide round the entrance box, and the
+first model took them for a projecting "clasp" band 2.3 m in front of the west face and a box 8.3 m deep. The photo poses
+showed both wrong: the west face is one plane (u 0), and the box is 5.5 m deep. Read every MPP laser edge with the points
+view before trusting it.
+
+| Part | Plan (u, v) | Heights |
+|---|---|---|
+| laboratories | u 0-64.3, v -0.6-58.4; courtyard u 14.5-51, v 12.8-45.2 | roof 22.5, coping 22.9; court deck 15.4 |
+| court wing (one storey on the deck) | u 14.5-18.5, v 27-41 | roof 19.0 |
+| workshops | u -0.3-45.3, v -49 to -8.6 | edge 19.05, coping 19.45; green field 18.15 over u 9-44.6, v -37.8 to -21; eight skylights |
+| hall between the units | u 0-14, v -8.6 to -0.6 | terrace 17.45 to u 4.5, roof house to 19.05 behind |
+| beam over the hall (the workshops' top band running on) | u -0.3-1.2 | 18.25-19.6 |
+| belt (ribbed, 0.8 m proud) | workshops' west face v -47 to -8.6; labs' north-west corner v -2.1 to 8 | 13.8-15.2 |
+| entrance box | u -5.5-0, v 8-28.5 | 9.6-15.7; perforated shutters 10.4-14.6 |
+| link across the yard | u 26-33, v -8.6 to -0.6 | 10.8 (laser 2022; unsure) |
+| store north | u -1.2-4.95, v -83.4 to -49 | 7.6 |
+
+Rows (west photo, heights read on the solved pose): ground floor glass 5.0-7.8 (set back 0.5 m, on the south side 1.5 m),
+high windows 8.3-8.8, band to 11.0, storey 1 ribbon 11.0-13.0, strip 13.3-13.8, band to 15.2, storey 2 tall windows with a
+transom 15.2-18.2, band to 19.4, storey 3 ribbon 19.4-21.6, parapet to 22.9. The workshops' west face has the same rows up
+to storey 2; its north, east and south faces have ribbons at 10.3-12.7 and 14.9-17.2 (north photo). The hall: glass ground
+floor and high windows, band to 11.0, glass 11.0-16.3, dark fascia to 17.45 and a railing.
+
+Materials: `mppClad` (bronze ribbed sheet), `mppPanel` (smooth dark panels of the box, fascia, infills), `mppMesh`
+(perforated shutters), `mppRibbon` and `mppTall` (window ribbons in bronze frames); court walls `studiRender`.
+
+**Photo poses** (`tools/survey/pose.mjs`):
+
+| Photo | Camera (x, y, z) | Yaw | f (px) | Horizon | Fit |
+|---|---|---|---|---|---|
+| west side, 3000 x 2002 | (194.1, 7.21, 40.0) | 150.1 | 1518 | y 1488 | 3.4 px on the two west corners; box within 30 px |
+| from U6 exit C, 3000 x 2000 | (223.3, 9.35, -93.3) | 173.8 | 4215 | y 1464 | 18 px; rendered from (224.0, 10.5, -76.0), fov 43.8, because the exit's roof is in the way |
+| aerial from the south-west, 1920 x 1080 | (95.9, 76.9, 183.7) | 56.8 | 2037 | y -102 | 15 px (a drone photo with its verticals straightened) |
+
+**Same-angle checks** (renders in the batch scratch folder, `mpp4-west`, `mpp2-nw`, `mpp4-sw-air`, `mpp3-air`): the outline,
+the corners, the box, the hall with its beam and the roof plant match within a few pixels. What still differs: the window
+ribbons are single big panes where the real ones are narrow casements in bronze frames; the glass reads grey against the
+dark ribbons of the photos; the green roofs are a uniform brown where the real sedum is mottled red and green; the court
+garden is lawn only; the forecourt furniture, the bicycle stands and the parasols of the café terrace are missing.
+
+**Unsure:** the link across the yard (only in the laser of 2022); the hall's roof house (2022: one roof at 18.9 over the whole
+hall; the 2025 aerial and the west photo show the terrace and a white house); the belt across the hall (not modelled: the
+west photo shows none); the store's south end (glazed in the aerial photo, modelled as a glass strip).
 
 ## Site inventory (larger buildings)
 
@@ -126,14 +182,11 @@ for the whole). The shed-roofed halls HS1, HS2+3 and NI2 are flat in LoD2 (laser
 
 Commons (not downloaded, titles from `photos.md`, CC BY-SA 4.0, June 2022): "Garching Isarstrasse D2.jpg", "Garching
 Isarstrasse D2A.jpg", "Garching campus D2B MPCDF.jpg", "Garching campus Garchinger Muehlbach.jpg", "Garching campus sundial
-a.jpg". No photo of the MPP or of L6 is known yet; the MPP needs one (its facade is not described anywhere found).
+a.jpg". No photo of L6 is known yet. MPP: see Sources (two press photos looked at, one Commons aerial).
 
 ## Modelling plan
 
-- **MPP first** (it faces Boltzmannstraße, about 100 m south of U6 exit C): one file `tools/models/mpp.mjs`, about 4,000-6,000
-  triangles. Two blocks on the outline above, roofs at 22.6 and 19.1, the courtyard as a hole down to a deck at 15.5,
-  solar panels (`solar`) in rows on the south unit, green roof and skylights on the workshop. Facade unknown: get a photo
-  before modelling.
+- **MPP:** done in batch 5c (section "MPP as modelled").
 - **IPP:** most buildings are plain flat blocks; LoD2 with corrected heights (laser median) is a fair start. Hand-model D2
   (main building and entrance), L6 (the ASDEX hall, LoD2 5323132 and 5323139, x 542-615, z 84-194, roof 19.1-19.8), the visitor centre and the MPCDF.
   Shed roofs for HS1, HS2+3, NI2. Budget per building 500-2,000 triangles; the whole site 30,000-50,000 if all are done.
@@ -141,6 +194,6 @@ a.jpg". No photo of the MPP or of L6 is known yet; the MPP needs one (its facade
 
 ## Left out or unsure
 
-- Facades of everything on this site (no photo looked at).
+- Facades of everything on this site except the MPP (no photo looked at).
 - What 108698306 and the buildings of OSM way 1577594962 are.
 - The heights inside L6 beyond the roof (only the hall's outside matters).
