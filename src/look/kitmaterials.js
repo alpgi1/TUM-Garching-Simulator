@@ -351,5 +351,13 @@ export const KIT = [
   { name: 'nmrRed', color: '#c4402f', rough: 0.45, metal: 0.15, pattern: 'panel', p: [6.6, 0.52, 0.04], vary: 0.2 },
   { name: 'nmrSiding', color: '#e2e3df', rough: 0.45, metal: 0.3, pattern: 'panel', p: [50, 0.14, 0.012], vary: 0.02 },
   { name: 'nmrGlass', color: '#8a968e', color2: '#2b2e30', rough: 0.05, pattern: 'glass', p: [1.85, 3.4, 0.07, 3.4], mirror: 0.2 },
+  // Walter Schottky Institute (wsi.mjs): the fronts' blue-black spandrel panels, two to a bay of 5.08 m (dusk photo 2008), the
+  // white-framed windows of three rows in units of 1.19 m, the blue glass of the north roof slope and the paler glass of the
+  // south one in panes that line up with the posts (aerial photo 2011), the white modules of the container block
+  { name: 'wsiPanel', color: '#262c36', rough: 0.3, metal: 0.35, pattern: 'panel', p: [2.53975, 100, 0.01], vary: 0.06 },
+  { name: 'wsiWindow', color: '#20262b', color2: '#dfe2e2', rough: 0.05, pattern: 'glass', p: [1.195, 0.6, 0.05, 3.05], mirror: 0.18 },
+  { name: 'wsiSlope', color: '#486d8c', color2: '#dfe4e6', rough: 0.07, pattern: 'glass', p: [1.269875, 2.04, 0.07, 6], mirror: 0.45 },
+  { name: 'wsiSlopeSouth', color: '#6f8395', color2: '#d5d9da', rough: 0.06, pattern: 'glass', p: [1.269875, 2.2, 0.07, 40], mirror: 0.4 },
+  { name: 'wsiContainer', color: '#e3e5e2', rough: 0.5, metal: 0.2, pattern: 'panel', p: [2.43, 2.95, 0.02], vary: 0.03 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
