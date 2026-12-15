@@ -69,6 +69,23 @@ nothing that needs an account to download). Textures are fetched and resized by 
 | Bark: aspen, birch-like | [Poly Haven bark_platanus](https://polyhaven.com/a/bark_platanus) | CC0 1.0 |
 | Bark: hornbeam, smooth | [ambientCG Bark005](https://ambientcg.com/view?id=Bark005) | CC0 1.0 |
 
+### Ground detail (batch 6)
+
+The decal atlas (`assets/textures/decals/atlas_color.png` 0.70 MB and `atlas_normal.png` 0.74 MB, 2048 x 1024) and the
+leaf litter (`litter.png`, 0.19 MB) are written by `npm run decals` (`tools/decals.mjs`). The scans below are fetched as
+1K JPG sets, scaled down, smoothed and recoloured to one tint per kind; the downloads stay in `data/raw/decals` and are
+not committed.
+
+| Used as | Source | Licence |
+|---|---|---|
+| Road cover, concrete-filled (D400) | [ambientCG ManholeCover003](https://ambientcg.com/view?id=ManholeCover003) | CC0 1.0 |
+| Road cover, ribbed cast iron; valve caps | [ambientCG ManholeCover001](https://ambientcg.com/view?id=ManholeCover001) | CC0 1.0 |
+| Road cover, vented cast iron; valve caps | [ambientCG ManholeCover005](https://ambientcg.com/view?id=ManholeCover005) | CC0 1.0 |
+| Telecom pit double cover | [ambientCG ManholeCover007](https://ambientcg.com/view?id=ManholeCover007) | CC0 1.0 |
+| Square utility cover | [ambientCG ManholeCover011](https://ambientcg.com/view?id=ManholeCover011) | CC0 1.0 |
+| Gully grate | [ambientCG Grate002](https://ambientcg.com/view?id=Grate002) | CC0 1.0 |
+| Cracks (open and sealed), asphalt patches, chewing gum, oil, tyre marks, slot drain, the eight leaf sprites and the leaf litter | made for this project (`tools/decals.mjs`, seeded random drawing) | same as the code |
+
 ### Buildings
 
 The hand-made models (`tools/models`) are our own work, measured from the open data above and checked against photos. The photos
