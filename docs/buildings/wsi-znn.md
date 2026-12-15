@@ -1,5 +1,5 @@
-Status: WSI modelled by hand in batch 5d (`tools/models/wsi.mjs`, id `wsi`, section "WSI as modelled"); ZNN researched in
-batch 5b, not modelled yet.
+Status: both modelled by hand in batch 5d: WSI in `tools/models/wsi.mjs` (id `wsi`, section "WSI as modelled"), ZNN in
+`tools/models/znn.mjs` (id `znn`, section "ZNN as modelled").
 
 # Walter Schottky Institute (WSI) and Center for Nanotechnology and Nanomaterials (ZNN)
 
@@ -28,7 +28,7 @@ service building). One file because ZNN was built as the extension of the WSI on
 | NavigaTUM renderings of 5115 (`nav.tum.de/cdn/lg/5115_0.webp`, `5115_1.webp`), HENN | ZNN facade | free for reporting about TUM; reference only |
 | Commons aerial "110403019-TUM.JPG" (April 2011) | WSI north side, ZNN bands and top storey | CC BY-SA 3.0 (check the file page) |
 | Commons aerial "110403028-TUM.JPG" (April 2011) | probably WSI with its lantern in the middle distance; check | CC BY-SA 3.0 (check) |
-| Commons: "Znn-garching.jpg" (2012-09-21; the photo of the WSI article on Wikipedia) | to fetch later: ZNN or WSI | CC BY-SA 3.0 |
+| Commons: "Znn-garching.jpg" (2012-09-21; the photo of the WSI article on Wikipedia) | ZNN from the north-east: bands, dark strips and blades, covered stretches, top storey colour; the WSI tank yard behind | CC BY-SA 3.0 |
 | TUM press release on the ZNN opening (2010), WSI history page | facts | facts only |
 | OpenStreetMap | entrances, benches, the container stack | ODbL |
 | "20 Jahre Walter Schottky Institut" (WSI brochure, 2008, mediaTUM 1621925), page 2: dusk photo of the south front from the south-east | WSI south front: posts, panels, windows, ledges, entrance, canopy, spiral stair, container block | reference only |
@@ -88,8 +88,9 @@ horizontally ribbed darker grey sheet behind a terrace at the north end.
 
 ## Photos for the same-angle check
 
-None from the ground yet. To fetch: Commons "Znn-garching.jpg". For the WSI, a reference photo or a new Commons photo
-would help most; the 2011 aerials only show roofs and the north side at a steep angle.
+ZNN: Commons "Znn-garching.jpg" (2012, from the north-east, a wide lens with strong distortion). WSI: the brochure's dusk
+photo of the south front. Nothing from the ground shows the WSI's north and west sides or the ZNN's west and south sides
+(the entrance corner); a reference photo of either would help most.
 
 ## Modelling plan
 
@@ -165,11 +166,58 @@ the laser):
   distorted for a good pose (rms 56 px), so only the forms are compared.
 - DOP 2025 against a render from straight above at 160 m: outlines, slopes, boxes, container block, transformer, tanks.
 
+## ZNN as modelled
+
+`tools/models/znn.mjs`, id `znn`, replacing `DEBY_LOD2_8486665`; about 1,350 triangles. A local frame: origin (614.184,
+-626.773) at the screen's north-west corner, u along the north side (east, turned 8.15 degrees south), v along the long
+sides (south). Heights from the 2022 laser unless noted.
+
+- **Screen and glass box**: the screen of white metal bands is 26.1 x 46.1 m (laser edges at u 0.25 and 26.25, v 0.0 and
+  46.25 with points about 0.3 m apart); the glass walls stand 0.8 m behind it. Flat roof 16.9, the screen's top 17.2,
+  1.3 m wide on the east side (the "slope" of LoD2 along that side), 0.6-0.8 m on the others.
+- **Bands per storey** (2012 photo at the north-east corner, scaled to the laser): white bands 4.15-5.1, 6.7-7.1,
+  7.8-9.05, 10.6-11.05, 11.8-13.15, 14.75-15.05, 16.2-17.2; dark strips 7.1-7.8 and 11.05-11.8 with two thin white blades,
+  15.05-16.2 with three; window ribbons 5.1-6.7, 9.05-10.6, 13.15-14.75 (narrow mullions on the north side, 1.27 m panes on
+  the others). The strips have a dark backing 0.35 m behind the screen's face: the photo shows them black. On the east
+  side the ribbons' north end (v 0.3-8.5, all three storeys) and the ground floor's south end (v 40-45.8) have four blades
+  in front of dark glass.
+- **Glazed corner** (NavigaTUM renderings 5115, HENN): in the south-west corner the ground floor is glass to the band at
+  6.7, cut in under the screen with a slanting white edge at each end: on the west side from the corner to 18.6 m at the
+  ground and 15.6 m at the band, on the south side to 19 and 16 m. The entrance doors are on the west side at v 32-34.2
+  (OSM entrance at v 32.9).
+- **Top storey**: u 2.8-23.45, v 7.4-38.6 (laser), wall to the parapet at 21.45, roof 21.1-21.2, in dark bronze sheet with
+  fine horizontal joints (2012 photo; the renderings show it white, the 2011 aerial dark grey in the shade). Two dark
+  round vents on its roof (aerial photo 2011 and DOP).
+- **Ground**: asphalt yard north of the building (to the WSI tank yard), paving and red pavers on the square west of the
+  entrance (DOP).
+
+**Same-angle checks** (photo and render side by side):
+
+- Photo 2012 "Znn-garching.jpg" from the north-east: camera (678.67, 5.16, -625.93), yaw 249.7, pitch 8.8, fov 38.4 at
+  1920 x 1155; the lens is strongly distorted, so forms only. Bands, black strips with blades, the covered stretch at the
+  north end of the east side and the top storey match; the photo's ribbons look darker and a little taller (lit rooms,
+  reflections) and its top storey is a deeper brown.
+- Aerial photo 2011 "110403019-TUM.JPG", north and west sides and roofs: the WSI's camera (601.65, 203.59, -1034.96), yaw
+  191.3, pitch -15.0, f 4865 px. The ZNN sits far off the image centre (crop x 560-1000, y 2080-2480), so the render was
+  made with the camera turned onto the crop (yaw 177.0, pitch -24.1) and warped back into the photo's frame (a rotation
+  homography); rendering the whole 3840 x 2884 frame timed out. Outline, top storey and bands line up within about 15 px
+  of the 2x crop (0.7 m); the photo's top storey walls are grey in the shade, and from that height its strips read lighter
+  than the render's (the blades may be deeper).
+- NavigaTUM rendering 5115_1 from the south-west (glazed corner, entrance): pose solved from seven corners (rms 7 px) at
+  (549.32, 3.67, -561.76), yaw 62.3; that point is inside a Physics building, so the render is from 22 m further along the
+  same line (568.79, 5.5, -572.0), level, fov 60.1. Glazed corner, slanting edges and doors match; the rendering is a design
+  image (white top storey, louvres over the west side's ribbons) and differs from what was built.
+- DOP 2025 against a render from straight above at 160 m: outline, top storey, the yard and the square.
+- Player views at the west entrance: `play([600.17, -592.41], { yaw: 79.7 })` and `play([600.87, -576.15], { yaw: 53.1 })`,
+  pitch -5.
+
 ## Left out or unsure
 
 - WSI architect. The end walls' windows and the north front's ground floor are read from the 2011 aerial only; the side
   entrance's doors under the canopy are guessed from the dusk photo. The basement stair along the east
   wall (u 56-57, v -17.5 to -12.5, down to 1.6) is left out: the ground there is closed. The doors of the transformer house
   and the container windows are guessed.
-- Whether the ZNN louvres are white or silver (renderings vs. 2011 aerial).
-- The sloped surface along the ZNN's east side in LoD2 (16.9-17.3) is probably the parapet or plant, not a real slope.
+- ZNN: the glazed corner's extent and the slanting edges come from the renderings only (no photo of the west and south
+  sides); the blades' depth and number per strip are read from one photo; the covered stretches on the north, south and
+  west sides are unknown (none modelled). A dark rectangle on the main roof north of the top storey (u 11-14, v 1-5) on the
+  2011 aerial is not on the DOP and is left out.
