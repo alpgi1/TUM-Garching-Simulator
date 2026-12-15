@@ -103,7 +103,7 @@ export class Avatar {
     return new Avatar(pack, prints);
   }
 
-  constructor({ meta, arrays }, prints) {
+  constructor({ meta, arrays }, prints, surface = material(meta.parts, prints)) {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(arrays.pos, 3));
     g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(arrays.nrm, v => v / 127), 3));
@@ -115,7 +115,7 @@ export class Avatar {
     this.bones = meta.bones.map(b => { const o = new THREE.Bone(); o.name = b.name; o.position.fromArray(b.t); o.quaternion.fromArray(b.r); return o; });
     meta.bones.forEach((b, i) => { if (b.parent >= 0) this.bones[b.parent].add(this.bones[i]); });
     const inverse = meta.joints.map((_, j) => new THREE.Matrix4().fromArray(arrays.inverse, j * 16));
-    this.mesh = new THREE.SkinnedMesh(g, material(meta.parts, prints));
+    this.mesh = new THREE.SkinnedMesh(g, surface);
     this.mesh.bind(new THREE.Skeleton(meta.joints.map(i => this.bones[i]), inverse), new THREE.Matrix4());
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     this.mesh.frustumCulled = false;                   // its bounds are those of the rest pose
@@ -204,6 +204,7 @@ export class Avatar {
       bones[b].position.set(pos[b * 3], pos[b * 3 + 1], pos[b * 3 + 2]);
     }
 
+    if (this.gait) this.gait.pose(this, body, dt, going, run);
     // --- stand, turn and lean
     this.lean += (0.07 * run + 0.015 * going - this.lean) * ease(6, dt);
     this.bank += (Math.max(-0.16, Math.min(0.16, body.turn * pace * 0.018)) - this.bank) * ease(7, dt);
@@ -225,8 +226,14 @@ export class Avatar {
     }
     this.sink = dt ? this.sink + (low - this.sink) * ease(12, dt) : low;
     const down = this.sink - Math.max(-0.05, Math.min(this.dip, 0.3));
-    if (Math.abs(down) < 0.002 && this.legs.every(l => Math.abs(l.lift) < 0.002)) return;
-    for (const leg of this.legs) this.#shift(leg.foot, leg.lift);
+    if (this.gait) {
+      // Pin the supporting foot through the stance and let it roll out before toe-off.
+      for (const [i, leg] of this.legs.entries()) {
+        const shift = this.gait.contact(leg, i, dt, body.grounded, this.phase, going, run);
+        this.#shift(leg.foot, leg.lift, shift.x, shift.z);
+      }
+    } else if (Math.abs(down) < 0.002 && this.legs.every(l => Math.abs(l.lift) < 0.002)) return;
+    if (!this.gait) for (const leg of this.legs) this.#shift(leg.foot, leg.lift);
     this.#shift(this.hips, down);
     for (const leg of this.legs) this.#leg(leg, leg.foot.getWorldPosition(leg.to));
   }
@@ -356,8 +363,8 @@ export class Avatar {
   }
 
   /** Move a bone up by dy metres in the world. */
-  #shift(bone, dy) {
-    _a.set(0, dy, 0).applyQuaternion(bone.parent.getWorldQuaternion(_pq).invert());
+  #shift(bone, dy, dx = 0, dz = 0) {
+    _a.set(dx, dy, dz).divideScalar(this.group.scale.y).applyQuaternion(bone.parent.getWorldQuaternion(_pq).invert());
     bone.position.add(_a);
     bone.updateWorldMatrix(false, true);
   }

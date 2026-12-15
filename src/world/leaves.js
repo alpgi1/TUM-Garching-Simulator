@@ -7,13 +7,15 @@
 // card is a leaf from the atlas (eight sprites), folded along its midrib, lying a centimetre above the drawn ground.
 // In gusts the leaves turn and slide a little and lift their edges.
 //
-// The wind is a small local function (leafWind below) until the shared wind of the look work exists; swap it there.
+// Autumn uses the same gusts as the canopies and grass. Other looks keep the original drift.
 import * as THREE from 'three/webgpu';
 import {
   attribute, uniform, vec2, vec3, vec4, float, ivec2, floor, clamp, mix, smoothstep, select, textureLoad, texture,
   positionLocal, positionPrevious, positionWorld, time, sin, cos, normalize, cameraViewMatrix, faceDirection, length,
   max, abs, Fn, If, varyingProperty, cameraProjectionMatrix,
 } from 'three/tsl';
+import { STYLE } from '../look/style.js';
+import { gustAt, windUniforms } from '../look/wind.js';
 import { tnoise } from '../look/noise.js';
 import { groundAt } from '../look/ground.js';
 import { detailFunctions } from '../look/grounddetail.js';
@@ -22,9 +24,10 @@ export const leafUniforms = { wind: uniform(1.0) };
 
 /**
  * The local wind: gust strength 0..1 at p (world x, z) and the direction it blows to. Patches of gust drift
- * downwind over the ground. To be replaced by the shared wind.
+ * downwind over the ground.
  */
 export const leafWind = p => {
+  if(STYLE.autumn) return {dir:windUniforms.dir,g:smoothstep(.03,.48,gustAt(p)).mul(windUniforms.strength).mul(leafUniforms.wind)};
   const dir = vec2(0.94, 0.34);
   const g = smoothstep(0.5, 0.82, tnoise(p.mul(0.07).sub(dir.mul(time.mul(0.35))), 1)).mul(leafUniforms.wind);
   return { g, dir };

@@ -257,7 +257,7 @@ function windOffset(reach) {
   const sway = sin(time.mul(0.9).add(phase)).mul(0.5).add(sin(time.mul(1.7).add(phase.mul(1.3))).mul(0.25));
   const flutter = sin(time.mul(6.0).add(dot(p, vec3(17, 23, 11)))).mul(0.5).add(sin(time.mul(9.1).add(dot(p, vec3(-21, 13, 29)))).mul(0.5));
   const r2 = reach.mul(reach);
-  if (MAKET) {
+  if (MAKET || STYLE.autumn) {
     // look A: the shared wind (src/look/wind.js); the crown leans downwind with the same gusts as the grass
     const c = cos(iB.x), s = sin(iB.x), d = windUniforms.dir;
     const down = vec3(d.x.mul(c).sub(d.y.mul(s)), 0, d.x.mul(s).add(d.y.mul(c)));         // the wind in the tree's frame
@@ -413,7 +413,10 @@ export class Forest {
         leaves: leafGeometry(models.arrays, `${a.id}.${lod}`, q, a.lods[lod].crown),
       }));
       const mean = MAKET ? (means[l0.leaf] ??= leafMean(leaf[l0.leaf])) : null;
-      const leafMat = leafMaterial(leaf[l0.leaf], l0.leafTint, l0.alphaTest, mean);
+      const fall = STYLE.autumn && a.kind === 0 && a.id !== 'bush';
+      const amber = a.id.includes('oak') ? new THREE.Color(2.36, 0.91, 0.53) : new THREE.Color(1.75, 1.08, 0.61);
+      const tint = fall ? new THREE.Color(l0.leafTint).multiply(amber) : l0.leafTint;
+      const leafMat = leafMaterial(leaf[l0.leaf], tint, l0.alphaTest, mean);
       leafMat.userData.tint = l0.leafTint;
       return { ...a, geo, leafMean: mean, barkMat: barkMaterial(bark[l0.bark], l0.barkTint, bark[l0.bark].tile), leafMat };
     });
