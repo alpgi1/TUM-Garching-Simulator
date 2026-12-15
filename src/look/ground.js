@@ -20,6 +20,7 @@ import {
 } from 'three/tsl';
 import { tnoise, tnoise4 } from './noise.js';
 import { GROUND, colors } from './palette.js';
+import { inkTag, INK } from './ink.js';
 
 // class -> [surface layer, brightness on top of the palette colour, how much of the texture's variation to keep]
 const CLASS_SURFACE = {
@@ -81,6 +82,7 @@ export function groundAt(classTex, p) {
  */
 export function groundMaterial(classTex, set) {
   const mat = new THREE.MeshStandardNodeMaterial();
+  inkTag(mat, INK.ground);                 // look B: no ink on the ground itself (src/look/ink.js)
   const layerOf = GROUND.map(([name]) => set.index(CLASS_SURFACE[name][0]));
   if (layerOf.some(i => i < 0)) throw new Error('ground: a class has no surface in the texture set');
   const pal = colors(GROUND.map(g => g[1])).map((c, i) => c.multiplyScalar(CLASS_SURFACE[GROUND[i][0]][1]));
@@ -207,6 +209,7 @@ export function groundMaterial(classTex, set) {
  */
 export function fieldsMaterial(set) {
   const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.95 });
+  inkTag(mat, INK.ground);                 // look B (src/look/ink.js)
   const kinds = [['#7a6047', 'soil'], ['#c4b27c', 'soil'], ['#7d9848', 'meadow'], ['#93a65a', 'meadow']];
   const base = uniformArray(kinds.map(([c]) => new THREE.Color(c)), 'color');
   const layerOf = uniformArray(kinds.map(([, l]) => set.index(l)), 'float');

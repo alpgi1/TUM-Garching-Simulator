@@ -1,8 +1,9 @@
 // materials.js: shared shader helpers and the building material (the facade itself is in facade.js, the ground in
 // ground.js, trees in world/trees.js).
 import * as THREE from 'three/webgpu';
-import { float, smoothstep, max, fwidth, mx_noise_float } from 'three/tsl';
+import { float, smoothstep, max, fwidth, mx_noise_float, attribute, floor } from 'three/tsl';
 import { facadeNodes } from './facade.js';
+import { inkTagFacade } from './ink.js';
 
 /** Value noise in [0, 1]. */
 export const noise01 = p => mx_noise_float(p).mul(0.5).add(0.5);
@@ -32,6 +33,7 @@ export function buildingMaterial(infoTex, facScale, set) {
   mat.iorNode = f.ior;
   mat.emissiveNode = f.emissive;
   mat.aoNode = f.ao;
+  inkTagFacade(mat, floor(attribute('aBid', 'float').add(0.5)));    // look B: the building as the ink id (src/look/ink.js)
   return mat;
 }
 

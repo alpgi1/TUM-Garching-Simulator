@@ -21,6 +21,7 @@ import {
   attribute, uniform, texture, float, vec2, vec3, fract, dot, screenCoordinate, frameId, select, mix, positionGeometry, normalize, normalWorld, max,
 } from 'three/tsl';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { inkTag, INK } from '../look/ink.js';
 
 const DEG = Math.PI / 180;
 export const OX = -0.55;                               // from the rear hub's frame (the dossier's) to the model's origin
@@ -645,6 +646,7 @@ const emptyDecal = () => { const t = new THREE.DataTexture(new Uint8Array([0, 0,
 export function bikeMaterial(u) {
   decalMap ??= texture(emptyDecal());
   const m = new THREE.MeshStandardNodeMaterial();
+  inkTag(m, INK.hero);                     // look B: drawn like the player (src/look/ink.js)
   const am = attribute('aM', 'vec4'), kind = am.z;
   const is = k => kind.greaterThan(k - 0.5).and(kind.lessThan(k + 0.5));
   const decal = decalMap.sample(attribute('uv', 'vec2'));

@@ -6,6 +6,7 @@
 // Shading: snow above a ragged snow line, rock below, slopes facing the sun brighter than those facing away, then the
 // haze of the real distance towards the horizon sky.
 import * as THREE from 'three/webgpu';
+import { inkTag, INK } from './ink.js';
 import { attribute, uniform, float, vec3, mix, smoothstep, clamp, normalize, positionWorld, cameraPosition, max, dot } from 'three/tsl';
 import { skyRadiance, hazeFactor, skyUniforms } from './sky.js';
 
@@ -52,6 +53,7 @@ function ring(profile, layer, radius) {
 
 function material(originHeight) {
   const m = new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide, fog: false });
+  inkTag(m, INK.none);            // look B: the mountains draw no ink (src/look/ink.js)
   const t = attribute('aT', 'float'), ridge = attribute('aAlt', 'float'), distKm = attribute('aDist', 'float'), slope = attribute('aSlope', 'float');
   const rise = attribute('aRise', 'float');
   // altitude down the column: from the valley floors up to the ridge
