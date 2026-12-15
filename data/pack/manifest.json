@@ -1304,6 +1304,11 @@
   {
    "path": "map.json.gz",
    "bytes": 21206
+  },
+  {
+   "path": "detail.bin.gz",
+   "bytes": 469093
   }
- ]
+ ],
+ "detail": "detail.bin.gz"
 }
