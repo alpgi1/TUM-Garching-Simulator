@@ -45,6 +45,21 @@ const at = (s, k) => [BAR.cx - BAR.sweep * Math.abs(s) ** 1.6, BAR.cy + BAR.rise
 export const grip = side => new THREE.Vector3(at(0.8, 0) + OX, at(0.8, 1), side * at(0.8, 2) * 1);
 /** The pedal's axle end from the crank's centre, and the crank's centre, in the model's frame. */
 export const PEDAL_Z = 0.09, CRANK_CENTRE = new THREE.Vector3(BB[0] + OX, BB[1], 0);
+const STEER_AXIS = new THREE.Vector3(-Math.sin(21 * DEG), Math.cos(21 * DEG), 0), STEER_AT = new THREE.Vector3(0.928 + OX, 0.666, 0);
+const _sq = new THREE.Quaternion();
+
+/** A point on the fork's side (the bars, the grips) turned with the steering, in the model's frame. */
+export function steered(p, steer, out = new THREE.Vector3()) {
+  return out.copy(p).sub(STEER_AT).applyQuaternion(_sq.setFromAxisAngle(STEER_AXIS, -steer)).add(STEER_AT);
+}
+
+/** The middles of the two pedals [left, right] for a crank angle (0: right pedal forward), in the model's frame. */
+export function pedalSpots(crank, out = [new THREE.Vector3(), new THREE.Vector3()]) {
+  const c = Math.cos(crank) * CRANK, s = Math.sin(crank) * CRANK, z = PEDAL_Z + 0.045;
+  out[0].set(CRANK_CENTRE.x - c, CRANK_CENTRE.y + s, -z);
+  out[1].set(CRANK_CENTRE.x + c, CRANK_CENTRE.y - s, z);
+  return out;
+}
 
 function norm2([x, y]) { const l = Math.hypot(x, y); return [x / l, y / l]; }
 
@@ -54,14 +69,14 @@ function norm2([x, y]) { const l = Math.hypot(x, y); return [x / l, y / l]; }
 const FINISH = {
   blue: ['#0a34bc', 0.35, 0],
   white: ['#f2f4f8', 0.35, 0],
-  silver: ['#b8babe', 0.42, 0.6],
+  silver: ['#c4c6ca', 0.38, 0.3],                      // painted aluminium: mostly paint, a little metal flake
   black: ['#26272a', 0.6, 0],
   satin: ['#1f2024', 0.45, 0],                         // the saddle: semi-gloss black
   rubber: ['#1c1c1e', 0.85, 0],
   stripe: ['#bdbdbd', 0.5, 0],
   red: ['#b0302a', 0.3, 0],
   alloy: ['#c8cacc', 0.3, 0.9],
-  solar: ['#1a2233', 0.15, 0.2],
+  solar: ['#1a2233', 0.3, 0],
   rim: ['#2a2b2e', 0.4, 0.35],
   chain: ['#3a3a3c', 0.5, 0.7],
   lens: ['#e9edf0', 0.08, 0.2],
@@ -124,7 +139,7 @@ function tube(path, r, radial, { bin = V(0, 0, 1), caps = false, power = 2 } = {
   });
   for (let i = 0; i + 1 < pts.length; i++) for (let k = 0; k < radial; k++) {
     const a = i * radial + k, b = i * radial + (k + 1) % radial, c = a + radial, d = b + radial;
-    idx.push(a, c, b, b, c, d);
+    idx.push(a, b, c, b, d, c);
   }
   if (caps) for (const [i, s] of [[0, -1], [pts.length - 1, 1]]) {
     T.subVectors(pts[Math.min(i + 1, pts.length - 1)], pts[Math.max(i - 1, 0)]).normalize().multiplyScalar(s);
@@ -202,19 +217,17 @@ const latheZ = (profile, s) => new THREE.LatheGeometry(profile.map(([r, z]) => n
 /** A turned part about +x (facing forward or back) from [radius, x] points. */
 const latheX = (profile, s) => new THREE.LatheGeometry(profile.map(([r, x]) => new THREE.Vector2(r, x)), s).rotateZ(-Math.PI / 2);
 
-/** A flat polygon (x, y points, counter-clockwise) at depth z, facing +z (dir 1) or -z (dir -1); holes optional. */
+/** A flat polygon (x, y points) at depth z, facing +z (dir 1) or -z (dir -1); holes optional. */
 function flat(outline, z, dir = 1, holes = []) {
   const shape = new THREE.Shape(outline.map(([x, y]) => new THREE.Vector2(x, y)));
   for (const h of holes) shape.holes.push(new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y))));
-  const g = new THREE.ShapeGeometry(shape, 1);
-  g.translate(0, 0, z);
-  if (dir < 0) { g.scale(1, 1, -1); g.translate(0, 0, 0); flipWinding(g); }
-  return g;
-}
-function flipWinding(g) {
-  const idx = g.index.array;
-  for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; }
-  const n = g.attributes.normal; for (let i = 0; i < n.count; i++) n.setZ(i, -n.getZ(i));
+  const g = new THREE.ShapeGeometry(shape, 1);              // faces +z
+  if (dir < 0) {
+    const idx = g.index.array, n = g.attributes.normal;
+    for (let i = 0; i < idx.length; i += 3) { const t = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = t; }
+    for (let i = 0; i < n.count; i++) n.setZ(i, -1);
+  }
+  return g.translate(0, 0, z);
 }
 
 /** A strip wall along a polyline (x, y) from z0 to z1, its faces outward from the polygon's inside (ccw: outward right). */
@@ -274,7 +287,7 @@ function mudguard(c, r, a0, a1, w, n, sec = 4) {
     for (let i = 0; i < n; i++) for (let k = 0; k < m - 1; k++) {
       const a = base + i * m + k, b = a + 1, cc = a + m, d = cc + 1;
       const up = (a1 > a0) !== flipN;
-      up ? idx.push(a, b, cc, b, d, cc) : idx.push(a, cc, b, b, cc, d);
+      up ? idx.push(a, cc, b, b, cc, d) : idx.push(a, b, cc, b, d, cc);
     }
   };
   ring(r, false); ring(r - 0.003, true);
@@ -299,10 +312,10 @@ function wheel(bone, far, front) {
     return parts;
   }
   // tyre: a torus, 20 x 6; the reflective stripe as a thin ring on each sidewall
-  parts.push(part(new THREE.TorusGeometry(R_TYRE - 0.0235, 0.0235, 6, 20), 'rubber', bone));
-  for (const s of [-1, 1]) parts.push(part(latheZ(s > 0 ? [[0.2925, 0.0205], [0.2985, 0.0205]] : [[0.2985, -0.0205], [0.2925, -0.0205]], 20), 'stripe', bone));
+  parts.push(part(new THREE.TorusGeometry(R_TYRE - 0.0235, 0.0235, 6, 28), 'rubber', bone));
+  for (const s of [-1, 1]) parts.push(part(latheZ(s > 0 ? [[0.2925, 0.0205], [0.2985, 0.0205]] : [[0.2985, -0.0205], [0.2925, -0.0205]], 28), 'stripe', bone));
   // rim: a box-section ring, black
-  parts.push(part(latheZ([[0.2875, -0.011], [0.2875, 0.011], [0.27, 0.007], [0.27, -0.007], [0.2875, -0.011]], 20), 'rim', bone));
+  parts.push(part(latheZ([[0.2875, -0.011], [0.2875, 0.011], [0.27, 0.007], [0.27, -0.007], [0.2875, -0.011]], 28), 'rim', bone));
   // hub: a barrel with two flanges; the roller brake on the left is on the frame or the fork, not here
   parts.push(part(latheZ([[0.012, -0.07], [0.032, -0.035], [0.032, -0.028], [0.021, -0.024], [0.021, 0.024], [0.032, 0.028], [0.032, 0.035], [0.012, 0.07]], 8), 'alloy', bone));
   // 36 spokes, crossed three times, as thin flat strips from the flanges to the rim (seen from the side)
@@ -334,7 +347,7 @@ const PANEL = [
   [0.158, 0.680], [-0.288, 0.680], [-0.299, 0.672], [-0.300, 0.640], [-0.296, 0.604], [-0.272, 0.553], [-0.250, 0.503],
   [-0.207, 0.455], [-0.161, 0.415], [-0.117, 0.380], [-0.073, 0.349], [-0.030, 0.322], [0.015, 0.300], [0.120, 0.292],
   [0.230, 0.285], [0.335, 0.279], [0.372, 0.320], [0.350, 0.400], [0.330, 0.462], [0.180, 0.462], [0.106, 0.522],
-].reverse();                                            // counter-clockwise
+];                                                      // counter-clockwise (y up)
 const PANEL_Z = 0.072;
 
 function panels() {
@@ -355,7 +368,7 @@ function panels() {
   parts.push(part(box(0.3, 0.002, 0.03), 'white', B.root, M(-0.09, 0.6895, 0)));
   // the rear light on the rear edge: a red oval reflector in a bright rim
   parts.push(part(latheX([[0, -0.012], [0.03, -0.012], [0.034, -0.006], [0.034, 0]], 12), 'grey', B.root, M(-0.302, 0.6, 0).multiply(new THREE.Matrix4().makeScale(1, 1.4, 1))));
-  parts.push(part(latheX([[0, -0.0125], [0.028, -0.0125]], 12).rotateY(Math.PI), 'red', B.root, M(-0.3145, 0.6, 0).multiply(new THREE.Matrix4().makeScale(1, 1.4, 1))));
+  parts.push(part(latheX([[0, -0.0125], [0.028, -0.0125]], 12), 'red', B.root, M(-0.3035, 0.6, 0).multiply(new THREE.Matrix4().makeScale(1, 1.4, 1))));
   // decal quads for lettering on the inserts (empty unless bikeDecals() gives them a texture)
   for (const s of [-1, 1]) {
     const q = new THREE.PlaneGeometry(0.28, 0.08);
@@ -378,6 +391,14 @@ function frame(far) {
   }
   // down tube: one flat oval hydroformed tube, 80 x 55 mm, straight at 45 degrees with a gentle bend into the shell
   p.push(part(tube(curve(DT0, DTC, DT1, 6), i => [0.04 - 0.004 * Math.max(0, i - 4), 0.0275], 12), 'silver', r));
+  // the down tube's stickers, both sides: a blue rounded patch (its lettering left out) and a white strip below it
+  for (const s of [-1, 1]) {
+    const along = Math.atan2(DTC[1] - DT0[1], DTC[0] - DT0[0]);
+    for (const [t, w, h, fin] of [[0.2, 0.2, 0.06, 'blue'], [0.45, 0.22, 0.03, 'white']]) {
+      const q = curve(DT0, DTC, DT1, 20)[Math.round(t * 20)];
+      p.push(part(box(w, h, 0.002), fin, r, M(q.x, q.y, s * 0.0285, 0, 0, along + Math.PI)));
+    }
+  }
   // seat tube (slightly flattened), head tube, bridge strut, bottom bracket shell
   p.push(part(tube([V(BB[0] + ST_DIR[0] * 0.02, BB[1] + ST_DIR[1] * 0.02), V(...ST_TOP)], [0.021, 0.019], 8), 'silver', r));
   p.push(part(tube([V(CROWN[0] + AXIS[0] * 0.012, CROWN[1] + AXIS[1] * 0.012), V(CROWN[0] + AXIS[0] * 0.315, CROWN[1] + AXIS[1] * 0.315)], 0.026, 10, { caps: true }), 'silver', r));
@@ -385,8 +406,8 @@ function frame(far) {
   p.push(part(tube([V(BB[0], BB[1], -0.045), V(BB[0], BB[1], 0.045)], 0.032, 10, { bin: V(0, 1, 0), caps: true }), 'silver', r));
   // chainstays and seat stays (the seat stays mostly behind the panels), dropouts
   for (const s of [-1, 1]) {
-    p.push(part(tube([V(BB[0] - 0.02, BB[1] + 0.002, s * 0.032), V(0.25, 0.3, s * 0.06), V(0.02, 0.328, s * 0.066)], 0.0125, 8), 'silver', r));
-    p.push(part(tube([V(ST_TOP[0] + 0.004, ST_TOP[1] - 0.05, s * 0.022), V(0.15, 0.53, s * 0.058), V(0.02, 0.338, s * 0.066)], 0.01, 6), 'silver', r));
+    p.push(part(tube([V(BB[0] - 0.02, BB[1] + 0.002, s * 0.032), V(0.25, 0.3, s * 0.056), V(0.02, 0.328, s * 0.058)], 0.0125, 8), 'silver', r));
+    p.push(part(tube([V(ST_TOP[0] + 0.004, ST_TOP[1] - 0.05, s * 0.022), V(0.15, 0.53, s * 0.045), V(0.02, 0.338, s * 0.056)], 0.009, 6), 'silver', r));
     p.push(part(bevelBox(0.05, 0.03, 0.006, 0.003), 'silver', r, M(0.005, 0.33, s * 0.068)));
   }
   // the rear roller brake on the left (finned silver disc) and the hub gear's arm on the right
@@ -479,7 +500,7 @@ function front(far) {
     const L = V(at(s * 0.58, 0), at(s * 0.58, 1), at(s * 0.58, 2));
     p.push(part(tube([L.clone().add(V(0.01, 0.005, 0)), L.clone().add(V(0.09, -0.015, s * 0.05)), L.clone().add(V(0.085, -0.03, s * 0.11))], 0.005, 5, { bin: V(0, 1, 0), caps: true }), 'alloy', f));
     if (s > 0) p.push(part(tube([V(at(0.62, 0), at(0.62, 1), at(0.62, 2)), V(at(0.68, 0), at(0.68, 1), at(0.68, 2))], 0.0195, 10, { bin: V(0, 1, 0), caps: true }), 'grey', f));
-    else p.push(part(latheZ([[0.001, -0.016], [0.016, -0.012], [0.019, -0.004], [0.019, 0]], 10).rotateX(-Math.PI / 2), 'alloy', f, M(L.x + 0.02, L.y + 0.022, L.z + 0.015)));
+    else p.push(part(latheZ([[0.019, 0], [0.019, 0.004], [0.016, 0.012], [0.001, 0.016]], 10).rotateX(-Math.PI / 2), 'alloy', f, M(L.x + 0.02, L.y + 0.022, L.z + 0.015)));
   }
   // the cockpit cover: a wing of rounded sections over the stem and the middle of the bars, the phone clamp on top
   const wing = [-0.13, -0.09, -0.045, 0, 0.045, 0.09, 0.13].map(z => { const k = 1 - (Math.abs(z) / 0.14) ** 2; return { z, x: BAR.cx + 0.02 * k - 0.025 * (1 - k), y: BAR.cy - 0.002, rx: 0.035 + 0.025 * k, ry: 0.018 + 0.016 * k }; });
@@ -645,6 +666,46 @@ export function bikeMaterial(u) {
 /** Lettering for every bike: an RGBA texture (panel lettering in its lower half, the front panel's in the upper half). */
 export function bikeDecals(tex) { decalMap ??= texture(emptyDecal()); decalMap.value = tex ?? emptyDecal(); }
 
+// ---------------------------------------------------------------- posing
+
+/** Turn the bones for a steering angle (right positive), wheel angles and a crank angle (radians). */
+export function poseBones(bones, rest, { steer = 0, spinF = 0, spinR = 0, crank = 0 }) {
+  const [, fork, frontWheel, rearWheel, crankB, pedalL, pedalR] = bones;
+  fork.quaternion.copy(rest.fork).multiply(_q.setFromAxisAngle(_y, -steer));
+  frontWheel.rotation.z = -HEAD - spinF;
+  rearWheel.rotation.z = -spinR;
+  crankB.rotation.z = -crank;
+  pedalL.rotation.z = pedalR.rotation.z = crank;
+}
+
+/**
+ * A bike standing still, posed and placed once, as plain (unskinned) geometry: for the parked bikes at the stations.
+ * The parts a parked bike never shows (the folded kickstand, the spoke disc) are left out.
+ * p: { x, y, z, yaw, lean, steer, crank }
+ */
+export function parkedGeometry(far, p) {
+  const src = bikeGeometry(far), { bones, inverses, root, rest } = bikeBones();
+  poseBones(bones, rest, { steer: p.steer ?? 0, crank: p.crank ?? 0, spinF: p.spinF ?? 0, spinR: p.spinR ?? 0 });
+  root.updateMatrixWorld(true);
+  const place = new THREE.Matrix4().compose(V(p.x, p.y, p.z), new THREE.Quaternion().setFromEuler(_e.set(p.lean ?? 0, Math.PI / 2 - p.yaw, 0, 'YZX')), V(1, 1, 1));
+  const mats = bones.map((b, i) => place.clone().multiply(b.matrixWorld).multiply(inverses[i]));
+  const nmats = mats.map(m => new THREE.Matrix3().getNormalMatrix(m));
+  const pos = src.attributes.position, nor = src.attributes.normal, si = src.attributes.skinIndex, am = src.attributes.aM;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    const b = si.getX(i);
+    v.fromBufferAttribute(pos, i).applyMatrix4(mats[b]); pos.setXYZ(i, v.x, v.y, v.z);
+    v.fromBufferAttribute(nor, i).applyMatrix3(nmats[b]).normalize(); nor.setXYZ(i, v.x, v.y, v.z);
+  }
+  src.deleteAttribute('skinIndex'); src.deleteAttribute('skinWeight');
+  // keep the triangles of the parts a parked bike shows
+  const idx = src.index.array, keep = [];
+  const hidden = new Set([KIND.standUp, KIND.disc]);
+  for (let t = 0; t < idx.length; t += 3) if (!hidden.has(Math.round(am.getZ(idx[t])))) keep.push(idx[t], idx[t + 1], idx[t + 2]);
+  src.setIndex(keep);
+  return src;
+}
+
 // ---------------------------------------------------------------- the rideable bike
 
 const _q = new THREE.Quaternion(), _y = V(0, 1, 0), _e = new THREE.Euler();
@@ -685,12 +746,7 @@ export class BikeModel {
     const g = this.group;
     g.position.set(x, y, z);
     g.rotation.copy(_e.set(lean, Math.PI / 2 - yaw, pitch, 'YZX'));
-    const [, fork, frontWheel, rearWheel, crankB, pedalL, pedalR] = this.bones;
-    fork.quaternion.copy(this.rest.fork).multiply(_q.setFromAxisAngle(_y, -steer));
-    frontWheel.rotation.z = -HEAD - spinF;
-    rearWheel.rotation.z = -spinR;
-    crankB.rotation.z = -crank;
-    pedalL.rotation.z = pedalR.rotation.z = crank;
+    poseBones(this.bones, this.rest, { steer, spinF, spinR, crank });
   }
 
   /** The level of detail for the camera's distance; the spoke disc by speed; call before drawing. */
