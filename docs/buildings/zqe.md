@@ -103,7 +103,7 @@ drawing gives the facade layout but no perspective.
 ## ZQE as modelled (batch 5d)
 
 `tools/models/zqe.mjs` holds two models: `zqe` (the building, replaces `DEBY_LOD2_108698305` and the bicycle shelter
-`DEBY_LOD2_108698317`, 2,398 triangles) and `zqepit` (the finished ground over the construction pit, no LoD2, 3,336
+`DEBY_LOD2_108698317`, 2,398 triangles) and `zqepit` (the finished ground over the construction pit, no LoD2, 3,901
 triangles). Frame: origin (676.3, -695.0), the north-west corner; u along bearing 98.03 degrees (the north and south
 faces), v at right angles to the south. World metres, y above 470 m. Walls start at -1.75, below the pit's floor.
 
@@ -140,8 +140,10 @@ other nodes at the terrain's height; all 2 cm above the terrain, with a steep ed
 lawn or paving as the place is. The ways and the forecourt are cut out of it (convex clipping, no T-junctions: the packed
 positions are rounded and the feet found the cracks) and laid in `plate`. Where it lies less than 1.5 m above the old
 ground it has an underside 2 cm below: `freeSpot` sets the walker down by the terrain, and from under the slab the walker
-steps up onto it, where a top face alone counted as "inside a solid part" in `npm run check:map`. Heights and the terrain
-at the nodes are tables in the file, read from the pack of this batch.
+steps up onto it, where a top face alone counted as "inside a solid part" in `npm run check:map`. It reaches 0.8 m in
+under the building, out of sight below the sills: a bike's front wheel that touches a wall must still find ground there,
+not the pit's floor up to 5 m below (`npm run check:ride` found the bikes falling through at the walls). Heights and the
+terrain at the nodes are tables in the file, read from the pack of this batch.
 
 ### Photo pose
 

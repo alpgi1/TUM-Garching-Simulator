@@ -313,8 +313,11 @@ export const pit = new Model('zqepit');
     }
     return { inside, outs };
   };
+  // the patch reaches 0.8 m in under the building, out of sight below the sills: a bike's wheel that touches a wall must
+  // still find ground there, not the pit's floor up to five metres below
+  const UNDER = rect(0.8, 0.8, L - 0.8, D - 0.8);
   const CUT = [
-    [null, rect(0, 0, L, D)],                                // the building
+    [null, UNDER],                                           // the building
     ['zqeGrating', rect(L, 0, L + 0.9, D)],                  // a grating along the east front
     ['zqeGrating', rect(33.6, 7.4, 37.6, 16.7)],             // and a large one in the way (blue-grey on the aerial photo)
     ...PAVED.map(p => ['plate', p]),
@@ -325,7 +328,7 @@ export const pit = new Model('zqepit');
   const matAt = (x, z) => { for (const [mat, Q] of CUT) if (inside(Q, [x, z])) return mat; return 'lawn'; };
   /** A smooth normal: the slope over two metres round about. */
   const normalAt = (x, z) => { const gx = (groundAt(x + 1, z) - groundAt(x - 1, z)) / 2, gz = (groundAt(x, z + 1) - groundAt(x, z - 1)) / 2, l = Math.hypot(gx, 1, gz); return [-gx / l, 1 / l, -gz / l]; };
-  const sR = Math.sign(area(R)), inFoot = ([x, z]) => R.every(([ax, az], k) => { const [bx, bz] = R[(k + 1) % 4]; return sR * ((bx - ax) * (z - az) - (bz - az) * (x - ax)) >= -1e-6; });
+  const sR = Math.sign(area(UNDER)), inFoot = ([x, z]) => UNDER.every(([ax, az], k) => { const [bx, bz] = UNDER[(k + 1) % 4]; return sR * ((bx - ax) * (z - az) - (bz - az) * (x - ax)) >= -1e-6; });
   const emitted = (i, j) => i >= 0 && j >= 0 && i + 1 < PIT.nx && j + 1 < PIT.nz && [[0, 0], [1, 0], [0, 1], [1, 1]].some(([p, q]) => PF[(j + q) * PIT.nx + i + p] !== '0');
   const N = (i, j) => [PIT.x0 + i * PIT.s, PIT.z0 + j * PIT.s];
   for (let j = 0; j + 1 < PIT.nz; j++) for (let i = 0; i + 1 < PIT.nx; i++) {
