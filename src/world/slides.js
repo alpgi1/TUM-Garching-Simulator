@@ -11,8 +11,12 @@
 //   slides.cut(cameraPos | null, riderPos)   slides.ride({ frame, i, s, show } | null)   slides.carry(avatar | null)
 //   slides.setStack(n)
 import * as THREE from 'three/webgpu';
-import { Fn, If, Discard, attribute, uniform, vec3, float, positionWorld, frontFacing, fract, abs, smoothstep, step, exp, mix, max, clamp, dot, hash, fwidth, select } from 'three/tsl';
+import {
+  Fn, If, Discard, attribute, uniform, vec3, float, positionWorld, frontFacing, fract, abs, smoothstep, step, exp, mix, max, clamp,
+  dot, hash, fwidth, select, cameraPosition, normalWorldGeometry, normalize, reflect,
+} from 'three/tsl';
 import { slidePath, sampleAt, SLIDES, TUBE_R, WALL, MATS, NF } from './magistrale.js';
+import { STYLE } from '../look/style.js';
 
 const SEAM = 1.25;                                     // m between the tube's welded rings (photos)
 const AROUND = 40;                                     // segments round the tube
@@ -73,7 +77,7 @@ function lip(p, s, r0, r1) {
 
 /** The steel: brushed, polished, ring seams; opened round the rider; lit from the openings inside. */
 function steel(paths, u) {
-  const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, metalness: 0.85, roughness: 0.32 });
+  const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, metalness: 0.85, roughness: STYLE.autumn ? .245 : .32 });
   const sa = attribute('aSlide', 'vec2'), s = sa.x;
   const mouth = float(paths[0].mouth);
   m.colorNode = Fn(() => {
@@ -88,12 +92,27 @@ function steel(paths, u) {
     const dseam = abs(fract(s.div(SEAM).add(0.5)).sub(0.5)).mul(SEAM), fw = max(fwidth(s), 1e-4);
     const seam = float(1).sub(smoothstep(0.008, fw.add(0.008), dseam)).mul(smoothstep(0.25, 0.04, fw));
     const streak = hash(sa.y.mul(97.3).floor()).mul(0.06).add(0.97);
-    const base = vec3(0.64, 0.67, 0.70).mul(streak).mul(float(1).sub(seam.mul(0.45)));
+    const alloy = STYLE.autumn ? vec3(.34,.33,.31) : vec3(.64,.67,.70);
+    const base = alloy.mul(streak).mul(float(1).sub(seam.mul(0.45)));
     return mix(base, vec3(0.93, 0.94, 0.95), rim);
   })();
   // the openings' light on the inside of the wall: the mouth's ahead, the entry's behind
   m.emissiveNode = Fn(() => {
     const inside = select(frontFacing, float(0), float(1));
+    if (STYLE.autumn) {
+      // Soft strips of reflected sky, gallery fascias and floor. Their angular
+      // widths are deliberately broad for brushed steel. The tube stays dark
+      // inside except where light spills in at the two ends.
+      const R = reflect(normalize(positionWorld.sub(cameraPosition)), normalize(normalWorldGeometry));
+      const cross = abs(R.z.mul(NF.c).sub(R.x.mul(NF.s)));
+      const roof = smoothstep(.16,.71,R.y.sub(cross.mul(.42)));
+      const wall = smoothstep(.12,.01,abs(R.y.sub(.18))).mul(cross);
+      const floor = smoothstep(-.16,-.87,R.y);
+      const streak = hash(sa.y.mul(311.4).floor()).mul(.04).add(.98);
+      const light = roof.mul(.36).add(wall.mul(.106)).add(floor.mul(.034)).mul(streak);
+      const spill = exp(mouth.sub(s).max(0).div(-1.6)).mul(.18).add(exp(s.div(-1.15)).mul(.09));
+      return mix(vec3(.9,.95,1).mul(light), vec3(1,.97,.91).mul(spill),inside);
+    }
     const glow = exp(mouth.sub(s).max(0).div(-2.2)).mul(0.55).add(exp(s.div(-1.4)).mul(0.25));
     return vec3(1.0, 0.97, 0.92).mul(glow.mul(inside));
   })();

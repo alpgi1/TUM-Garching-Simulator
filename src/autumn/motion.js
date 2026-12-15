@@ -88,7 +88,7 @@ export function contacts(parent, people, world, player) {
     new T.MeshBasicNodeMaterial({ map, transparent: true, depthWrite: false }),
     people.length * 2,
   );
-  mesh.name = 'MW • shoe contact';
+  mesh.name = 'Campus • shoe contact';
   mesh.frustumCulled = false;
   parent.add(mesh);
   const m = new T.Matrix4(),
@@ -96,10 +96,12 @@ export function contacts(parent, people, world, player) {
   return () => {
     let count = 0;
     for (const a of people) {
-      if (!a.group.visible || (a === player.avatar && (!player.body.grounded || player.riding || player.slide?.active))) continue;
+      const walker = a === player.avatar;
+      if (!a.group.visible || !a.group.parent.visible || (walker && (!player.body.grounded || player.riding || player.slide?.active))) continue;
       for (const leg of a.legs) {
         leg.foot.getWorldPosition(v);
-        const y = world.terrain.surfaceAt(v.x, v.z);
+        // Decks and indoor floors can be several metres above the terrain.
+        const y = walker ? world.support(v.x, v.z, player.body.pos.y + .17) : world.terrain.surfaceAt(v.x, v.z);
         const w = T.MathUtils.clamp(1.06 - (v.y - y) * 2.8, 0, 1);
         if (!w || v.y < y - 0.1) continue;
         m.makeRotationY(a.group.rotation.y);

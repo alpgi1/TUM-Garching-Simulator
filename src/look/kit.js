@@ -10,7 +10,8 @@ import {
   Fn, If, attribute, uniformArray, float, vec2, vec3, vec4, int, texture, floor, fract, mix, smoothstep, step, clamp, max, min, abs, sin, cos, select,
   dFdx, dFdy, fwidth, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix, normalize, dot, pow, hash, property, sqrt, reflect,
 } from 'three/tsl';
-import { KIT } from './kitmaterials.js';
+import { KIT, KIT_INDEX } from './kitmaterials.js';
+import { NF } from '../world/magistrale.js';
 import { facadeUniforms } from './facade.js';
 import { skyRadiance } from './sky.js';
 import { GROUND, color, familyColor } from './palette.js';
@@ -150,6 +151,29 @@ export function kitMaterial(facade, ground) {
       glow.addAssign(base.mul(light.rgb).mul(vec3(.39,.32,.26)).mul(kit.w));
       base.mulAssign(vec3(1,.957,.90).mul(weather.mul(.44).oneMinus()).mul(grit.mul(.22).add(1)));
       rough.assign(rough.add(grit.mul(.17)).add(weather.mul(.21)).sub(metal.mul(.09)).clamp(.05,1));
+      // Blurred reflection of the skylight between the two rails. Project the
+      // reflected view ray onto the roof in the hall frame. At grazing angles
+      // the glass gables continue the highlight. Keep the grout visible.
+      If(id.equal(int(KIT_INDEX.magiFloor)), () => {
+        const ray = positionWorld.sub(cameraPosition);
+        const reach = min(float(17).div(max(ray.y.negate(), .25)), 12);
+        const delta = positionWorld.xz.sub(vec2(0,80));
+        const along = vec2(NF.c, NF.s), across = vec2(-NF.s, NF.c);
+        const rayU = dot(ray.xz, along), rayV = dot(ray.xz, across);
+        const u = dot(delta, along), v = dot(delta, across);
+        const end = select(rayU.greaterThan(0), float(76.7), float(-77.5));
+        const len = clamp(end.sub(u).div(safe(rayU)), 0, reach);
+        const south = u.add(rayU.mul(len)).mul(.091).add(5.2);
+        const h = v.add(rayV.mul(len));
+        const aperture = smoothstep(-14, -5, h).mul(smoothstep(-4, 4, south.sub(h)));
+        const edge = smoothstep(-11,-5,v).mul(smoothstep(-2,4,u.mul(.091).add(5.2).sub(v)));
+        const sky = aperture.mul(.96).add(.04).mul(mix(.29,1,edge)).mul(ao);
+        glow.addAssign(base.mul(vec3(1,.965,.91)).mul(sky.mul(3.9)));
+        rough.assign(.39);
+      });
+      If(id.equal(int(KIT_INDEX.magiWall)), () => {
+        glow.addAssign(base.mul(.18).mul(ao));
+      });
     }
     outRough.assign(rough); outMetal.assign(metal); outIor.assign(ior); outGlow.assign(glow); outAo.assign(ao);
     return base;

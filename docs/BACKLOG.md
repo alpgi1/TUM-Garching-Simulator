@@ -50,7 +50,7 @@ Autumn at MW is the reference for light, materials and campus activity.
 
 | id | | item |
 |---|---|---|
-| P1 | [~] MW trial | Static life first: people sitting and standing at the U6 exits, the Mensa and the MI entrance. **MW trial.** At MW there are eight gesturing students and four walkers. Other locations and seated 3D figures remain open. |
+| P1 | [~] (8) | **8.** The MI hall has 51 instanced students.  Static life first: people sitting and standing at the U6 exits, the Mensa and the MI entrance. **MW trial.** At MW there are eight gesturing students and four walkers. Other locations and seated 3D figures remain open. |
 | P2 | [~] (7) | People at real proportions: Quaternius Universal Animation Library 1 and 2 with the Universal Base Characters (CC0), reduced to 1.5-3k triangles, or bodies made with MPFB2 in Blender (CC0 assets); 10-20 base people, clothing palettes, height 0.9-1.1, body width, backpacks and bags. **7.** The MW cast uses one existing rig with new skinned garment cuts, head details, height, colour and accessory variations. Separate base bodies and crowd LODs remain open. |
 | P3 | [ ] | Crowd animation from a baked bone texture: one instanced draw, three levels of detail (near: full skin with foot IK, at most ~30; middle: baked, ~1.5k triangles, capsule shadow; far: rigid parts or impostor); the previous pose for motion vectors. |
 | P4 | [ ] | Where people walk: a graph from the OSM footways plus building entrances, U-Bahn entrances, the bus stop, the Mensa, car parks and bike racks; A*, keep right, separation; a navigation mesh (recast) for open squares if the graph is not enough. People make way for the player. **Research after 7.** Compare Recast JS and navcat at the U6–MW approach. Include the MW planters and parked bikes. |
@@ -159,9 +159,9 @@ Street furniture and dressing:
 | id | | item |
 |---|---|---|
 | M1 | [x] 500c3c8 | The slide ride (Parabelrutschen): pick up a mat, climb to the 3rd floor, ride one of the two tubes, a timed run, a personal best, a local leaderboard, mat physics and speed feel (`DESIGN.md` signature mechanic; `docs/buildings/mi.md`, "The Magistrale inside"). |
-| M2 | [~] 500c3c8 | The MI interior (the Magistrale): floors, galleries, bridges, stairs, the slides, lamps, the roof inside; after the look decision. **Structure done** (floor, galleries, bridges, stairs, platforms, slides; `tools/models/magistrale.mjs`); dressing open (L-items below, M11). |
-| M11 | [ ] | Dress the Magistrale: lamps, furniture, shops and the café, posters, notice boards (every railing is one `railing` call, every office front one wall). |
-| M12 | [ ] | Slide facts from photos: where the slides start and end, the lane order, the real start (platform, bar), where the mats lie, gallery depth and columns, the 1.3 m lower west floor, the tube's top slope (50 or 60 degrees). Two Commons photos not fetched yet ("050322-tumuenchen-parabeln.jpg", "Tum-fmi-parabel.jpg"). |
+| M2 | [x] (8) | The MI interior. Floors, galleries, bridges, stairs, the slides and inside roof in 500c3c8. Lamps, wing labels, fittings and seating in autumn. See M11 and M12 for outstanding details. |
+| M11 | [~] (8) | Dress the Magistrale. Lights, furniture, posters, notice boards and an information counter are in. Confirm the shops and café. |
+| M12 | [~] (8) | Reviewed both previously missing Commons views, "050322-tumuenchen-parabeln.jpg" and "Tum-fmi-parabel.jpg". The mat table and opposing open ends are visible. Check lane order, exact start and end points, platform, bar, gallery depth and columns, lower west floor and top slope. |
 | M13 | [ ] | Slide sounds in the `?sounds` listening page; a shared leaderboard would need a server (later, if wanted). |
 | M3 | [~] MW trial | More detail on the main buildings: signs and lettering, see-through railings, entrance halls (now mostly covered by section 4 and per building in `docs/buildings/next-steps.md`). **MW trial.** The MW glazing has a shallow room behind it. The doors remain closed and the layout is illustrative. |
 | M4 | [ ] | Web swinging: port `prototype-swing` to the current line, resolve the clash of the E key with the bike. |
