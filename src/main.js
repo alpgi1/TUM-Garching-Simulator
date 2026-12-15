@@ -40,6 +40,9 @@ import { windUniforms } from './look/wind.js';
 import { createSlides } from './world/slides.js';
 import { Slide } from './player/slide.js';
 import { createSlideUI } from './ui/slide.js';
+import { loadDecalAtlas, createDecals } from './world/decals.js';
+import { createLeaves } from './world/leaves.js';
+import { detailMaskTexture, detailFunctions, groundDetail } from './look/grounddetail.js';
 
 const DATA = './data/pack/', TEXTURES = './assets/textures/';
 const params = new URLSearchParams(location.search);
@@ -81,7 +84,12 @@ async function main() {
   let got = 0;
   const onBytes = n => { got += n; progress(Math.min(got / total, 1), `Loading the campus · ${(got / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`); };
   const aoPack = MAKET && MAKET_OPT.bakedAO ? fetchOcclusion(DATA + 'ao.bin.gz') : null;   // look A: baked occlusion
-  const [avatar, groundSet, facadeSet, alpsPack, propsPack, heights, ground, streetPack, modelPack, treePack, treeModels, info, mapJson, ...chunks] = await Promise.all([
+  // batch 6, the small ground detail (decals, fallen leaves, worn grass): ?detail=0 turns all of it off, ?decals=0 the
+  // decals and the aged road paint, ?leaves=0 the litter and the leaf cards, ?wear=0 the worn grass
+  const off = k => params.get(k) === '0' || params.get('detail') === '0';
+  const want = { decals: !off('decals'), leaves: !off('leaves'), wear: !off('wear') };
+  const withDetail = manifest.detail && (want.decals || want.leaves || want.wear);
+  const [avatar, groundSet, facadeSet, alpsPack, propsPack, heights, ground, streetPack, modelPack, treePack, treeModels, info, mapJson, detailPack, decalAtlas, ...chunks] = await Promise.all([
     Avatar.load(),
     loadTextureSet(TEXTURES, 'ground'),
     loadTextureSet(TEXTURES, 'facade'),
@@ -95,6 +103,8 @@ async function main() {
     loadPack(DATA + manifest.treeModels, onBytes),
     loadJson(DATA + manifest.buildings.info, onBytes),
     manifest.map ? loadJson(DATA + manifest.map, onBytes) : null,             // the map's roads, zones, symbols (tools/bake/map.mjs)
+    withDetail ? loadPack(DATA + manifest.detail, onBytes) : null,           // decals and the leaf and wear masks (tools/bake/detail.mjs)
+    withDetail ? loadDecalAtlas(TEXTURES) : null,
     ...manifest.buildings.chunks.map(c => loadPack(DATA + c, onBytes)),
   ]);
   progress(1, 'Building the world');
@@ -106,12 +116,17 @@ async function main() {
   // New classes are appended at the end, so a pack baked before one was added still matches the palette's start.
   console.assert((GROUND.map(g => g[0]).join() + ',').startsWith(ground.meta.classes.join() + ','), 'ground classes differ between bake and palette');
   if (MAKET) buildVariation(groundTex, treePack);                     // look A: damp and dry patches on the green
-  const groundMat = groundMaterial(groundTex, groundSet);
-  const models = buildModels(modelPack, facadeSet, groundSet, matchOcclusion(await aoPack, modelPack));   // hand-made buildings, see tools/models
+  const detailMask = detailPack && (want.leaves || want.wear) ? detailMaskTexture(detailPack) : null;
+  const groundMat = groundMaterial(groundTex, groundSet, {
+    detail: detailMask && groundDetail(detailMask, detailPack.meta.runtime, decalAtlas, { leaves: want.leaves, wear: want.wear }),
+  });
+    const models = buildModels(modelPack, facadeSet, groundSet, matchOcclusion(await aoPack, modelPack));   // hand-made buildings, see tools/models
   const holes = models.holes.map(({ poly, floor }) => { const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), floor }; });
   scene.add(terrain.buildMeshes(groundMat, { step: 2, chunks: 4, holes }));
   scene.add(models.group);
-  scene.add(buildStreet(streetPack, terrain, groundMat));
+  scene.add(buildStreet(streetPack, terrain, groundMat, { aged: !!detailPack && want.decals }));
+  const decals = detailPack && want.decals ? createDecals(detailPack, decalAtlas, terrain) : null;
+  if (decals) scene.add(decals);
 
   scene.add(outerRing(terrain, fieldsMaterial(groundSet)));
 
@@ -145,8 +160,11 @@ async function main() {
   scene.add(alps);
   const props = createProps(propsPack, facadeSet);
   scene.add(props);
-  const grass = createGrass(terrain, groundTex);
+  const detailFns = detailMask && detailFunctions(detailMask, detailPack.meta.runtime);
+  const grass = createGrass(terrain, groundTex, { wear: detailFns && want.wear ? detailFns.grassWear : null });
   if (params.get('grass') !== '0') scene.add(grass);
+  const leaves = detailMask && want.leaves ? createLeaves(terrain, groundTex, detailMask, detailPack.meta.runtime, decalAtlas) : null;
+  if (leaves) scene.add(leaves);
   scene.environmentIntensity = +(params.get('env') || 1.0);
   const hemi = null;
   const sun = new THREE.DirectionalLight(skyRig.uniforms.sunColor.value, +(params.get('sun') || 3.2));
@@ -220,7 +238,7 @@ async function main() {
   }
   const app = {
     renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
-    bikeModel, stations, tracks, slides,
+    bikeModel, stations, tracks, slides, decals, leaves,
     paused: false,                                                       // a panel that stops the 3D view is open (the full map)
     frozen: false,                                                       // sim.freeze(): the world stands still, frames still drawn
     update(dt) {
@@ -235,7 +253,7 @@ async function main() {
       app.ui?.update(dt);
     },
     render() {
-      sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera);
+      sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); leaves?.update(camera);
       bikeModel.update(camera, player.bike.speed); stations.update(camera);
       post.pipeline.render();
     },

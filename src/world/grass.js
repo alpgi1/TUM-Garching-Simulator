@@ -55,8 +55,10 @@ function bladeGeometry() {
 /**
  * @param {Terrain} terrain             heights (world y) on a regular grid
  * @param {THREE.DataTexture} classTex  the ground class raster, userData { x0, z0, res, nx, nz }
+ * @param {object} [o]
+ * @param {Function} [o.wear]           batch 6: (cover, p) -> { h, dens } factors on worn ground (grounddetail.js)
  */
-export function createGrass(terrain, classTex) {
+export function createGrass(terrain, classTex, { wear = null } = {}) {
   const group = new THREE.Group();
   group.name = 'grass';
   const centre = uniform(new THREE.Vector3()), eyeH = uniform(1.7);   // the camera, and its height above the ground
@@ -76,7 +78,7 @@ export function createGrass(terrain, classTex) {
   };
   /** How grass grows here: { h (height factor, 0 where none grows), dens (share of blades kept), col (colour) }. */
   const growth = p => {
-    const { c } = groundAt(classTex, p);
+    const cover = groundAt(classTex, p), { c } = cover;
     const tuft = tnoise(p.mul(0.35), 2);
     let h = float(0), dens = float(0), col = vec3(0);
     for (const g of GROWS) {
@@ -85,6 +87,8 @@ export function createGrass(terrain, classTex) {
       dens = select(here, float(g.dens).mul(mix(float(1), smoothstep(0.35, 0.65, tuft).mul(1.6), g.clump)), dens);
       col = select(here, vec3(g.col.r, g.col.g, g.col.b), col);
     }
+    // batch 6: trodden grass is shorter and sparser (desire lines, lawn edges, in front of benches)
+    if (wear) { const w = wear(cover, p); h = h.mul(w.h); dens = dens.mul(w.dens); }
     return { h, dens, col };
   };
 
