@@ -60,8 +60,9 @@ every 5.1 m, troughs 0.36 m in between, the offset growing linearly with height.
 The doors sit 0.35 m deep in reveals of fresh, unweathered larch, with a transom pane about 0.45 m below the head and light
 aluminium frames.
 
-**Facade.** Level larch boards about 9 cm high with open joints; fresh orange-brown in 2018, weathered to a brownish grey
-with a mauve cast by 2022 (sunlit faces about sRGB 158, 147, 151 in photos a and b), each board a shade of its own.
+**Facade.** Level larch boards about 9 cm high with open joints; fresh orange-brown in 2018, weathered by 2022 to a dark
+grey-brown with brown streaks and strong contrast from board to board (about #6f5f50 to #8a7663 in photos a and b, some
+boards near #5a4c40).
 
 **Roof.** Membrane, beige-grey with dirt in the aerial photo (OSM `roof:colour` #D8D8D8); a metal cap on the parapet.
 Eleven square roof lights about 1.1 m wide at (u, v) (1.7, 1.5), (28.8, 1.5), (1.7, 9.0), (4.6, 9.0), (14.0, 8.6),
@@ -86,7 +87,7 @@ face and level in height, so the boards stay level as in reality. The doors are 
 between the pairs boxes of fresh larch. Roof membrane inside a straight inner line 0.65 m from the footprint, its inner
 parapet face, and a cap from the waving top edge to that line. Plant, roof lights and rods are not solid.
 
-New surfaces: `manchotLarch` (level boards 9 cm, open joints, weathered), `manchotDoor` (two leaves and a transom pane in
+New surfaces: `manchotLarch` (level boards 9 cm, open joints, weathered grey-brown, strong board-to-board variation), `manchotDoor` (two leaves and a transom pane in
 aluminium frames), `manchotRoof` (beige-grey membrane). The door reveals and posts use `cosLarch`.
 
 ## Same-angle checks
