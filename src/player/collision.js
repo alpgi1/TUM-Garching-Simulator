@@ -80,6 +80,14 @@ export class CollisionWorld {
     }
   }
 
+  /**
+   * Add a solid box standing on the ground after the world is built (a parked bike): its middle x, z, the compass yaw
+   * of its long side, half length hx and half width hz, from y0 up to y1.
+   */
+  addBox({ x, z, yaw, hx, hz, y0, y1 }) {
+    this.#add({ x, z, hx, hz, c: Math.sin(yaw), s: Math.cos(yaw), y0, y1 });
+  }
+
   /** Calls fn(shape) for the small things whose grid cells touch the square of half width r around x, z. */
   #near(x, z, r, fn) {
     const i0 = Math.floor((x - r) / CELL), i1 = Math.floor((x + r) / CELL), j0 = Math.floor((z - r) / CELL), j1 = Math.floor((z + r) / CELL);

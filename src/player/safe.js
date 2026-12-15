@@ -29,8 +29,8 @@ export function wrongSpot(world, b) {
   return null;
 }
 
-/** Whether a standing spot is a good one to come back to. */
-function good(world, x, y, z) {
+/** Whether a standing spot is a good one to come back to (or to get off the bike at). */
+export function standable(world, x, y, z) {
   if (inPit(world, x, z) || world.isWater(x, z) || world.indoors(x, y + 0.9, z)) return false;
   _p.set(x, y, z);
   if (world.pushOut(_p, RADIUS, y + 0.35, y + HEIGHT) > 0.01) return false;
@@ -51,7 +51,7 @@ export class SafeTrail {
     if (this.t < EVERY) return;
     this.t = 0;
     const { x, y, z } = body.pos, last = this.ring.at(-1);
-    if (!body.grounded || (last && Math.hypot(x - last.x, z - last.z) < MOVED) || !good(this.world, x, y, z)) return;
+    if (!body.grounded || (last && Math.hypot(x - last.x, z - last.z) < MOVED) || !standable(this.world, x, y, z)) return;
     this.ring.push({ x, y, z, yaw: body.yaw });
     if (this.ring.length > KEEP) this.ring.shift();
   }
@@ -67,7 +67,7 @@ export class SafeTrail {
     const { x, z } = body.pos;
     for (let i = this.ring.length - 1; i >= 0; i--) {
       const s = this.ring[i];
-      if (Math.hypot(s.x - x, s.z - z) < AWAY || !good(this.world, s.x, s.y, s.z) || (fits && !fits(s.x, s.y, s.z, s.yaw))) continue;
+      if (Math.hypot(s.x - x, s.z - z) < AWAY || !standable(this.world, s.x, s.y, s.z) || (fits && !fits(s.x, s.y, s.z, s.yaw))) continue;
       this.ring.length = i + 1;                        // what came after it led here
       return { ...s, from: 'trail' };
     }
