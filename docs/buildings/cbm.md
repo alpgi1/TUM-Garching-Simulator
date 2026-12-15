@@ -82,7 +82,7 @@ Key points in world coordinates: north corners of level a (209.7, -518.0) and (2
 south edge of the level-b roof (178.0, -454.9) to (228.3, -447.8).
 
 **South face and deck.** From the photos: a glazed ground floor at deck level behind slim round white columns, under a
-deep overhang. The beam ends project as massive cream-white concrete blocks with a notched underside; between them a
+deep overhang. The beam ends project as massive off-white concrete blocks with a notched underside; between them a
 timber-clad soffit (after the conversion). Above, the level-b terraces with green panelled parapets and white steel
 railings; the top storey behind with sloping grey glazing and dark grey sheet. Window frames dark green. The glazing
 line is not visible from above; it lies 2-4 m behind the roof edge at v -12.25 (a guess from the photos).
@@ -125,30 +125,32 @@ frame above.
   eave: the rims at 7.7, the middle roofs at 11.25, the top storey at 14.9 (u 28.45-58.75). The north faces of the steps
   are sloping glass (`glassDark`); the top storey's long south slope is glazed in light frames (`ribbon`), the short ones
   dark sheet (`seamDark`). Flat roofs in a light green membrane (`cbmMembrane`), the top storey in `mensaRoof`. Fascias and
-  band ends cream concrete (`cbmConcrete`); the soffits timber (`cbmTimber`) at 7.0 under the rims and 10.4 under the
+  band ends pale grey concrete (`cbmConcrete`, off-white under cloud, a warm grey in sun); the soffits timber (`cbmTimber`) at 7.0 under the rims and 10.4 under the
   middle roofs.
 - **Twin beams**: two beams 0.5 m wide with a 0.5 m gap on every grid line u = 0.4 + 7.2 k, standing 1.0 m over the rims
   and the top storey and 1.25 m over the middle roofs, following the slopes; the heads stick out 0.5 m beyond both eaves
   and reach 0.25-0.35 m below the fascias.
-- **Walls**: the LoD2 outline (the facades 0.5 m inside the grid lines) in cream concrete from below the ground. North,
+- **Walls**: the LoD2 outline (the facades 0.5 m inside the grid lines) in pale grey concrete from below the ground. North,
   east and west: a band of windows in dark green frames (`cbmWindow`, `cbmFrame`) under the rims and a second where a middle
   roof reaches the facade; clerestories where a middle roof stands over a rim. South: the ground floor at deck level is
   glass in dark green frames over a light sill (8.1 to 9.7) with a timber-clad band up to the soffit (photos 2026), set
-  back to v -15.4 behind square cream columns under the eaves; doors from OSM at
+  back to v -15.4 behind square concrete columns under the eaves; doors from OSM at
   u 16.7-19.1 and 53.5-55.9; the student bar's door on the west yard. The top storey's ends are glass between the beams,
   except the closed east gable with its door.
 - **Roof furniture**: white tube railings and green membrane upstands along the south eaves; three air handling units on
   the north rim (u 44-64.4, aerial 2025, height a guess) with a duct; louvred plant boxes, a roof light and a flue on the
   middle roofs and the top storey.
-- **Deck**: a solid block at 7.6 paved in `plate`, two planters (u 7.8-14.5 and 22.2-28.6) and an octagonal one at
-  (61.5, -17.5) with sedum tops; glass railings on stainless posts (the glass stops the player and the bike) along the
+- **Deck**: a solid block at 7.6 paved in small grey concrete blocks (`cbmPaver`: the ground set's 20 x 10 cm blocks in
+  running bond, weathered grey), two planters (u 7.8-14.5 and 22.2-28.6) and an octagonal one at (61.5, -17.5) of grasses
+  and shrubs (`cbmPlanter`, the meadow texture); glass railings on stainless posts (the glass stops the player and the bike) along the
   south and west edges, the IAS service yard and the east plaza; the abutment of the eastern deck with the tunnel's west mouth (OSM 191972711, the passage itself left
   closed and dark); the retaining walls of the IAS service yard with the tunnel's east mouth, and of the east plaza; the
   blue canopy (blue posts and edge beams, roof 11.1-11.28, brownish red on top). The terrain's ramp into the IAS service
   yard left a pit between the yard's north wall and the box: a paved block at 7.8 fills it.
 - **Neighbours**: the loading canopy on the north yard (`108899896`: a white roof 8.3-8.7 on six steel posts) and the box
   at the edge of the IAS service yard (`5284513`, concrete, gravel roof at 7.9). The van and the container are not drawn.
-- **Ground**: paving on the deck, the eastern deck and the east plaza; asphalt in the IAS service yard.
+- **Ground**: grey setts (`sett`, the nearest ground class to the deck's blocks) where the terrain carries the eastern deck
+  and the east plaza; asphalt in the IAS service yard.
 
 ## Same-angle checks (batch 5d)
 
@@ -156,7 +158,7 @@ Rendered with `tools/check/views.mjs`. Cameras solved with `tools/survey/pose.mj
 
 | Photo | Camera | What still differs |
 |---|---|---|
-| Commons "Kopffüßler (Horst Antes) Garching 1.jpg" (2026) | solved from ten points (three canopy posts, a column, a door) with the eye fixed at 9.1, rms 19 px: `go` [224.84, 9.1, -429.34], yaw 40.9, pitch -11.1, fov 49 at 1200 x 900 | column, door, eave, timber band and canopy line up; the real deck is small grey setts (the model's `plate` slabs are larger); the roof plant on the middle roof is fuller in the photo |
+| Commons "Kopffüßler (Horst Antes) Garching 1.jpg" (2026) | solved from ten points (three canopy posts, a column, a door) with the eye fixed at 9.1, rms 19 px: `go` [224.84, 9.1, -429.34], yaw 40.9, pitch -11.1, fov 49 at 1200 x 900 | column, door, eave, timber band and canopy line up; the deck's small pavers now match in size and tone (review in 5d; the first render had 1 m slabs and cream concrete); the roof plant on the middle roof is fuller in the photo |
 | Commons "… Garching 3.jpg" (March 2026) | 3 m behind the sculpture at (4, -8) (aerial), facing it: `go` [183.88, 9.05, -448.48], yaw 304.1, pitch -5, fov 49 at 1200 x 900 | the deck's railing, the west wing's eave and the NDB's storeys line up; the photo has a stainless flue and a grey pipe at the deck's west end and white blinds on the west wing's windows |
 | NavigaTUM `5302_0` (during the conversion) | solved from two columns and a sculpture with the eye at 9.1, rms 11 px: `go` [241.96, 9.1, -431.04], yaw -46.4, pitch 3.5, fov 51.7 at 1200 x 800 | eaves, beam heads, the top storey's glazed slope and its closed east gable line up; the photo is older than the timber soffits; the slope's glass reflects a grey sky there, a blue one in the render |
 | DOP20 2025 (from above) | `go` [211.28, 182, -475.7], yaw 8.1, pitch -89.9, fov 39.3 at 1400 x 625 (the crop u -110 to 170, v -100 to 25) | plan, beam lines, the dark north slopes, the top storey, planters and canopy agree; the real roofs carry more plant and read greyer |
@@ -196,6 +198,9 @@ is older than the conversion.
   dark mouths, not a passage.
 - The Horst Antes sculptures on the deck (artworks) and a stainless flue with a grey pipe at the west end of the deck
   (2026 photo, position not measured) are not modelled.
+- Where the terrain carries the deck (east of u 44 and the east plaza) the ground is `sett`, square setts rather than the
+  deck's 20 x 10 cm blocks: a grey block ground class would let both match (shared need). The 2019 photo shows planting
+  beds on the eastern deck; the 2025 aerial does not, so none are drawn there.
 - The ramps beside the retaining walls are the game terrain's; a site shape in `tools/sites/` would let the terrain follow
   the walls.
 - The architect of 1978 and of the conversion.

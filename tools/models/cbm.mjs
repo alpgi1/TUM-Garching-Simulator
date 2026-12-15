@@ -226,16 +226,17 @@ m.block(rect(44.6, -42.0, 48.4, -37.2), CT, CT + 0.45, { side: 'greySteel', top:
 m.thin(() => { const [x, z] = w(55.6, -38.6); m.column(x, z, 0.22, CT, CT + 3.0, 'iasSteel', 10); });
 
 // ---------------------------------------------------------------- the deck
-// Grey concrete pavers at 7.6 in front of the ground floor, on a retaining wall 5 m above the sunken path along its south
-// edge and the yard at its west end; to the east it runs on at the same height (the terrain carries it from there: the
-// eastern deck over the footpath tunnel and the plaza before the east wing). Planters with shrubs (aerial).
+// Small grey concrete pavers (20 x 10 cm, photos) at 7.6 in front of the ground floor, on a retaining wall 5 m above the
+// sunken path along its south edge and the yard at its west end; to the east it runs on at the same height (the terrain
+// carries it from there: the eastern deck over the footpath tunnel and the plaza before the east wing). Planters of
+// grasses and shrubs (aerial, photos).
 const DECKP = [[0.2, -22.6], [8.1, -22.6], [8.1, -15.4], [50.3, -15.4], [50.3, -22.6], [57.5, -22.6], [57.5, -29.8], [64.7, -29.8],
   [64.7, -37.0], [77.5, -37.0], [77.0, -24.0], [75.0, -19.0], [72.0, -16.0], [69.0, -13.0], [63.0, -10.0], [57.0, -7.0], [51.0, -4.0],
   [48.0, -2.0], [44.0, 0.5], [0.2, 0.5]];
-m.block(pts(DECKP), FOOT, DECK, { side: 'concrete', top: 'plate' });
-for (const [u0, v0, u1, v1] of [[7.8, -11.8, 14.5, -7.4], [22.2, -11.8, 28.6, -7.4]]) m.block(rect(u0, v0, u1, v1), DECK, DECK + 0.45, { side: 'concrete', top: 'sedum' });
+m.block(pts(DECKP), FOOT, DECK, { side: 'concrete', top: 'cbmPaver' });
+for (const [u0, v0, u1, v1] of [[7.8, -11.8, 14.5, -7.4], [22.2, -11.8, 28.6, -7.4]]) m.block(rect(u0, v0, u1, v1), DECK, DECK + 0.45, { side: 'concrete', top: 'cbmPlanter' });
 { const ring = Array.from({ length: 8 }, (_, i) => w(61.5 + 3.0 * Math.cos((i + 0.5) * Math.PI / 4), -17.5 + 2.6 * Math.sin((i + 0.5) * Math.PI / 4)));
-  m.block(ring, DECK, DECK + 0.45, { side: 'concrete', top: 'sedum' }); }
+  m.block(ring, DECK, DECK + 0.45, { side: 'concrete', top: 'cbmPlanter' }); }
 
 /** Retaining wall along a path (frame), the low side on its outside, t thick, with openings; its top at y. */
 function retaining(path, y, t, openings = []) {
@@ -250,13 +251,13 @@ function retaining(path, y, t, openings = []) {
 const ABUT = [[50.0, 15.0], [50.0, 9.5], [47.0, 7.0], [46.0, 7.0], [46.0, 2.0], [44.0, 0.5]];
 const ABUTP = [...ABUT, [46.5, 0.5], [47.0, 2.0], [48.3, 4.0], [49.8, 6.0], [51.3, 7.0], [51.3, 9.0], [52.8, 10.0], [52.8, 15.0]];
 m.wall(pts(ABUT), FOOT, DECK, 'concrete', { openings: [{ s0: 11.1, s1: 14.1, y0: 2.5, y1: 5.0, depth: 2.0, mat: 'black', side: 'concrete' }] });
-m.slab(pts(ABUTP), DECK, 'plate');
+m.slab(pts(ABUTP), DECK, 'cbmPaver');
 // the edges of the IAS service yard (2.1) with the tunnel's east mouth, and the east plaza's north edge
 const YARD = [[94.3, -22.2], [82.0, -22.2], [73.5, -9.0], [73.5, -1.5], [91.0, -1.5]], PLAZA = [[79.1, -50.8], [94.3, -50.8]];
 retaining(YARD, 7.8, 1.2, [{ s0: 30.7, s1: 33.7, y0: 2.1, y1: 4.7, depth: 2.0, mat: 'black', side: 'concrete' }]);
 retaining(PLAZA, 7.8, 1.0);
 // the terrain's ramp into the yard leaves a pit between the yard's north wall and the box: filled to the plaza's height
-m.block(rect(89.5, -26.8, 94.3, -23.4), FOOT, 7.8, { side: 'concrete', top: 'plate' });
+m.block(rect(89.5, -26.8, 94.3, -23.4), FOOT, 7.8, { side: 'concrete', top: 'cbmPaver' });
 
 /** Glass railing 1.1 m high on stainless posts along a path (frame) at height y; the glass stops the player, the posts are thin. */
 function rail(path, y, h = 1.1) {
@@ -301,10 +302,11 @@ rail(offset(PLAZA, -0.4), 7.8);
 }
 
 // ---------------------------------------------------------------- ground cover
-m.ground.push({ cls: 'paving', poly: pts(DECKP) });
-m.ground.push({ cls: 'paving', poly: pts(ABUTP) });
+// Where the terrain carries the pavers: grey setts, the nearest ground class to the deck's small blocks
+m.ground.push({ cls: 'sett', poly: pts(DECKP) });
+m.ground.push({ cls: 'sett', poly: pts(ABUTP) });
 // the eastern deck and the plaza before the east wing (paved, aerial and photos), the IAS service yard (asphalt)
-m.ground.push({ cls: 'paving', poly: pts([[48.0, -2.0], [51.0, -4.0], [57.0, -7.0], [63.0, -10.0], [69.0, -13.0], [72.0, -16.0], [75.0, -19.0],
+m.ground.push({ cls: 'sett', poly: pts([[48.0, -2.0], [51.0, -4.0], [57.0, -7.0], [63.0, -10.0], [69.0, -13.0], [72.0, -16.0], [75.0, -19.0],
   [77.0, -24.0], [77.5, -37.0], [79.1, -37.0], [79.1, -50.8], [94.3, -50.8], [94.3, -22.2], [82.0, -22.2], [73.5, -9.0], [73.5, -1.5],
   [78.0, -1.5], [78.0, 12.0], [52.8, 12.0], [52.8, 10.0], [51.3, 9.0], [51.3, 7.0], [49.8, 6.0], [48.3, 4.0], [47.0, 2.0], [46.5, 0.5], [44.0, 0.5]]) });
 m.ground.push({ cls: 'asphalt', poly: pts([[82.0, -22.2], [94.3, -22.2], [94.3, -1.5], [73.5, -1.5], [73.5, -9.0]]) });
