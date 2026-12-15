@@ -359,5 +359,15 @@ export const KIT = [
   { name: 'wsiSlope', color: '#486d8c', color2: '#dfe4e6', rough: 0.07, pattern: 'glass', p: [1.269875, 2.04, 0.07, 6], mirror: 0.45 },
   { name: 'wsiSlopeSouth', color: '#6f8395', color2: '#d5d9da', rough: 0.06, pattern: 'glass', p: [1.269875, 2.2, 0.07, 40], mirror: 0.4 },
   { name: 'wsiContainer', color: '#e3e5e2', rough: 0.5, metal: 0.2, pattern: 'panel', p: [2.43, 2.95, 0.02], vary: 0.03 },
+  // Center for Nanotechnology and Nanomaterials (znn.mjs): the screen's silver-white metal panels, 2.3 m long in rows of
+  // 0.4 m, the dark strips behind its blades, the window ribbons (1.27 m panes with a rail on the long sides, narrow
+  // mullions on the north side; 2012 photo), the tall glass of the glazed corner and the top storey's dark bronze sheet
+  // with fine horizontal joints
+  { name: 'znnPanel', color: '#e3e4e1', rough: 0.35, metal: 0.35, pattern: 'panel', p: [2.3, 0.4, 0.006], vary: 0.03 },
+  { name: 'znnDark', color: '#2a2e32', rough: 0.5, metal: 0.3 },
+  { name: 'znnGlass', color: '#20262b', color2: '#c9ccce', rough: 0.05, pattern: 'glass', p: [1.27, 0.8, 0.05, 4.05], mirror: 0.25 },
+  { name: 'znnGlassN', color: '#20262b', color2: '#bfc3c5', rough: 0.05, pattern: 'glass', p: [0.65, 1.6, 0.04, 4.05], mirror: 0.25 },
+  { name: 'znnHall', color: '#20262b', color2: '#c9ccce', rough: 0.05, pattern: 'glass', p: [1.25, 2.55, 0.06, 4.0], mirror: 0.22 },
+  { name: 'znnRib', color: '#3b302a', rough: 0.4, metal: 0.45, pattern: 'panel', p: [5.15, 0.3, 0.035], vary: 0.04 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
