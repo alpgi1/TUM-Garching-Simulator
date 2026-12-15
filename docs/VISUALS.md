@@ -424,3 +424,73 @@ buildings with a short shadow to the lower right, one accent (TUM blue) for the 
 
 Measure on the Mac: the full map while dragging at pixel ratio 2 (the software canvas stalled once for 0.7 s when two
 new tiles were drawn; a GPU canvas should not), and loading time with the map (about +0.4 s).
+
+## 14. The MyRadl bike (batch 4b.2)
+
+The bike should be recognisable as a MyRadl Classic from a few metres in the "Föhn day" light, without any of the brand's
+lettering: a silver step-through frame, black rims and mudguards, the black rear-wheel panels with their blue inserts,
+the black basket with its blue front panel. Shot `b4b2-08` holds the dossier's 19
+side-view points (`docs/plans/4b-myradl.md`, measured from press photos) over the model, seen square from the left.
+
+- **Built in code** (`src/world/bike.js`), like the street furniture: tubes swept along curves (frame, fork, stays, bars,
+  basket wires), lathed parts (hubs with the finned roller-brake drums, rims, the bell, the lamps), extruded outlines with
+  an inset (the panels, the chain guard), and the mudguards as curved strips. Each vertex carries its finish:
+
+  | Finish | Colour | Roughness | Metalness | Used for |
+  |---|---|---|---|---|
+  | silver | `#c4c6ca` | 0.38 | 0.3 | frame (painted aluminium; at metalness 0.6 it took the dark sky in shade and read black) |
+  | black | `#26272a` | 0.6 | 0 | mudguards, fork, basket, panel frames, cockpit |
+  | blue | `#0a34bc` | 0.35 | 0 | panel inserts, basket panel, down-tube stickers |
+  | rubber | `#1c1c1e` | 0.85 | 0 | tyres and grips; the tyres' reflective stripe `#bdbdbd` |
+  | rim | `#2a2b2e` | 0.4 | 0.35 | rims |
+  | alloy, spokes, chrome | `#c8cacc`, `#b9bcbf`, `#d4d6d8` | 0.15-0.35 | 0.85-1 | hubs and drums, spokes, bell |
+  | satin, white, red, solar | | | | saddle, white strips and labels, rear light, the solar panel in the basket floor |
+
+- **One skinned mesh, one draw call.** Seven bones: root, fork (turning about the 69° steering axis through the crown),
+  front wheel (on the fork), rear wheel, crank, pedals (counter-turned so they stay level). The vertices are bound rigidly
+  to one bone each. Two levels of detail: 6,278 triangles near (black parts 2,100, hubs and drums 780, tyres, rims and
+  stripes 1,544, frame 456, spokes 288), 471 beyond 38 m.
+- **What the material hides** (a kind per vertex; `maskNode` with interleaved gradient noise that changes every frame, so
+  TRAA turns the dither into a blend, in the main and the shadow pass alike): the spokes fade out and a faint disc in each
+  wheel fades in between 2.5 and 4 m/s, so spokes never strobe; the kickstand is down when parked and folded up when
+  ridden; the whole bike dissolves away and back in 0.4 s when it is called; the lettering decal shows only where its
+  texture is opaque, and the default texture is empty.
+- **Brand: option A.** No wordmark, logo, QR plate text or fleet number. The down-tube stickers are blank blue and white
+  shapes where the real ones are. `bikeDecals(texture)` swaps a lettering texture in without touching the model.
+- **Parked bikes** at the stations are posed once on the CPU (`parkedGeometry`: skinned, leaning 8° on the stand, the
+  wheels and cranks at random angles, the folded stand and the spokes' disc dropped) and merged per station with its white
+  outline (0.1 m strips laid on the ground) and, at the U-Bahn, the plain grey stele: one mesh per station and level of
+  detail, so one draw call per station in view. U-Bahnhof (3 bikes and the stele) is 18,430 triangles near and 1,477 far;
+  Campus West (5 bikes) 30,598 and 2,343.
+- **The rider** sits on the saddle point with the hips, bends the back 12° forward (20° sprinting) and lifts the neck and
+  head back up to look ahead; the feet are on the pedals with the toes dipping through the downstroke; the hands hold the
+  grips, fingers curled, through a two-bone arm solve like the legs'. The bars sit 3 cm higher than measured, for the
+  student's short arms. Out of the saddle (sprinting below 4.2 m/s) the hips rise and the bike rocks ±4° with the cranks.
+- **Camera on the bike**: 4.6 m behind, 0.3 m higher, FOV `66 + 12·smoothstep(2, 7, v)`, a look into the turn of up to
+  0.35 rad, a shake on a crash. The shadow cascades are cut for 78° while riding and for 68° on foot.
+- **Tyre tracks**: a ring of 4096 quads (one draw call, 0.065 m wide, one every 0.3 m per wheel) that multiplies the ground
+  under it by a tint: green-brown on grass (0.7 strong, 2 minutes), grey on gravel and dirt (0.5, 10 minutes), fading
+  towards the tyre's edges and with age. Only the quads written since the last upload are sent (`addUpdateRange`). The
+  mesh is transparent, so it never enters the pre-pass that writes motion vectors, and a reused slot cannot smear. Long
+  grass blades cover part of a track; there is no trample.
+
+**Cost** (headless Chromium, software rendering, and Node; CPU only; not measured on a GPU):
+
+| What | Cost |
+|---|---|
+| The bike's physics, 2 steps of 1/120 s (Node, `npm run check:ride`) | 57-70 µs a frame |
+| The rider's pose, `avatar.ride` (headless page) | 187 µs a frame |
+| A whole update: riding / walking (headless page) | 480 / 258 µs |
+| The bike's and the stations' level-of-detail switch | 0.4 and 1.3 µs |
+| Draw calls added | the bike 1, the tracks 1, each station in view 1; the bike and the stations also cast shadows |
+| Triangles | the bike 6,278 / 471; a station 1,500-31,000 by bikes and distance; tracks up to 8,192 |
+
+Lessons:
+
+- A value divided by its own absolute value after interpolation is ±1 everywhere: the tracks' fade across the tyre was
+  zero on every pixel until the side (-1..1) and the strength went into separate attribute values.
+- The renderer empties an attribute's update ranges once it has sent them. Clearing them on every update loses all but
+  the last update's quads when several updates come before one frame (`sim.ride`, a slow frame): grow one range until it
+  has been sent.
+- The first `requestAnimationFrame` time can be earlier than a `performance.now()` taken just before: clamp the step at 0.
+- Painted aluminium wants low metalness: a metallic frame mirrors the sky's dark top half in shade.
