@@ -141,12 +141,13 @@ export class Player {
     return s;
   }
 
-  /** Get on at once (no walking up to it): for the debug handles and screenshots. */
+  /** Get on at once (no walking up to it), the camera back behind the rider: for the debug handles and screenshots. */
   mount() {
     this.#settle();
     if (this.state !== 'walk') return false;
     this.#startMount(true);
     this.#settle();
+    if (this.free) this.#putRiding({ x: this.bike.pos.x, y: this.bike.pos.y, z: this.bike.pos.z, yaw: this.bike.yaw }, this.follow.pitch, 'place');
     return true;
   }
 

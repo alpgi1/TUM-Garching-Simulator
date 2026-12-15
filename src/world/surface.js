@@ -20,7 +20,7 @@ export const SURFACE = {
   darkpaver: row(0.008, 0.98, 'hard', 'joints'),
   building: row(0.008, 0.98, 'hard', 'joints'),        // only reachable under canopies and on decks: rides like paving
   tartan: row(0.010, 0.97, 'soft', 'soft'),
-  path: row(0.012, 0.95, 'gravel', 'gravel', 'gravel'),
+  path: row(0.007, 0.99, 'hard', 'smooth'),            // footways with an asphalt surface (tools/bake/ground.mjs), drawn as asphalt
   sett: row(0.016, 0.88, 'hard', 'rattle'),
   darksett: row(0.016, 0.88, 'hard', 'rattle'),
   pitch: row(0.020, 0.85, 'grass', 'grass', 'grass'),
@@ -44,6 +44,6 @@ export const surfaceOf = cls => SURFACE[cls] ?? SURFACE.lawn;
  * aside and shows the damper, darker layer under it.
  */
 export const TRACKS = {
-  grass: { life: 120, opacity: 0.6, tint: [0.5, 0.52, 0.3] },
+  grass: { life: 120, opacity: 0.7, tint: [0.45, 0.5, 0.28] },
   gravel: { life: 600, opacity: 0.5, tint: [0.62, 0.6, 0.56] },
 };

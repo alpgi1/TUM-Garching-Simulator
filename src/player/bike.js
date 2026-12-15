@@ -30,6 +30,8 @@ const STEER_MAX = 0.61;                                // rad (35 degrees), at w
 const STEER_RATE = 5;                                  // 1/s, how fast the bars follow the keys
 export const REACH = 0.17;                             // highest edge rolled over (a lowered kerb, one low step)
 const STEEP = 0.22;                                    // m the leading wheel may rise over the last 0.5 m
+const RUN = 2.0, GRADE = 0.15;                         // and over the last 2 m, a kerb and a 15 % grade: a roof that comes
+                                                       // down to the lawn (u6-b) is a 43 % ramp, which the 0.5 m rule lets by
 const DROP = 0.5;                                      // deeper than this and it flies off the edge
 const HOP = 2.0, GRAVITY = 10.5;                       // m/s: a bunny hop of 0.19 m
 export const TOP = 1.85;                               // head of the rider on the bike
@@ -50,7 +52,7 @@ export class BikeBody {
     this.yaw = 0; this.prevYaw = 0; this.shownYaw = 0;
     this.steer = 0; this.v = 0; this.vy = 0;
     this.rate = 0; this.lean = 0; this.pitch = 0;
-    this.grounded = true; this.left = 0;
+    this.grounded = true; this.left = 0; this.airF = this.airR = 0;
     this.bonk = 0; this.landed = 0; this.stopped = null; this.hit = 0;
     this.crank = 0; this.spinF = 0; this.spinR = 0;    // radians: cranks (0 = level, right pedal forward), wheels
     this.liftF = 0; this.liftR = 0;                    // a kerb just taken by each wheel, still to be shown
@@ -293,12 +295,12 @@ export class BikeBody {
       if (this.#inside(pos.x + hx, yf, pos.z + hz) || this.#inside(pos.x - hx, yr, pos.z - hz)) { back('inside'); this.#stop(Math.abs(this.v)); this.v = 0; }
       else ground = [yf, yr];
     } else if (!this.grounded && !this.stopped) {
-      // in the air the wheels are at the bike's height: the capsules start a kerb above it, so a ledge's top can be right
-      // over a wheel; moving in under it is refused (falling straight down past it is not a move)
-      const hx = Math.sin(this.yaw) * WHEELBASE / 2, hz = -Math.cos(this.yaw) * WHEELBASE / 2, y = pos.y;
-      const into = (px, pz, qx, qz) => this.#inside(px, y, pz) && !this.#inside(qx, y, qz);
-      if (into(pos.x + hx, pos.z + hz, x0 + Math.sin(yaw0) * WHEELBASE / 2, z0 - Math.cos(yaw0) * WHEELBASE / 2) ||
-        into(pos.x - hx, pos.z - hz, x0 - Math.sin(yaw0) * WHEELBASE / 2, z0 + Math.cos(yaw0) * WHEELBASE / 2)) { back('inside'); this.#stop(Math.abs(this.v)); this.v = 0; }
+      // in the air the capsules start a kerb above the wheels, so a ledge's top can be right over one; moving in under it
+      // is refused (falling straight down past it is not a move)
+      const hx = Math.sin(this.yaw) * WHEELBASE / 2, hz = -Math.cos(this.yaw) * WHEELBASE / 2;
+      const into = (px, pz, qx, qz, y) => this.#inside(px, y, pz) && !this.#inside(qx, y, qz);
+      if (into(pos.x + hx, pos.z + hz, x0 + Math.sin(yaw0) * WHEELBASE / 2, z0 - Math.cos(yaw0) * WHEELBASE / 2, this.yf) ||
+        into(pos.x - hx, pos.z - hz, x0 - Math.sin(yaw0) * WHEELBASE / 2, z0 + Math.cos(yaw0) * WHEELBASE / 2, this.yr)) { back('inside'); this.#stop(Math.abs(this.v)); this.v = 0; }
     }
 
     // what was really covered along the heading is the new speed; a sudden loss is a crash
@@ -313,7 +315,10 @@ export class BikeBody {
     // --- up and down: each wheel finds its own support; the bike sits between them
     const fy = (px, pz, r) => world.support(px, pz, r);
     const hx2 = hx * WHEELBASE / 2, hz2 = hz * WHEELBASE / 2;
-    if (hop && this.grounded) { this.vy = HOP; this.grounded = false; this.emit('hop'); }
+    // off the ground, each wheel keeps its height above the bike's: a bike with its front wheel up on a ledge stays
+    // pitched, so a hop does not drop that wheel into the ledge
+    const takeOff = () => { this.grounded = false; this.airF = this.yf - pos.y; this.airR = this.yr - pos.y; };
+    if (hop && this.grounded) { takeOff(); this.vy = HOP; this.emit('hop'); }
     if (this.grounded) {
       // each wheel climbs from its own height, so it rolls up a ramp; but over the last half metre the leading wheel
       // may rise by no more than a kerb and a gentle grade: steeper (a roof that comes down to the ground, a flight
@@ -322,13 +327,14 @@ export class BikeBody {
       const dir = Math.sign(this.v), lead = dir < 0 ? yr : yf;
       if (dir !== this.dir) { this.trail.length = 0; this.dir = dir; }
       this.odo += Math.hypot(pos.x - x0, pos.z - z0);
-      while (this.trail.length && this.trail[0][0] < this.odo - 0.5) this.trail.shift();
-      const low = this.trail.reduce((m, e) => Math.min(m, e[1]), lead);
-      if (lead - low > STEEP) { back('too steep'); this.#stop(Math.abs(this.v)); this.v = 0; }
+      while (this.trail.length && this.trail[0][0] < this.odo - RUN) this.trail.shift();
+      let low = lead, far = lead;
+      for (const [o, y] of this.trail) { far = Math.min(far, y); if (o >= this.odo - 0.5) low = Math.min(low, y); }
+      if (lead - low > STEEP || lead - far > REACH + GRADE * RUN) { back('too steep'); this.#stop(Math.abs(this.v)); this.v = 0; }
       else {
         this.trail.push([this.odo, lead]);
         const floor = (yf + yr) / 2;
-        if (floor - pos.y < -DROP) { this.grounded = false; this.vy = 0; }
+        if (floor - pos.y < -DROP) { takeOff(); this.vy = 0; }
         else {
           if (Math.abs(yf - this.yf) > 0.04) this.liftF += yf - this.yf;
           if (Math.abs(yr - this.yr) > 0.04) this.liftR += yr - this.yr;
@@ -338,17 +344,20 @@ export class BikeBody {
     } else {
       this.vy -= GRAVITY * H;
       pos.y += this.vy * H;
-      const reach = pos.y + (this.vy > 0 ? 0.02 : Math.max(0.05, -this.vy * H * 2));
-      const floor = Math.max(fy(pos.x + hx2, pos.z + hz2, reach), fy(pos.x - hx2, pos.z - hz2, reach));
-      if (this.vy > 0) pos.y = Math.max(pos.y, floor);
-      else if (pos.y <= floor) {
+      // each wheel looks for ground under itself, or a top it has moved in under (no higher than a kerb above it: the
+      // capsules start there); rising, the bike is lifted onto it; falling, it lands on it
+      const slack = Math.max(REACH, -this.vy * H * 2), wf = pos.y + this.airF, wr = pos.y + this.airR;
+      const gf = fy(pos.x + hx2, pos.z + hz2, wf + slack), gr = fy(pos.x - hx2, pos.z - hz2, wr + slack);
+      const under = Math.max(gf - wf, gr - wr);                       // how far the lower-lying wheel is below its ground
+      if (this.vy > 0) pos.y += Math.max(0, under);
+      else if (under >= 0) {
         this.landed = -this.vy; this.emit('land', { speed: this.landed });
-        pos.y = floor; this.vy = 0; this.grounded = true;
-        // each wheel back on its own ground (one may stand on a kerb)
-        this.yf = fy(pos.x + hx2, pos.z + hz2, floor + REACH); this.yr = fy(pos.x - hx2, pos.z - hz2, floor + REACH);
+        pos.y += under; this.vy = 0; this.grounded = true;
+        // each wheel back on the ground under it (the one that touched, on what it touched: a kerb, a ledge)
+        this.yf = fy(pos.x + hx2, pos.z + hz2, pos.y + this.airF + 0.02); this.yr = fy(pos.x - hx2, pos.z - hz2, pos.y + this.airR + 0.02);
         pos.y = (this.yf + this.yr) / 2; this.trail.length = 0;
       }
-      if (!this.grounded) this.yf = this.yr = pos.y;
+      if (!this.grounded) { this.yf = pos.y + this.airF; this.yr = pos.y + this.airR; }
     }
 
     // --- what is drawn: yaw rate, lean into the turn, crank and wheel angles

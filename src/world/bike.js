@@ -9,7 +9,7 @@
 // opaque. The default is empty; bikeDecals(texture) swaps it in without touching the model.
 //
 // One skinned mesh with seven bones (root, fork, front wheel, rear wheel, crank, pedal L, pedal R), one material and one
-// draw call, in two levels of detail (about 4,800 and 300 triangles; the far one beyond 38 m). Each vertex carries a
+// draw call, in two levels of detail (6,278 and 471 triangles; the far one beyond 38 m). Each vertex carries a
 // colour, roughness and metalness, and a kind that the material can hide: the spokes give way to a translucent disc
 // above 3 m/s (dithered, so TRAA blends it), the kickstand is down when parked and folded when ridden, and the whole
 // bike dissolves away and back (the dither dissolve) when it is called.
