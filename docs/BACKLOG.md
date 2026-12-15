@@ -195,6 +195,7 @@ Street furniture and dressing:
 
 | id | | item |
 |---|---|---|
+| O7 | [ ] | The owner is not satisfied with the current look (A and B, 2026-12-15): find out what exactly they dislike before more look work (`docs/HANDOVER.md`, section 5). |
 | O1 | [ ] | Campus photos (planned 2026-12-16), from a shot list Claude prepares: the U6 exits, the MW entrance, the MI entrance, signs and their typefaces, bike racks, planters, posters, manhole covers and drains, the bus 230. |
 | O2 | [ ] | Choose look A or B from the screenshots (B4). |
 | O3 | [ ] | Measure frame times on the Mac: today, A and B. |
