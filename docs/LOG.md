@@ -392,3 +392,35 @@ Garching Mensa; the U-Bahn timetable at the terminus (arrival and departure time
 asphalt footways in the bake, so it plays hard steps, not the fine gravel of `docs/plans/4b.md` 2.1 (the bike's table
 should agree); the woods play the grass steps (no usable leaf set); the whole mix is about -29 to -32 LUFS at the
 default volumes, which may be quiet on laptop speakers.
+
+## Batch 5c, part 1: the reactor site (2026-12-15)
+
+What works (each building's notes, sources and same-angle checks in `docs/buildings/`):
+
+- **The Atom-Ei** (`atomei`, 17,704 triangles), in place of its seven LoD2 parts: the egg as a half ellipsoid, 30 m high
+  and 30 m across, fitted row by row to the laser profile, with its standing-seam aluminium skin, the panel rows, the
+  repair patches of 2009 (only a shade lighter than the skin) and the resealed top cover; the flat ring building with its
+  brick, ribbon windows and coping; the wedges; the glazed lean-to canopy ring on its posts; the north entrance porch.
+  Five photos matched at their own poses (from the west, north-north-east, north, north-west and above).
+- **FRM II and the Heinz Maier-Leibnitz Zentrum** (`frm2`, 3,487 triangles): the reactor building, square below and
+  octagonal above with its barrel roof and lunette, the navy bands, the guide halls, the access building, the white stack
+  with red bands and the east link to the Atom-Ei.
+- **The FRM II gate building** (`frm2gate`, 222 triangles) and **the reactor site's fence** (`reactorfence`, 19,868
+  triangles: bars, posts, Y arms and barbed wire, after two photos of the north side). The site is closed, as in reality.
+- **Teleport spots outside the fence**: the map's door spots for the Atom-Ei and FRM II were inside the fence (a teleport
+  there trapped the player); `data/places.json` now puts them at public spots, south of the egg and north of FRM II.
+
+In place of 55 LoD2 buildings in all now (14 more); all hand-made models together 134,524 triangles.
+
+Checks (after the full bake): `check:walk -- --model <id> --runs 300` for each of the four models, no problems;
+`npm run check:walk`, `npm run check:map`, `npm run check:sounds` and `random --campus --runs 200 --seed 5`: no problems.
+
+Screenshots: `docs/shots/b5c-01` to `b5c-05` (1600x1000, WebGL 2 in software): the egg over the fence from the new teleport
+spot, from the road to the north entrance, FRM II from its teleport spot, the site from the air, and egg and FRM II from the
+west.
+
+**Frame time: not measured on a GPU.** The models add 41,000 triangles in one draw (the kit's), half of them fence bars.
+
+Unsure: no ground photo exists of the gate building, FRM II's east and south faces or the Atom-Ei's south wedge (plain and
+consistent, not invented); the Atom-Ei's canopy is opaque and the fence draws every bar until there is a cut-out surface
+(`docs/buildings/next-steps.md`, "Batch 5c").
