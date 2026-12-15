@@ -142,5 +142,46 @@ export const KIT = [
   { name: 'mensaSlat', color: '#b8b2a7', rough: 0.75, tex: ['timber', 1.2, 0.4], pattern: 'panel', p: [0.145, 50, 0.012] },
   { name: 'mensaGalv', color: '#c2c5c6', rough: 0.55, metal: 0.2 },
   { name: 'mensaRust', color: '#6e5b4e', rough: 0.85, tex: ['concrete', 1.5, 0.7] },
+  // Atom-Ei (atomei.mjs): the egg's aluminium standing-seam strips (0.6 m wide at the foot, panels about 2.4 m long; the
+  // model staggers the joints per strip and gives each strip one of three shades, as the weathering differs from strip to
+  // strip), the 2009 repair patches, the resealed cover; the ring building's ochre brick, its white-framed window ribbon,
+  // the dark coping and fascia, the light coping of the wedges, the blue-grey porch, the translucent ribbed canopy on
+  // light steel, the entrance wall of glass and mesh in blue-grey frames and the light blue door, the grey roof membrane
+  { name: 'eggAlu', color: '#b3b7b7', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.6, 2.4, 0.03], vary: 0.16 },
+  { name: 'eggAluDark', color: '#a5a9aa', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.6, 2.4, 0.03], vary: 0.16 },
+  { name: 'eggAluLight', color: '#bfc2c1', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.6, 2.4, 0.03], vary: 0.16 },
+  { name: 'eggPatch', color: '#c2c5c4', rough: 0.6, metal: 0.5 },
+  { name: 'eggCover', color: '#c3c6c5', rough: 0.55, metal: 0.4 },
+  { name: 'atomeiBrick', color: '#9c7f5e', rough: 0.85, tex: ['brick', 0.8, 0.6] },
+  { name: 'atomeiRibbon', color: '#20262b', color2: '#e3e5e3', rough: 0.05, pattern: 'glass', p: [0.85, 1.05, 0.06, 4.6] },
+  { name: 'atomeiFascia', color: '#4b4f53', rough: 0.65, metal: 0.15 },
+  { name: 'atomeiFasciaLight', color: '#b4b7b6', rough: 0.6, metal: 0.2 },
+  { name: 'atomeiPorch', color: '#7d8a94', rough: 0.45, metal: 0.4 },
+  { name: 'atomeiCanopy', color: '#d3d6d2', rough: 0.35, pattern: 'rib', p: [0.65, 0.03] },
+  { name: 'atomeiSteel', color: '#c9ccca', rough: 0.45, metal: 0.3 },
+  { name: 'atomeiEntrance', color: '#1b2126', color2: '#5d8698', rough: 0.05, pattern: 'glass', p: [1.25, 2.4, 0.04, 6], mirror: 0.02 },
+  { name: 'atomeiDoor', color: '#20262b', color2: '#8fb7cc', rough: 0.05, pattern: 'glass', p: [1.5, 1.25, 0.07, 3.2], mirror: 0.02 },
+  { name: 'atomeiRoof', color: '#94968f', rough: 0.95, tex: ['bitumen', 4, 0.5] },
+  // FRM II (frm2.mjs): the reactor's light silver-grey metal panels (2.375 m by 0.85 m on the north and south, about
+  // 2.65 m by 1.12 m on the gables), its navy bands, the blue lunette under the barrel, the barrel's light fascia and its
+  // standing-seam roof, the glazed lean-to roofs in the corners, the stack's red bands; the access building's grey-blue
+  // panels, the guide hall's large light panels, the east hall's white panels, the guide hall's light roof membrane
+  { name: 'frm2Panel', color: '#bcc2c7', rough: 0.42, metal: 0.55, pattern: 'panel', p: [2.375, 0.85, 0.035], vary: 0.12 },
+  { name: 'frm2Gable', color: '#c9cdd0', rough: 0.42, metal: 0.4, pattern: 'panel', p: [2.65, 1.12, 0.035], vary: 0.1 },
+  { name: 'frm2Band', color: '#1d3756', rough: 0.45, metal: 0.3 },
+  { name: 'frm2Lunette', color: '#6488ad', rough: 0.45, metal: 0.3 },
+  { name: 'frm2Fascia', color: '#cfcab8', rough: 0.55, metal: 0.2 },
+  { name: 'frm2Roof', color: '#c4c8c9', rough: 0.4, metal: 0.5, pattern: 'rib', p: [0.6, 0.03] },
+  { name: 'frm2SlopeGlass', color: '#6f8395', color2: '#d5d9da', rough: 0.06, pattern: 'glass', p: [1.25, 2.5, 0.07, 40], mirror: 0.4 },
+  { name: 'frm2Red', color: '#c0442d', rough: 0.5 },
+  { name: 'frm2Access', color: '#9eabba', rough: 0.45, metal: 0.4, pattern: 'panel', p: [1.5, 0.8, 0.01], vary: 0.06 },
+  { name: 'frm2Hall', color: '#c6cacc', rough: 0.45, metal: 0.35, pattern: 'panel', p: [2.5, 1.25, 0.012], vary: 0.08 },
+  { name: 'frm2White', color: '#e2e4e2', rough: 0.5, metal: 0.1, pattern: 'panel', p: [2.5, 1.25, 0.01] },
+  { name: 'frm2Membrane', color: '#cfd0cc', rough: 0.85, tex: ['bitumen', 4, 0.25] },
+  // FRM II's gate building (frm2gate.mjs): windows in grey aluminium frames, the roof light's white frames
+  { name: 'frm2gateGlass', color: '#252c32', color2: '#9aa1a6', rough: 0.05, pattern: 'glass', p: [1.45, 1.92, 0.07, 1.92], mirror: 0.2 },
+  { name: 'frm2gateSkylight', color: '#262d33', color2: '#e6e8e6', rough: 0.06, pattern: 'glass', p: [1.0, 2.5, 0.13, 5], mirror: 0.08 },
+  // the reactor site's fence (reactorfence.mjs): dark grey-green bars, rails and posts (Atomei.JPG)
+  { name: 'reactorfenceGreen', color: '#59635a', rough: 0.6, metal: 0.2 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
