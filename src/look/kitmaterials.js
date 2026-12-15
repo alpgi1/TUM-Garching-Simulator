@@ -200,5 +200,12 @@ export const KIT = [
   { name: 'lrzGlass', color: '#4f817b', color2: '#dfe3e3', rough: 0.05, pattern: 'glass', p: [2.19, 1.75, 0.08, 3.5], mirror: 0.12 },
   { name: 'lrzHedge', color: '#3f5a2a', rough: 1, tex: ['sedum', 0.6, 1] },
   { name: 'lrzRelief', color: '#cfccc4', rough: 0.85, tex: ['concrete', 1.8, 0.35], pattern: 'panel', p: [3.4, 4.0, 0.03], vary: 0.025 },
+  // IAS (ias.mjs): the silver expanded-metal panels of the box (1.8 x 0.95 m, a little shingled), its windows of two panes in
+  // white frames, the loggia's glass in black frames, the light concrete paving of the plinth, the stainless water wall
+  { name: 'iasMesh', color: '#b8bbbd', rough: 0.55, metal: 0.55, pattern: 'panel', p: [1.8, 0.95, 0.03], vary: 0.07 },
+  { name: 'iasWindow', color: '#20262b', color2: '#e4e6e5', rough: 0.05, pattern: 'glass', p: [0.75, 1.73, 0.06, 3.37] },
+  { name: 'iasLoggia', color: '#20262b', color2: '#1e2023', rough: 0.05, pattern: 'glass', p: [1.95, 2.5, 0.08, 3.37] },
+  { name: 'iasPaving', color: '#cfccc5', rough: 0.85, tex: ['concrete', 2.4, 0.3], pattern: 'panel', p: [0.8, 0.4, 0.006], vary: 0.03 },
+  { name: 'iasSteel', color: '#b9bcbd', rough: 0.25, metal: 0.85, tex: ['metal', 1.2, 0.3, true] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
