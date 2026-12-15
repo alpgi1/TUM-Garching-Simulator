@@ -3,7 +3,7 @@
 //   sim.sound('step.grass')     play a sound by id, or a random one of a group, or a generated one ('click', 'squeal',
 //                               'thump', 'rattle', 'tick', 'chain'); returns what was played
 //   sim.voices()                what plays: voices, beds and their gains, the surroundings the director sees, the clock
-//   sim.ride(seconds = 30)      a scripted bike ride through the bike's generators (bike.js fakeRide): asphalt, coasting,
+//   sim.fakeRide(seconds = 30)  a scripted bike ride through the bike's generators (bike.js fakeRide): asphalt, coasting,
 //                               paving, setts, a lawn, gravel, a kerb, a hard stop
 //   sim.clock('12:15', 4)       set the sounds' clock: local time (hh:mm[:ss]) and weekday (0 Sunday); no weekday keeps it
 //   sim.unlock()                what the first gesture does: resume the audio and load the beds (headless pages)
@@ -43,12 +43,13 @@ export function installSoundDebug(sim, app) {
     return { time: clockText(a.clock.seconds), weekday: a.clock.weekday };
   };
   sim.unlock = () => audio()?.unlock() ?? Promise.resolve('no sound');
-  sim.ride = (seconds = 30) => new Promise(resolve => {
+  sim.fakeRide = (seconds = 30) => new Promise(resolve => {
     const a = audio(), t0 = performance.now(), due = [...FAKE_RIDE_EVENTS];
+    a.faking = true;                                   // the real bike's state stays out meanwhile
     const tick = () => {
       const t = (performance.now() - t0) / 1000;
       while (due.length && due[0][0] <= t) { const [, type, v] = due.shift(); a.bike[type](v); }
-      if (t < seconds) { a.bike.update(fakeRide(t)); requestAnimationFrame(tick); } else { a.bike.update(null); resolve(a.director.bike.bells); }
+      if (t < seconds) { a.bike.update(fakeRide(t)); requestAnimationFrame(tick); } else { a.bike.update(null); a.faking = false; resolve(a.director.bike.bells); }
     };
     tick();
   });

@@ -6,7 +6,8 @@
 // while the full map is open, and runs after app.update every frame: the state of the player, the camera and the clock
 // goes to the director (director.js), its commands to the engine (engine.js).
 //
-//   app.audio.bike     the bike's inputs (bike.js has the interface): update(state), bump(v), crash(), bell(), kickstand()
+//   app.audio.bike     the bike's inputs (bike.js has the interface): update(state), bump(v), crash(), bell(), kickstand();
+//                      hookBike below feeds them from the player's bike (batch 4b.2)
 //   app.audio.ui(name) a UI sound: open, close, select, toggle, go
 //   app.audio.clock    { seconds, weekday }: the audio's clock (from ?d= and ?t=, running in real time)
 import * as THREE from 'three/webgpu';
@@ -65,6 +66,7 @@ export function createAudio(app, { trees, map, when = new Date(), base = 'assets
     _u.set(0, 1, 0).applyQuaternion(camera.quaternion);
     sys.engine.listen(_ear, _f, _u);
     const shaderTime = app.renderer?._nodes?.nodeFrame?.time ?? performance.now() / 1000;
+    if (sys.bikeState && !sys.faking) sys.bike.update(sys.bikeState());   // the real bike, unless sim.fakeRide plays
     const state = {
       t: sys.engine.now,
       ear: { x: _ear.x, y: _ear.y, z: _ear.z },
@@ -129,6 +131,7 @@ export function createAudio(app, { trees, map, when = new Date(), base = 'assets
   }).catch(err => { console.warn('Sounds are off:', err.message); return null; });
 
   hookUI(app, sys);
+  hookBike(app, sys);
   return sys;
 }
 
@@ -147,4 +150,19 @@ function hookUI(app, sys) {
   addEventListener('change', e => { if (e.target.matches?.('.overlay input[type=checkbox]')) sys.ui('toggle', 0.4); });
   addEventListener('click', e => { if (e.target.closest?.('.overlay button:not(.close)')) sys.ui('select', 0.4); }, true);
   app.player.onPlace(({ why }) => { if (why === 'place' || why === 'unstuck') sys.ui('go', 0.5); });
+}
+
+/** The bike (batch 4b.2): its state each frame (read in update) and its events. Riding means on it and moving under
+ *  the rider's control; getting on and off rings the kickstand. */
+function hookBike(app, sys) {
+  const player = app.player, bike = player?.bike;
+  if (!bike?.on) return;
+  bike.on('bell', () => sys.bike.bell());
+  bike.on('crash', () => sys.bike.crash());
+  bike.on('land', ({ speed }) => sys.bike.bump(speed));
+  player.onRide(() => sys.bike.kickstand());
+  sys.bikeState = () => ({
+    riding: player.state === 'ride' || player.state === 'dismount', speed: bike.speed, pedalling: bike.pedalling,
+    crank: bike.crank, cover: bike.cover, braking: bike.braking ? 1 : 0, airborne: !bike.grounded,
+  });
 }

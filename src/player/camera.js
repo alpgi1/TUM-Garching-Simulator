@@ -1,7 +1,9 @@
 // camera.js: the two ways to look at the campus.
 //
 //   FollowCamera   behind the player: the mouse turns it, walking brings it slowly back behind the player, walls and
-//                  the ground pull it in, running widens the view a little
+//                  the ground pull it in, running widens the view a little. On the bike it stands further back and a
+//                  little higher, comes back behind sooner, looks a little into turns, and widens with speed (66 to
+//                  78 degrees between 2 and 7 m/s); a crash shakes it
 //   FreeCamera     flies anywhere (F in debug mode, and every measurement through window.sim)
 //
 // Every smoothing here is the exact solution of "move towards the target at a rate", so the camera behaves the same at
@@ -10,46 +12,58 @@ import * as THREE from 'three';
 
 const clamp = THREE.MathUtils.clamp;
 export const FOV = 62, RUN_FOV = 68;
+export const RIDE_FOV = 66, RIDE_FOV_MAX = 78;          // on the bike: 66 degrees, up to 78 at speed
+const RIDE_DIST = 4.6 / 3.7, RIDE_UP = 0.3;            // on the bike: this much further back, this much higher (m)
 const turnTo = (a, b) => { const d = b - a; return d - Math.round(d / (2 * Math.PI)) * 2 * Math.PI; };
 const orient = (camera, yaw, pitch) => camera.rotation.set(pitch, -yaw, 0, 'YXZ');
 
 export class FollowCamera {
   constructor(camera, world) {
-    Object.assign(this, { camera, world, yaw: 0, pitch: -0.14, want: 3.7, dist: 3.7, idle: 9, fov: FOV, shake: 0 });
+    Object.assign(this, { camera, world, yaw: 0, pitch: -0.14, want: 3.7, dist: 3.7, idle: 9, fov: FOV, shake: 0, shakeT: 0 });
     this.pivot = new THREE.Vector3();
     this.target = new THREE.Vector3();
     this.from = new THREE.Vector3();
     this.dir = new THREE.Vector3();
   }
 
-  /** Jump behind the player without any easing. */
-  snap(body, yaw = body.yaw, pitch = -0.14) {
+  /** Jump behind the player without any easing. ride: as for update(). */
+  snap(body, yaw = body.yaw, pitch = -0.14, ride = null) {
     this.yaw = yaw; this.pitch = pitch; this.idle = 9;
-    this.target.copy(body.shown).y += 1.5;
+    this.target.copy(body.shown).y += 1.5 + RIDE_UP * (ride?.on ?? 0);
     this.pivot.copy(this.target);
     this.dist = this.want;
-    this.update(0, body, { x: 0, y: 0 }, 0);
+    this.update(0, body, { x: 0, y: 0 }, 0, ride);
   }
 
-  update(dt, body, look, zoom) {
-    const speed = body.speed, running = clamp((speed - 1.6) / 2.2, 0, 1);
+  /** A knock: the camera shakes with this strength (0..1) and settles in about half a second. */
+  knock(strength) { this.shake = Math.max(this.shake, Math.min(1, strength)); }
+
+  /**
+   * @param {object|null} ride  on the bike: { on (0 walking .. 1 riding, eased), rate (yaw rate, rad/s) }
+   */
+  update(dt, body, look, zoom, ride = null) {
+    const on = ride?.on ?? 0, speed = body.speed, running = clamp((speed - 1.6) / 2.2, 0, 1) * (1 - on);
+    const fast = THREE.MathUtils.smoothstep(speed, 2, 7) * on;
     // --- turning
     if (look.x || look.y) this.idle = 0; else this.idle += dt;
     this.yaw += look.x;
     this.pitch = clamp(this.pitch + look.y, -1.25, 0.6);
     this.want = clamp(this.want * Math.exp(zoom * 0.12), 1.6, 9);
-    if (this.idle > 0.9 && speed > 0.5) {
+    const wait = 0.9 - 0.55 * on;
+    if (this.idle > wait && speed > 0.5) {
       // back behind the player, faster when running. The rate fades to nothing for a player walking sideways or towards
-      // the camera, or the two would chase each other round in circles.
-      const d = turnTo(this.yaw, body.yaw), along = Math.max(0, Math.cos(d));
-      const ease = clamp((this.idle - 0.9) / 0.8, 0, 1);
-      this.yaw += Math.sin(d) * along * (1 - Math.exp(-(0.9 + 1.3 * running) * ease * dt));
-      this.pitch += (-0.14 - this.pitch) * (1 - Math.exp(-0.5 * ease * dt));
+      // the camera, or the two would chase each other round in circles. A bike only goes where it points, so on the bike
+      // it comes round in any case, and aims a little ahead into a turn
+      const ahead = ride ? clamp(ride.rate * 0.3, -0.35, 0.35) * on : 0;
+      const d = turnTo(this.yaw, body.yaw + ahead), along = Math.max(0, Math.cos(d)) * (1 - on) + on;
+      const ease = clamp((this.idle - wait) / (0.8 - 0.4 * on), 0, 1);
+      this.yaw += Math.sin(d) * along * (1 - Math.exp(-(0.9 + 1.3 * running + (1.6 + 1.6 * fast) * on) * ease * dt));
+      this.pitch += (-0.14 - 0.03 * on - this.pitch) * (1 - Math.exp(-(0.5 + 0.7 * on) * ease * dt));
     }
 
     // --- following: exact for a target moving steadily through the frame
     const t = this.target, was = this.from.copy(t);
-    t.copy(body.shown).y += 1.5;
+    t.copy(body.shown).y += 1.5 + RIDE_UP * on;
     if (dt > 0) for (const [axis, k] of [['x', 13], ['y', 9], ['z', 13]]) {
       const v = (t[axis] - was[axis]) / dt;
       this.pivot[axis] = t[axis] - v / k + (this.pivot[axis] - was[axis] + v / k) * Math.exp(-k * dt);
@@ -60,13 +74,23 @@ export class FollowCamera {
     const side = 0.22 * clamp(this.dist / 3, 0, 1);
     const eye = this.from.copy(this.pivot);
     eye.x += Math.cos(this.yaw) * side; eye.z += Math.sin(this.yaw) * side;
-    const room = this.world.clearance(eye, dir, this.want * (1 + 0.12 * running));
+    const room = this.world.clearance(eye, dir, this.want * (1 + 0.12 * running) * (1 + (RIDE_DIST - 1) * on));
     this.dist = dt === 0 || room < this.dist ? room : this.dist + (room - this.dist) * (1 - Math.exp(-3.5 * dt));
     this.camera.position.copy(eye).addScaledVector(dir, this.dist);
     orient(this.camera, this.yaw, this.pitch);
 
-    // --- a little wider at a run
-    this.fov += (FOV + (RUN_FOV - FOV) * running - this.fov) * (1 - Math.exp(-4 * dt));
+    // --- a knock shakes it: a few centimetres and a degree, fading out
+    if (this.shake > 1e-3) {
+      this.shakeT += dt;
+      const s = this.shake * this.shake, t = this.shakeT * 31;
+      this.camera.position.x += Math.sin(t * 1.7) * 0.06 * s; this.camera.position.y += Math.sin(t * 2.3 + 1) * 0.05 * s;
+      this.camera.rotation.z += Math.sin(t * 1.3 + 2) * 0.02 * s;
+      this.shake *= Math.exp(-5 * dt);
+    } else this.shakeT = 0;
+
+    // --- a little wider at a run, and with speed on the bike
+    const want = (FOV + (RUN_FOV - FOV) * running) * (1 - on) + (RIDE_FOV + (RIDE_FOV_MAX - RIDE_FOV) * fast / Math.max(on, 1e-6)) * on;
+    this.fov += (want - this.fov) * (1 - Math.exp(-4 * dt));
     setFov(this.camera, this.fov);
   }
 }

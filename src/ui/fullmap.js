@@ -96,7 +96,7 @@ export class FullMap {
       el('span.gap'),
       el('button', { text: 'Unstuck', title: 'Back to the last good spot (hold R)', onclick: () => onUnstuck() }),
       el('button', { text: 'Credits', onclick: () => onCredits() }),
-      el('span.keys', {}, kbd('M'), ' map · ', kbd('N'), ' north up · hold ', kbd('R'), ' unstuck · ', kbd('Esc'), ' close'),
+      el('span.keys', {}, kbd('M'), ' map · ', kbd('N'), ' north up · ', kbd('E'), ' bike · ', kbd('Q'), ' bell · hold ', kbd('R'), ' unstuck · ', kbd('Esc'), ' close'),
       el('div.credit', { text: CREDIT_LINE }));
     const close = el('button.close', { text: '×', title: 'Close (Esc)', 'aria-label': 'Close', onclick: () => this.panel.close() });
 
