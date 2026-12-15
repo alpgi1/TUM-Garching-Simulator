@@ -47,7 +47,7 @@ for (const p of places) [p.x, p.z] = latLonToWorld(p.lat, p.lon);
 log('terrain: reading DGM1');
 const dgm = await loadDgm(SOURCES.dgm1.files.map(f => join(RAW, 'dgm1', f)));
 const pits = MODELS.flatMap(m => m.holes).map(({ poly }) => { const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) }; });
-const grid = makeGrid(dgm, WORLD, 2, { flatten: pits });
+const grid = makeGrid(dgm, WORLD, 2, { flatten: pits, level: MODELS.flatMap(m => m.level) });
 const heightAt = (x, z) => {
   const m = grid.meta;
   const fx = Math.min(Math.max((x - m.x0) / m.cell, 0), m.nx - 1.001), fz = Math.min(Math.max((z - m.z0) / m.cell, 0), m.nz - 1.001);

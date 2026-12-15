@@ -236,7 +236,7 @@ box(51.55, -7.6, 63.8, -5.1, G - 0.3, 7.0, 'ribLight', 'whiteSteel');
   m.slab(shed, y, 'ribDark', { along: F.A });
 }
 box(11.5, -7.5, 13.95, -1.5, G - 0.3, G + 2.6, 'louvre');
-box(13.95, -7.5, 16.4, -1.5, G - 0.3, G + 2.6, 'blue');
+box(13.95, -7.5, 16.4, -1.5, G - 0.3, G + 2.6, 'mllContainer', 'ribDark');
 // two light boxes south-west of the block (laser of 2022 and aerial photo)
 box(2.2, 51.4, 4.6, 53.6, G - 0.3, G + 2.6, 'whitePanel', 'whiteSteel');
 box(8.0, 51.4, 10.8, 53.6, G - 0.3, G + 2.6, 'whitePanel', 'whiteSteel');
