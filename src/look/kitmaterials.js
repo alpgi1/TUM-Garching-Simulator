@@ -351,5 +351,14 @@ export const KIT = [
   { name: 'nmrRed', color: '#c4402f', rough: 0.45, metal: 0.15, pattern: 'panel', p: [6.6, 0.52, 0.04], vary: 0.2 },
   { name: 'nmrSiding', color: '#e2e3df', rough: 0.45, metal: 0.3, pattern: 'panel', p: [50, 0.14, 0.012], vary: 0.02 },
   { name: 'nmrGlass', color: '#8a968e', color2: '#2b2e30', rough: 0.05, pattern: 'glass', p: [1.85, 3.4, 0.07, 3.4], mirror: 0.2 },
+  // car park P1 (p1.mjs): galvanised bar railings with the shade of the decks behind them (bars and gaps 5 cm), the mesh
+  // panels of the ground storey between the columns, the dark depth of the decks, the barrier arms, the yard's asphalt as a
+  // surface over the levelled pits' boxes, gratings
+  { name: 'p1Rail', color: '#b4b8b9', color2: '#4a4d4f', rough: 0.5, metal: 0.4, pattern: 'stripe', p: [0.05] },
+  { name: 'p1Mesh', color: '#868b8e', rough: 0.55, metal: 0.45, tex: ['metal', 0.5, 0.5, true], pattern: 'panel', p: [2.5, 50, 0.05], vary: 0.04 },
+  { name: 'p1Inside', color: '#3a3c3d', rough: 0.9 },
+  { name: 'p1Arm', color: '#f0efea', color2: '#c0262a', rough: 0.5, pattern: 'stripe', p: [0.45] },
+  { name: 'p1Asphalt', color: '#9f9d98', rough: 0.9, ground: ['asphalt', 1.25, 0.8] },
+  { name: 'p1Grating', color: '#a7abac', rough: 0.7, metal: 0.15, pattern: 'panel', p: [0.035, 0.11, 0.006] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
