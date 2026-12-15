@@ -142,5 +142,113 @@ export const KIT = [
   { name: 'mensaSlat', color: '#b8b2a7', rough: 0.75, tex: ['timber', 1.2, 0.4], pattern: 'panel', p: [0.145, 50, 0.012] },
   { name: 'mensaGalv', color: '#c2c5c6', rough: 0.55, metal: 0.2 },
   { name: 'mensaRust', color: '#6e5b4e', rough: 0.85, tex: ['concrete', 1.5, 0.7] },
+  // Atom-Ei (atomei.mjs): the egg's aluminium standing-seam strips (0.6 m wide at the foot, panels about 2.4 m long; the
+  // model staggers the joints per strip and gives each strip one of three shades, as the weathering differs from strip to
+  // strip), the 2009 repair patches, the resealed cover; the ring building's ochre brick, its white-framed window ribbon,
+  // the dark coping and fascia, the light coping of the wedges, the blue-grey porch, the translucent ribbed canopy on
+  // light steel, the entrance wall of glass and mesh in blue-grey frames and the light blue door, the grey roof membrane
+  { name: 'eggAlu', color: '#b3b7b7', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.6, 2.4, 0.03], vary: 0.16 },
+  { name: 'eggAluDark', color: '#a5a9aa', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.6, 2.4, 0.03], vary: 0.16 },
+  { name: 'eggAluLight', color: '#bfc2c1', rough: 0.6, metal: 0.5, pattern: 'panel', p: [0.6, 2.4, 0.03], vary: 0.16 },
+  { name: 'eggPatch', color: '#c2c5c4', rough: 0.6, metal: 0.5 },
+  { name: 'eggCover', color: '#c3c6c5', rough: 0.55, metal: 0.4 },
+  { name: 'atomeiBrick', color: '#9c7f5e', rough: 0.85, tex: ['brick', 0.8, 0.6] },
+  { name: 'atomeiRibbon', color: '#20262b', color2: '#e3e5e3', rough: 0.05, pattern: 'glass', p: [0.85, 1.05, 0.06, 4.6] },
+  { name: 'atomeiFascia', color: '#4b4f53', rough: 0.65, metal: 0.15 },
+  { name: 'atomeiFasciaLight', color: '#b4b7b6', rough: 0.6, metal: 0.2 },
+  { name: 'atomeiPorch', color: '#7d8a94', rough: 0.45, metal: 0.4 },
+  { name: 'atomeiCanopy', color: '#d3d6d2', rough: 0.35, pattern: 'rib', p: [0.65, 0.03] },
+  { name: 'atomeiSteel', color: '#c9ccca', rough: 0.45, metal: 0.3 },
+  { name: 'atomeiEntrance', color: '#1b2126', color2: '#5d8698', rough: 0.05, pattern: 'glass', p: [1.25, 2.4, 0.04, 6], mirror: 0.02 },
+  { name: 'atomeiDoor', color: '#20262b', color2: '#8fb7cc', rough: 0.05, pattern: 'glass', p: [1.5, 1.25, 0.07, 3.2], mirror: 0.02 },
+  { name: 'atomeiRoof', color: '#94968f', rough: 0.95, tex: ['bitumen', 4, 0.5] },
+  // FRM II (frm2.mjs): the reactor's light silver-grey metal panels (2.375 m by 0.85 m on the north and south, about
+  // 2.65 m by 1.12 m on the gables), its navy bands, the blue lunette under the barrel, the barrel's light fascia and its
+  // standing-seam roof, the glazed lean-to roofs in the corners, the stack's red bands; the access building's grey-blue
+  // panels, the guide hall's large light panels, the east hall's white panels, the guide hall's light roof membrane
+  { name: 'frm2Panel', color: '#bcc2c7', rough: 0.42, metal: 0.55, pattern: 'panel', p: [2.375, 0.85, 0.035], vary: 0.12 },
+  { name: 'frm2Gable', color: '#c9cdd0', rough: 0.42, metal: 0.4, pattern: 'panel', p: [2.65, 1.12, 0.035], vary: 0.1 },
+  { name: 'frm2Band', color: '#1d3756', rough: 0.45, metal: 0.3 },
+  { name: 'frm2Lunette', color: '#6488ad', rough: 0.45, metal: 0.3 },
+  { name: 'frm2Fascia', color: '#cfcab8', rough: 0.55, metal: 0.2 },
+  { name: 'frm2Roof', color: '#c4c8c9', rough: 0.4, metal: 0.5, pattern: 'rib', p: [0.6, 0.03] },
+  { name: 'frm2SlopeGlass', color: '#6f8395', color2: '#d5d9da', rough: 0.06, pattern: 'glass', p: [1.25, 2.5, 0.07, 40], mirror: 0.4 },
+  { name: 'frm2Red', color: '#c0442d', rough: 0.5 },
+  { name: 'frm2Access', color: '#9eabba', rough: 0.45, metal: 0.4, pattern: 'panel', p: [1.5, 0.8, 0.01], vary: 0.06 },
+  { name: 'frm2Hall', color: '#c6cacc', rough: 0.45, metal: 0.35, pattern: 'panel', p: [2.5, 1.25, 0.012], vary: 0.08 },
+  { name: 'frm2White', color: '#e2e4e2', rough: 0.5, metal: 0.1, pattern: 'panel', p: [2.5, 1.25, 0.01] },
+  { name: 'frm2Membrane', color: '#cfd0cc', rough: 0.85, tex: ['bitumen', 4, 0.25] },
+  // FRM II's gate building (frm2gate.mjs): windows in grey aluminium frames, the roof light's white frames
+  { name: 'frm2gateGlass', color: '#252c32', color2: '#9aa1a6', rough: 0.05, pattern: 'glass', p: [1.45, 1.92, 0.07, 1.92], mirror: 0.2 },
+  { name: 'frm2gateSkylight', color: '#262d33', color2: '#e6e8e6', rough: 0.06, pattern: 'glass', p: [1.0, 2.5, 0.13, 5], mirror: 0.08 },
+  // the reactor site's fence (reactorfence.mjs): dark grey-green bars, rails and posts (Atomei.JPG)
+  { name: 'reactorfenceGreen', color: '#59635a', rough: 0.6, metal: 0.2 },
+  // ESO Supernova (Bernhardt + Partner, 2018): champagne-bronze anodised aluminium panels about 1.45 m wide, each a
+  // little different in shade, with a metallic sheen; the dark undersides where a band juts out, the dark steps where the
+  // bands lap, the glazed slots and curtain walls with dark bronze frames, the weathered timber deck of the roof terrace,
+  // the light cornice and upstand, the blue glass of the star roof (the model gives every facet one pane)
+  { name: 'esosupernovaPanel', color: '#bcae97', rough: 0.32, metal: 0.58, pattern: 'panel', p: [1.45, 100, 0.012], vary: 0.32 },
+  { name: 'esosupernovaSoffit', color: '#5a5048', rough: 0.45, metal: 0.45, pattern: 'panel', p: [1.45, 1.3, 0.01] },
+  { name: 'esosupernovaJoint', color: '#2b2724', rough: 0.6, metal: 0.2 },
+  { name: 'esosupernovaGlass', color: '#20262b', color2: '#4b4640', rough: 0.05, pattern: 'glass', p: [1.5, 3.6, 0.07, 3.6], mirror: 0.25 },
+  { name: 'esosupernovaDeck', color: '#8b7a66', rough: 0.85, tex: ['timber', 1.2, 0.8], pattern: 'panel', p: [0.15, 3.1, 0.008], vary: 0.3 },
+  { name: 'esosupernovaCornice', color: '#cbc3b4', rough: 0.45, metal: 0.3, pattern: 'panel', p: [1.2, 100, 0.01] },
+  { name: 'esosupernovaSlot', color: '#1c2024', color2: '#3a3632', rough: 0.05, pattern: 'glass', p: [1.2, 3.6, 0.03, 3.6], mirror: 0.15 },
+  { name: 'esosupernovaDome', color: '#2c5a8c', color2: '#c9ced1', rough: 0.06, pattern: 'glass', p: [1.6, 1.6, 0.06, 6], mirror: 0.3 },
+  // ESO headquarters, the 1980 building (esohq): grey ribbed metal, white panels round the garden courts and on the
+  // stair towers, ribbon windows with white frames, light copings, the glass pyramid, the round block's olive and ochre
+  // sedum. The 2013 extension (esohq-2013): light ground-floor wall and glazing, light soffits under the hanging floors,
+  // dark glass behind anthracite fins, dark fascias and roof edges, the red-brown sedum, the light roofs of the technical
+  // building and the conference drum, the technical building's black ribs and its glazing behind a grid
+  { name: 'esohqRib', color: '#67645f', rough: 0.55, metal: 0.35, pattern: 'rib', p: [0.3, 0.04] },
+  { name: 'esohqWhite', color: '#d8d8d3', rough: 0.5, pattern: 'panel', p: [1.5, 1.05, 0.008] },
+  { name: 'esohqWindow', color: '#20262b', color2: '#dcdcd8', rough: 0.05, pattern: 'glass', p: [1.55, 1.4, 0.06, 1.4] },
+  { name: 'esohqCoping', color: '#cfcfca', rough: 0.45, metal: 0.3 },
+  { name: 'esohqPyramid', color: '#5f8a88', color2: '#e4e6e4', rough: 0.06, pattern: 'glass', p: [0.9, 0.9, 0.05, 3], mirror: 0.25 },
+  { name: 'esohqGround', color: '#e0dbd0', rough: 0.6, pattern: 'panel', p: [2.7, 3.9, 0.008] },
+  { name: 'esohqGroundGlass', color: '#20262b', color2: '#2b2e31', rough: 0.05, pattern: 'glass', p: [1.35, 3.5, 0.06, 4.0], mirror: 0.2 },
+  { name: 'esohqSoffit', color: '#c9c9c4', rough: 0.6, pattern: 'panel', p: [1.35, 1.35, 0.006] },
+  { name: 'esohqGlass', color: '#20262b', color2: '#2a2c2e', rough: 0.05, pattern: 'glass', p: [1.35, 2.85, 0.05, 3.45], mirror: 0.22 },
+  { name: 'esohqFascia', color: '#3a3c3e', rough: 0.5, metal: 0.4 },
+  { name: 'esohqRoofEdge', color: '#6f6d68', rough: 0.95, tex: ['pebbles', 1.5, 1] },
+  { name: 'esohqSedum', color: '#8a5a43', rough: 0.95, tex: ['sedum', 0.9, 1] },
+  { name: 'esohqTechRoof', color: '#b9bbb9', rough: 0.85, tex: ['concrete', 2.4, 0.3] },
+  { name: 'esohqFin', color: '#2c2e30', rough: 0.45, metal: 0.4 },
+  { name: 'esohqTechRib', color: '#2a2b2c', rough: 0.5, metal: 0.35, pattern: 'rib', p: [0.35, 0.05] },
+  { name: 'esohqTechGlass', color: '#1f2427', color2: '#3b3e40', rough: 0.06, pattern: 'glass', p: [1.2, 1.0, 0.05, 1.0] },
+  { name: 'esohqDrumSedum', color: '#7b6a42', rough: 0.95, tex: ['sedum', 0.9, 1] },
+  // LRZ (lrz.mjs): the twin cube's stainless-steel mesh in front of large squares in three greys (the mesh is see-through
+  // in reality; here it is an opaque face: its strands are ribs, the squares one surface per grey with the joints drawn as
+  // bars by the model), the salmon-red squares behind the digits, the red render of the east ends, institute 1's grey
+  // perforated sunshade louvres, orange-brown blinds and timber louvres behind glass, the entrance hall's translucent glass,
+  // the teal glass of the stair tower, the clipped hedge on the light well's edge and the visualisation centre's light
+  // precast relief
+  { name: 'lrzMesh', color: '#8e9295', rough: 0.5, metal: 0.5, tex: ['metal', 0.6, 0.4, true], pattern: 'rib', p: [0.1, 0.02] },
+  { name: 'lrzMeshDark', color: '#8a8e91', rough: 0.5, metal: 0.5, tex: ['metal', 0.6, 0.4, true], pattern: 'rib', p: [0.1, 0.02] },
+  { name: 'lrzMeshLight', color: '#93979a', rough: 0.5, metal: 0.5, tex: ['metal', 0.6, 0.4, true], pattern: 'rib', p: [0.1, 0.02] },
+  { name: 'lrzDigit', color: '#a37b73', rough: 0.5, metal: 0.4, tex: ['metal', 0.6, 0.4, true], pattern: 'rib', p: [0.1, 0.02] },
+  { name: 'lrzRed', color: '#c74b32', rough: 0.9, tex: ['plaster', 1.2, 0.25] },
+  { name: 'lrzLouvre', color: '#7d8286', rough: 0.5, metal: 0.4, pattern: 'panel', p: [3.2, 0.2, 0.025], vary: 0.03 },
+  { name: 'lrzTimber', color: '#a35d36', rough: 0.7, pattern: 'panel', p: [50, 0.08, 0.02] },
+  { name: 'lrzTranslucent', color: '#b6d0c9', rough: 0.2, pattern: 'panel', p: [2.25, 3.2, 0.06], vary: 0.02 },
+  { name: 'lrzGlass', color: '#4f817b', color2: '#dfe3e3', rough: 0.05, pattern: 'glass', p: [2.19, 1.75, 0.08, 3.5], mirror: 0.12 },
+  { name: 'lrzHedge', color: '#3f5a2a', rough: 1, tex: ['sedum', 0.6, 1] },
+  { name: 'lrzRelief', color: '#cfccc4', rough: 0.85, tex: ['concrete', 1.8, 0.35], pattern: 'panel', p: [3.4, 4.0, 0.03], vary: 0.025 },
+  // IAS (ias.mjs): the silver expanded-metal panels of the box (1.8 x 0.95 m, a little shingled), its windows of two panes in
+  // white frames, the loggia's glass in black frames, the light concrete paving of the plinth, the stainless water wall
+  { name: 'iasMesh', color: '#b8bbbd', rough: 0.55, metal: 0.55, pattern: 'panel', p: [1.8, 0.95, 0.03], vary: 0.07 },
+  { name: 'iasWindow', color: '#20262b', color2: '#e4e6e5', rough: 0.05, pattern: 'glass', p: [0.75, 1.73, 0.06, 3.37] },
+  { name: 'iasLoggia', color: '#20262b', color2: '#1e2023', rough: 0.05, pattern: 'glass', p: [1.95, 2.5, 0.08, 3.37] },
+  { name: 'iasPaving', color: '#cfccc5', rough: 0.85, tex: ['concrete', 2.4, 0.3], pattern: 'panel', p: [0.8, 0.4, 0.006], vary: 0.03 },
+  { name: 'iasSteel', color: '#b9bcbd', rough: 0.25, metal: 0.85, tex: ['metal', 1.2, 0.3, true] },
+  // MPI for Physics (mpp.mjs): dark bronze ribbed sheet in horizontal ribs, the smooth dark panels of the entrance box and of
+  // the infills, the box's perforated shutters, window ribbons in bronze frames (1.3 m panes; the tall ones with a transom)
+  { name: 'mppClad', color: '#655b50', rough: 0.5, metal: 0.35, pattern: 'panel', p: [50, 0.28, 0.035] },
+  { name: 'mppPanel', color: '#3f3833', rough: 0.45, metal: 0.3, pattern: 'panel', p: [2.4, 1.5, 0.008] },
+  { name: 'mppMesh', color: '#2f2b28', rough: 0.55, metal: 0.4, pattern: 'panel', p: [0.06, 0.06, 0.02] },
+  { name: 'mppRibbon', color: '#20262b', color2: '#3e3733', rough: 0.05, pattern: 'glass', p: [1.3, 2.2, 0.07, 3.6], mirror: 0.2 },
+  { name: 'mppTall', color: '#20262b', color2: '#3e3733', rough: 0.05, pattern: 'glass', p: [1.3, 1.5, 0.07, 3.6], mirror: 0.2 },
+  // MPI of Quantum Optics (mpq.mjs): the entrance hall's tall glass in narrow silver frames (0.95 m panes; MPQ 20151021 01)
+  { name: 'mpqGlass', color: '#20262b', color2: '#c4c8ca', rough: 0.05, pattern: 'glass', p: [0.95, 3.3, 0.06, 4.4], mirror: 0.25 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
