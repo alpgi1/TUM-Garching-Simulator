@@ -6,11 +6,14 @@
 //   look    { x, y }  radians to turn since the last take()
 //   zoom    wheel steps since the last take()
 //   pressed(name)     true once per key press: 'jump', 'camera', ...
+//   on(name, fn)      fn(name) at once on a key press, also while a panel holds the keys (for map, north, escape)
+//   block(on)         a panel is open: the player's keys do nothing until it closes
 const KEYS = {
   KeyW: ['y', 1], ArrowUp: ['y', 1], KeyS: ['y', -1], ArrowDown: ['y', -1],
   KeyD: ['x', 1], ArrowRight: ['x', 1], KeyA: ['x', -1], ArrowLeft: ['x', -1],
 };
-const ACTIONS = { Space: 'jump', KeyF: 'camera' };
+const ACTIONS = { Space: 'jump', KeyF: 'camera', KeyE: 'interact', KeyQ: 'bell', KeyM: 'map', KeyN: 'north', KeyR: 'unstuck', Escape: 'escape' };
+const PANEL_KEYS = new Set(['map', 'north', 'escape']);          // still heard while a panel is open
 const LOOK = 0.0024;                                   // radians per pixel of mouse travel
 
 export class Input {
@@ -20,6 +23,8 @@ export class Input {
     this.look = { x: 0, y: 0 };
     this.zoom = 0;
     this.override = null;                              // { x, y, run } from a script, in place of the keys
+    this.blocked = false;
+    this.listeners = new Map();
     let drag = false;
 
     // Click to hold the mouse; where the browser will not (an embedded view), dragging looks around as well.
@@ -34,8 +39,10 @@ export class Input {
 
     addEventListener('keydown', e => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea')) return;   // browser shortcuts
+      const action = ACTIONS[e.code];
+      if (this.blocked) { if (!e.repeat && PANEL_KEYS.has(action)) { e.preventDefault(); this.#emit(action); } return; }
       if (e.code in KEYS || e.code in ACTIONS) e.preventDefault();                                // no page scrolling
-      if (!e.repeat && ACTIONS[e.code]) this.once.set(ACTIONS[e.code], performance.now());
+      if (!e.repeat && action) { this.once.set(action, performance.now()); this.#emit(action); }
       this.held.add(e.code);
     });
     addEventListener('keyup', e => {
@@ -51,6 +58,16 @@ export class Input {
     for (const code of this.held) { const k = KEYS[code]; if (k) k[0] === 'x' ? x += k[1] : y += k[1]; }
     x = Math.sign(x); y = Math.sign(y);                // W and the up arrow together are still one step forward
     return x && y ? { x: x * Math.SQRT1_2, y: y * Math.SQRT1_2 } : { x, y };
+  }
+
+  on(name, fn) { if (!this.listeners.has(name)) this.listeners.set(name, []); this.listeners.get(name).push(fn); }
+  #emit(name) { for (const fn of this.listeners.get(name) ?? []) fn(name); }
+
+  /** While a panel is open the keys are its own: nothing held, nothing looked at. */
+  block(on) {
+    this.blocked = on;
+    this.held.clear(); this.once.clear();
+    this.look = { x: 0, y: 0 }; this.zoom = 0;
   }
 
   get run() { return this.override ? !!this.override.run : this.held.has('ShiftLeft') || this.held.has('ShiftRight'); }

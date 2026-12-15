@@ -21,8 +21,16 @@ import { GROUND } from './look/palette.js';
 import { CollisionWorld } from './player/collision.js';
 import { Avatar } from './player/avatar.js';
 import { Player } from './player/index.js';
-import { FOV, RUN_FOV } from './player/camera.js';
+import { FOV, RUN_FOV, RIDE_FOV_MAX } from './player/camera.js';
+import { BikeModel } from './world/bike.js';
+import { Tracks } from './world/tracks.js';
+import { createStations, mapStations } from './world/stations.js';
 import { installDebug } from './debug.js';
+import { MapData } from './ui/map/vectors.js';
+import { createPainter } from './ui/map/paint.js';
+import { BaseTiles } from './ui/map/tiles.js';
+import { createUI } from './ui/index.js';
+import { createAudio } from './audio/index.js';
 
 const DATA = './data/pack/', TEXTURES = './assets/textures/';
 const params = new URLSearchParams(location.search);
@@ -36,6 +44,9 @@ const ui = {
 const progress = (f, text) => { ui.bar.style.width = `${(100 * f).toFixed(1)}%`; if (text) ui.status.textContent = text; };
 
 async function main() {
+  // --- ?sounds: the audition page (every sound with its loudness and licence) instead of the campus
+  if (params.has('sounds')) return (await import('./audio/audition.js')).audition(ui);
+
   // --- renderer, scene, camera
   const renderer = new THREE.WebGPURenderer({
     antialias: false, powerPreference: 'high-performance',
@@ -60,7 +71,7 @@ async function main() {
   const total = manifest.files.reduce((a, f) => a + f.bytes, 0);
   let got = 0;
   const onBytes = n => { got += n; progress(Math.min(got / total, 1), `Loading the campus · ${(got / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`); };
-  const [avatar, groundSet, facadeSet, alpsPack, propsPack, heights, ground, streetPack, modelPack, treePack, treeModels, info, ...chunks] = await Promise.all([
+  const [avatar, groundSet, facadeSet, alpsPack, propsPack, heights, ground, streetPack, modelPack, treePack, treeModels, info, mapJson, ...chunks] = await Promise.all([
     Avatar.load(),
     loadTextureSet(TEXTURES, 'ground'),
     loadTextureSet(TEXTURES, 'facade'),
@@ -73,6 +84,7 @@ async function main() {
     loadPack(DATA + manifest.trees, onBytes),
     loadPack(DATA + manifest.treeModels, onBytes),
     loadJson(DATA + manifest.buildings.info, onBytes),
+    manifest.map ? loadJson(DATA + manifest.map, onBytes) : null,             // the map's roads, zones, symbols (tools/bake/map.mjs)
     ...manifest.buildings.chunks.map(c => loadPack(DATA + c, onBytes)),
   ]);
   progress(1, 'Building the world');
@@ -101,6 +113,15 @@ async function main() {
   progress(1, 'Growing the trees');
   const forest = await Forest.create(renderer, treeModels, treePack);
   scene.add(forest.group);
+
+  // --- the map: its base painted once at 1 px/m from the ground raster and the trees, the rest drawn live (src/ui/map)
+  let mapData = null, tiles = null;
+  if (mapJson) {
+    progress(0, 'Painting the map');
+    mapData = new MapData({ manifest, buildings: info.buildings, map: { ...mapJson, bikes: mapStations(mapJson.bikes) } });
+    tiles = new BaseTiles(createPainter(ground, treePack), mapJson.box);
+    await tiles.prepare(f => progress(f));
+  } else console.warn('no map in this pack: run npm run bake');
 
   // --- light: a clear October morning, the sun in the south-east
   const when = munichTime(params.get('d') || '2026-10-15', params.get('t') || '11:00');
@@ -135,11 +156,14 @@ async function main() {
   sun.shadow.shadowNode = csm;
   scene.add(sun, sun.target);
   // The cascades are cut to the camera's view. Running widens it, so they are cut for the widest view once (and again
-  // when the window changes shape) instead of on every frame of a sprint.
-  const fitShadows = () => {
+  // when the window changes shape) instead of on every frame of a sprint; on the bike, for its widest view (getting on
+  // and off cut them again).
+  let shadowFov = RUN_FOV;
+  const fitShadows = (wide = shadowFov) => {
+    shadowFov = wide;
     if (!csm.camera) return;
     const fov = camera.fov;
-    camera.fov = RUN_FOV; camera.updateProjectionMatrix();
+    camera.fov = wide; camera.updateProjectionMatrix();
     csm.updateFrustums();
     camera.fov = fov; camera.updateProjectionMatrix();
     // Each cascade is biased by its own texel size: one bias for all would cut the feet off the player's shadow.
@@ -159,17 +183,52 @@ async function main() {
   const places = manifest.places;
   const world = new CollisionWorld({ terrain, ground: groundTex, chunks: [...buildings.children, ...models.solids], props: propsPack, forest, campus: manifest.campus });
   scene.add(avatar.group);
-  const player = new Player({ camera, dom: renderer.domElement, world, avatar, debug: params.has('debug') });
+  // the bike (one, the player's), the rental bikes at the stations, the tyre tracks
+  const bikeModel = new BikeModel();
+  scene.add(bikeModel.group);
+  const player = new Player({ camera, dom: renderer.domElement, world, avatar, bikeModel, debug: params.has('debug') });
+  const stations = createStations(terrain, { world, fits: (x, y, z, yaw) => player.bike.fits(x, y, z, yaw) });
+  scene.add(stations.group);
+  const tracks = new Tracks();
+  scene.add(tracks.mesh);
+  player.onRide(on => fitShadows(on ? RIDE_FOV_MAX : RUN_FOV));
+  player.onPlace(() => tracks.break());
   const app = {
     renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
-    update(dt) { player.update(dt); },
-    render() { sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); post.pipeline.render(); },
+    bikeModel, stations, tracks,
+    paused: false,                                                       // a panel that stops the 3D view is open (the full map)
+    frozen: false,                                                       // sim.freeze(): the world stands still, frames still drawn
+    update(dt) {
+      if (app.frozen) return;
+      player.update(dt);
+      if (player.state === 'ride' || player.state === 'dismount') {
+        const cls = groundTex.userData.classes;
+        player.bike.wheels.forEach(([x, y, z], i) => { if (player.bike.grounded) tracks.mark(i, x, y, z, cls[world.classAt(x, z)]); else tracks.break(); });
+      }
+      tracks.update(dt);
+      app.ui?.update(dt);
+    },
+    render() {
+      sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera);
+      bikeModel.update(camera, player.bike.speed); stations.update(camera);
+      post.pipeline.render();
+    },
   };
+  app.ui = mapData ? createUI(app, { data: mapData, tiles }) : null;
+  // --- sound (batch 4b.3, src/audio/): footsteps, ambience, the bike's generators; ?sound=0 turns it off
+  if (params.get('sound') !== '0') app.audio = createAudio(app, { trees: treePack, map: mapJson, when });
   const sim = installDebug(app);
-  const at = params.get('at')?.split(',').map(Number);
+  // where to start: ?at=x,z,yaw,pitch (a shared spot), ?p=<place> (a shared place: its door), or the spawn
+  const at = params.get('at')?.split(',').map(Number), shared = params.get('p');
   if (at?.length > 4) sim.go([at[0], at[1]], { yaw: at[2], pitch: at[3], h: at[4] });        // a height: the free camera
   else if (at?.length >= 2) sim.play([at[0], at[1]], { yaw: at[2] ?? 0, pitch: at[3] });
+  else if (shared && app.ui?.byId(shared)) app.ui.goPlace(shared, { card: false });
   else sim.play(manifest.spawn.at, { yaw: manifest.spawn.yaw });
+  // the bike stands a few metres ahead and to the right, side on, where it is seen at once
+  {
+    const p = player.body.pos, yaw = player.follow.yaw;
+    player.parkBike(p.x + Math.sin(yaw) * 4.2 + Math.cos(yaw) * 1.6, p.z - Math.cos(yaw) * 4.2 + Math.sin(yaw) * 1.6, yaw + 1.2, 8);
+  }
 
   addEventListener('resize', () => {
     camera.aspect = innerWidth / innerHeight;
@@ -183,8 +242,9 @@ async function main() {
 
   let last = performance.now(), frames = 0, acc = 0;
   renderer.setAnimationLoop(now => {
-    const real = (now - last) / 1000, dt = Math.min(real, 0.1);
+    const real = (now - last) / 1000, dt = Math.min(Math.max(real, 0), 0.1);   // the first frame's time can come before `last`
     last = now;
+    if (app.paused) return;                                              // the full map is open: no 3D frames
     app.update(dt);
     app.render();
     quality.frame(real);
@@ -197,9 +257,10 @@ async function main() {
       }
     }
   });
-  requestAnimationFrame(() => requestAnimationFrame(fitShadows));       // the cascades exist after the first frame
+  requestAnimationFrame(() => requestAnimationFrame(() => fitShadows()));   // the cascades exist after the first frame
   ui.loading.classList.add('done');
   setTimeout(() => ui.loading.remove(), 800);
+  app.ui?.start();
   const walked = () => {                                                 // the controls are explained until they are used
     const { x, y } = player.input.move;
     if (!x && !y) return;

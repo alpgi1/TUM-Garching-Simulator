@@ -1,4 +1,5 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+Status: modelled by hand in batch 5c (`tools/models/mpampe.mjs`, id `mpampe`, section "MPA and MPE as modelled");
+researched in batch 5b.
 
 # Max Planck Institutes for Astrophysics (MPA) and Extraterrestrial Physics (MPE)
 
@@ -24,9 +25,12 @@ inside the data area.
 | DOP20 aerial photo 2025, 20 cm (same) | plan shapes, roof surfaces | CC BY 4.0 |
 | mpa-garching.mpg.de (history, page 27871); Bauwelt 25/2014; hiddenarchitecture.net (ESO) | facts | facts only |
 | OpenStreetMap | building names (X codes), levels | ODbL |
+| Commons "MPI-Astrophysik 2016-08-15 1.jpg", Ghost writ0r (drone, MPA from the south-west) | MPA plan, materials, entrance; same-angle check | CC BY 4.0, looked at only |
+| Commons "MPI-Astrophysik 2016-08-15 2.jpg", same author (drone, MPA from the south-south-west, closer) | court, east block, towers; same-angle check | CC BY 4.0, looked at only |
+| Commons "MPI-Extraterrestrische-Physik 2016-08-15.jpg", same author (drone, MPE X2 from the north-west) | X2 facades, lanterns, flue, X5; same-angle check | CC BY 4.0, looked at only |
 
-**Panoramax has no photo here.** No photo of the facades was looked at (Commons was not reachable); the materials below are
-therefore open.
+**Panoramax has no photo here** (searched again in batch 5c). Nothing downloaded is in the repository. "ESO-Headquarters
+2016-08-15 1.jpg" shows ESO, not the MPA; "Garching Universita.jpg" shows the LRZ and IAS area.
 
 ## Parts
 
@@ -75,16 +79,77 @@ A star around a round courtyard. LoD2 inner ring x 254.2-277.5, z 212.8-235.3: c
   the LoD2 edge there (edge check at (274, 174), (299, 178), (291, 181)).
 - The other parts agree within about 0.3 m.
 
+## MPA and MPE as modelled (batch 5c)
+
+One model, `mpampe` (about 10,200 triangles), in place of all thirteen LoD2 parts in the table above. World metres, y above
+470 m. Materials reuse the kit; no new surfaces.
+
+| part | form | heights | surfaces |
+|---|---|---|---|
+| MPA arms round the court | the LoD2 outer ring (73 points), wall by wall | roof 14.05, white coping 14.4 | `studiRender` with three ribbons |
+| south-west wing (points 69-12) | two storeys | coping 11.6; step wall to the arms | `studiRender`, single windows every 3.6 m |
+| south finger (points 50-63) | the fan in the south-east | 14.4 | grey concrete (`physicsPlanter`), narrow windows every 2.4 m |
+| entrance (points 64-65) | glass between red walls, glass roof over the gap at 13.8 | 3.2-13.6 | `miRed`, `glassTall`, `miRoofGlass` |
+| court | round, radius 11.2 round (265.9, 225.1) (aerial photo; LoD2's inner ring is a rough 19-gon); paved crescent on its east side | walls to 14.4 | `studiRender`, glass ground floor, two ribbons |
+| east block | E1 17.8, E2 (x 282-291, z 217.6-228.4) 21.7, E3 (x 280-288, z 228-234) 20.0; octagonal shaft r 2.0 at (279.3, 224.6) to 23.8; a pale slope from 19.4 at z 234 down to the arms at z 241 | laser | grey concrete, `whitePanel` slope |
+| stair towers | round, r 2.4, at (245.0, 255.8) and (235.4, 239.4) | to 15.0 | grey concrete |
+| ramp-bridge | (237.6, 247.6) to (252.8, 238.65), 2.8 m wide, concrete parapets 1.0 m, three pillars, over a paved sunken court | deck 5.8 to 7.6 (laser 5.8 at the path, 7.5 at the top) | `plate`, `concrete` |
+| AE | LoD2 outline; glass ground floor, two rows of windows; dome r 2.8 on a drum 15.2-16.4; fan plant on the west end | 15.6 | `studiRender`, `whitePanel` dome |
+| X2C | LoD2 outline (two parts merged), three rows, plant box | 15.0 | `studiRender` |
+| X2 | LoD2 outline (two parts merged); three storeys of punched pairs of windows every 2.9 m; west end with a row of windows on top and the entrance glazed over two storeys, the glass turning the north-west corner; steel flue r 0.35 to 17.3 at the north-west corner | gravel roof 15.6, coping 15.95 | `concrete`, `ribbon`, `glassTall`, `gravel` |
+| X2 lanterns | two north lights, u 8-26 and 34-61.5 along the building from its north-west corner: glass nearly upright on the north (v 5.85 to 6.4, 15.6 to 18.1), ridge 18.2 at v 6.8, ribbed slope down to v 12.7; a smaller ribbed housing at u 28.5-32.5; four condensers, plant boxes, pipes along the north and west edges | laser section at x 214 | `glassDark`, `ribLight` |
+| X2B, annex | flat blocks | 10.4, 10.0 | `concrete`, `bitumen` |
+| X2L | gable along the long axis | eaves 10.4, ridge 12.3 | `whitePanel`, `ribLight` |
+| X5 West | four-storey block set back behind a one-storey strip on the west and south | 17.5, strip 8.1 | `whitePanel`, `sedum` |
+| annex west of X5, X5 Ost | flat blocks | 14.5, 17.5 | `whitePanel`, `sedum` |
+| X5 link | glass bridge (laser 15.3-17.8) and a steel pergola of 7 x 7 beams over the gap (laser: a grid with the ground seen through it) | 17.3, pergola 17.8 | `glassTall`, `darkSteel` |
+
+The court's footprint is cut north-south into two rings through the court (the bake takes no holes), so the court is not
+painted as building and keeps its trees.
+
+### Photo poses (pinhole with pitch, scratch solver)
+
+| photo | camera (x, y, z) | yaw | pitch | vertical fov | fit |
+|---|---|---|---|---|---|
+| MPA 1 (south-west) | (220.1, 48.8, 266.4) | 44.0 | -46.7 | 72.8 | 6 points, rms 34 px of 1440 |
+| MPA 2 (south-south-west) | (222.9, 57.2, 300.8) | 21.2 | -34.1 | 55.1 | 5 points, rms 12 px of 1200 |
+| MPE (north-west) | (187.8, 45.5, 103.0) | 132.1 | -29.4 | 60.9 | 5 points, rms 19 px of 1440 (the three X2 roof corners within 5 px) |
+
+### Same-angle checks
+
+- **MPA from the south-west (photo 1):** outline, court, entrance with red walls and glass roof, ramp, both towers, the
+  east block with its slope and AE with its dome sit where the photo has them. The render is framed slightly closer (fit
+  34 px). Different: the arms' white walls carry plain ribbons where the photo shows sills and white rounded parapet lips;
+  the ramp is one lane where the photo shows a ramp and a lower drive beside it; much fewer trees (tree layer).
+- **MPA from the south-south-west (photo 2):** grey towers, finger and east block now read as in the photo. Different: the
+  court's north-east wall is glazed over two storeys in the photo (here one glass row); the zigzag of small square windows
+  that follows the stair in the arm south of the entrance is missing; the east block's shaft is octagonal here and looks
+  more like a chamfered rectangle in the photo.
+- **MPE from the north-west:** X2's corners, coping, the lanterns' upright glass and ribbed slopes, the housing between them,
+  the flue and the west entrance match. Different: the photo (2016) has a car park where the MPP's new building stands
+  today; the lantern glass reads light grey; the coping is a little thinner than the real one; X5 West's points fit only to
+  about 50 px (identification of its corners unsure).
+- **From the air (DOP 2025):** outlines and the court agree; the copings now read as bright rims as in the photo. Different:
+  roof plant and the small domes are fewer; the court's crescent is paving here and may be a low glazed walk.
+
+### Unsure
+
+- The court's crescent (paving or a low glass roof) and its glazing all round.
+- The east block's shaft (octagon or chamfered rectangle) and E1-E3's exact plan; the slope's material.
+- X2's ground floor rows (the ground floor windows sit close to the lawn in the photo), the south face of X2 and X2B, the
+  east end, X2L and X5's facades (no photo from the south or east).
+- The ramp's lower drive and the sunken court's exact shape.
+
 ## Photo inventory
 
-Commons (not downloaded, titles from `photos.md`): "MPI-Extraterrestrische-Physik 2016-08-15.jpg" (CC BY 4.0, MPE),
-"ESO-Headquarters 2016-08-15 1.jpg" (CC BY 4.0; filed under MPA in `photos.md`, check which building it shows), "Garching
-Universita.jpg" (public domain, 2007, under MPA). "MPI-Astrophysik 2016-08-15 1.jpg" and "2.jpg" are filed under ESO in
-`photos.md` but by their names show the MPA: fetch them for this building. No Panoramax photos.
+Looked at in batch 5c (single thumbnails, not in the repository): "MPI-Astrophysik 2016-08-15 1.jpg" and "2.jpg" (the MPA
+from the south-west and south-south-west), "MPI-Extraterrestrische-Physik 2016-08-15.jpg" (MPE X2 from the north-west),
+all CC BY 4.0. "ESO-Headquarters 2016-08-15 1.jpg" shows ESO and "Garching Universita.jpg" the LRZ and IAS area: neither
+shows this site. No Panoramax photos. Still missing: any view from the north or east of the MPA, and of X5 and X2L.
 
 ## Modelling plan
 
-One file, `tools/models/mpa-mpe.mjs`. About 10,000-14,000 triangles in all (MPA 6,000-8,000; MPE blocks 4,000-6,000).
+Done in batch 5c as `tools/models/mpampe.mjs` (about 10,200 triangles); the plan as written in batch 5b:
 
 - **MPE blocks (easy).** X2, X2B, X5 West and X5 Ost are flat-roofed blocks on their LoD2 outlines at the laser heights;
   window bands per storey (storey height not measured; about 3.5 m from the 11-12 m eaves of three-storey parts). Green
@@ -100,6 +165,7 @@ beyond what the tree layer gives.
 
 ## Left out or unsure
 
-- Facade materials and window rhythm of every part (no photo looked at).
+- Facades seen in photos only from the south-west (MPA) and the north-west (X2); the other faces follow those (batch 5c).
+- Left out: interiors, the courtyard's own trees beyond the tree layer, the small roof domes, the ramp's lower drive.
 - The MPA's architect (probably Fehling + Gogel) and the dates of X2 and X5.
 - Which of X4, CG and 5284479 belong to MPE, MPA or the IPP site.
