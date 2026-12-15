@@ -104,7 +104,9 @@ log('osm: loading');
 const noOsm = process.argv.includes('--no-osm'); // for a quick test bake while Overpass is busy: no names, roads or lawns
 const osmRaw = noOsm ? { elements: [] } : await fetchOsm(join(CACHE, 'osm.json'), { refresh: refreshOsm });
 const osm = parseOsm(osmRaw);
-for (const s of [forecourt]) osm.roads = osm.roads.filter(r => !(/^barrier_.*wall/.test(r.kind) && r.pts.every(p => pointIn(s.noWalls, p))));
+// OSM walls that the forecourt or a model draws itself
+const noWalls = [forecourt.noWalls, ...MODELS.flatMap(m => m.noWalls)];
+osm.roads = osm.roads.filter(r => !(/^barrier_.*wall/.test(r.kind) && noWalls.some(poly => r.pts.every(p => pointIn(poly, p)))));
 log(`osm: ${osm.buildings.length} building polygons, ${osm.roads.length} lines, ${osm.areas.length} areas, ${osm.points.length} points, ${osm.trees.length} trees`);
 
 const bbox = rings => { let a = Infinity, b = Infinity, c = -Infinity, d = -Infinity; for (const [x, z] of rings[0]) { a = Math.min(a, x); b = Math.min(b, z); c = Math.max(c, x); d = Math.max(d, z); } return [a, b, c, d]; };

@@ -180,6 +180,8 @@ m.thin(() => {
   };
   toyWall([3.5, 10.0], [3.5, -2.55]);
   toyWall([3.65, -2.4], [15.6, -2.4]);
+  // OSM way 1359636129 is this wall, 0.45 m off the laser: the bake drops it (world metres round both legs)
+  m.noWalls.push([[-152.2, -451.4], [-140.6, -449.7], [-140.9, -447.9], [-150.7, -449.3], [-152.4, -437.1], [-154.2, -437.3]]);
   const bench = (u, v) => {
     for (const k of [-0.6, 0.6]) { const [x, z] = W(u + k, v); m.box([x, G + 0.2, z], [0.3, 0.5, 0.42], 'concrete', YAW); }
     const [x, z] = W(u, v); m.box([x, G + 0.48, z], [1.9, 0.06, 0.45], 'kinderhausSoffit', YAW);
