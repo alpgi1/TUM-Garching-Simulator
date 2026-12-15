@@ -94,15 +94,16 @@ export function detailFunctions(maskTex, runtime) {
 }
 
 /**
- * The ground's detail: a function (albedo, cl, albedoOf) -> albedo for the end of the ground colour (src/look/ground.js).
- * cl holds p, c, c2, s and pix (metres per pixel); albedoOf(cls, cl) gives another surface's albedo here.
+ * The ground's detail: a function (albedo, cl, albedoOf, ao) -> albedo for the end of the ground colour
+ * (src/look/ground.js). cl holds p, c, c2, s and pix (metres per pixel); albedoOf(cls, cl) gives another surface's albedo
+ * here; ao, if given, is the ground's ambient occlusion (a property node), lifted where leaves lie on top.
  * atlas: loadDecalAtlas() (its litter picture and meta); leaves, wear: whether each is drawn.
  */
 export function groundDetail(maskTex, runtime, atlas, { leaves = true, wear = true } = {}) {
   const F = detailFunctions(maskTex, runtime), L = atlas.meta.litter, k = -Math.log(1 - Math.min(L.cover, 0.95));
   const mean = vec3(...L.mean), DIRT = IDX('dirt');
   const TURN = 2.31, SC = 1.37, cT = Math.cos(TURN) * SC, sT = Math.sin(TURN) * SC;
-  return (albedo, cl, albedoOf) => {
+  return (albedo, cl, albedoOf, ao = null) => {
     const out = albedo.toVar(), { p } = cl, raw = F.maskAt(p);
     if (wear) {
       const w = F.wearAmount(cl, raw.y, p);
@@ -133,7 +134,10 @@ export function groundDetail(maskTex, runtime, atlas, { leaves = true, wear = tr
         // leaves of many colours reads browner than their average)
         const cover = float(1).sub(exp(t.mul(-2 * k)));
         const far = mix(out, mix(mean, vec3(mean.dot(vec3(0.2126, 0.7152, 0.0722))), 0.3).mul(tint).mul(0.85), cover);
-        out.assign(mix(near, far, smoothstep(0.012, 0.045, pixD)));
+        const farMix = smoothstep(0.012, 0.045, pixD);
+        out.assign(mix(near, far, farMix));
+        // a leaf lies over the joints between stones: the surface's occlusion (dark joints, pits) does not reach it
+        if (ao) ao.assign(mix(ao, float(1), mix(max(showA, showB), cover, farMix)));
       });
     }
     return out;

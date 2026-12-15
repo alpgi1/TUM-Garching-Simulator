@@ -175,7 +175,7 @@ export function groundMaterial(classTex, set, { detail = null } = {}) {
     albedo.mulAssign(select(c.equal(PITCH), sin(p.x.mul(0.6)).sign().mul(0.05).add(1), float(1)));
     albedo.mulAssign(select(c.equal(FIELD), sin(dot(p, vec2(0.83, 0.55)).mul(9)).mul(0.06).add(1), float(1)));
     // batch 6: fallen leaves and worn grass on top (src/look/grounddetail.js; off with ?leaves=0&wear=0)
-    if (detail) albedo.assign(detail(albedo, cl, albedoOf));
+    if (detail) albedo.assign(detail(albedo, cl, albedoOf, outAo));
     return select(c.equal(WATER), vec3(0.016, 0.034, 0.036), albedo);
   })();
 
