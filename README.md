@@ -16,6 +16,35 @@ This is a fan project. It is not made or endorsed by the Technical University of
 
 ![MI and the campus from 230 m](docs/shots/b2-03-mi-aerial.jpg)
 
+## Autumn at MW
+
+Start the server below and open [the courtyard](http://localhost:5391/?look=autumn). The single-file edition
+starts here automatically. The normal start and the earlier looks are still available in the repository.
+
+![The MW entrance from the player camera](docs/shots/b7-04-courtyard.jpg)
+
+- Press **T** or click **Walk to MW** for a 30-second approach from the plaza. Press a movement key, click in
+  the view or press **T** again to take over.
+- Press **P** to see frame time, fps, p95, resolution, draw calls and triangles. The four quality presets
+  change resolution limits, shadow size, antialiasing, effects and foliage density. Changing a preset reloads
+  the scene. The default is **high**. Use `&preset=low` or `&preset=medium` on slower hardware.
+- Add `&sway=0` for a steady camera, `&crowd=0` to remove pedestrians or `&leaves=0` to hide leaf litter
+  and falling leaves. Reduced motion also disables camera sway.
+- The curved window reflection and the rear of the study space are illustrated. The flat doors add moving
+  silhouettes on medium and above. The doors stay closed. The students, furniture and signs are a staging study.
+  The courtyard has a baked first diffuse bounce for the chosen sun angle. Use `&gi=0` for comparison.
+  An explicit time or date such as `&t=11:00` or `&d=2026-10-15` restores the calculated sun angle and skips the bake.
+
+Run `node tools/standalone/autumn.mjs` to build `dist/Garching-7.html` with art, campus data, sound and licences
+embedded. Run `node tools/check/season.mjs` for light, clothing, motion, leaf and frame statistics checks.
+With Playwright and Chromium installed, run `node tools/check/autumn.mjs` against the dev server or add
+`--standalone` to serve the single file in memory and reject other network requests. Use `--file` for a direct
+local navigation check on browsers that permit it. Set `CHROMIUM_PATH` to use a system Chromium.
+
+The light volume is included. To rebuild after changing the MW structure, run
+`blender -b --factory-startup --python-exit-code 1 -P tools/blender/court_light.py` from the repository root.
+Tested with Blender 4.3.2. The script reads `data/pack/models.bin.gz` and writes `assets/autumn/court-light.bin.gz`.
+
 ## Run it
 
 You need Node.js 22.5 or newer and a browser with WebGPU (recent Chrome, Edge or Safari).

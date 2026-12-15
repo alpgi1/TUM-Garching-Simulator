@@ -22,6 +22,8 @@ import { tnoise, tnoise4 } from './noise.js';
 import { inkTag, INK } from './ink.js';
 import { GROUND, colors, familyColor } from './palette.js';
 import { MAKET, maket, maketUniforms } from './maket.js';
+import { courtLight } from './courtLight.js';
+import { STYLE } from './style.js';
 import { TONE } from './tones.js';
 import { greenVariation } from './variation.js';
 import { glassSky } from './clouds.js';
@@ -193,6 +195,20 @@ export function groundMaterial(classTex, set, { detail: groundDetail = null } = 
     // mowing stripes on pitches, crop rows in fields
     albedo.mulAssign(select(c.equal(PITCH), sin(p.x.mul(0.6)).sign().mul(0.05).add(1), float(1)));
     albedo.mulAssign(select(c.equal(FIELD), sin(dot(p, vec2(0.83, 0.55)).mul(9)).mul(0.06).add(1), float(1)));
+    if (STYLE.autumn) {
+      const light = courtLight(positionWorld.add(vec3(0,.52,0)));
+      const paved = soft.element(int(c)).oneMinus().mul(select(c.equal(WATER),0,1));
+      const close = smoothstep(.015,.13,pix).oneMinus();
+      // Fine aggregate fades when smaller than a pixel. Traffic polishes the centres of hard paths.
+      const grit = tnoise(p.mul(35), 2).sub(.5).mul(close);
+      const worn = smoothstep(.27,.78,n3.w).mul(smoothstep(.04,.65,s)).mul(paved);
+      outRough.assign(outRough.sub(worn.mul(.19)).add(grit.mul(.19).mul(paved)).clamp(.1,1));
+      outAo.mulAssign(mix(.58,1,light.a));
+      albedo.mulAssign(grit.mul(.21).mul(paved).add(1));
+      const stone = mix(vec3(0.63, 0.66, 0.7), vec3(1.09, 0.91, 0.75), smoothstep(0.22, 0.73, n3.z));
+      albedo.mulAssign(mix(stone, vec3(1.13, 0.81, 0.62), soft.element(int(c))));
+      outEmit.assign(albedo.mul(light.rgb).mul(vec3(.29,.25,.23)));
+    }
     // batch 6: fallen leaves and worn grass on top (src/look/grounddetail.js; off with ?leaves=0&wear=0)
     if (groundDetail) albedo.assign(groundDetail(albedo, cl, albedoOf, outAo));
     return select(c.equal(WATER), MAKET ? vec3(WATER_A.r, WATER_A.g, WATER_A.b) : vec3(0.016, 0.034, 0.036), albedo);
@@ -205,7 +221,7 @@ export function groundMaterial(classTex, set, { detail: groundDetail = null } = 
   mat.roughnessNode = outRough;
   mat.aoNode = outAo;
   const outEmit = property('vec3', 'gndEmit');
-  if (MAKET) mat.emissiveNode = outEmit;
+  if (MAKET || STYLE.autumn) mat.emissiveNode = outEmit;
 
   mat.normalNode = Fn(() => {
     const { p, c } = cl;

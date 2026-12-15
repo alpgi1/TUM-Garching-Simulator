@@ -16,6 +16,7 @@ import { skyRadiance } from './sky.js';
 import { GROUND, color, familyColor } from './palette.js';
 import { tnoise } from './noise.js';
 import { inkTagKit, inkPanels, inkGlass } from './ink.js';
+import { courtLight } from './courtLight.js';
 import { STYLE } from './style.js';
 import { MAKET, MAKET_OPT, maket, maketUniforms, bakedOcclusion } from './maket.js';
 import { skyPaint, glassSky } from './clouds.js';
@@ -135,6 +136,21 @@ export function kitMaterial(facade, ground) {
     // (look A: the ground's own green variation, so a model's lawn matches the lawn around it)
     base.assign(select(lawn, MAKET ? greenVariation(base, g) : base.mul(vec3(n1.mul(0.3).add(0.82), n1.mul(0.22).add(0.86), n1.mul(0.1).add(0.92))).mul(n2.mul(0.12).add(0.94)), base));
     if (MAKET && MAKET_OPT.bakedAO) ao.mulAssign(bakedOcclusion(kit.w));          // look A: occlusion baked per vertex (L9)
+    if (STYLE.autumn) {
+      // Sky visibility and the first bounce at the air side of the wall.
+      const light = courtLight(positionWorld.add(N.mul(0.52)));
+      const solid = step(kind, 3.5);
+      const vertical = float(1).sub(abs(N.y));
+      const foot = smoothstep(5.3, 6, positionWorld.y).mul(smoothstep(6.1, 7.3, positionWorld.y).oneMinus());
+      const streak = tnoise(vec2(uv.x.mul(4.8), uv.y.mul(0.19)), 3);
+      const weather = streak.mul(0.48).add(0.16).mul(foot).mul(vertical).mul(solid);
+      const close = smoothstep(0.015, 0.1, max(w.x,w.y)).oneMinus();
+      const grit = tnoise(uv.mul(41),2).sub(0.5).mul(close).mul(solid);
+      ao.mulAssign(mix(0.34, 1, kit.w).mul(mix(.69, 1, light.a)));
+      glow.addAssign(base.mul(light.rgb).mul(vec3(.39,.32,.26)).mul(kit.w));
+      base.mulAssign(vec3(1,.957,.90).mul(weather.mul(.44).oneMinus()).mul(grit.mul(.22).add(1)));
+      rough.assign(rough.add(grit.mul(.17)).add(weather.mul(.21)).sub(metal.mul(.09)).clamp(.05,1));
+    }
     outRough.assign(rough); outMetal.assign(metal); outIor.assign(ior); outGlow.assign(glow); outAo.assign(ao);
     return base;
   })();

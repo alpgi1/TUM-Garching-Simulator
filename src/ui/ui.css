@@ -120,3 +120,34 @@
 #slidecard li b { font-weight: 500; }
 #slidecard li.me { background: var(--soft); }
 #slidecard li.me b { font-weight: 600; }
+
+/* The optional MW walk keeps the centre of the frame clear. */
+.autumn #minimap { transform-origin: top left; transform: scale(.78); }
+.autumn #hint { bottom: 18px; border-radius: 20px; font-size: 13px; max-width: 90vw; white-space: normal; text-align: center; }
+.autumn #placecard { top: 16px; }
+.autumn #mw-walk {
+  position: fixed; top: 20px; right: 20px; z-index: 4; cursor: pointer; color: #fff9ee;
+  background: #122335e8; border: 1px solid #fff4; border-radius: 24px; padding: 9px 18px 9px 10px;
+  box-shadow: 0 3px 14px #0002; font: 550 14px/1.3 system-ui,sans-serif; overflow: hidden;
+}
+#mw-walk kbd { display: inline-block; font: 650 12px/22px system-ui; width: 22px; background: #ffcd73; color: #182b36; margin-right: 9px; border-radius: 50%; }
+#mw-walk:hover, #mw-walk:focus-visible { background: #223f59; }
+#mw-walk::after { content: ''; position: absolute; bottom: 0; left: 0; height: 3px; background: #ffcd73; width: var(--progress,0%); }
+.guided :is(#minimap,#placecard,#hint) { opacity: 0; pointer-events: none; }
+.autumn #mw-perf, .autumn #mw-stats {
+  position: fixed; right: 20px; z-index: 4; color: #fff9ee; background: #102335ed;
+  border: 1px solid #fff3; box-shadow: 0 4px 18px #09111d24; font: 520 13px/1.5 system-ui,sans-serif;
+}
+.autumn #mw-perf { top: 72px; border-radius: 24px; padding: 6px 14px 6px 9px; cursor:pointer; }
+#mw-perf kbd { display:inline-block; width:20px; font:650 12px/20px system-ui; background:#fff2; border-radius:50%; }
+.autumn #mw-stats { top: 118px; width: min(292px,86vw); padding: 16px; border-radius: 17px; font-variant-numeric: tabular-nums; }
+#mw-stats header, #mw-stats .profiles { display:flex; justify-content:space-between; align-items:center; gap:4px; }
+#mw-stats header b { font-size:16px; }
+#mw-stats header span, #mw-stats .budget { color:#ffcb78; font-size:11px; }
+#mw-stats canvas { width:100%; display:block; background:#081927; border-radius:5px; }
+#mw-stats .vitals, #mw-stats .graphics-info { margin:9px 0; font-size:12px; }
+#mw-stats .profiles button { border:0; color:white; background:#ffffff14; cursor:pointer; border-radius:6px; padding:6px 0; flex:1; text-transform:capitalize; }
+#mw-stats .profiles button[aria-pressed=true], #mw-stats .profiles button:hover { color:#0d2435; background:#ffcb78; }
+#mw-stats small { display:block; margin-top:7px; color:#bcd1de; }
+.autumn.guided #mw-perf[aria-expanded=false] { visibility:hidden; }
+@media(max-width:620px) { .autumn #placecard {top:auto;bottom:95px;} }

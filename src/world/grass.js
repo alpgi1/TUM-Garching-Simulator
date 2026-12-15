@@ -18,6 +18,7 @@ import { GROUND, familyColor } from '../look/palette.js';
 // look A (?look=maket): blades take the ground's own colour at their root and its light, and sway in the shared wind
 import { MAKET, maket, maketUniforms } from '../look/maket.js';
 import { greenVariation } from '../look/variation.js';
+import { STYLE, graphics } from '../look/style.js';
 import { gustAt, windUniforms } from '../look/wind.js';
 import { groundAt } from '../look/ground.js';
 import { inkTag, INK } from '../look/ink.js';
@@ -89,6 +90,11 @@ export function createGrass(terrain, classTex, { wear = null } = {}) {
     }
     // batch 6: trodden grass is shorter and sparser (desire lines, lawn edges, in front of benches)
     if (wear) { const w = wear(cover, p); h = h.mul(w.h); dens = dens.mul(w.dens); }
+    if(STYLE.autumn){
+      const edge=smoothstep(.03,.52,cover.s).oneMinus().mul(smoothstep(.45,.69,tuft));
+      h=h.mul(edge.mul(1.46).add(1));
+      col=col.mul(vec3(1.22,.91,.66)).mul(mix(vec3(1),vec3(1.61,1.14,.91),edge));
+    }
     return { h, dens, col };
   };
 
@@ -98,10 +104,10 @@ export function createGrass(terrain, classTex, { wear = null } = {}) {
   for (const L of LAYERS) {
     // blades in order of their one-metre cell: neighbours in the instance list are neighbours on the ground, so the
     // shader's early exit (below) is taken or skipped by whole groups of vertices together
-    const n = L.side * L.side * L.density, r = rng(n);
+    const density = Math.round(L.density * graphics.density), n = L.side * L.side * density, r = rng(n);
     const roots = new Float32Array(n * 2), rands = new Float32Array(n * 4);
     for (let i = 0; i < n; i++) {
-      const cell = Math.floor(i / L.density);
+      const cell = Math.floor(i / density);
       roots[i * 2] = cell % L.side + r(); roots[i * 2 + 1] = Math.floor(cell / L.side) + r();
       rands.set([r(), r(), r(), r()], i * 4);
     }
@@ -144,9 +150,9 @@ export function createGrass(terrain, classTex, { wear = null } = {}) {
       const t = shape.y, t2 = t.mul(t);
       const w = float(0.012 * L.width).mul(t.mul(-0.8).add(1));
       const lean = rnd.z.sub(0.5).mul(0.9);
-      const gust = MAKET ? gustAt(p).mul(windUniforms.strength) : tnoise(p.mul(0.05).add(time.mul(vec2(0.21, 0.13))), 1).sub(0.45).mul(1.1)
+      const gust = MAKET || STYLE.autumn ? gustAt(p).mul(windUniforms.strength) : tnoise(p.mul(0.05).add(time.mul(vec2(0.21, 0.13))), 1).sub(0.45).mul(1.1)
         .add(sin(time.mul(2.1).add(p.x.mul(0.9)).add(p.y.mul(0.6))).mul(0.07));
-      const sway = (MAKET ? windUniforms.dir : vec2(0.8, 0.6)).mul(gust.mul(grassUniforms.wind)).add(fwd.mul(lean)).mul(h.mul(t2));
+      const sway = (MAKET || STYLE.autumn ? windUniforms.dir : vec2(0.8, 0.6)).mul(gust.mul(grassUniforms.wind)).add(fwd.mul(lean)).mul(h.mul(t2));
       const xz = p.add(side.mul(shape.x.mul(w))).add(sway);
       const y = groundY(p).add(t.mul(h).mul(float(1).sub(lean.abs().mul(0.3)))).sub(0.015);
       return { xyz: vec3(xz.x, y, xz.y), col: MAKET ? greenVariation(grow.col, p) : grow.col };

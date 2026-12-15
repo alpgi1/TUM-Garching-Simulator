@@ -12,7 +12,7 @@ import {
   length, fog,
 } from 'three/tsl';
 import { STYLE } from './style.js';
-import { paintedSkyColor, paintedFog } from './clouds.js';
+import { paintedSkyColor, paintedFog, skyClouds } from './clouds.js';
 
 // look A (?look=maket): the painted sky with clouds and the painted haze (src/look/clouds.js); &clouds=0, &haze=0 for
 // comparisons
@@ -74,6 +74,10 @@ function skyMaterial(forLight) {
   const dir = normalize(positionWorld.sub(cameraPosition)), sky = skyRadiance(dir, float(forLight ? 0 : 1));
   const grey = dot(sky, vec3(0.25, 0.6, 0.15)), up = clamp(skyUniforms.sunDir.y.mul(2), 0, 1);
   mat.colorNode = forLight ? mix(sky, vec3(grey), 0.5).mul(1.3).add(vec3(0.1, 0.095, 0.085).mul(smoothstep(0.02, -0.06, dir.y)).mul(up)) : sky;
+  if(STYLE.autumn && !forLight && CLOUDS){
+    const cloud=skyClouds(dir);
+    mat.colorNode=mix(sky,cloud.rgb.mul(vec3(1.05,.99,.93)),cloud.a.mul(.78));
+  }
   mat.fog = false;
   return mat;
 }
