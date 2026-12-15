@@ -1,4 +1,4 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+Status: modelled by hand in batch 5d (`tools/models/crc.mjs`, id `crc`, section "CRC as modelled"); researched in batch 5b.
 
 # Catalysis Research Center (CRC)
 
@@ -86,8 +86,8 @@ the same rhythm on the south.
 a two-pane window group at the corner on each floor, black wall, a wide four-pane group, the recessed foyer, a wide
 four-pane group, black wall, a two-pane group at the south corner. Dark window frames flush with the panels. The foyer:
 glazed from 7.0 over two storeys; on the top floor a terrace with a glass railing and a glazed wall set back; a glass band
-at the top under the black frame. White "CRC" logo lettering near the top right (south end of the east face, per the
-Commons photo; size not measured).
+at the top under the black frame. Light metal "CRC" lettering and logo near the top right, which is the **north** end of the
+east face (the photos look west); measured in batch 5d (below).
 
 **South face** (project sheet photo). Three continuous window bands, one per storey, between bands of dark bronze-grey
 metal (the black of the east face looks warmer here; probably the same cladding). In each band wide fixed panes
@@ -106,8 +106,9 @@ wall loops at (164.1, -648.9) on the west face.
 ## Where it meets Chemistry
 
 The bridge (OSM 288192983, building=bridge, levels 1-2) runs west from the CRC west face (x 165.1-165.9, z -651.1 to
--656.6) to the east face of the Chemistry finger CH7 (x 141.4-142.6, z -650.8 to -658.5), local u about -23.8 to 0,
-v 29-41. It crosses a service driveway at ground 2.0 (OSM 857356685, a building passage, along x 158-159). Laser: bridge
+-656.6) to the east face of the Chemistry finger CH7 (x 141.4-142.6, z -650.8 to -658.5), local u about -23.8 to 0. Batch
+5d measured it again (laser and aerial photo): it is a trapezoid, v 36.5-42.4 at the CRC and 37.4-45.0 at Chemistry (not
+v 29-41). It crosses a service driveway at ground 2.0 (OSM 857356685, a building passage, along x 158-159). Laser: bridge
 roof 15.5, parapet about 15.95, floor levels 7.2 and 11.2 (glazed sides), so two storeys with a clear height of about
 4.5 m underneath. CH7 rises to 23.5-24 west of x 142.6; there is a step at 14.0 at x 142-143.6 (the bridge's junction or
 a canopy). The bridge is inside the CRC polygon, so **the CRC model replaces it**; the Chemistry model should stop at
@@ -145,3 +146,78 @@ courtyard ground.
 - Panel material and size of the black cladding.
 - Size and exact position of the CRC lettering.
 - The basement storey on the north and south sides.
+
+## CRC as modelled (batch 5d)
+
+One model, `crc` (about 6,450 triangles), in place of `52738488` (block and bridge). Frame: origin at the north-west
+corner (171.8, -692.4), u along bearing 98.1 degrees, v at right angles to the south. World metres, y above 470 m. Walls
+start at -1.7. New surfaces: `crcBronze` (warm dark bronze panels, 2.36 by 4.2 m, a joint at every sill), `crcFrame`
+(plain bronze: frames, copings, the bridge's underside), `crcBlack` (the east face's black panels, 2.4 by 1.05 m),
+`crcRib` and `crcRibSilver` (the court's black and silver ribs), `crcLouvre` (the roof plant's light louvres),
+`crcGlass` (ribbons, 2.36 m panes in bronze frames), `crcPane` (1.5 m panes in black frames: the east face and the court's
+silver ends), `crcFoyer` and `crcFoyerTop` (the foyer's two tiers and the top floor behind the terrace), `crcSlot` (the
+court's narrow windows), `crcBay` (the bay boxes' teal glass, plain and mirroring) and five rubber colours for the court
+floor (`crcRubber` orange, `crcRubberGreen`, `crcRubberBlue`, `crcRubberPink`, `crcRubberGrey`; yellow is `yellow`).
+
+| part | form | heights | surfaces |
+|---|---|---|---|
+| block | u 0-93.05, v 0-53.95; the foyer's notch u 89.8-93.05, v 18.6-35.4 under the roof | floors 7.0, 11.2, 15.4; gravel 19.6, coping 20.1 (0.45 wide) | |
+| north, south, west faces | a recessed plinth (0.25 deep) behind dark perforated panels from the ground to 5.6, the bronze band 5.6-7.5, ribbons 7.5-10.45, 11.7-14.65, 15.9-18.85 in 2.36 m bays from 0.5-1.0 m off the corners; every third bay split into a pane and a narrow opener (narrow on the west side on the south face), a bay further on on the middle floor (south photo); on the west face the two lower ribbons stop for the bridge (v 36.2-42.8); basement doors at u 77.2 (north) and 75 (south), the OSM entrances | to 20.1 | `crcBronze`, `crcFrame`, `crcGlass`, `mppMesh`, `glassDoor` |
+| light well | along the north face u 4-24, v -2.2 to -0.1: a grating laid on the ground (baked terrain heights at both edges, kept in the model) | 2.5-3.7 | `chemistryGrille` |
+| east face | black; two panes at each corner (v 0.1-3.1, 50.85-53.85) on the ribbons' heights; three tall panes beside the notch (v 13.4-17.9 and 36.0-40.5) at 7.0-10.45, 10.9-14.65, 15.1-18.85; logo ring (r 1.05, centre y 17.45) round an energy-curve peak and CRC letters 0.95 m tall (14.85-15.8), all at v 8.35 (photo pose) | to 20.1 | `crcBlack`, `crcPane`, `white` |
+| foyer | glass in two tiers 7.0-10.35 and 10.45-14.3 (2.4 m panes), doors v 25.5-27.7 (OSM main entrance v 26.6); terrace slab 14.3-15.15 (cream fascia under a dark edge, cream soffit, light paving), glass railing to 16.15; top floor glass 15.15-18.6 (1.4 m panes, transom at 17.4); cream band 18.65-19.1 and black frame 19.1-20.1 across the notch (photos) | | `crcFoyer`, `crcFoyerTop`, `glassDoor`, `frm2Fascia`, `galileoSoffit`, `iasPaving`, `railGlass` |
+| forecourt | paving u 89.8-106.5, v 17-37, between the grass mounds (aerial photo 2025; terrain 6.7-7.0) | | ground `paving` |
+| court | u 21.9-69.75, v 15.6-38.4 (laser at 0.1 m steps); north and south faces black with uneven saw-tooth fins (0.32-0.54 m wide, 0.07-0.17 deep), narrow windows 1.0 m wide (F+0.35 to F+3.55) at uneven spacings, two wide glass doors each on the ground floor; west and east faces silver ribs with three windows a floor (s 0.3-2.5, 3.9-19.2, 20.6-22.5) and a door at one end; coping 1.2 m wide | coping 20.7 (laser 20.65-20.8) | `crcRib`, `crcRibSilver`, `crcSlot`, `crcPane`, `glassDoor`, `crcFrame` |
+| bay boxes | 1.25 m out, a thick frame and a 0.5 m tray, teal glass front and sides: north face top floor u 37.5-40.5 and 58.0-61.5, first floor u 48.5-51.0; south face top floor u 30.5-33.5 and 51.0-54.5, first floor u 41.5-44.5 (aerial photo, laser, court photo) | F-0.3 to F+3.6 | `crcFrame`, `crcBay` |
+| court floor | rubber slab at 7.2 with holes for six planted beds (the ground's lawn, with the five surveyed trees); 15 coloured fields and a grey path laid over it, each shrunk until it clears the beds and the others; the court is paved underneath (one outline reaching each bed by a hair-thin slit) so no grass comes through | 7.2 | `crcRubber*`, `yellow` |
+| roof plant | a U: u 2.5-86.5 over the north (v 2.5-12.5) and south (v 41.5-51.75) wings and u 2.5-20 over the west wing; louvred sides, grated top, a white rail round the edge; white exhaust hoods (4 pairs and 2), dark fans (laser 24.4) | 23.7, rail 23.9, hoods 24.15 | `crcLouvre`, `chemistryGrille`, `whiteSteel`, `darkSteel` |
+| glass ridge | over the foyer u 79-84.5, v 20.75-33, one slope rising east; a hatch at u 81-85, v 13.5-17.5 | 20.4 to 21.8 | `glassBlue`, `whitePanel` |
+| bridge | trapezoid (-22.75, 37.38) (-1.25, 36.48) (-1.25, 42.4) (-22.75, 44.91), bronze with two ribbons (7.75-10.45, 11.7-14.65); a dark glass joint at each end, 0.25 m narrower: to Chemistry u -23.84 to -22.75 (roof 14.0), to the CRC u -1.25 to 0 (roof 15.1) | underside 6.1, roof 15.5, coping 15.85 (laser parapet about 16.0, lowered so it stays under the west face's top ribbon) | `crcBronze`, `crcGlass`, `crcBlack`, `glassDark`, `gravel` |
+
+Footprint: the four wings round the court (the east one with the notch cut out); the bridge is not in it, so the road and
+lawn under it keep their own ground. The five surveyed trees in the court stay (set to broadleaf).
+
+**Where it meets Chemistry.** The joint's end is the line u = -23.84 from v 37.43 to 45.04, world (142.92, -658.70) to
+(141.85, -651.17): Chemistry's east end face at a 95.3, b 37-44.6, world (142.92, -658.71) to (141.85, -651.19), within
+2 cm. The two frames differ by 0.018 degrees, 2 mm over the joint. The joint has no end face of its own. Chemistry's end
+face carries window bands at 4.55-6.75, 8.55-10.75 and 12.55-14.75 and thin glass quads 3.5 cm proud of it: the bridge
+covers the upper two bands over its width; its underside (6.1) crosses the lowest band, which shows below it. Nothing in
+`chemistry.mjs` was changed.
+
+### Photo poses (pinhole with a vertical shift, scratch solver `tools/survey/pose.mjs`)
+
+| photo | camera (x, y, z) | yaw | pitch | vertical fov | fit |
+|---|---|---|---|---|---|
+| Commons "TUM Zentralinstitut für Katalyseforschung.jpg" (east face, overcast) | (335.97, 5.88, -657.06) | 261.0 | 3.1 | 51.9 | 12 points (corners, window groups), rms 5.5 px of 1920 |
+| project sheet, court looking west (2016) | (235.27, 11.81, -664.15) | 281.5 | 10.4 | 53.3 | 10 points (west face windows, two bay boxes), rms 2.5 px of 1020; the camera is 4.6 m above the court floor |
+| project sheet, south face (2016) | (212.58, h 1.7, -588.62) | 8.1 | 0 (shift lens) | 59, top 652 of 1110 rows | by hand from the facade scale (22.5 px/m from the window bands and the 7.08 m opener rhythm), the basement door (u 75, 20 m right of centre) and the plant parapet showing above the coping (camera about 43 m from the face); rendered level with the trees hidden (they are bare in the photo, in leaf in the app) and cropped like a shift lens |
+
+The east pose also measured the logo: centre v 8.35, y 17.45, ring radius 1.07; letters 14.82-15.81.
+
+### Same-angle checks
+
+- **East face (Commons):** outline, the corner and notch window groups, the logo, the foyer's tiers, the terrace with its
+  cream fascia and railing, the cream band and the black frame, and the plant housings above the two long wings sit where
+  the photo has them. Different: the photo's sky is overcast (the glass reads light grey, the black panels matt); its
+  near-foyer groups sit about 0.4 m further from the notch than modelled; young trees and the Hirsch columns in front.
+- **South face (project sheet):** ribbons on the bay grid with the narrow openers, the bronze bands, the plinth and its
+  basement door, the louvred plant set back above, all within a few pixels of the photo. Different: the photo's bronze
+  reads lighter (low evening sun) and its panel joints are crisper; the photo's plant housing seems to stop about 3 m
+  short of the east end, where the laser has it run to u 86.5 (a tree crown may hide it); the street lamp stands about
+  3 m further east than in the photo.
+- **Court (project sheet):** the silver west face with its three windows a floor and the door, the black side faces with
+  fins, narrow windows and the bay boxes where the photo has them, the plant housing above. Different: the photo's fins
+  are deeper and sharper, its narrow windows show reflections where the render shows lit rooms; the floor's fields are
+  laid out from the 2025 aerial photo, so their shapes differ from the 2016 photo; the beds have shrubs and young trees.
+- **From the air (DOP 2025):** outline, court, plant U, hoods, the glass ridge, the bridge, the forecourt and the paths
+  agree. Different: the real roof carries much small plant (dark units) and the housings' tops read lighter; the court's
+  paint has faded to pastel.
+
+### Unsure
+
+- The north and west faces have no photo: they repeat the south face's ribbons. The west plinth (3.7 m above the service
+  road) may have service doors or windows.
+- The bridge: no photo; bronze and ribbons are a guess; the joints are drawn as dark glass.
+- The bronze's colour changes strongly with the light; it is set between the sunlit and the shaded readings.
+- The court's narrow windows are placed at uneven spacings, not from a survey; the fins' profile is read from one photo.
+- The basement doors' heights (the plinth is only about 1.9 m high above the ground there).

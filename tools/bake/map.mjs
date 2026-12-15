@@ -165,6 +165,21 @@ export function bakeMap({ osm, raw, places, buildings, models, box, toWorld, hei
   const byId = Object.fromEntries(places.map(p => [p.id, p]));
   const notes = [];
 
+  // the hand-made models' outlines by the LoD2 buildings they stand in for
+  const modelRings = new Map();
+  for (const m of models) for (const id of m.replaces) modelRings.set(id, m.foot.map(r => (dist2(r[0], r.at(-1)) < 1e-9 ? r.slice(0, -1) : r)));
+  /** A place's outlines: its LoD2 buildings, and the rings of a model standing in for them that overlap them (a model
+   *  often reaches beyond the LoD2 parts: ramps, courts, wings; one model may hold two places, so only overlapping rings). */
+  const outlines = bs => {
+    const own = outer(bs), extra = [];
+    for (const r of new Set(bs.flatMap(b => modelRings.get(b.rec.id) ?? []))) {
+      if (own.some(q => q.some(v => pointIn(r, v)) || r.some(v => pointIn(q, v)))) extra.push(r);
+    }
+    if (!extra.length) return own;
+    // merged first: split courts and abutting wings share edges, which the grown bands would repeat
+    return union([...own, ...extra].map(r => [r])).map(poly => poly[0].slice(0, -1));
+  };
+
   // ---------------------------------------------------------------- zones and label points
   const zones = {}, labels = {};
   for (const p of places) {
@@ -178,7 +193,12 @@ export function bakeMap({ osm, raw, places, buildings, models, box, toWorld, hei
         .sort((a, b) => Math.abs(ringArea(a.rings[0])) - Math.abs(ringArea(b.rings[0])))[0];
       if (area) multi = hint === 'site' ? [[area.rings[0]]] : grow([area.rings[0]], 4);
       else notes.push(`${p.id}: no OSM ${hint} around the point`);
-    } else if (solid.length) multi = grow(outer(solid).map(r => simplifyRing(r, 0.5)), GROW[p.tier]);
+    } else if (solid.length) {
+      try { multi = grow(outlines(solid).map(r => simplifyRing(r, 0.5)), GROW[p.tier]); } catch {
+        notes.push(`${p.id}: its model's outline does not merge; the zone follows the LoD2 outline`);
+        multi = grow(outer(solid).map(r => simplifyRing(r, 0.5)), GROW[p.tier]);
+      }
+    }
     else if (p.building) {
       // named as a building, but LoD2 has none there (a tent, a new interim building): the OSM outline
       const o = osm.buildings.filter(b => pointIn(b.rings[0], [p.x, p.z])).sort((a, b) => Math.abs(ringArea(a.rings[0])) - Math.abs(ringArea(b.rings[0])))[0];
@@ -198,8 +218,6 @@ export function bakeMap({ osm, raw, places, buildings, models, box, toWorld, hei
   const pits = models.flatMap(m => m.holes.map(h => h.poly));
   const lanes = osm.roads.filter(r => PATHS.has(r.kind) && !r.tunnel).map(r => r.pts);
   // a building's walls: its LoD2 outline, and the hand-made model's where one stands in for it (doors are on those)
-  const modelRings = new Map();
-  for (const m of models) for (const id of m.replaces) modelRings.set(id, m.foot.map(r => (dist2(r[0], r.at(-1)) < 1e-9 ? r.slice(0, -1) : r)));
   const wallsOf = bs => bs.flatMap(b => [...b.foot.map(poly => poly[0]), ...(modelRings.get(b.rec.id) ?? [])]);
   /** The nearest point on the outer walls of some buildings: { x, z, nx, nz (outward), d }. */
   const onWalls = (bs, x, z) => {
@@ -329,7 +347,10 @@ export function bakeMap({ osm, raw, places, buildings, models, box, toWorld, hei
         top = m.pos[i + 1];
       }
       const c = ring.reduce((a, q) => [a[0] + q[0] / ring.length, a[1] + q[1] / ring.length], [0, 0]);
-      return { h: r1(Math.max(0, top - heightAt(...c))), pts: simplifyRing(ring, 0.15).map(([x, z]) => [r1(x), r1(z)]) };
+      // a model can hold two places (the MPA and the MPE): each ring takes the place of the LoD2 building it overlaps
+      const under = hide.map(i => buildings[i]).filter(b => b.place && b.foot.some(poly => poly[0].some(v => pointIn(ring, v)) || ring.some(v => pointIn(poly[0], v))));
+      const own = under.length ? under.reduce((a, b) => (b.area > a.area ? b : a)).place.id : null;
+      return { h: r1(Math.max(0, top - heightAt(...c))), pts: simplifyRing(ring, 0.15).map(([x, z]) => [r1(x), r1(z)]), ...(own && own !== place ? { place: own } : {}) };
     }).filter(r => r.pts.length > 2);
     out.push({ id: m.id, place, hide, rings });
   }

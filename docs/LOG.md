@@ -556,3 +556,49 @@ Unsure: every MPQ photo was taken from the east or north-east, so its other face
 the window and blind detail; the MPA court's crescent (paving or a glass walk) and the east shaft's shape. The minimap
 still names the MPA "ESO Headquarters" (place zones, `docs/buildings/next-steps.md`).
 
+## Batch 5d, part 1: Lichtenbergstraße and Ernst-Otto-Fischer-Straße (2026-12-15)
+
+Wave 5d models every remaining campus building by hand, in parts ordered by what the player sees from the U6 exits. Part 1
+is the row south and west of the spawn, ten buildings by four agents working in parallel, each checked against photos from
+the same angle and sent back once after review (notes, sources and camera poses in each `docs/buildings/<id>.md`):
+
+- **The Centre for Building Materials** (`cbm`, 5,142 triangles; the former Mensa of 1974 on its deck): the concrete frame
+  with timber soffits, the stepped roof storey with its glazed north slope, the deck of grey 20 x 10 cm concrete blocks with
+  its planters and railings, the loading canopy and the blue canopy. **The NDB building** next door (`ndb`, 4,628; new,
+  ALHO modules): white panels, windows with blue side panels, the blue entrance block.
+- **The Center for Organoid Systems** (`cos`, 2,812; 2026): larch boards, pale on the upper storeys and warmer on the ground
+  floor, dark bands, the silver plant storey. **The ZEI** (`zei`, 1,906): ultramarine cladding, window bands, the glazed
+  ground floor, the louvred roof canopy, stele and flags. **The Jürgen Manchot building** (`manchot`, 2,904): the weathered
+  larch skin whose top edge waves six times a face, crests 0.4 m out at the corners (laser and two solved photos agree).
+- **The Catalysis Research Center** (`crc`, 6,446) with its bridge to Chemistry: the dark bronze block with the glazed
+  notch and foyer, ribs, louvres and the coloured rubber floors of the court. **The CPA** (`cpa`, 4,342): the box in cobalt
+  panels with pale ones in clusters, glossy, and its shed. **The Bavarian NMR Center** (`nmr`, 1,155) with the red-clad
+  hall, the recycling yard's sheds and tanks (`nmryard`, 554) and the yard canopy (`nmrcanopy`, 488).
+- **The Entrepreneurship Center** (`entrepreneurship`, 5,412): the dark ribbed cladding with level ribs, window bays with
+  blinds, the lane between the halves with the bridge and the portal. **The Ingeborg Ortner Children's House**
+  (`kinderhaus`, 4,131): board-marked concrete end walls, the larch fins and glazing, the sedum roof with its domes, the
+  wall of coloured toy bricks along the street, the fenced garden (closed to the player), shed and swing.
+
+Shared changes made while merging:
+
+- A ground class `greypaver` (grey concrete blocks, the common campus paving), used round the CBM's deck.
+- `m.noWalls` on models: OSM wall lines lying wholly inside a model's polygon are dropped, because the model draws that
+  wall itself (the Kinderhaus's toy-brick wall was hidden behind a grey OSM wall).
+- The map names the nearest place: zones overlap between neighbours, and the old rule (tier, then size) named the Mensa at
+  the CRC's entrance and the ESO site round the MPA. Zones now follow the model outlines; a model with two places names
+  both; at every door spot the place card names its place (`check:map` tests it).
+
+In place of 113 LoD2 buildings in all now; all hand-made models together 243,302 triangles in one draw, 249 surfaces.
+
+Checks after the full bake: `npm run check:walk`, `check:map`, `check:ride`, `check:sounds` and `random --campus --runs
+200 --seed 8`: no problems. Each agent also ran `check:walk -- --model <id> --runs 300` per model: no problems.
+
+Screenshots: `docs/shots/b5d-01` to `b5d-10`.
+
+**Frame time: not measured on a GPU.** Part 1 adds about 40,000 triangles to the kit's one draw.
+
+Seen in the screenshots, not fixed: the stream west of the ZEI is an OSM water polygon over the whole ditch; its water
+follows the sloped banks and reads as a white, lumpy strip (the same as the LRZ's swales). Unsure, per building: faces no
+photo shows (north and west of most), the NDB's finished facades (only a scaffolded photo), the CPA's artwork bands, the
+NMR's hall doors.
+

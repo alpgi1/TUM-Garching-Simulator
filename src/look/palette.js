@@ -26,7 +26,7 @@ export const GROUND = [
   ['rail', '#8b8276'], ['tartan', PALETTE.terracotta], ['dirt', '#a28c6b'], ['scrub', '#5f7b44'],
   ['sett', '#a8a6a0'], ['slab', '#cdc9c0'], ['redpaver', '#b4705a'], ['darkpaver', '#8b7f7d'],
   // appended: new classes go at the end, so packs baked before them stay valid
-  ['darksett', '#636462'],
+  ['darksett', '#636462'], ['greypaver', '#acaaa4'],
 ];
 
 // Facade base colours, picked per building by style and a hash.

@@ -250,5 +250,106 @@ export const KIT = [
   { name: 'mppTall', color: '#20262b', color2: '#3e3733', rough: 0.05, pattern: 'glass', p: [1.3, 1.5, 0.07, 3.6], mirror: 0.2 },
   // MPI of Quantum Optics (mpq.mjs): the entrance hall's tall glass in narrow silver frames (0.95 m panes; MPQ 20151021 01)
   { name: 'mpqGlass', color: '#20262b', color2: '#c4c8ca', rough: 0.05, pattern: 'glass', p: [0.95, 3.3, 0.06, 4.4], mirror: 0.25 },
+  // Centre for Building Materials (cbm.mjs), the former Mensa: the pale concrete of the beams, fascias and columns, the
+  // timber boards of the soffits (laid along the facades, warm brown with darker and paler boards), the grey-green roof
+  // membrane, the ground floor's glass in dark green frames and the dark green reveals
+  { name: 'cbmConcrete', color: '#d6d3cb', rough: 0.85, tex: ['concrete', 2.4, 0.25] },
+  { name: 'cbmTimber', color: '#8e603b', rough: 0.8, tex: ['timber', 1.2, 0.6], pattern: 'panel', p: [4.8, 0.16, 0.012], vary: 0.3 },
+  { name: 'cbmMembrane', color: '#97a68b', rough: 0.9, tex: ['bitumen', 4, 0.35] },
+  { name: 'cbmWindow', color: '#20262b', color2: '#2e4337', rough: 0.05, pattern: 'glass', p: [1.2, 2.15, 0.07, 3.8] },
+  { name: 'cbmFrame', color: '#2e4337', rough: 0.55, metal: 0.2 },
+  // the deck's small grey concrete pavers (20 x 10 cm in running bond, weathered) and its planters of grasses and shrubs
+  { name: 'cbmPaver', color: '#acaaa4', rough: 0.9, ground: ['block', 1.6] },
+  { name: 'cbmPlanter', color: '#8f9161', rough: 0.95, ground: ['meadow', 2.1] },
+  // NDB building (ndb.mjs): light grey facade panels (laid with diagonal joints in reality; here upright joints), windows in
+  // anthracite frames, their blue-violet reveals and flaps, the dark blue horizontal louvres of the south block, the
+  // entrance's glass in brown frames
+  { name: 'ndbPanel', color: '#dfe1e3', rough: 0.5, metal: 0.15, pattern: 'panel', p: [1.5, 4.1, 0.006], vary: 0.03 },
+  { name: 'ndbWindow', color: '#20262b', color2: '#3b3f44', rough: 0.05, pattern: 'glass', p: [0.65, 1.95, 0.06, 4.1] },
+  { name: 'ndbBlue', color: '#5361a0', rough: 0.45, metal: 0.3 },
+  { name: 'ndbLouvre', color: '#2c3652', rough: 0.45, metal: 0.4, pattern: 'panel', p: [50, 0.22, 0.07], vary: 0.02 },
+  { name: 'ndbGlass', color: '#20262b', color2: '#5b4a3b', rough: 0.05, pattern: 'glass', p: [1.5, 2.25, 0.07, 4.1] },
+  { name: 'ndbFrame', color: '#5b4a3b', rough: 0.55, metal: 0.2 },
+  // Entrepreneurship Center (entrepreneurship.mjs, a+r Architekten 2015): dark brown-black corrugated metal, horizontal in
+  // the window zones (the model turns u and v on those faces, so the ribs run level) and vertical in the bands at the floors;
+  // light bronze window boxes, the windows' panes with a transom near the sill, bronze external blinds; the ground floor's
+  // shop glazing in black frames (2.73 m bays, a top light) and its louvre cladding; the light grey roof membrane
+  { name: 'entreClad', color: '#3d3833', rough: 0.5, metal: 0.35, pattern: 'rib', p: [0.135, 0.02] },
+  { name: 'entreBand', color: '#3a3531', rough: 0.5, metal: 0.35, pattern: 'rib', p: [0.065, 0.015] },
+  { name: 'entreFrame', color: '#85765f', rough: 0.45, metal: 0.5 },
+  { name: 'entreWindow', color: '#20262b', color2: '#85765f', rough: 0.05, pattern: 'glass', p: [1.1, 2.15, 0.07, 3.5], mirror: 0.2 },
+  { name: 'entreBlind', color: '#8c7a62', rough: 0.55, metal: 0.4, pattern: 'panel', p: [50, 0.08, 0.02] },
+  { name: 'entreShop', color: '#20262b', color2: '#242220', rough: 0.05, pattern: 'glass', p: [2.73, 3.0, 0.07, 4.2], mirror: 0.22 },
+  { name: 'entreLouvre', color: '#57504a', rough: 0.55, metal: 0.4, pattern: 'panel', p: [50, 0.12, 0.045] },
+  { name: 'entreRoof', color: '#b7b9b2', rough: 0.9, tex: ['bitumen', 4, 0.3] },
+  // Ingeborg Ortner Children's House (kinderhaus.mjs, Hermann Kaufmann 2010): untreated upright boards, weathered brown
+  // (Commons 2022), floor-to-ceiling glass in slim dark frames, the grey front door, board-marked concrete (the formwork
+  // layer, upright boards 0.24 m), the light timber under the overhangs, the light metal roof edge; the forecourt wall's toy
+  // bricks in patches of four colours; the swing's round logs; the olive-brown sedum of the green roof (aerial photo 2025)
+  { name: 'kinderhausBoards', color: '#a47a52', rough: 0.8, tex: ['timber', 1.2, 0.7, true], pattern: 'panel', p: [0.14, 50, 0.008], vary: 0.2 },
+  { name: 'kinderhausGlass', color: '#20262b', color2: '#3a3b3b', rough: 0.05, pattern: 'glass', p: [3.1, 3.0, 0.05, 3.2], mirror: 0.18 },
+  { name: 'kinderhausDoor', color: '#6d665d', rough: 0.5, metal: 0.3 },
+  { name: 'kinderhausConcrete', color: '#cbc8c0', rough: 0.85, tex: ['formed', 2.7, 0.3], pattern: 'panel', p: [0.24, 50, 0.004], vary: 0.07 },
+  { name: 'kinderhausSoffit', color: '#c6a57c', rough: 0.8, tex: ['timber', 1.5, 0.6] },
+  { name: 'kinderhausFascia', color: '#c2c5c4', rough: 0.45, metal: 0.5 },
+  { name: 'kinderhausBrickRed', color: '#c4392f', rough: 0.5, pattern: 'panel', p: [0.16, 0.096, 0.012], vary: 0.6 },
+  { name: 'kinderhausBrickYellow', color: '#e0b22c', rough: 0.5, pattern: 'panel', p: [0.16, 0.096, 0.012], vary: 0.6 },
+  { name: 'kinderhausBrickBlue', color: '#2e5fae', rough: 0.5, pattern: 'panel', p: [0.16, 0.096, 0.012], vary: 0.6 },
+  { name: 'kinderhausBrickGreen', color: '#3f9443', rough: 0.5, pattern: 'panel', p: [0.16, 0.096, 0.012], vary: 0.6 },
+  { name: 'kinderhausLog', color: '#8c7a64', rough: 0.85, tex: ['timber', 1.0, 0.6, true] },
+  { name: 'kinderhausSedum', color: '#77753f', rough: 0.95, tex: ['sedum', 0.9, 1] },
+  // Center for Organoid Systems (cos.mjs): pale natural larch boards and battens with grey streaks, upright, about 12.5 cm
+  // apart, each board a shade of its own; windows of three panes with a top light in anthracite frames
+  { name: 'cosLarch', color: '#c3a984', rough: 0.8, tex: ['timber', 1.2, 0.85, true], pattern: 'panel', p: [0.125, 40, 0.014], vary: 0.42 },
+  { name: 'cosWindow', color: '#20262b', color2: '#34383d', rough: 0.05, pattern: 'glass', p: [0.72, 1.55, 0.06, 3.9] },
+  // Center for Energy and Information (zei.mjs): deep-blue glossy cladding panels (their light horizontal joints are strips
+  // of mensaAlu in the model), ribbon windows of 1.16 m panes in light aluminium frames, the ground floor's curtain wall of
+  // 1 m bays in dark frames with a transom pane, and the ground floor's light grey panels
+  { name: 'zeiBlue', color: '#1b3582', rough: 0.22, metal: 0.25, pattern: 'panel', p: [2.5, 100, 0.008], vary: 0.04 },
+  { name: 'zeiWindow', color: '#20262b', color2: '#c9cdd0', rough: 0.05, pattern: 'glass', p: [1.16, 1.95, 0.06, 4.1], mirror: 0.2 },
+  { name: 'zeiCurtain', color: '#20262b', color2: '#30353b', rough: 0.05, pattern: 'glass', p: [1.0, 2.3, 0.07, 4.5] },
+  { name: 'zeiPanel', color: '#cfd3d5', rough: 0.5, pattern: 'panel', p: [2.5, 3.2, 0.008] },
+  // Jürgen Manchot lecture hall building (manchot.mjs): level larch boards about 9 cm high with open joints, weathered to a
+  // dark grey-brown with brown streaks, the boards in strong contrast to each other; tall glazed doors of two leaves with a
+  // transom pane in light aluminium frames; the roof membrane, beige-grey with dirt in the aerial photo
+  { name: 'manchotLarch', color: '#75695e', rough: 0.85, tex: ['timber', 1.2, 0.85], pattern: 'panel', p: [100, 0.09, 0.012], vary: 0.45 },
+  { name: 'manchotDoor', color: '#20262b', color2: '#a3a8ac', rough: 0.05, pattern: 'glass', p: [1.17, 2.55, 0.08, 3.1] },
+  { name: 'manchotRoof', color: '#b4ae9e', rough: 0.9, tex: ['bitumen', 4, 0.35] },
+  // Center for Organoid Systems (cos.mjs), after review: the ground floor's boards, warmer and more orange than the pale
+  // natural larch of the floors above
+  { name: 'cosLarchLow', color: '#c8975f', rough: 0.8, tex: ['timber', 1.2, 0.65, true], pattern: 'panel', p: [0.125, 40, 0.014], vary: 0.22 },
+  // Catalysis Research Center (crc.mjs): warm dark bronze panels of the long faces (2.36 m bays, a joint at every sill),
+  // their plain frames and copings, the black front panels of the east face, the court's black and silver ribs, the
+  // light louvres round the roof plant, window ribbons in bronze frames, the east face's panes in black frames, the
+  // foyer's tall glass, the teal glass of the court's bay boxes and the coloured rubber floor of the court
+  { name: 'crcBronze', color: '#675d55', rough: 0.4, metal: 0.45, pattern: 'panel', p: [2.36, 4.2, 0.012], vary: 0.03 },
+  { name: 'crcFrame', color: '#4b423b', rough: 0.4, metal: 0.45 },
+  { name: 'crcBlack', color: '#1e1f21', rough: 0.45, metal: 0.3, pattern: 'panel', p: [2.4, 1.05, 0.008], vary: 0.02 },
+  { name: 'crcRib', color: '#252628', rough: 0.5, metal: 0.35, pattern: 'rib', p: [0.3, 0.05] },
+  { name: 'crcRibSilver', color: '#a9adb0', rough: 0.4, metal: 0.55, pattern: 'rib', p: [0.2, 0.03] },
+  { name: 'crcLouvre', color: '#b3b7b9', rough: 0.45, metal: 0.5, pattern: 'panel', p: [1.25, 0.16, 0.03], vary: 0.02 },
+  { name: 'crcGlass', color: '#20262b', color2: '#3b3632', rough: 0.05, pattern: 'glass', p: [2.36, 2.95, 0.07, 4.2], mirror: 0.25 },
+  { name: 'crcPane', color: '#20262b', color2: '#1c1d1f', rough: 0.05, pattern: 'glass', p: [1.5, 4.0, 0.07, 4.2], mirror: 0.25 },
+  { name: 'crcFoyer', color: '#20262b', color2: '#1c1d1f', rough: 0.05, pattern: 'glass', p: [2.4, 4.0, 0.07, 8], mirror: 0.2 },
+  { name: 'crcFoyerTop', color: '#20262b', color2: '#1c1d1f', rough: 0.05, pattern: 'glass', p: [1.4, 2.25, 0.06, 4.2], mirror: 0.2 },
+  { name: 'crcSlot', color: '#20262b', color2: '#2a2724', rough: 0.05, pattern: 'glass', p: [1.0, 3.2, 0.06, 4.2], mirror: 0.25 },
+  { name: 'crcBay', color: '#3f7d79', rough: 0.1, metal: 0.6 },
+  { name: 'crcRubber', color: '#e39a3c', rough: 0.9 },
+  { name: 'crcRubberGreen', color: '#4f9455', rough: 0.9 },
+  { name: 'crcRubberBlue', color: '#7dbad6', rough: 0.9 },
+  { name: 'crcRubberPink', color: '#de7f72', rough: 0.9 },
+  { name: 'crcRubberGrey', color: '#cfcfc9', rough: 0.9 },
+  // Center for Functional Protein Assemblies (cpa.mjs): the facade's small square panels (0.6 by 0.705 m, six rows a
+  // storey; frontal photo), glossy, each a shade of cobalt from deep navy to a bright ultramarine, and a few pale sky-blue
+  // to near-white ones that the model lays over single panels; its windows in dark frames (1.2 m panes, a fixed light above
+  // a transom 1.39 m over the sill)
+  { name: 'cpaPanel', color: '#4762b6', rough: 0.2, metal: 0.45, pattern: 'panel', p: [0.6, 0.705, 0.012], vary: 1.2 },
+  { name: 'cpaPanelPale', color: '#9fbbe8', rough: 0.2, metal: 0.4, pattern: 'panel', p: [0.6, 0.705, 0.012], vary: 0.4 },
+  { name: 'cpaGlass', color: '#20262b', color2: '#2b2724', rough: 0.05, pattern: 'glass', p: [1.2, 1.39, 0.07, 4.25], mirror: 0.3 },
+  // Bavarian NMR Center (nmr.mjs): red planks 0.52 m high in long lengths, slightly different shades (west photo), the spine's
+  // white box in fine horizontal profiles, and the west front's ground-floor glass in dark frames with pale curtains drawn
+  { name: 'nmrRed', color: '#c4402f', rough: 0.45, metal: 0.15, pattern: 'panel', p: [6.6, 0.52, 0.04], vary: 0.2 },
+  { name: 'nmrSiding', color: '#e2e3df', rough: 0.45, metal: 0.3, pattern: 'panel', p: [50, 0.14, 0.012], vary: 0.02 },
+  { name: 'nmrGlass', color: '#8a968e', color2: '#2b2e30', rough: 0.05, pattern: 'glass', p: [1.85, 3.4, 0.07, 3.4], mirror: 0.2 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));

@@ -8,7 +8,7 @@
 //   labels     places labels and street names at 1, 2 and 4 px/m over the whole campus: none may overlap, and at 1 px/m
 //              no tier-1 place may be left out
 //   places     every place has a zone that holds its point; a place's buildings are no canopies unless a canopy is its only
-//              building; the Atom-Ei has exactly one building
+//              building; the Atom-Ei has exactly one building; at every door spot the place card names its place
 //   teleport   the spot of every place: free, within 40 m of its door spot, not indoors, not in a stair pit, and the walker
 //              can walk away from it
 //   unstuck    the walker dropped at bad spots (inside buildings, in stair pits, in water) gets out with unstuck()
@@ -180,6 +180,9 @@ if (want('places')) {
     const bs = p.bids.map(i => info.buildings[i]), canopies = bs.filter(b => b.canopy);
     if (canopies.length && bs.length > 1) fail('places', `${p.id} spreads over ${canopies.length} canopies`);
     if (!p.door) fail('places', `${p.id} has no door spot`);
+    // the place card at the teleport spot names the place (the U6 station's spot is exit B's)
+    const here = p.door && data.placeAt(p.door[0], p.door[1]);
+    if (p.door && here?.id !== p.id && !(p.id === 'u6' && here?.id === 'u6-b')) fail('places', `${p.id}: its door spot reads as ${here?.id ?? 'nowhere'}`);
   }
   const egg = manifest.places.find(p => p.id === 'atom-ei');
   if (egg.bids.length !== 1) fail('places', `atom-ei has ${egg.bids.length} buildings`);

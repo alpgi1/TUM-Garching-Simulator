@@ -63,6 +63,47 @@ const inRing = (r, x, z) => {
   }
   return inside;
 };
+/** Distance from a point to the nearest of some footprints' outer rings; 0 inside one. */
+const wallDistance = (feet, x, z) => {
+  let d = Infinity;
+  for (const f of feet) {
+    if (x < f.bb[0] - d || x > f.bb[2] + d || z < f.bb[1] - d || z > f.bb[3] + d) continue;
+    for (const poly of f.polys) {
+      const r = poly[0];
+      if (inRing(r, x, z)) return 0;
+      for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+        const [ax, az] = r[j], [bx, bz] = r[i], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
+        const t = L2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)) : 0;
+        d = Math.min(d, Math.hypot(ax + t * dx - x, az + t * dz - z));
+      }
+    }
+  }
+  return d;
+};
+const SITE = 20000;                                  // m²: a zone without buildings larger than this is a whole site
+const DOOR = 4;                                      // m: this near a place's door spot, the player is at that place
+const GROW = { 1: 10, 2: 8, 3: 6 };                  // as tools/bake/map.mjs grows a building's zone, by tier
+/** Distance from a point to the nearest edge of some rings. */
+const edgeDistance = (rings, x, z) => Math.min(...rings.map(r => {
+  let d = Infinity;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+    const [ax, az] = r[j], [bx, bz] = r[i], dx = bx - ax, dz = bz - az, L2 = dx * dx + dz * dz;
+    const t = L2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / L2)) : 0;
+    d = Math.min(d, Math.hypot(ax + t * dx - x, az + t * dz - z));
+  }
+  return d;
+}));
+/**
+ * How far a point inside a place's zone is from the place itself: from its own buildings' walls (0 inside); for a building
+ * known only from OSM (a tent), from its outline, the zone's edge less the growth; for a point of interest (a U6 exit, a
+ * sculpture, a pitch), from its point less 5 m; a whole site comes last.
+ */
+function distanceTo(p, x, z) {
+  if (p.own.length) return wallDistance(p.own, x, z);
+  if (p.zone.area >= SITE) return 1e6;
+  if (p.building) return Math.max(0, GROW[p.tier] - edgeDistance(p.zone.rings, x, z));
+  return Math.max(0, Math.hypot(x - p.x, z - p.z) - 5);
+}
 const ringArea = r => Math.abs(r.reduce((a, [x, z], i) => { const [u, v] = r[(i + 1) % r.length]; return a + x * v - u * z; }, 0)) / 2;
 
 /**
@@ -83,7 +124,7 @@ export class MapData {
       if (hidden.has(i) || !b.foot.length) return;
       feet.push({ polys: b.foot, h: Math.max(0, b.height - b.ground), canopy: !!b.canopy, place: b.place });
     });
-    for (const m of map.models) for (const r of m.rings) feet.push({ polys: [[r.pts]], h: r.h, canopy: false, place: m.place });
+    for (const m of map.models) for (const r of m.rings) feet.push({ polys: [[r.pts]], h: r.h, canopy: false, place: r.place ?? m.place });
     for (const f of feet) {
       const pts = f.polys.flatMap(p => p[0]), xs = pts.map(p => p[0]), zs = pts.map(p => p[1]);
       f.bb = [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)];
@@ -106,7 +147,7 @@ export class MapData {
       const own = feet.filter(f => f.place === p.id && !f.canopy);
       const main = own.length ? own.reduce((a, f) => (f.area > a.area ? f : a)) : null;
       const exit = p.kind === 'transport' ? this.u6.find(e => Math.hypot(e.x - p.x, e.z - p.z) < 6) : null;
-      return { ...p, lx, lz, main, zone, short: exit && p.id !== 'u6' ? exit.ref : null, size: main ? own.reduce((a, f) => a + f.area, 0) : zone?.area ?? 0 };
+      return { ...p, lx, lz, main, own, zone, short: exit && p.id !== 'u6' ? exit.ref : null, size: main ? own.reduce((a, f) => a + f.area, 0) : zone?.area ?? 0 };
     });
     this.byId = Object.fromEntries(this.places.map(p => [p.id, p]));
     for (const r of this.roads) {                    // lengths along each road, for spacing its name
@@ -129,13 +170,19 @@ export class MapData {
     return out.sort((a, b) => a - b).map(k => this.feet[k]);
   }
 
-  /** The place the point is in: of the zones that hold it, the higher tier, then the smaller zone. Or null. */
+  /**
+   * The place the point is in, or null. Of the zones that hold it: the place whose own buildings are nearest (zones grow
+   * a few metres beyond the walls, so two can overlap between neighbours; see distanceTo), then the higher tier, then the
+   * smaller zone. Near a place's door spot (where the map's teleport puts the player) that place counts as at 0 m, even
+   * where the spot is outside its zone (a public spot outside a fence).
+   */
   placeAt(x, z) {
-    let best = null;
+    let best = null, bestD = Infinity;
     for (const p of this.places) {
-      const zn = p.zone;
-      if (!zn || x < zn.bb[0] || x > zn.bb[2] || z < zn.bb[1] || z > zn.bb[3] || !zn.rings.some(r => inRing(r, x, z))) continue;
-      if (!best || p.tier < best.tier || (p.tier === best.tier && zn.area < best.zone.area)) best = p;
+      const zn = p.zone, atDoor = p.door && Math.hypot(x - p.door[0], z - p.door[1]) < DOOR;
+      if (!zn || (!atDoor && (x < zn.bb[0] || x > zn.bb[2] || z < zn.bb[1] || z > zn.bb[3] || !zn.rings.some(r => inRing(r, x, z))))) continue;
+      const d = atDoor ? 0 : Math.floor(distanceTo(p, x, z) / 2);    // in steps of 2 m: closer than that, tier and size decide
+      if (!best || d < bestD || (d === bestD && (p.tier < best.tier || (p.tier === best.tier && zn.area < best.zone.area)))) { best = p; bestD = d; }
     }
     return best;
   }
