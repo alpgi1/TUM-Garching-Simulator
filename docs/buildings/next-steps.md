@@ -43,6 +43,28 @@ Needs that came up in more than one building, not done yet:
 - **Lettering and art** left out or simplified: Galileo's hotel and congress signs, the Kopffüßler sculpture at Chemistry.
 - **Panels** can now differ in shade (`vary`) and textures can be turned (`tex[3]`); joints are still in level rows.
 
+## Batch 5c (in progress)
+
+Modelled by hand so far, each with its notes in `docs/buildings/`: the Atom-Ei (`atomei`), FRM II with the Heinz
+Maier-Leibnitz Zentrum (`frm2`), the FRM II gate building (`frm2gate`) and the reactor site's fence (`reactorfence`), in
+place of 14 more LoD2 buildings. The map's teleport spots for the Atom-Ei and FRM II are public spots outside the fence
+(`door` in `data/places.json`); the site itself stays closed, as in reality.
+
+Needs that came up, not done yet:
+
+- **Cut-out and translucent surfaces.** The fence draws every bar (about 10,000 of its 20,000 triangles); an alpha-tested
+  "bars" surface would replace them. The Atom-Ei's glazed canopy ring should be translucent. Same need as StudiTUM's
+  expanded metal (5b).
+- **Shaded glass reads light.** The rooms behind the glass make windows in shade light grey (under the gate's overhang, the
+  Atom-Ei's entrance). A per-surface darkness for the room would fix it.
+- **The surface list is growing.** `KIT` has about 136 entries, each in six `vec4` uniform arrays (about 13 kB). WebGPU
+  allows 64 kB per uniform buffer, but WebGL 2 only guarantees 16 kB per block: before the list reaches about 160, move the
+  surfaces into a small data texture.
+- **Fence heights** are sampled from the current terrain and written into `reactorfence.mjs`; resample them if the terrain
+  is ever baked with other heights.
+- **Left out:** the Atom-Ei's ladder cage, FRM II's inner double fence, the gates (drawn as fence). No photo exists of the
+  gate building and of FRM II's east and south faces: plain and consistent, not invented.
+
 ## How a building is made
 
 1. Find its LoD2 ids in `data/pack/buildings.json.gz` (`gml`) and its photos in `photos.md`.
