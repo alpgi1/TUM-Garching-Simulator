@@ -34,25 +34,29 @@ sound).
 
 | id | | item |
 |---|---|---|
-| L1 | [ ] | Own lighting model (subclass of `LightingModel`): half-Lambert, shadow visibility folded in before a painted 64x1 RGB ramp, hemisphere ambient (sky above, ground colour bounced from below), rim light. On every surface: kit, facades, ground, LoD2 buildings, props, trees, grass, the player, the bike. |
-| L2 | [ ] | Cool coloured shadows (Föhn blue). |
-| L3 | [ ] | Palette discipline: a global stylization amount that pulls texture contrast towards the palette colour; a few tone families (warm concrete and tile, cool glass and aluminium, TUM blue accent, two greens); bind the ~300 `KIT` surfaces to them. |
-| L4 | [ ] | Sky: gradient in 3-4 soft bands, a painted cloud layer (2-3 tones, lit tops, shaded bases, drifting with the wind). |
-| L5 | [ ] | Cloud shadows moving over ground and buildings (needs L4, so the clouds that cast them are in the sky). |
-| L6 | [ ] | Stylized aerial perspective (a shaping exponent on the haze): far town houses and the Alps sit behind a painted layer. |
-| L7 | [ ] | Stylized glass: a vertical sky gradient (2-3 stops), one or two diagonal glints per pane, a flat dark interior tone; room mapping only near; far windows fall back to two tones. Cheaper than today's glass. |
+| L1 | [x] 93c4fd3 | Own lighting model (subclass of `LightingModel`): half-Lambert, shadow visibility folded in before a painted 64x1 RGB ramp, hemisphere ambient (sky above, ground colour bounced from below), rim light. On every surface: kit, facades, ground, LoD2 buildings, props, trees, grass, the player, the bike. |
+| L2 | [x] 93c4fd3 | Cool coloured shadows (Föhn blue). |
+| L3 | [x] 93c4fd3 | Palette discipline: a global stylization amount that pulls texture contrast towards the palette colour; a few tone families (warm concrete and tile, cool glass and aluminium, TUM blue accent, two greens); bind the ~300 `KIT` surfaces to them. |
+| L4 | [x] 93c4fd3 | Sky: gradient in 3-4 soft bands, a painted cloud layer (2-3 tones, lit tops, shaded bases, drifting with the wind). |
+| L5 | [x] 93c4fd3 | Cloud shadows moving over ground and buildings (needs L4, so the clouds that cast them are in the sky). |
+| L6 | [x] 93c4fd3 | Stylized aerial perspective (a shaping exponent on the haze): far town houses and the Alps sit behind a painted layer. |
+| L7 | [x] 93c4fd3 | Stylized glass: a vertical sky gradient (2-3 stops), one or two diagonal glints per pane, a flat dark interior tone; room mapping only near; far windows fall back to two tones. Cheaper than today's glass. |
 | L8 | [ ] | Warm lit windows at night, per room by hash (for the calendar); off by day. |
-| L9 | [ ] | Baked ambient occlusion per vertex (sky visibility, in the Node bake with three-mesh-bvh or in Blender), 2-3 steps, ambient term only; split tall wall quads near the ground so the gradient has vertices. Then try the look without GTAO. |
+| L9 | [~] 93c4fd3 | Baked ambient occlusion per vertex (sky visibility, in the Node bake with three-mesh-bvh or in Blender), 2-3 steps, ambient term only; split tall wall quads near the ground so the gradient has vertices. Then try the look without GTAO. **Done for the hand-made models** (`npm run bake:ao`, `data/pack/ao.bin.gz`); not yet for the LoD2 buildings; GTAO is off in look A (`&ao=1` brings it back). Re-run `bake:ao` whenever models change. |
+| L17 | [ ] | Look A's ambient colours follow the sun, so other times of day (`?t=`) and the calendar look right. |
+| L18 | [ ] | Props (benches, bins, lamps) keep their textures' full contrast in look A; bring them under the palette. |
+| L19 | [ ] | Cloud shadows from a separate noise layer do not line up with the painted clouds; tie them together. |
+| L20 | [ ] | Owner's look questions (`docs/plans/6-look.md`): `sunny` or `clean`, lawn saturation, shade blue, texture detail amount, how many clouds and whether cloud shadows stay, painted or darker glass, GTAO off. |
 | L10 | [ ] | Optional light maps for hero buildings (needs a second UV set; the kit's UVs are int16 per wall). Later. |
 | L11 | [ ] | A 3D LUT for the final grade, replacing lift, gain and saturation; tuned after the ramp. |
-| L12 | [ ] | Trees through the ramp (2-3 bands), sphere normals per cluster; re-render the far impostors with the new light. |
-| L13 | [ ] | Grass coloured by the ground at its root and lit with the terrain normal. |
+| L12 | [x] 93c4fd3 | Trees through the ramp (2-3 bands), sphere normals per cluster; re-render the far impostors with the new light. |
+| L13 | [x] 93c4fd3 | Grass coloured by the ground at its root and lit with the terrain normal. |
 | L14 | [ ] | Toon water for the ponds and the canal: colour by depth, foam where it meets the bank. |
 | L15 | [ ] | Dither dissolve for walls between the camera and the player (the bike already dissolves this way). |
-| L16 | [ ] | `?look=` switch: today's look stays as a comparison mode during the prototype; once the owner has chosen, the new look becomes the only one and the old path is removed. |
+| L16 | [~] 93c4fd3 | `?look=` switch: today's look stays as a comparison mode during the prototype; once the owner has chosen, the new look becomes the only one and the old path is removed. **Switch built** (`?look=maket`, `&tone=sunny|clean`, part switches in `docs/plans/6-look.md`); removing the old look waits for the owner. |
 | B1 | [x] 4d5ee41 | Ink outlines (`src/look/ink.js`, `docs/plans/6-ink.md`): one edge pass on depth, normal and an object id; threshold growing with depth, a grazing-angle term against false edges on long facades and the ground, thinner and fading with distance; foliage, grass and terrain excluded by id; mixed in before TRAA. |
 | B2 | [x] 4d5ee41 | Ink inside the shaders for drawn detail no buffer sees: mullions, panel joints, pane edges (kit and facade shaders). |
-| B3 | [ ] | B's extras: 2-3 light bands and blob-like tree crowns. |
+| B3 | [x] 93c4fd3 | B's extras: 2-3 light bands and blob-like tree crowns. |
 | B4 | [ ] | Show the owner A, B and today's look from the same frames (U6 exit, MW, MI) and ask which. |
 | B5 | [ ] | If B wins: give every hand-made building the facade structure the lines need (mullions, sunshade boxes, slab edges) and tune the line weight building by building. |
 | B6 | [ ] | A bold outline round whole tree crowns, as Messenger draws them (a crown mask in the ink target, or B3's blob crowns). |
@@ -89,16 +93,19 @@ Ground:
 
 | id | | item |
 |---|---|---|
-| D1 | [ ] | A mesh decal baker in Node with a decal atlas: quads 1-2 cm above ground or wall, one draw per material. |
-| D2 | [ ] | Manhole covers (German cast iron) on roads and paths, about every 40-60 m, and where the aerial photo shows them. |
-| D3 | [ ] | Drain gratings along asphalt edges about every 20-30 m and at low points of the terrain. |
-| D4 | [ ] | Cracks in asphalt and paving, asphalt patches, chewing gum spots, oil stains in parking bays, tyre marks. |
-| D5 | [ ] | Worn and faded road markings. |
-| D6 | [ ] | October leaf litter: a mask from the tree positions and crown sizes, pushed east by the west wind, piling up in corners and along kerbs; blended into the ground shader. |
-| D7 | [ ] | Leaves as small cards near the player (5,000-20,000 within 20-30 m). |
-| D8 | [ ] | Worn paths: grass turns to dirt along real shortcuts (from the aerial photo) and at path edges; the grass is shorter there. |
+| D1 | [x] dd6ee0b | A mesh decal baker in Node with a decal atlas: quads 1-2 cm above ground or wall, one draw per material. |
+| D2 | [x] dd6ee0b | Manhole covers (German cast iron) on roads and paths, about every 40-60 m, and where the aerial photo shows them. By rule only; real positions along the walk need photos (`PLACED` in `tools/sites/ground-detail.mjs`). |
+| D3 | [x] dd6ee0b | Drain gratings along asphalt edges about every 20-30 m and at low points of the terrain. |
+| D4 | [x] dd6ee0b | Cracks in asphalt and paving, asphalt patches, chewing gum spots, oil stains in parking bays, tyre marks. |
+| D5 | [x] dd6ee0b | Worn and faded road markings. |
+| D6 | [x] dd6ee0b | October leaf litter: a mask from the tree positions and crown sizes, pushed east by the west wind, piling up in corners and along kerbs; blended into the ground shader. |
+| D7 | [x] dd6ee0b | Leaves as small cards near the player (5,000-20,000 within 20-30 m). |
+| D8 | [~] dd6ee0b | Worn paths: grass turns to dirt along real shortcuts (from the aerial photo) and at path edges; the grass is shorter there. **Worn lawn edges** along paths, benches and bike stands, and one guessed desire line; the real shortcuts need photos. |
 | D9 | [ ] | Tufts of longer grass along walls, kerbs and lawn edges (geometry, not paint). |
-| D10 | [ ] | Grass colour variation in two scales (5-10 m and 30-60 m), darker damp patches under trees, light dry strips at the foot of south walls. |
+| D10 | [x] 93c4fd3 | Grass colour variation in two scales (5-10 m and 30-60 m), darker damp patches under trees, light dry strips at the foot of south walls. |
+| D37 | [ ] | Leaf cards smear under the temporal pass when the wind moves them: place them at the previous frame's time in the vertex shader. |
+| D38 | [ ] | On laid stones the stone's normal map still shades a leaf lying on it (needs the leaf share in the ground's normal input). |
+| D39 | [ ] | Decals and leaf cards: check they get look A's light and look B's ink. |
 | D11 | [ ] | Puddles after rain (screen-space decals): deferred until there is weather. |
 
 Facades:
@@ -135,7 +142,7 @@ Ambient life:
 
 | id | | item |
 |---|---|---|
-| D27 | [ ] | One shared wind for trees, grass, leaves, clouds and particles. |
+| D27 | [~] 93c4fd3 | One shared wind for trees, grass, leaves, clouds and particles. **Trees, grass and clouds share it** (`src/look/wind.js`); the leaf cards still use their own small wind. |
 | D28 | [ ] | 20-60 birds circling between MW and MI. |
 | D29 | [ ] | Pigeons walking and hopping in the U6 courtyard. |
 | D30 | [ ] | 200-500 falling leaves under trees near the player. |
@@ -170,8 +177,11 @@ Street furniture and dressing:
 
 | id | | item |
 |---|---|---|
-| M1 | [ ] | The slide ride (Parabelrutschen): pick up a mat, climb to the 3rd floor, ride one of the two tubes, a timed run, a personal best, a local leaderboard, mat physics and speed feel (`DESIGN.md` signature mechanic; `docs/buildings/mi.md`, "The Magistrale inside"). |
-| M2 | [ ] | The MI interior (the Magistrale): floors, galleries, bridges, stairs, the slides, lamps, the roof inside; after the look decision. |
+| M1 | [x] 500c3c8 | The slide ride (Parabelrutschen): pick up a mat, climb to the 3rd floor, ride one of the two tubes, a timed run, a personal best, a local leaderboard, mat physics and speed feel (`DESIGN.md` signature mechanic; `docs/buildings/mi.md`, "The Magistrale inside"). |
+| M2 | [~] 500c3c8 | The MI interior (the Magistrale): floors, galleries, bridges, stairs, the slides, lamps, the roof inside; after the look decision. **Structure done** (floor, galleries, bridges, stairs, platforms, slides; `tools/models/magistrale.mjs`); dressing open (L-items below, M11). |
+| M11 | [ ] | Dress the Magistrale: lamps, furniture, shops and the café, posters, notice boards (every railing is one `railing` call, every office front one wall). |
+| M12 | [ ] | Slide facts from photos: where the slides start and end, the lane order, the real start (platform, bar), where the mats lie, gallery depth and columns, the 1.3 m lower west floor, the tube's top slope (50 or 60 degrees). Two Commons photos not fetched yet ("050322-tumuenchen-parabeln.jpg", "Tum-fmi-parabel.jpg"). |
+| M13 | [ ] | Slide sounds in the `?sounds` listening page; a shared leaderboard would need a server (later, if wanted). |
 | M3 | [ ] | More detail on the main buildings: signs and lettering, see-through railings, entrance halls (now mostly covered by section 4 and per building in `docs/buildings/next-steps.md`). |
 | M4 | [ ] | Web swinging: port `prototype-swing` to the current line, resolve the clash of the E key with the bike. |
 | M5 | [ ] | Wave 5d.3: the reactor site's auxiliary buildings (UYA..., the cyclotron, IAZ). |
