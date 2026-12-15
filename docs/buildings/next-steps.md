@@ -85,11 +85,16 @@ Needs that came up, not done yet:
 
 Wave 5d models every remaining campus building, in parts ordered by what the player sees from the U6 exits: 5d.1
 Lichtenbergstraße and Ernst-Otto-Fischer-Straße (done: CBM, NDB, COS, ZEI, Manchot, CRC, CPA, NMR with its yard,
-Entrepreneurship Center, Kinderhaus); 5d.2 the east research row (WSI, ZNN, LMU Physics, CALA and LEX, ZQE, MLL, P1);
-5d.3 the reactor site's auxiliary buildings (UYA and the others, the cyclotron, IAZ); 5d.4 the centre (MSB, Interim
-Audimax, test hall 17, Rechenzentrum); 5d.5 the IPP site (about 60 buildings, to be researched first); 5d.6 the west (EI,
-Siemens, SAP, the Oskar-von-Miller tower, the storage library, Newton and the unnamed). The houses of the town in the
-north-west (about 390, outside the campus) stay LoD2.
+Entrepreneurship Center, Kinderhaus); 5d.2 the east research row (done: WSI, ZNN, LMU Physics, CALA and LEX, ZQE, MLL,
+the Urban Water Systems building, the P1 car park and its neighbours); 5d.3 the reactor site's auxiliary buildings (UYA
+and the others, the cyclotron, IAZ); 5d.4 the centre (MSB, Interim Audimax, test hall 17, Rechenzentrum); 5d.5 the IPP
+site (about 60 buildings, to be researched first); 5d.6 the west (EI, Siemens, SAP, the Oskar-von-Miller tower, the
+storage library, Newton and the unnamed). The houses of the town in the north-west (about 390, outside the campus) stay
+LoD2. After 5d.2 the owner put the MI building's interior, the slide ride, more detail on the main buildings and the web
+swinging first; 5d.3 to 5d.6 follow them.
+
+Left as LoD2 in 5d.2: `DEBY_LOD2_5323146` (the separate building south-west of the MLL) and `108180748` (a shed south of
+its south hall).
 
 Needs that came up in 5d.1, not done yet:
 
@@ -109,6 +114,25 @@ Needs that came up in 5d.1, not done yet:
   below it (`chemistry.mjs` unchanged).
 - An OSM covered bike parking point lies inside the NMR hall.
 
+Needs that came up in 5d.2, not done yet:
+
+- **See-through surfaces**: railings, mesh fences, gratings and louvre blades are solid faces with stripe patterns (the P1
+  car park's parapets and ground-storey mesh, the CALA roof fence, the ZQE gratings, the ZNN blades). A cut-out material
+  would let them read as open.
+- **A level rib pattern** for louvres (the WSI's and the supply station's read as flat grey panels).
+- **Stair pits for basement stairs** that the models left closed (the WSI's east stair).
+- **Lettering**: the kit has none; the MLL's "BESCHLEUNIGERLABORATORIUM" canopy and the BMZ sign are missing. (CALA's
+  façade graphic is geometry.)
+- **The ZQE construction pit**: DGM1 and the 2022 laser still hold it, so `zqepit` lays the finished ground over it (3,901
+  triangles). `m.level` (added in 5d.2, used by CALA and LEX) could fill it in the terrain instead, with the spoil mound
+  north of the building; then drop `zqepit`. Two OSM things stand under the patch (a bench at 692.9, -642.5, a lamp at
+  711.8, -673.7), and no grass grows on it.
+- **Props**: OSM `bicycle_parking` ways tagged `building=roof` get no stands (the Physics shelters model their own).
+- **Textures**: a coarser exposed-aggregate concrete for the MLL's panels.
+- **Views tool**: a trees on/off switch; it times out on full-frame 3840 x 2884 shots and has no camera roll. Deep
+  horizontal slots show speckled ambient-occlusion noise in headless shots (gone with `?ao=0`).
+- **Places**: the P1 car park has none, so the map names Physics III there.
+
 ## How a building is made
 
 1. Find its LoD2 ids in `data/pack/buildings.json.gz` (`gml`) and its photos in `photos.md`.
@@ -117,6 +141,8 @@ Needs that came up in 5d.1, not done yet:
 3. Write `docs/buildings/<id>.md`: sources with licences, measurements, what is unsure.
 4. Model it in `tools/models/<id>.mjs` with the kit (`kit.mjs`): outlines run clockwise on the map, walls face outwards. List it in
    `index.mjs`, its LoD2 ids in `replaces`, its outlines in `m.foot`. New surfaces go into `src/look/kitmaterials.js`.
+   Where the 2 m terrain grid smears a bank or an old mound into ground that is level in reality, `m.level.push({ poly,
+   y, margin })` sets the terrain's height there (`cala-lex.mjs`); `m.noWalls` drops OSM walls the model draws itself.
 5. `npm run bake:models` while working on the shape, `npm run bake` when footprints, ground or `replaces` change.
 6. Compare from the photo's own position: `node tools/check/views.mjs out/prefix '[{"name":"a","go":[x, z],"h":1.6,"yaw":..,"pitch":..,"fov":..}]'`
    renders the same view in a headless browser (`fov` is vertical). Panoramax photos carry their position and heading;

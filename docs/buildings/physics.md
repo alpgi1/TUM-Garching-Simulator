@@ -112,5 +112,5 @@ courtyard u 18.6-45.6, w 18.6-37.2 (the laser; the LoD2 courtyard is about 1 m l
 - Physik III: the west front's entrance is placed from the plan view only; the south and west fronts have no photo
   of their own and repeat the north-east corner. The courtyard grilles are simplified to plain slats.
 - The east-west fronts of Physik I use the same 6.28 m panel rhythm, rounded to the front's length (about 6.15 m).
-- Bike shelters `DEBY_LOD2_108698320`, `DEBY_LOD2_108698321` and the container `DEBY_LOD2_108698311` stay LoD2.
+- Bike shelters `DEBY_LOD2_108698320`, `DEBY_LOD2_108698321` and the container `DEBY_LOD2_108698311` were left as LoD2 here; batch 5d models them by hand (`physicsyard.mjs`, see `p1.md`).
 - OSM entrance props still add doors and, at the main entrance, a small canopy that does not exist (shared code).

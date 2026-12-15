@@ -602,3 +602,57 @@ follows the sloped banks and reads as a white, lumpy strip (the same as the LRZ'
 photo shows (north and west of most), the NDB's finished facades (only a scaffolded photo), the CPA's artwork bands, the
 NMR's hall doors.
 
+
+## Batch 5d, part 2: the east research row (2026-12-15)
+
+Part 2 is the row along Am Coulombwall east of the Physics Department, twelve buildings by four agents working in
+parallel, each checked against photos from the same angle where photos exist (notes, sources and camera poses in each
+`docs/buildings/<id>.md`):
+
+- **LMU Physics** (`lmu-physik`, 6,867 triangles): the four storeys of projecting concrete slabs on all sides with the
+  steel post pairs, rails and window bands between them, the recessed ground floor on columns, the signed corner, the
+  workshop wing and its terrace. Greyed after review to match the photos' concrete.
+- **CALA and LEX** (`cala`, 1,669; `lex`, 1,236; the LMU's laser laboratories): the long grey rendered front with the
+  façade graphic of white letter pieces (triangles, bars and half rounds, some cut by the coping), three glazed entrances
+  under thin dark canopies, steles, grilles, the meadow roof running into the mound behind, the concrete wedge wall with
+  its railing at the east end, the west yard with the cooling plant's pit and the tall tank.
+- **The Walter Schottky Institute** (`wsi`, 6,144 with its annexes): the blue-black spandrel panels and white-framed
+  window rows matched to a 2008 dusk photo, the glazed roof slopes, the spiral stair, the white container block, the
+  transformer house and the tank yard. **The ZNN** (`znn`, 1,348): the silver-white screen of metal bands with dark strips
+  behind its blades, the window ribbons, the glazed corner and the dark bronze top storey.
+- **The Center for Quantum Engineering** (`zqe`, 2,398): grooved dark panels, window bands, the court, the bicycle
+  shelter. DGM1 still holds its construction pit, so `zqepit` (3,901) lays the finished ground over it.
+- **The Maier-Leibnitz Laboratory** (`mll`, 1,174): exposed-aggregate panels, the roller door, the entrance canopy on
+  rods, the black window band of the ground floor, the yard's long tanks, cabin and containers, the east annex and the
+  red-gabled UCN hut. **The Urban Water Systems Engineering building** (`sww`, 586; the unnamed LoD2 building south of the
+  MLL, NavigaTUM 5111): no photo found, so its faces are guesses from the laser and the aerial photo.
+- **The P1 car park** (`p1`, 3,632; no photo found, from the laser, the aerial photo and NavigaTUM): seven deck levels on
+  a column grid with ribbed parapets, the stair towers, the barriers and pay column at the way in, the recooler row and
+  the yard. Its neighbours: the supply station (`physicsyard`, 676), the Physics container (`physicsyardcontainer`, 1,322)
+  and the two bicycle shelters with their stands (`physicsyardbikes`, 932).
+
+Shared changes made while merging:
+
+- `m.level` on models: `{ poly, y, margin }` sets the terrain to y inside the polygon, blending back to the laser's over
+  `margin` metres. The 2 m grid had smeared the mound behind CALA and LEX into the street, up to 1.5 m at the LEX
+  entrance and 3 m over the steps and door at the east wedge; both fronts are now level with the street.
+- `freeSpot` keeps 40 cm of room above the head: at the ESO Supernova the ground rises under the lower plates, and the
+  random walk check found a spot (from the unstuck button, the map teleport or getting off the bike) with room to stand
+  and none to walk away.
+- A ribbed sheet for the MLL's blue site container.
+
+In place of 135 LoD2 buildings in all now; all hand-made models together 275,187 triangles in one draw, 297 surfaces.
+
+Checks after the full bake: `npm run check:walk`, `check:map`, `check:ride`, `check:sounds` and `random --campus --runs
+200 --seed 10`: no problems. Each agent also ran `check:walk -- --model <id> --runs 300` per model: no problems. The ride
+check caught two things before the merge, both fixed by the agents: bikes dropping into the ZQE pit past the patch's
+edge, and a crease on CALA's roof edge.
+
+Screenshots: `docs/shots/b5d-11` to `b5d-18`.
+
+**Frame time: not measured on a GPU.** Part 2 adds about 32,000 triangles to the kit's one draw.
+
+Unsure, per building: every face of the P1 car park, its neighbours and the Urban Water Systems building (no photos);
+the north and east faces of LMU Physics, the ZNN's west and south sides (only an architect's rendering), the MLL's
+north, east and south faces, the ZQE's north, east and west faces. Railings, mesh and louvres are solid faces until the
+kit has a see-through surface.
