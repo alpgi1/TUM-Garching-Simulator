@@ -1,4 +1,7 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+Status: modelled by hand in batch 5c.
+
+Model: `tools/models/esosupernova.mjs` (about 15,800 triangles), materials `esosupernova*` in `src/look/kitmaterials.js`.
+It replaces LoD2 `DEBY_LOD2_107614221` and `DEBY_LOD2_107614358`.
 
 # ESO Supernova Planetarium & Visitor Centre
 
@@ -8,7 +11,9 @@ the old ESO headquarters. The landmark of the southern part of the campus.
 
 Two round cores, each wrapped in a spiralling, bulging metal shell; the two shells touch at a glazed waist and are
 twisted against each other. The west core is dark and holds the planetarium, the east core is bright and carries a glass
-dome over the exhibition. The roofs are walkable: a timber deck at about 19 around the glass dome, green roofs elsewhere.
+dome over the exhibition. Visitors walk on the roof (a timber deck at about 19 around the glass dome, green roofs
+elsewhere), but they reach it from inside: no ramp or stair leads up from the ground, so in the model the roof is out of
+reach.
 
 ## Facts (from the sources below)
 
@@ -61,7 +66,9 @@ The two centres are 26.8 m apart; the east core lies on a bearing of about 73 de
   flat spherical cap of about 17 m radius. Triangulated blue glass; a stainless mesh railing round it.
 - Timber deck (grey boards) at 19.0-19.2 around the dome and across the waist to the west core. A green roof ring north
   and east of the dome.
-- Four white vent boxes at about (193, 404), (207, 404), (209.5, 418), (194, 421), top about 22.6; round steel cowls.
+- Four white vent boxes at about (192.5, 403.6), (207.4, 404.0), (208.5, 417.4), (194.1, 421.0), top 20.2-20.4 (laser,
+  points within 1 m of each); low round cowls on them. Two single returns at 22.6 near (205.2, 401.2) and (209.7, 414.0)
+  are thin masts (left out).
 
 ### Shell lip and outline
 
@@ -195,7 +202,7 @@ build-up everywhere:
 ## Photo inventory
 
 ESO image archive, `https://cdn.eso.org/images/screen/<id>.jpg`, CC BY 4.0, credit ESO. Positions are estimated from what
-the photo shows; none is solved with `pose.mjs` yet.
+the photo shows (see "Same-angle checks"); none is solved with `pose.mjs`.
 
 | id | shows | from |
 |---|---|---|
@@ -220,43 +227,97 @@ Supernova (20170904 144422-CC).tiff", "Building the Star-roof (160420-ZAG-91-CC)
 place", "keeps things green", "nearly ready to go", "in detail") are dated June 2015, before the shell stood: probably
 renderings; check before using them.
 
-## Modelling plan
+## How the model is built
 
-One file, `tools/models/supernova.mjs`, in the style of `mw.mjs`. About 12,000-18,000 triangles.
+Everything is drawn from the laser points and the aerial photo, checked against the photos.
 
-1. **Shell segments.** Per core a list of segments `{ a0, a1, r0, r1 }` (start and end angle, radius at both ends) taken
-   from the lip table and the segment ends above: six for the west core, four for the east. Each segment is a spiral
-   path (`polar(cx, cz, r0 + (r1 - r0) t, a0 + (a1 - a0) t)` at 3-degree steps) built as two or three stacked `wall` bands
-   with `round: true`: the main band from the ground to the shoulder, leaning outwards going down (negative `lean`, about
-   1-2 m over 13 m), then one or two short bands that turn inwards to the lip. The top is a function: the lip height
-   interpolated from the table by angle. Where segments overlap, the next segment starts 1-2 m further in; fill the
-   overlap with a narrow upright strip of dark glass.
-2. **Panels.** A new surface `bronzePanel`: panel pattern about [1.3, 4.0, 0.02], colour about #b8a594, metalness about
-   0.6, roughness 0.35-0.45, thin dark joints. Dark soffit under each shoulder (`darkSteel` or a dark `seamDark`).
-   Narrow windows as `openings` in the main band, a few per segment, in the bulges.
-3. **Cores.** West: drum `wall` (radius 12.54, closed) from the ring roof to 23.2 with a white cornice and parapet; sedum
-   slab on top; ring roof slab at 19.1 with a hole for the drum. East: upstand ring (radius 8.25, 19.2 to 19.8); deck slab
-   at 19.1 with holes for the dome and the drum; green roof ring.
-4. **Glass dome.** A faceted spherical cap (radius about 17, base radius 8.25, apex 21.8): 4-5 rings of 24 segments,
-   about 250 triangles, `glassBlue`; a mesh railing (`thin` frame plus `railGlass` or a light mesh surface, 1.1 m).
-5. **Waists.** North: canopy slab at 11 on the LoD2 outline, white edge; glazed wall above to about 17.5 (`glassDark`
-   with a storey frame), doors under the canopy, lettering "ESO Supernova" with the logo (`letters`). South: full-height
-   glazing 3.0-19.
-6. **Vents and roof plant.** Four white boxes (`whitePanel`), round cowls (`tube`, `greySteel`), skylights on the drum.
-7. **Ground.** The sunken court needs a site file (like `tools/sites/forecourt.mjs`): floor 2.9-3.4, grass slope to 6.0,
-   white cylinders (`tube`). Check first whether the DGM1 terrain already has it (it should). The turning circle,
-   path ring and grass pavers are ground-raster work.
+**Plates.** Each plate is a profile lofted along a spiral round its core's centre: at compass angle `a` it stands at radius
+`r(a)` (linear in `a`), so it grows clockwise and drops back at its end, where the next plate starts further in. Two
+kinds of plate, both from the radial side views of the laser points:
 
-**Hard:** the twist. The bands of neighbouring segments overlap and their tops rise and fall, so the shoulders must meet
-the ring roof and the deck without gaps (the `round` normals help); keep each segment's start inside the previous one's
-end. The ledges where a lower band sticks out need a short slab each. **Leave out:** the interior, the spiral ramps
-(behind glass only at the slots), the exhibition. **New:** `bronzePanel`; a grey timber surface for the deck (no timber
-texture exists yet: a stripe pattern of boards in grey would do).
+- *Upper plates* (the top band, out of reach, `thin`): the inner face stands on the roof (19.1) 1.2 m inside the rim,
+  the top strip rises 0.5 m outwards to the rim at `y(a)`, then a rounded shoulder leans out 0.95 m over the first
+  2.8 m down; a dark soffit closes its foot 3.1 m below the rim (the ledges in the laser points at 17.0-18.3).
+- *Lower plates* (solid): from a ledge just under the upper band's foot the plate leans out to its widest line at y 11,
+  then turns in to its foot 1.1 m inside the bulge (the ground is seen 1.1 m under the overhang). Dark joints at 14.6 and
+  10.2 split it into three bands (photos). Where a lower plate ends above the ground (west core 137-205 degrees, at
+  5.7) a dark soffit closes it over a glazed basement storey on the sunken court.
+
+Where a plate's end stands proud of its neighbour, its end is closed by a dark glass slot (`esosupernovaSlot`): the
+narrow glazed slots of the photos. A dark wall inside each core (radius 12.6 west, 11.4 east) closes every gap.
+
+Fits to the rim (highest point per ray) and to the widest line (last point above 9 m), 1-degree rays, rms 0.1-0.4 m.
+`a0`-`a1` is the arc drawn, a little longer than the measured plate where it runs on hidden behind its neighbour.
+
+| core | band | a0-a1 | r(a) | rim y(a) |
+|---|---|---|---|---|
+| west | upper | 141-199 | 16.36 at 146 to 18.97 at 196 | 20.37 to 21.44 |
+| west | upper | 195-222 | 16.30 at 200 to 18.40 at 220 | 21.01 at 201 to 20.51 at 220 |
+| west | upper | 218-291 | 16.41 at 225 to 18.28 at 288 | 19.82 to 20.85 |
+| west | upper | 287-343 | 15.23 at 293 to 16.07 at 336 | 20.83 to 21.26 |
+| west | upper | 339-373 | 16.60 at 341 to 16.66 at 368 | 21.29 to 20.21 |
+| west | lower | 137-179 | 18.01 at 137 to 20.83 at 177 | foot 5.7 |
+| west | lower | 175-205 | 20.17 | foot 5.7 |
+| west | lower | 203-220 | 20.17 | |
+| west | lower | 216-263 | 17.85 at 223 to 21.75 at 261 | |
+| west | lower | 259-291 | 20.34 at 265 to 20.19 at 289 | |
+| west | lower | 287-339 | 17.22 at 293 to 19.93 at 337 | |
+| west | lower | 335-380 | 18.40 at 341 to 18.86 at 368 | |
+| east | upper | 308-406 | 13.85 at 304 to 14.05 at 404 | 20.7 at 366, falling 0.00018 per degree² |
+| east | upper | 42-126 | 11.85 at 50 to 14.38 at 123 | 19.75 to 20.59 |
+| east | upper | 122-187 | 12.56 at 128 to 15.67 at 183 | 20.10 to 20.82 |
+| east | lower | 299-406 | 16.6 | |
+| east | lower | 42-105 | 14.05 at 50 to 16.88 at 103 | |
+| east | lower | 101-128 | 15.85 at 105 to 16.77 at 126 | |
+| east | lower | 124-168 | 14.63 at 130 to 18.14 at 167 | |
+| east | lower | 164-201 | 17.24 | |
+
+The upper and lower plates end at different angles (west upper 198, 222, 290, 338, 10; lower 178, 218, 262, 290, 338,
+10; east upper 46, 126, 186; lower 46, 104, 128, 168, 200): this is the twist of the skin.
+
+**Waists.** North: a band of the skin spans between the cores, lip 20.1 at z 404.3, its foot sloping out to 17.3 at
+z 403 (laser); glass below it down to the canopy (11.2). The canopy follows the aerial photo's outline (tip at 186.6,
+396.5), top 11.2, a light soffit at 10.0, a 1.2 m fascia with "ESO Supernova" and the logo at its east end (photo
+BX-22). Under it the entrance glass on the LoD2 line z 402.9 with two pairs of closed doors. South: band lip 20.05, glass
+on the LoD2 line from the court (2.85) to 18.6, a light band across it at the first floor (5.75-6.35, photo BX-01).
+
+**Roofs** (all `thin`; out of reach): the deck at 19.1 between and around the cores, sedum on the west core's ring
+(140-335 degrees) and round the dome (north, east and south); the round glass pavilion on the west core (radius 12.3,
+glass 19.1-22.55, a light cornice to 23.3, a green roof rising from 22.8 at the edge to 23.2, six boxes and skylights);
+the star roof (a light upstand at radius 8.6 to 19.85, a glass cap of base radius 8.25 and apex 21.85, a sphere of 18.0 m
+radius, five rings of 30 facets); four vent boxes; stainless railings with mesh (1.1 m) inside the waist bands, along
+the deck's plates and round the dome's deck side.
+
+**Ground and around.** A panel-faced plinth along the south-west foot from (150.6, 420.2) to (163.4, 437.3), top 7.65,
+1.8 m wide at its north end and 0.9 m at its south end (aerial photo), with a terrace at 6.8 between it and the shell
+(laser). Three white cylinders (radius 0.32, 4.4-4.9 m tall) stand in the sunken court. Footprint (for the map): the
+lower plates' feet, the basement glass and the waist glass lines. Ground: a gravel strip along the shells' feet where
+they reach the ground, light slabs in the sunken court, paving under the canopy.
+
+## Same-angle checks
+
+Rendered with `tools/check/views.mjs` (`go` poses below; positions set by eye, not solved). Comparison images are kept
+out of the repository.
+
+| photo | pose | matches | still differs |
+|---|---|---|---|
+| DOP20 crop x 145-225, z 385-450 | `go [185, 417.5]`, h 400, pitch -89.99, fov 9.29, 800x650 | both shells' outlines, the waists, dome, pavilion ring, deck, vents, court | the photo's west ring roof is darker and narrower; the pavilion roof has an inner ring that is not modelled |
+| BX-22-CC (north, dusk) | `go [172, 366]`, h 1.6, yaw 152, pitch 8, fov 65 | east core left, waist glass, canopy with lettering, west core right with its slot | the photo is wider and lit at dusk; its canopy reads as a light band in front of the glass |
+| 20180422-DJI_0040-CC (drone, north) | `go [205, 345]`, h 48, yaw 195, pitch -30, fov 38 | massing, the twisted bands, dome, pavilion, vents, deck | the pavilion's glass is darker in the photo and its roof red-brown (April) |
+| upr_kh9a1127-cc-crop (south-west field) | `go [160, 478]`, h 1.7, yaw 17, pitch 10, fov 50 | shell bands and ledges, the plinth at the left, the south waist glass | the photo's upper plates step out more sharply at their ends |
+| BX-01-CC2 (south court, fisheye) | `go [192, 462]`, h 4, yaw 0, pitch 12, fov 65 | basement glass under the west core, court, white cylinders, first-floor band | the real waist glass is narrower at the top, where the shells nearly meet |
+
+Player views: `play [181, 390]` yaw 170 (the entrance and the lettering), `play [150, 440]` yaw 45 (the plinth).
+
+Walk checks after the full bake: `npm run check:walk -- --model esosupernova --runs 300` and
+`npm run check:walk -- random --runs 200 --seed 2` both end with "no problems"; so does `npm run check:map`.
 
 ## Left out or unsure
 
-- The segment ends are read from the laser at 10-degree spacing and from side views; a better split needs the drone
-  photos (DJI_0009, 20180422-DJI_0040) solved against the laser.
-- The panel size and joint pattern are read from photos at an unknown scale.
-- The purpose and exact size of the white cylinders in the sunken court.
-- Whether the roof terrace is open to visitors (photos show people on it; it matters only for collision and access).
+- The segment ends come from 1-degree laser fits; where a plate runs on hidden behind its neighbour its true end is a
+  guess.
+- The panel size (1.45 m) and the joint heights are read from photos at an unknown scale.
+- The purpose of the white cylinders in the sunken court, and of the plinth and terrace on the south-west.
+- The roof is out of reach: visitors get there from inside, which the model has no way to show.
+- No interior; the glass shows the shader's rooms only. The narrow windows in the bulges are left to the slots.
+- Panoramax has no photo of the building; all photos are ESO's (dusk and drone views mostly).

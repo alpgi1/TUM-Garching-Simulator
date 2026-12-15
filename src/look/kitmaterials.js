@@ -142,5 +142,17 @@ export const KIT = [
   { name: 'mensaSlat', color: '#b8b2a7', rough: 0.75, tex: ['timber', 1.2, 0.4], pattern: 'panel', p: [0.145, 50, 0.012] },
   { name: 'mensaGalv', color: '#c2c5c6', rough: 0.55, metal: 0.2 },
   { name: 'mensaRust', color: '#6e5b4e', rough: 0.85, tex: ['concrete', 1.5, 0.7] },
+  // ESO Supernova (Bernhardt + Partner, 2018): champagne-bronze aluminium panels about 1.45 m wide, each a little different
+  // in shade, the dark undersides where a band juts out, the dark joints between the bands, the glazed slots and curtain
+  // walls with dark bronze frames, the grey timber deck of the roof terrace, the light cornice and upstand, the blue
+  // glass of the star roof (the model gives every facet one pane)
+  { name: 'esosupernovaPanel', color: '#a99c8b', rough: 0.42, metal: 0.45, pattern: 'panel', p: [1.45, 100, 0.012], vary: 0.14 },
+  { name: 'esosupernovaSoffit', color: '#5a5048', rough: 0.45, metal: 0.45, pattern: 'panel', p: [1.45, 1.3, 0.01] },
+  { name: 'esosupernovaJoint', color: '#2b2724', rough: 0.6, metal: 0.2 },
+  { name: 'esosupernovaGlass', color: '#20262b', color2: '#4b4640', rough: 0.05, pattern: 'glass', p: [1.5, 3.6, 0.07, 3.6], mirror: 0.25 },
+  { name: 'esosupernovaDeck', color: '#a19d96', rough: 0.85, tex: ['timber', 1.2, 0.5], pattern: 'panel', p: [0.15, 3.1, 0.008], vary: 0.3 },
+  { name: 'esosupernovaCornice', color: '#cbc3b4', rough: 0.45, metal: 0.3, pattern: 'panel', p: [1.2, 100, 0.01] },
+  { name: 'esosupernovaSlot', color: '#1c2024', color2: '#3a3632', rough: 0.05, pattern: 'glass', p: [1.2, 3.6, 0.03, 3.6], mirror: 0.15 },
+  { name: 'esosupernovaDome', color: '#2c5a8c', color2: '#c9ced1', rough: 0.06, pattern: 'glass', p: [1.6, 1.6, 0.06, 6], mirror: 0.3 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
