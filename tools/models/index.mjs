@@ -22,5 +22,6 @@ import lrz from './lrz.mjs';
 import ias from './ias.mjs';
 import crc from './crc.mjs';
 import cpa from './cpa.mjs';
+import nmr, { yard as nmrYard, canopy as nmrCanopy } from './nmr.mjs';
 
-export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, atomei, frm2, frm2gate, reactorfence, esosupernova, esohq, esohq2013, lrz, ias, mpp, mpampe, mpq, crc, cpa];
+export const MODELS = [mw, shellA, shellB, shellC, forecourt, mensa, galileo, mi, miHall, exzellenzzentrum, studitum, physics1, physics2, physics3, chemistry, atomei, frm2, frm2gate, reactorfence, esosupernova, esohq, esohq2013, lrz, ias, mpp, mpampe, mpq, crc, cpa, nmr, nmrYard, nmrCanopy];
