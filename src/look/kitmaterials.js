@@ -241,5 +241,14 @@ export const KIT = [
   { name: 'iasLoggia', color: '#20262b', color2: '#1e2023', rough: 0.05, pattern: 'glass', p: [1.95, 2.5, 0.08, 3.37] },
   { name: 'iasPaving', color: '#cfccc5', rough: 0.85, tex: ['concrete', 2.4, 0.3], pattern: 'panel', p: [0.8, 0.4, 0.006], vary: 0.03 },
   { name: 'iasSteel', color: '#b9bcbd', rough: 0.25, metal: 0.85, tex: ['metal', 1.2, 0.3, true] },
+  // MPI for Physics (mpp.mjs): dark bronze ribbed sheet in horizontal ribs, the smooth dark panels of the entrance box and of
+  // the infills, the box's perforated shutters, window ribbons in bronze frames (1.3 m panes; the tall ones with a transom)
+  { name: 'mppClad', color: '#655b50', rough: 0.5, metal: 0.35, pattern: 'panel', p: [50, 0.28, 0.035] },
+  { name: 'mppPanel', color: '#3f3833', rough: 0.45, metal: 0.3, pattern: 'panel', p: [2.4, 1.5, 0.008] },
+  { name: 'mppMesh', color: '#2f2b28', rough: 0.55, metal: 0.4, pattern: 'panel', p: [0.06, 0.06, 0.02] },
+  { name: 'mppRibbon', color: '#20262b', color2: '#3e3733', rough: 0.05, pattern: 'glass', p: [1.3, 2.2, 0.07, 3.6], mirror: 0.2 },
+  { name: 'mppTall', color: '#20262b', color2: '#3e3733', rough: 0.05, pattern: 'glass', p: [1.3, 1.5, 0.07, 3.6], mirror: 0.2 },
+  // MPI of Quantum Optics (mpq.mjs): the entrance hall's tall glass in narrow silver frames (0.95 m panes; MPQ 20151021 01)
+  { name: 'mpqGlass', color: '#20262b', color2: '#c4c8ca', rough: 0.05, pattern: 'glass', p: [0.95, 3.3, 0.06, 4.4], mirror: 0.25 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));
