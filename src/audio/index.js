@@ -87,21 +87,31 @@ export function createAudio(app, { trees, map, when = new Date(), base = 'assets
   const appUpdate = app.update;
   app.update = dt => { appUpdate(dt); update(dt); };
 
+  // the first click or key unlocks the audio and starts loading the beds. Listened for at once, so that a click while
+  // sounds.json is still on its way counts; the context is resumed in the gesture itself when it exists (Safari wants
+  // that), else as soon as it does. The listeners stay until the context runs.
+  let gestured;
+  const gesture = new Promise(res => { gestured = res; });
+  sys.unlock = () => {
+    gestured();
+    const ctx = sys.engine?.ctx;
+    if (!ctx || ctx.state === 'closed') return Promise.resolve(ctx?.state ?? 'none');
+    return ctx.resume().then(() => {
+      if (ctx.state === 'running') { removeEventListener('pointerdown', sys.unlock, true); removeEventListener('keydown', sys.unlock, true); }
+      return ctx.state;
+    });
+  };
+  addEventListener('pointerdown', sys.unlock, true); addEventListener('keydown', sys.unlock, true);
+  sys.gesture = gesture;
+
   sys.loaded = loadJson(base + 'sounds.json').then(manifest => {
     const engine = sys.engine = new AudioEngine(manifest, { base: base + 'sounds/' });
     sys.probe = new Probe({ world: app.world, trees, map });
     sys.director = new Director({ manifest, probe: sys.probe });
     sys.manifest = manifest;
-    // unlock on the first gesture, then load the beds
-    let unlocked;
-    const gesture = new Promise(res => { unlocked = res; });
-    const unlock = () => {
-      engine.ctx.resume().then(unlocked);
-      removeEventListener('pointerdown', unlock, true); removeEventListener('keydown', unlock, true);
-    };
-    addEventListener('pointerdown', unlock, true); addEventListener('keydown', unlock, true);
-    sys.gesture = gesture;
+    // the beds load after the first gesture; a gesture that came before the context existed resumes it now
     engine.stage(gesture);
+    gesture.then(() => { if (!document.hidden) sys.unlock(); });
     document.addEventListener('visibilitychange', () => {
       if (engine.ctx.state === 'closed') return;
       if (document.hidden) engine.ctx.suspend(); else gesture.then(() => engine.ctx.resume());

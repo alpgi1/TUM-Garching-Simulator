@@ -15,6 +15,7 @@ const CSS = `
   #audition table { border-collapse: collapse; width: 100%; font-size: 13px; }
   #audition th { text-align: left; font-weight: 600; opacity: .65; border-bottom: 1px solid #0002; padding: 4px 8px 4px 0; }
   #audition td { border-bottom: 1px solid #0001; padding: 4px 8px 4px 0; vertical-align: middle; }
+  #audition td:first-child { width: 44px; }
   #audition td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
   #audition tbody button { scroll-margin: 80px 0; }
   #audition button { font: inherit; padding: 3px 10px; border-radius: 6px; border: 1px solid #0003; background: #fff; cursor: pointer; }

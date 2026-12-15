@@ -66,7 +66,15 @@ export class AudioEngine {
     this.shots = {}; this.loops = {};
     const buf = x => { const b = ctx_.createBuffer(1, x.length, ctx_.sampleRate); b.copyToChannel(x, 0); return b; };
     for (const [k, s] of Object.entries(SHOTS)) this.shots[k] = buf(s.make(ctx_.sampleRate));
-    for (const [k, s] of Object.entries(LOOPS)) this.loops[k] = buf(s.make(ctx_.sampleRate));
+    // the loops take 10-20 ms each: one per idle moment in a page (a bed starts once its loop exists), at once elsewhere
+    const idle = typeof requestIdleCallback === 'function' && !this.offline ? requestIdleCallback : null;
+    const queue = Object.entries(LOOPS);
+    const next = () => {
+      const [k, s] = queue.shift();
+      this.loops[k] = buf(s.make(ctx_.sampleRate));
+      if (queue.length) (idle ? idle(next, { timeout: 500 }) : next());
+    };
+    if (idle) idle(next, { timeout: 500 }); else next();
   }
 
   get now() { return this.ctx.currentTime; }
@@ -210,7 +218,6 @@ export class AudioEngine {
     const buffer = synth ? this.loops[w.synth] : this.buffers.get(w.sound);
     if (!buffer) return null;
     const voice = { level: w.gain, ends: Infinity, bed: true, stop: () => {} };
-    this.pool.admit(voice, this.now);
     const src = ctx.createBufferSource();
     src.buffer = buffer;
     const s = this.manifest.sounds[w.sound], loop = synth ? true : w.loop !== false && !!s?.loop;
@@ -220,7 +227,8 @@ export class AudioEngine {
       src.loop = true; src.loopStart = s.loop.start; src.loopEnd = s.loop.end;
       offset = s.loop.start + Math.random() * (s.loop.end - s.loop.start);
     } else offset = (this.leads.get(w.sound) ?? 0) + (w.offset ?? 0);
-    if (!loop && offset >= buffer.duration - 0.05) return null;
+    if (!loop && offset >= buffer.duration - 0.05) return null;  // a one-pass bed joined after its end
+    this.pool.admit(voice, this.now);
     const gain = ctx.createGain(); gain.gain.value = 0;
     const b = { sound: w.sound, synth: w.synth, id: w.id, src, gain, voice, ended: false, quietSince: null, fading: null };
     let head = src;
