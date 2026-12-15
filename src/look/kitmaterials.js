@@ -402,8 +402,8 @@ export const KIT = [
   // with dark streaks, the same without joints for slab faces and columns, the anthracite metal panels of the upper
   // storeys and of the ground floor, windows of 1 m panes in light aluminium frames with a transom 1.35 m over the sill,
   // the workshop's tall dark panels, the added storey's dark curtain wall and its horizontal cladding
-  { name: 'lmuConcrete', color: '#b3ada1', rough: 0.9, tex: ['concrete', 2.4, 0.7, 1], pattern: 'panel', p: [3.65, 50, 0.012], vary: 0.06 },
-  { name: 'lmuSlab', color: '#aca699', rough: 0.9, tex: ['concrete', 2.4, 0.6] },
+  { name: 'lmuConcrete', color: '#adaba5', rough: 0.9, tex: ['concrete', 2.4, 0.7, 1], pattern: 'panel', p: [3.65, 50, 0.012], vary: 0.06 },
+  { name: 'lmuSlab', color: '#a5a39d', rough: 0.9, tex: ['concrete', 2.4, 0.6] },
   { name: 'lmuPanel', color: '#64676a', rough: 0.55, metal: 0.2, pattern: 'panel', p: [1.36, 50, 0.012] },
   { name: 'lmuPanelLow', color: '#63686b', rough: 0.6, metal: 0.15, pattern: 'panel', p: [1.3, 1.45, 0.012] },
   { name: 'lmuWindow', color: '#20262b', color2: '#b8bdbf', rough: 0.05, pattern: 'glass', p: [1.0, 1.35, 0.05, 3.9] },
@@ -423,5 +423,7 @@ export const KIT = [
   { name: 'calaConcrete', color: '#c6c1b4', rough: 0.85, tex: ['concrete', 2.4, 0.35], pattern: 'panel', p: [5.0, 2.7, 0.01], vary: 0.05 },
   { name: 'calaMeadow', color: '#8f9158', rough: 0.95, ground: ['meadow', 2] },
   { name: 'calaStack', color: '#5a5f63', rough: 0.45, metal: 0.5 },
+  // a blue site container by the MLL's north-west corner (aerial photo 2025), in ribbed sheet
+  { name: 'mllContainer', color: '#33608c', rough: 0.5, metal: 0.35, pattern: 'rib', p: [0.28, 0.04] },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));

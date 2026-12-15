@@ -216,6 +216,9 @@ const PIT = [378.4, -702.25, 384.75, -692.5];
   lex.ground.push({ cls: 'slab', poly: clockwise([[x0, z0], [x1, z0], [x1, z1], [x0, z1]]) });
 }
 lex.ground.push({ cls: 'greypaver', poly: rect(3.4, 0.05, 10.0, 3.8) });
+// the street and the pavement before the front are level (photos); the 2 m terrain grid smears the mound behind into
+// them, up to 1.5 m at the LEX entrance (the area reaches into the building, so that the grid is level up to the wall)
+lex.level.push({ poly: rect(1.5, -4.0, JOINT, 3.5), y: GROUND });
 // three exhaust stacks on a gravel bed on the north slope (laser: 1.9 m across, top 12.5)
 box(19.4, -25.3, 25.8, -27.8, 6.8, 8.55, 'gravel');
 for (const s of [20.65, 22.6, 24.55]) { const [x, z] = P(s, -26.5); lex.column(x, z, 0.95, 8.5, 12.5, 'calaStack', 16); }
@@ -251,6 +254,10 @@ for (const h of [0.5, 1.0]) for (const [a, b] of [[END + 0.1, 108.4], [108.4, W1
 // in front of it: steps from the street and a platform before the door
 for (let k = 1; k <= 4; k++) box(END + 0.02, 0.5 - (k - 1) * 0.4, 110.0, -1.2, GROUND - 0.4, GROUND + k * 0.2, 'concrete');
 box(END + 0.02, -1.2, 110.5, WEDGE + 0.02, GROUND - 0.4, 4.8, 'concrete', 'concrete');
+// the front level with the street, as at LEX; before the east wedge the street falls to 3.9 and the bank behind the wall
+// buried its foot, the steps and the door
+cala.level.push({ poly: rect(JOINT, -4.0, 104.0, 3.5), y: GROUND });
+cala.level.push({ poly: rect(104.0, -7.5, W1, 3.5), y: 3.9, margin: 1 });   // to under the meadow behind the wall
 cala.ground.push({ cls: 'greypaver', poly: rect(50.6, 0.05, 57.6, 3.6) });
 cala.ground.push({ cls: 'greypaver', poly: rect(90.0, 0.05, 96.8, 3.6) });
 stele(58.2, 2.5);
