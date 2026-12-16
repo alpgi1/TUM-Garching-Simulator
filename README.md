@@ -16,6 +16,13 @@ This is a fan project. It is not made or endorsed by the Technical University of
 
 ![MI and the campus from 230 m](docs/shots/b2-03-mi-aerial.jpg)
 
+## Above the court
+
+Aim towards a roof and hold **X** or **right click** to cast a web. Start at MW facing the entrance.
+Steer with **WASD**, hold **Shift** to pull in and press **Space** to leap.
+Release to coast, then grab the next edge. **B** toggles the anchor guide (or start with `?swing`).
+The web needs a real surface within 46 m. Put down the slide mat or get off the bike first.
+
 ## Between lectures
 
 ![The illustrated campus cover](docs/shots/b23-01-cover.jpg)

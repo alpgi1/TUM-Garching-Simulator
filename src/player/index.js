@@ -16,6 +16,7 @@
 // Hooks: onPlace(fn) hears every teleport, unstuck and placing; onRide(fn) hears getting on and off (true, false);
 // bike.on('bell' | 'crash' | 'land' | 'hop' | 'cover') for the sounds; unstuck(fits) takes a test for the spot.
 import * as THREE from 'three';
+import { Swing } from './swing.js';
 import { Body, RADIUS } from './body.js';
 import { FollowCamera, FreeCamera } from './camera.js';
 import { Input } from './input.js';
@@ -44,10 +45,16 @@ export class Player {
     this.camera = camera;
     this.input = new Input(dom);
     this.body = new Body(world);
+    this.web = this.body.web = new Swing(world);
+    this.webAim = false;
+    this.webHeld = false;
+    this.aimClock = this.miss = 0;
+    this.webDir = new THREE.Vector3();
     this.follow = new FollowCamera(camera, world);
     this.flight = new FreeCamera(camera, world.terrain);
     this.safe = new SafeTrail(world);
     this.placed = [];
+    this.onPlace(() => { this.aim = null; this.aimClock = this.miss = 0; this.webHeld = this.input.web; });
     this.rides = [];
 
     // --- the bike
@@ -125,6 +132,7 @@ export class Player {
   /** Let go of the player and hold the camera at a point. */
   fly(x, y, z, yaw = this.view.yaw, pitch = this.view.pitch) {
     this.#settle();
+    this.web.release(this.body);
     this.free = true;
     this.camera.position.set(x, y, z);
     this.flight.set(yaw, pitch);
@@ -156,7 +164,7 @@ export class Player {
 
   /** E: get on, get off, or call the bike, as fits where the player is. */
   interact() {
-    if (this.free) return null;
+    if (this.free || this.web.on || this.body.flying) return null;
     const transfer = this.station?.interact();
     if (transfer) return transfer;
     const slid = this.slide?.interact();                // batch 6: the mats and the slides' platforms
@@ -281,7 +289,7 @@ export class Player {
       this.slide.update(dt, look);
     } else if (this.state === 'walk') {
       const m = input.move, sy = Math.sin(this.follow.yaw), cy = Math.cos(this.follow.yaw);
-      body.update(dt, { x: sy * m.y + cy * m.x, z: -cy * m.y + sy * m.x, run: input.run, jump: input.pressed('jump') });
+      body.update(dt, { x: sy * m.y + cy * m.x, z: -cy * m.y + sy * m.x, run: input.run, jump: this.#swing(dt, input.pressed('jump')) });
       this.safe.update(dt, body);
     } else {
       this.#rideStep(dt);
@@ -299,6 +307,32 @@ export class Player {
       this.avatar.group.visible = this.free || (posed ? this.slide.avatarVisible !== false : this.follow.dist > 0.55);   // not from inside the head
     }
     this.slide?.after(dt);
+  }
+
+  get canSwing() {
+    return !this.free && this.state === 'walk' && !this.input.blocked && !this.input.override &&
+      !this.slide?.active && !this.slide?.carrying && !this.station?.underground();
+  }
+
+  #swing(dt, jump) {
+    const { web, body, input, camera } = this;
+    const held = input.web, enabled = this.canSwing;
+    const start = held && !this.webHeld;
+    this.webHeld = held;
+    this.miss = Math.max(0, this.miss - dt);
+    this.aimClock -= dt;
+    if (!enabled || !held) web.release(body);
+    if (enabled && !web.on && (start || (this.webAim && this.aimClock <= 0))) {
+      this.aim = web.find(camera.position, camera.getWorldDirection(this.webDir), body);
+      this.aimClock = 1 / 12;
+      if (start) {
+        if (this.aim) web.attach(body, this.aim);
+        else this.miss = 0.8;
+      }
+    }
+    if (!this.webAim || web.on || !enabled) this.aim = null;
+    if (jump && web.on) { web.release(body, true); return false; }
+    return jump;
   }
 
   /** One frame of riding, getting on or getting off. */

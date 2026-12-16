@@ -22,6 +22,7 @@ import { munichTime, sunPosition } from './look/sun.js';
 import { GROUND } from './look/palette.js';
 import { CollisionWorld } from './player/collision.js';
 import { Avatar } from './player/avatar.js';
+import { swingView } from './player/webline.js';
 import { Player } from './player/index.js';
 import { FOV, RUN_FOV, RIDE_FOV_MAX } from './player/camera.js';
 import { BikeModel } from './world/bike.js';
@@ -229,6 +230,7 @@ async function main() {
   const bikeModel = new BikeModel();
   scene.add(bikeModel.group);
   const player = new Player({ camera, dom: renderer.domElement, world, avatar, bikeModel, debug: params.has('debug') });
+  const swing = swingView(player, scene, camera, params);
   const stations = createStations(terrain, { world, fits: (x, y, z, yaw) => player.bike.fits(x, y, z, yaw) });
   scene.add(stations.group);
   const tracks = new Tracks();
@@ -250,13 +252,14 @@ async function main() {
   });
   const app = {
     renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
-    bikeModel, stations, tracks, slides, decals, leaves,
+    swing, bikeModel, stations, tracks, slides, decals, leaves,
     paused: false,                                                       // a panel that stops the 3D view is open (the full map)
     frozen: false,                                                       // sim.freeze(): the world stands still, frames still drawn
     update(dt) {
       if (app.frozen) return;
       if (courtyard) courtyard.guide(dt);
       player.update(dt);
+      swing.update(dt);
       if (courtyard) courtyard.update(dt);
       if (!!player.slide?.active !== sliding) { sliding = !sliding; fitShadows(sliding ? 96 : RUN_FOV); }   // the slide's widest view
       if (player.state === 'ride' || player.state === 'dismount') {

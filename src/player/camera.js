@@ -21,7 +21,7 @@ export class FollowCamera {
   constructor(camera, world) {
     Object.assign(this, { camera, world, yaw: 0, pitch: -0.14, want: 3.7, dist: 3.7, idle: 9, fov: FOV, shake: 0, shakeT: 0 });
     this.shoulder = 0.22; this.restPitch = -0.14;
-    this.sway = 0; this.stride = 0; this.contact = 0;
+    this.swing = 0; this.sway = 0; this.stride = 0; this.contact = 0;
     this.pivot = new THREE.Vector3();
     this.target = new THREE.Vector3();
     this.from = new THREE.Vector3();
@@ -30,7 +30,7 @@ export class FollowCamera {
 
   /** Jump behind the player without any easing. ride: as for update(). */
   snap(body, yaw = body.yaw, pitch = -0.14, ride = null) {
-    this.yaw = yaw; this.pitch = pitch; this.idle = 9;
+    this.swing = 0; this.yaw = yaw; this.pitch = pitch; this.idle = 9;
     this.target.copy(body.shown).y += 1.5 + RIDE_UP * (ride?.on ?? 0);
     this.stride = this.contact = 0;
     this.pivot.copy(this.target);
@@ -47,10 +47,12 @@ export class FollowCamera {
   update(dt, body, look, zoom, ride = null) {
     const on = ride?.on ?? 0, speed = body.speed, running = clamp((speed - 1.6) / 2.2, 0, 1) * (1 - on);
     const fast = THREE.MathUtils.smoothstep(speed, 2, 7) * on;
+    this.swing += ((body.web?.on || body.flying ? 1 : 0) - this.swing) * (1 - Math.exp(-3 * dt));
+    const sw = this.swing, air = sw ? clamp((body.vel.length() - 3) / 15, 0, 1) : 0;
     // --- turning
     if (look.x || look.y) this.idle = 0; else this.idle += dt;
     this.yaw += look.x;
-    this.pitch = clamp(this.pitch + look.y, -1.25, 0.6);
+    this.pitch = clamp(this.pitch + look.y, -1.25, 1.28);
     this.want = clamp(this.want * Math.exp(zoom * 0.12), 1.6, 9);
     const wait = 0.9 - 0.55 * on;
     if (this.idle > wait && speed > 0.5) {
@@ -67,8 +69,8 @@ export class FollowCamera {
     // --- following: exact for a target moving steadily through the frame
     const t = this.target, was = this.from.copy(t);
     t.copy(body.shown).y += 1.5 + RIDE_UP * on;
-    if (dt > 0) for (const [axis, k] of [['x', 13], ['y', 9], ['z', 13]]) {
-      const v = (t[axis] - was[axis]) / dt;
+    if (dt > 0) for (const [axis, k0] of [['x', 13], ['y', 9], ['z', 13]]) {
+      const v = (t[axis] - was[axis]) / dt, k = k0 * (1 + 0.7 * sw);
       this.pivot[axis] = t[axis] - v / k + (this.pivot[axis] - was[axis] + v / k) * Math.exp(-k * dt);
     }
 
@@ -87,7 +89,7 @@ export class FollowCamera {
       eye.z += Math.sin(this.yaw) * drift;
       eye.y += this.sway * this.contact * (0.009 + 0.007 * running) * Math.sin(2 * this.stride);
     }
-    const room = this.world.clearance(eye, dir, this.want * (1 + 0.12 * running) * (1 + (RIDE_DIST - 1) * on));
+    const room = this.world.clearance(eye, dir, this.want * (1 + 0.12 * running) * (1 + (RIDE_DIST - 1) * on) + sw * (0.5 + air));
     this.dist = dt === 0 || room < this.dist ? room : this.dist + (room - this.dist) * (1 - Math.exp(-3.5 * dt));
     this.camera.position.copy(eye).addScaledVector(dir, this.dist);
     orient(this.camera, this.yaw, this.pitch);
@@ -103,7 +105,7 @@ export class FollowCamera {
 
     // --- a little wider at a run, and with speed on the bike
     const want = (FOV + (RUN_FOV - FOV) * running) * (1 - on) + (RIDE_FOV + (RIDE_FOV_MAX - RIDE_FOV) * fast / Math.max(on, 1e-6)) * on;
-    this.fov += (want - this.fov) * (1 - Math.exp(-4 * dt));
+    this.fov += (want + (FOV + (RIDE_FOV_MAX - FOV) * air - want) * sw - this.fov) * (1 - Math.exp(-4 * dt));
     setFov(this.camera, this.fov);
   }
 }

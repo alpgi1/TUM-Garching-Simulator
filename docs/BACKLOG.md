@@ -197,7 +197,7 @@ Street furniture and dressing:
 | M12 | [~] (8) | Reviewed both previously missing Commons views, "050322-tumuenchen-parabeln.jpg" and "Tum-fmi-parabel.jpg". The mat table and opposing open ends are visible. Check lane order, exact start and end points, platform, bar, gallery depth and columns, lower west floor and top slope. |
 | M13 | [x] (15) | Slide sounds in the `?sounds` listening page; a shared leaderboard would need a server (later, if wanted). **15.** The listening page has both real ride simulations. Records remain local. An online leaderboard is optional and deferred. |
 | M3 | [~] (12) | More detail on the main buildings: signs and lettering, see-through railings, entrance halls (now mostly covered by section 4 and per building in `docs/buildings/next-steps.md`). **MW trial.** The MW glazing has a shallow room behind it. The doors remain closed and the layout is illustrative. **8–11.** MI interior, MI square, U6 fittings and public Mensa rooms with operable routes are in. **12.** Galileo has metal letters, street signs and a furnished court. The MW rooms remain open. |
-| M4 | [ ] | Web swinging: port `prototype-swing` to the current line, resolve the clash of the E key with the bike. |
+| M4 | [x] (27) | Web swinging from `prototype-swing` is on X or the secondary mouse button. E stays available for local interactions. |
 | M5 | [ ] | Wave 5d.3: the reactor site's auxiliary buildings (UYA..., the cyclotron, IAZ). |
 | M6 | [ ] | Wave 5d.4: the centre (MSB, Interim Audimax, test hall 17, Rechenzentrum). |
 | M7 | [ ] | Wave 5d.5: the IPP site (about 60 buildings; research first). |
