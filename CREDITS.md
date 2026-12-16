@@ -188,3 +188,12 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Open parking lots
+
+The row centres in `assets/autumn/parking-rows.json` are measurements from
+the Bavarian DOP20 photos credited above. The lot boundaries were checked
+against ways 22757641, 683348588, 953220078, 11562805 and 179269038,
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+ODbL 1.0. The derived row data is available under ODbL 1.0. Vehicle geometry
+and generic colours are original. No photographic pixels are included.

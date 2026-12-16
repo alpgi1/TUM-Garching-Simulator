@@ -985,3 +985,22 @@ a separate review.
   with medium quality and SMAA, [MW](shots/b16-01-mw.jpg),
   [MI](shots/b16-02-mi.jpg), [U6](shots/b16-03-u6.jpg)
   and [the empty Mensa court](shots/b16-04-mensa.jpg).
+
+## Batch 17 · Open parking lots
+
+- Traced row endpoints and counted pitches on the Bavarian DOP20 aerials.
+  Checked them against the OSM lots listed in [the credits](../CREDITS.md).
+  The JSON stores the two ends of each row, slot count and a relative fill
+  factor. Vehicle mix, colours and the daily attendance curve are estimates.
+  Parked vehicles stay in place for the session.
+- Six instanced bodies have 1,508–1,532 triangles up close and 188 at a
+  distance. Switch at 53 m and hide after 146 m. Each has a solid body.
+  Reject spaces on steep or unsuitable surfaces and around existing objects.
+- [MI lane](shots/b17-01-mi.jpg), [layout](shots/b17-02-rows.jpg),
+  [west](shots/b17-03-west.jpg) and [Physics](shots/b17-04-physics.jpg)
+  show the first pass. Reduced delivery vans to one in nineteen selections
+  after this review. The final weekday test counts 246 parked vehicles.
+- `node tools/check/vehicles.mjs` checks the mesh limits, clearance,
+  occupancy, orientation, collisions and culling. The closest centre to a
+  tested pedestrian route is 3.06 m away. `node tools/check/walk.mjs random
+  --campus --runs 80 --seed 17 --autumn` passed all 76,800 updates.
