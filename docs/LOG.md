@@ -871,3 +871,25 @@ survey, room directory and photographic observations from estimates. No referenc
   16 flights with machines and parked bicycles in place. The U6 platform remains closed.
 - In-game views at medium with WebGL and SMAA in Chromium
   [exit A](shots/b10-01-a.jpg), [exit B](shots/b10-02-b.jpg), [exit C](shots/b10-03-c.jpg).
+
+## Batch 11 · Lunch at the Mensa
+
+- Used the [architects' drawings and photographs](buildings/mensa.md#public-rooms-batch-11)
+  for the two public levels and the relationship between the court, grand stair, servery
+  and dining room. After the first render I recounted the upper column axes on the plan
+  and reduced them to eight across the full width. The sign over the stair moved onto
+  the wall to open up the view towards the glazed dining room.
+- Rebuilt the shared model without changing its external footprint. The new geometry
+  opens the southern lobby, east porch, cafe and foyer. The upper glass overlooks
+  the court. The polished floor picks up a broad analytical reflection of the windows.
+  The autumn fittings add 99 indoor tables and yellow chairs, a coffered ceiling,
+  lighting, trays, counters and 107 people across the building and courtyard.
+- `npm run bake:models` reproduced the pack byte for byte. Baked vertex occlusion again,
+  resampled the Mensa after the column change, and verified all 53 position fingerprints.
+  The Mensa now has 21,158 packed triangles. Furniture uses local batches and solid boxes.
+- `node tools/check/dining.mjs` covered 374.3 m through both levels and the three cafe
+  entrances. `node tools/check/walk.mjs approach random --model mensa --runs 28 --seed 11 --autumn`
+  completed 48 approaches and 26,880 random updates. The map and sound checks also passed.
+- Chromium WebGL, medium with SMAA
+  [upstairs](shots/b11-01-dining.jpg), [grand stair](shots/b11-02-stair.jpg)
+  and [lunch in the court](shots/b11-03-court.jpg). The counter trim and register details were added after these views. The walking check passed again.

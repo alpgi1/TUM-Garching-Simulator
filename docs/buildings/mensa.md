@@ -122,9 +122,32 @@ The letters M E N S A in light steel stand on the east front south of the entran
 edge at v 28.68, the letters from v 29.3 to 32.2): Commons photo of 2020 for the place, the architects' close-up for the letters
 (0.29 m high, strokes 35 mm, about 40 mm off the wall, letter widths and spacing from the panel width).
 
+## Public rooms (batch 11)
+
+The [architects' page](https://meck-architekten.de/projekte/mensa-campus-garching) includes Michael
+Heinrich's photographs and [both floor plans](https://meck-architekten.de/media/pages/projekte/mensa-campus-garching/1bf802a8f5-1762204672/mga-website-zeichnungen-x2000-q80.png).
+The lobby follows the eastern glazing of the court, with a connection to the porch on the east facade.
+The stair runs north. The lower cafe opens towards the courtyard. Upstairs the service islands occupy
+the north side, with two banks of tables on the west, four on the east, and a transverse row on the
+south. Walking along the inner glazing completes a circuit of the court.
+
+| What the drawings and photographs establish | Representation in the game |
+|---|---|
+| Wide straight flight with dark treads, concrete cheeks and dark rails | Opening u 47.08–52.14, v 33.9–52.1. The 22 shallow steps are an estimate from the stair lines in plan. |
+| Dining floor just above the timber band, with unobstructed views through the tall glazing | Upper level at 8.15. Lobby and cafe at 4.80, a small step above the existing ground at the open doorways. Glass panels still stop a walker. |
+| Concrete grid, small suspended lights, dark round columns and grey floor | Coffers follow the 2.607 m bay. Eight column axes span the upper level with extra rows in the servery. Individual fixtures are approximate. |
+| Vivid yellow shells, pale rectangular tops, white counters with illuminated hoods | 99 indoor tables, a mix of occupied and empty seats, trays and four serving islands. The lower cafe borrows the upstairs palette. |
+| Three benches around each round outdoor table and long benches along the cafe | The bake and the people use one set of positions in `src/world/mensa.js`. |
+
+The public shell, glazed openings, columns, stairs and floors are in the shared model. Autumn adds
+the suspended ceiling grid, furniture, lights, signs and diners. The layout regularises the openings
+and seating for walking clearance. Menu text, food, table occupancy and details of the service counters
+are illustrative. The references contain no evidence for a particular day's menu.
+Run `node tools/check/dining.mjs` to exercise the openings, stairs and upstairs circuit.
+
 ## Left out or unsure
 
-- Inside: no rooms, no grand stair, no coffered ceiling; doors are closed glass.
+- Service spaces, kitchens and secondary stairs remain closed. The north side behind the counters is simplified.
 - The north band's height (8.15-11.6) and extent come from one oblique photo and are less certain than the other fronts.
 - Column positions in the passage, hall and arcade are read from the small plan (about ±0.3 m).
 - Furniture moves: the photo of 2019 shows ten long tables, the aerial photo of 2025 only four, about 5 m apart; the model follows

@@ -13,6 +13,7 @@ import {
 import { KIT, KIT_INDEX } from './kitmaterials.js';
 import { drumLight } from './drum.js';
 import { NF } from '../world/magistrale.js';
+import { C, S, O, bay, upper } from '../world/mensa.js';
 import { facadeUniforms } from './facade.js';
 import { skyRadiance } from './sky.js';
 import { GROUND, color, familyColor } from './palette.js';
@@ -153,6 +154,29 @@ export function kitMaterial(facade, ground) {
       base.mulAssign(vec3(1,.957,.90).mul(weather.mul(.44).oneMinus()).mul(grit.mul(.22).add(1)));
       rough.assign(rough.add(grit.mul(.17)).add(weather.mul(.21)).sub(metal.mul(.09)).clamp(.05,1));
       If(id.equal(int(KIT_INDEX.miMirror)), () => drumLight(N,base,glow,rough));
+      // The terrazzo picks up broad patches of window light. Intersect
+      // a reflected view ray with the outer facade or the courtyard void,
+      // whichever it reaches first. Keep the tread risers matt.
+      If(id.equal(int(KIT_INDEX.mensaFloor)).and(N.y.greaterThan(.94)), () => {
+        const view = positionWorld.sub(cameraPosition);
+        const frame = d => vec2(dot(d, vec2(C, S)), dot(d, vec2(-S, C)));
+        const uv = frame(positionWorld.xz.sub(vec2(...O)));
+        const d = frame(view.xz);
+        const inv = vec2(float(1).div(safe(d.x)), float(1).div(safe(d.y)));
+        const edge = max(uv.negate().mul(inv), vec2(75.6).sub(uv).mul(inv));
+        const t0 = vec2(5 * bay, 13 * bay).sub(uv).mul(inv);
+        const t1 = vec2(16 * bay, 24 * bay).sub(uv).mul(inv);
+        const entry = min(t0, t1), back = max(t0, t1);
+        const a = max(entry.x, entry.y), b = min(back.x, back.y);
+        const hit = select(a.greaterThan(0).and(a.lessThan(b)), a, min(edge.x, edge.y)).max(0);
+        const height = view.y.negate().mul(hit);
+        const top = smoothstep(upper - .05, upper, positionWorld.y);
+        const aperture = smoothstep(.1, 1, height).mul(smoothstep(3.9, 6.4, height).oneMinus());
+        const fall = smoothstep(2, 18, hit.mul(d.length())).oneMinus();
+        const wash = aperture.mul(fall).mul(top).mul(.82).add(.12);
+        glow.addAssign(base.mul(vec3(.84,.94,1.04)).mul(wash).mul(ao));
+        rough.assign(.325);
+      });
       // Blurred reflection of the skylight between the two rails. Project the
       // reflected view ray onto the roof in the hall frame. At grazing angles
       // the glass gables continue the highlight. Keep the grout visible.
