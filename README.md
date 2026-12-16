@@ -16,9 +16,16 @@ This is a fan project. It is not made or endorsed by the Technical University of
 
 ![MI and the campus from 230 m](docs/shots/b2-03-mi-aerial.jpg)
 
-## After class
+## The 08:00 demo
 
-Press **L** for [two games and a campus calendar](docs/ACTIVITIES.md). Race from U6 to MW before the bell, or hold **Z** and release in the gold band to shoot five baskets. Personal bests stay in this browser.
+Select **Story** or press **L** for [three chapters, basketball and a campus calendar](docs/ACTIVITIES.md).
+Run from U6, take the lift and sit in the front row of **MW 2001** before the bell. Align the projector mirrors and take three architecture photographs in MI.
+Each chapter also works on its own. Personal bests stay in this browser.
+
+![Inside the Rudolf-Diesel-Hörsaal](docs/shots/b40-01-mw2001.jpg)
+
+For an untimed visit, choose **Explore MW 2001** or open `?visit=mw2001`. The [room notes](docs/buildings/mw2001.md) document the photographs, floor plan and approximate parts.
+At the outdoor court, hold **Z** and release in the gold band to shoot five baskets.
 
 ![A shot on the outdoor court](docs/shots/b36-01-court.jpg)
 

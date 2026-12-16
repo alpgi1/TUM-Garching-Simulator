@@ -327,7 +327,10 @@ async function main() {
   else if (at?.length >= 2) sim.play([at[0], at[1]], { yaw: at[2] ?? 0, pitch: at[3] });
   else if (shared && app.ui?.byId(shared)) app.ui.goPlace(shared, { card: false });
   else if (autumn) {
-    if (!app.guide && params.get('visit') === 'platform' && player.station) player.station.arrive();
+    if (params.get('visit') === 'mw2001' && player.lecture) {
+      sim.play([189.75, -273.05], { yaw: 180 });
+      player.lecture.enter();
+    } else if (!app.guide && params.get('visit') === 'platform' && player.station) player.station.arrive();
     else if (!app.guide?.visit(params.get('visit'))) sim.play([222.1, -271.35], { yaw: -99, pitch: 1 });
   }
   else sim.play(manifest.spawn.at, { yaw: manifest.spawn.yaw });

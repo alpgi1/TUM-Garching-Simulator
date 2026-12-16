@@ -12,6 +12,7 @@ import { loadPack, loadJson } from '../data/pack.js';
 import { doorReflections } from './reflections.js';
 import { buildHall } from './hall.js';
 import { photoMode } from './photo.js';
+import { lectureVisit } from './lectureVisit.js';
 import { afterClass } from './afterClass.js';
 import { passport } from './passport.js';
 import { shelf } from './shelf.js';
@@ -157,7 +158,10 @@ export async function loadAutumn() {
       return {
         activity,
         passport,
-        afterClass,
+        afterClass(app) {
+          player.lecture = lectureVisit(app, fullCast);
+          return afterClass(app);
+        },
         performancePanel,
         shelf,
         campusGuide,
@@ -165,7 +169,7 @@ export async function loadAutumn() {
         studio: app => studio(app, pack, style),
         render() {
           shade();
-          if (!group.visible || camera.layers.isEnabled(1)) return;
+          if (!group.visible || !camera.layers.isEnabled(0)) return;
           reflections.update(elapsed, camera.position, people);
           elapsed = 0;
         },
@@ -173,6 +177,7 @@ export async function loadAutumn() {
         update(dt) {
           player.station?.update();
           platform?.(dt, camera);
+          player.lecture?.update();
           lamps?.(camera);
           insideMI?.(camera);
           road?.(camera);

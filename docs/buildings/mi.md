@@ -342,3 +342,7 @@ same OSM extract and attribution as M11. No photos or notice text are packaged.
 at three heights across each portal and checks the north sill, upper returns, new
 frontage, room positions and meeting-room backing. The furnished route, railing
 and bike tests remain in `tools/check/slide.mjs`.
+
+### In-game view
+
+![Meeting-room frontage beneath the gallery](../shots/b39-02-mi.jpg)

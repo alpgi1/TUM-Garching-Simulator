@@ -6,13 +6,14 @@
 // Other options (debug, quality, ...) are left out of a shared link.
 const KEEP = ['t', 'd'];
 
-/** @param {string} base  the current address; @param {{ at?: {x, z, yaw, pitch}, place?: string, t?, d? }} o */
-export function shareLink(base, { at, place, t, d } = {}) {
+/** @param {string} base  the current address; @param {{ at?: {x, z, yaw, pitch}, place?: string, visit?: string, t?, d? }} o */
+export function shareLink(base, { at, place, visit, t, d } = {}) {
   const url = new URL(base);
   const keep = Object.fromEntries(KEEP.map(k => [k, url.searchParams.get(k)]));
   url.search = '';
   url.hash = '';
-  if (place) url.searchParams.set('p', place);
+  if (visit) url.searchParams.set('visit', visit);
+  else if (place) url.searchParams.set('p', place);
   else if (at) {
     const deg = a => Math.round(((a % 360) + 540) % 360 - 180);
     url.searchParams.set('at', [at.x.toFixed(1), at.z.toFixed(1), deg(at.yaw), Math.round(at.pitch ?? 0)].join(','));

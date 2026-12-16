@@ -1,8 +1,14 @@
-// Calendar cards identify an edition, not live event listings. Both games
+// Calendar cards identify an edition, not live event listings. Activities
 // run on the campus timeline and pause when any notebook opens.
 import * as T from 'three/webgpu';
 import { el } from '../ui/panel.js';
 import { buildCourtGame, courtPoint, courtLocal, onCourt, courtBearing, charge, shoot, advance } from './courtGame.js';
+
+import { morningPages, notebook, startPoint, deskRoute, raceCue, tickRace } from './morning.js';
+import { lightLab } from './lightLab.js';
+import { fieldStudy } from './fieldStudy.js';
+import { lobby } from './lectureVisit.js';
+export { startPoint, deskRoute, tickRace };
 
 const diary = [
   ['06 MAY', '2026', 'TUM Campuslauf', 'Campus Garching', 'u6'],
@@ -12,13 +18,6 @@ const diary = [
   ['14–18 JUN', '2027', 'GARNIX Open Air', 'MI square', 'square'],
 ];
 
-export const deskRoute = [
-  { x: 244, z: -270, reach: 5, label: 'Cross the plaza' },
-  { x: 219, z: -275, reach: 4.7, label: 'Head for MW' },
-  { x: 205, z: -275.55, reach: 2.55, label: 'Find the open bay' },
-  { x: 186, z: -275.55, reach: 2.7, label: 'Reach Faculty Street' },
-];
-export const startPoint = [257, -269];
 const scoreKey = 'garching.afterclass.v1';
 export function readRecord(store) {
   try {
@@ -31,18 +30,8 @@ export function readRecord(store) {
     return { dash: null, hoops: 0 };
   }
 }
-export function tickRace(run, p, dt) {
-  run.time += dt;
-  if (run.time > 30) return 'late';
-  const t = deskRoute[run.next];
-  if (t && Math.hypot(t.x - p.x, t.z - p.z) < t.reach && Math.abs(p.y - 6) < 1.9) run.next++;
-  if (run.next === deskRoute.length) return 'win';
-  return 'run';
-}
-function badge(court) {
-  const inner = court
-    ? 'M2 28H82M42 1V55M18 5C55 16 28 40 18 51M66 5C29 16 56 40 66 51'
-    : 'M24 28L42 11L60 28M42 11V45M12 32L4 40M21 39L14 47';
+function courtBadge() {
+  const inner = 'M2 28H82M42 1V55M18 5C55 16 28 40 18 51M66 5C29 16 56 40 66 51';
   return el('span.game-icon', {
     innerHTML:
       '<svg viewBox="0 0 84 56" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="42" cy="28" r="26"/><path d="' +
@@ -91,6 +80,10 @@ export function afterClass(app) {
     hud.hidden = false;
   }
   function reset() {
+    pages.cancel();
+    document.body.classList.remove('in-match');
+    player.lecture.project(true);
+    field.reset();
     run = play = shot = held = null;
     mark.visible = court.ball.visible = false;
     notice = 0;
@@ -99,12 +92,22 @@ export function afterClass(app) {
   player.onPlace(reset);
   function start(mode) {
     if (player.slide?.active || player.input.override || player.free) return;
-    panel.close();
+    pages.close();
+    reset();
+    if (mode === 'lab') {
+      if (!player.lecture.inside) openRoom();
+      player.lecture.sit();
+      player.lecture.project(false);
+      lab.open();
+      return;
+    }
+    if (mode === 'photos') return field.start();
     const isRace = mode === 'dash';
     const [x, z] = isRace ? startPoint : courtPoint(0, -6.7);
     player.follow.want = isRace ? 3.6 : 4.15;
     player.safe.clear();
     player.put(world.freeSpot(x, z, 0.33, 1.8), isRace ? -Math.PI * 0.52 : courtBearing, isRace ? -0.09 : 0.09);
+    document.body.classList.add('in-match');
     if (isRace) run = { time: 0, next: 0 };
     else {
       play = { shots: 0, points: 0 };
@@ -126,47 +129,47 @@ export function afterClass(app) {
     app.avatar.holdBall(pocket, yaw, lift, release);
     return pocket;
   }
-  const records = [el('small', {}), el('small', {})];
-  const cards = [
-    ['dash', 'The 8 am dash', 'From U6 to MW in 30 seconds. Follow four gold markers.'],
-    ['hoops', 'Five at the court', 'Pick a distance. Hold Z and release in the gold band.'],
-  ];
-  const buttons = cards.map(([id, title, copy], i) =>
-    el(
-      'button.challenge',
-      { onclick: () => start(id) },
-      badge(i),
-      records[i],
-      el('b', {}, title),
-      el('span', {}, copy),
-      el('em', {}, 'Play   ↗'),
-    ),
+  function openRoom() {
+    player.put(lobby, lobby.yaw, 0);
+    player.lecture.enter();
+  }
+  const hoopBest = el('small', {}, record.hoops ? 'BEST　' + record.hoops + ' pts' : '5 SHOTS');
+  const hoops = el(
+    'button.challenge.free-play',
+    { onclick: () => start('hoops') },
+    courtBadge(),
+    el('span', {}, el('b', {}, 'Five at the court'), el('span', {}, 'Pick a distance. Hold Z and release in the gold band.')),
+    hoopBest,
   );
-  const stop = el(
-    'button.end',
-    {
-      onclick: () => {
-        reset();
-        panel.close();
-      },
+  const book = notebook(store);
+  const field = fieldStudy(app, {
+    onWin: (score, photos) => pages.finish('photos', score, photos),
+    onQuit: () => say('Assignment closed', 'L to start over'),
+  });
+  const lab = lightLab(app, {
+    onWin: n => {
+      player.lecture.project(true);
+      pages.finish('lab', n);
     },
-    'End current game',
-  );
-  const close = el('button.close', { 'aria-label': 'Close activities', onclick: () => panel.close() }, '×');
-  const content = el(
-    'div.panel',
-    {},
-    el('small', {}, 'STUDENT LIFE　 /　 GARCHING'),
-    el('h2', {}, 'After class'),
-    el('div.duo', {}, buttons),
-    stop,
-    el('div.term', {}, el('h3', {}, 'Campus calendar'), el('span', {}, 'Visit the area　↗')),
-    diary.map(([date, year, title, place, dest]) =>
+    onQuit: () => {
+      player.lecture.project(true);
+      say('Calibration cancelled', 'L to try again');
+    },
+  });
+
+  const pages = morningPages(app, book, {
+    start,
+    stop: reset,
+    playing: () => !!(run || play || field.active),
+    openRoom,
+    closeRoom: () => player.lecture.leave(),
+    hoops,
+    diary: diary.map(([date, year, title, place, dest]) =>
       el(
         'button.date',
         {
           onclick: () => {
-            panel.close();
+            pages.close();
             app.guide.visit(dest);
           },
         },
@@ -176,45 +179,17 @@ export function afterClass(app) {
         el('span', {}, place + '  ↗'),
       ),
     ),
-    el('p', {}, 'Selected editions. Visits use the current campus scene and time.'),
-    close,
-  );
-  const panel = ui.panels.create({
-    id: 'after-class',
-    content,
-    pause: true,
-    onOpen() {
-      held = null;
-      panel.root.inert = false;
-      records[0].textContent = record.dash ? 'BEST　' + record.dash.toFixed(2) + ' s' : '01　 /　 FOOT RACE';
-      records[1].textContent = record.hoops ? 'BEST　' + record.hoops + ' pts' : '02　 /　 BASKETBALL';
-      stop.hidden = !play && !run;
-      buttons[0].focus({ preventScroll: true });
-    },
-    onClose() {
-      panel.root.inert = true;
-    },
   });
-  panel.root.setAttribute('aria-label', 'After class');
-  panel.root.classList.add('notebook');
-  panel.root.inert = true;
-  function open() {
-    if (panel.isOpen) return panel.close();
-    if (player.input.blocked || player.slide?.active || player.input.override || player.free) return;
-    panel.open();
-  }
+  const open = pages.open;
   function allowed() {
     return play && !shot && !app.paused && !player.input.blocked && player.body.grounded && onCourt(player.body.pos);
   }
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input,textarea,select,[contenteditable]')) return;
-    if (e.code === 'KeyL' && !e.repeat) return open();
-    if (panel.isOpen && e.code === 'Tab') {
-      const a = [...content.querySelectorAll('button:not([hidden])')];
-      e.preventDefault();
-      a[(a.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + a.length) % a.length].focus();
-    }
-    if (e.code === 'KeyZ' && !e.repeat && allowed()) held = 0;
+    pages.keys(e);
+    if (e.code !== 'KeyZ' || e.repeat || app.paused || player.input.blocked) return;
+    if (player.lecture.seated && !pages.pending) return start('lab');
+    if (allowed()) held = 0;
   });
   addEventListener('keyup', e => {
     if (e.code !== 'KeyZ' || held === null) return;
@@ -236,6 +211,11 @@ export function afterClass(app) {
       notice -= dt;
       if (notice <= 0) hud.hidden = true;
     }
+    pages.update(dt);
+    if (field.active) {
+      if (!app.paused && !player.input.blocked) field.update(dt);
+      return;
+    }
     if (!run && !play) return;
     if (player.input.blocked || app.paused) {
       held = null;
@@ -248,36 +228,31 @@ export function afterClass(app) {
     }
     hud.hidden = false;
     if (run) {
-      const status = tickRace(run, p, dt);
+      const status = tickRace(run, p, dt, player.lecture);
       if (status !== 'run') {
         const t = run.time;
         reset();
         if (status === 'win') {
-          const best = !record.dash || t < record.dash;
-          if (best) {
-            record.dash = t;
-            save();
-          }
-          say(
-            best ? 'New best　·　' + t.toFixed(2) + ' s' : 'Made it　·　' + t.toFixed(2) + ' s',
-            'Faculty Street　 /　 L to replay',
-            5,
-          );
-        } else say('The bell rang', 'L to try again', 5);
+          player.lecture.project(false);
+          pages.finish('dash', t);
+        } else if (status === 'late') pages.finish('late');
+        else say('Missed a marker', 'L to try again', 5);
         return;
       }
-      const target = deskRoute[run.next],
-        { x, z } = target;
-      mark.position.set(x, world.terrain.surfaceAt(x, z) + 0.13, z);
-      if (run.next === 3) mark.position.y = 6.14;
+      const { x, y, z } = deskRoute[run.next],
+        inside = player.lecture.inside;
+      if (!mark.layers.isEnabled(inside ? 2 : 0)) mark.traverse(o => o.layers.set(inside ? 2 : 0));
+      mark.scale.setScalar(inside ? 0.44 : 1);
+      mark.position.set(x, (run.next >= 3 ? y : world.terrain.surfaceAt(x, z)) + 0.08, z);
       arrow.position.y = 1.6 + Math.sin(run.time * 4) * 0.11;
       mark.visible = true;
       const bearing = Math.atan2(x - p.x, p.z - z) - player.follow.yaw;
       pointer.style.transform = 'rotate(' + bearing + 'rad)';
       pointer.hidden = false;
       bar.hidden = true;
-      line.textContent = '07:59:' + String(30 + Math.floor(run.time)).padStart(2, '0') + '　·　' + (run.next + 1) + ' / 4';
-      sub.textContent = target.label + '　' + Math.round(Math.hypot(x - p.x, z - p.z)) + ' m';
+      const cue = raceCue(run, p, player.lecture);
+      line.textContent = cue.clock + '　·　' + (run.next + 1) + ' / ' + deskRoute.length;
+      sub.textContent = cue.label;
       return;
     }
     if (!onCourt(p)) {
@@ -309,6 +284,7 @@ export function afterClass(app) {
           reset();
           if (best) {
             record.hoops = points;
+            hoopBest.textContent = 'BEST　' + points + ' pts';
             save();
           }
           say((best ? 'New best' : 'Full time') + '　·　' + points + ' pts', 'Five shots　 /　 L to play again', 6);
@@ -328,6 +304,9 @@ export function afterClass(app) {
     update,
     reset,
     court,
+    get showingResult() {
+      return pages.pending;
+    },
     get run() {
       return run;
     },
