@@ -1,5 +1,6 @@
 // OSM centres and way outlines, December 2026. Units and projection match
 // tools/config.mjs latLonToWorld. Keep OSM IDs to audit against newer surveys.
+import { fitCampusBoards, campusPrints } from './campusBoards.js';
 import { fittings } from './fittings.js';
 import { point as p } from './shapes.js';
 
@@ -118,14 +119,16 @@ export function flagpole(k, t, x, z, h = 9.6) {
   k.solid(x, z, 0.17, 0.17, y, h);
 }
 
-export function streetPieces(scene, world) {
+export function streetPieces(scene, world, printed = true) {
+  const atlas = printed ? campusPrints() : null;
   const groups = new Map(),
     t = world.terrain;
   function batch(x, z) {
     const ix = Math.floor(x / 96),
       iz = Math.floor(z / 96),
       key = ix + '/' + iz;
-    if (!groups.has(key)) groups.set(key, { kit: fittings(scene, world, 'Street details ' + key), x: 96 * ix + 48, z: 96 * iz + 48 });
+    if (!groups.has(key))
+      groups.set(key, { kit: fittings(scene, world, 'Street details ' + key, null, atlas), x: 96 * ix + 48, z: 96 * iz + 48 });
     return groups.get(key).kit;
   }
   for (const [, x, z, kind, colour] of bollards) bollard(batch(x, z), t, x, z, kind, colour);
@@ -143,6 +146,7 @@ export function streetPieces(scene, world) {
     [-224.3, -480.81],
   ])
     flagpole(batch(x, z), t, x, z);
+  fitCampusBoards(batch, t);
   const chunks = [...groups.values()].map(({ kit, x, z }) => [kit.finish(), x, z]);
   return ({ position: p }) => {
     for (const [group, x, z] of chunks) group.visible = p.y < 90 && Math.hypot(p.x - x, p.z - z) < 157;

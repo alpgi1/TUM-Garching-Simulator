@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "date": "2026-12-16T11:28:21.368Z",
+  "backend": "WebGPU",
+  "device": "google swiftshader",
+  "platform": "Linux",
+  "preset": "low",
+  "size": [
+    1920,
+    1200
+  ],
+  "aa": "none",
+  "eye": [
+    225.401,
+    7.423,
+    -272.561
+  ],
+  "quick": true,
+  "warm": 1,
+  "pairs": 1,
+  "elapsedMs": 74395.9,
+  "actors": {
+    "updateMs": {
+      "samples": 1,
+      "mean": 37.1,
+      "median": 37.1,
+      "p95": 37.1
+    },
+    "submitMs": {
+      "samples": 1,
+      "mean": 192.7,
+      "median": 192.7,
+      "p95": 192.7
+    },
+    "wallMs": {
+      "samples": 1,
+      "mean": 18984.4,
+      "median": 18984.4,
+      "p95": 18984.4
+    },
+    "gpuMs": {
+      "samples": 1,
+      "mean": 18836.824,
+      "median": 18836.824,
+      "p95": 18836.824
+    },
+    "calls": {
+      "samples": 1,
+      "mean": 445,
+      "median": 445,
+      "p95": 445
+    },
+    "sceneCalls": {
+      "samples": 1,
+      "mean": 204,
+      "median": 204,
+      "p95": 204
+    },
+    "shadowCalls": {
+      "samples": 1,
+      "mean": 240,
+      "median": 240,
+      "p95": 240
+    },
+    "otherCalls": {
+      "samples": 1,
+      "mean": 1,
+      "median": 1,
+      "p95": 1
+    },
+    "triangles": {
+      "samples": 1,
+      "mean": 4072250,
+      "median": 4072250,
+      "p95": 4072250
+    },
+    "textureMiB": {
+      "samples": 1,
+      "mean": 319.876,
+      "median": 319.876,
+      "p95": 319.876
+    },
+    "trackedMiB": {
+      "samples": 1,
+      "mean": 429.99,
+      "median": 429.99,
+      "p95": 429.99
+    }
+  },
+  "empty": {
+    "updateMs": {
+      "samples": 1,
+      "mean": 4,
+      "median": 4,
+      "p95": 4
+    },
+    "submitMs": {
+      "samples": 1,
+      "mean": 54.9,
+      "median": 54.9,
+      "p95": 54.9
+    },
+    "wallMs": {
+      "samples": 1,
+      "mean": 17850.8,
+      "median": 17850.8,
+      "p95": 17850.8
+    },
+    "gpuMs": {
+      "samples": 1,
+      "mean": 17795.555,
+      "median": 17795.555,
+      "p95": 17795.555
+    },
+    "calls": {
+      "samples": 1,
+      "mean": 332,
+      "median": 332,
+      "p95": 332
+    },
+    "sceneCalls": {
+      "samples": 1,
+      "mean": 171,
+      "median": 171,
+      "p95": 171
+    },
+    "shadowCalls": {
+      "samples": 1,
+      "mean": 160,
+      "median": 160,
+      "p95": 160
+    },
+    "otherCalls": {
+      "samples": 1,
+      "mean": 1,
+      "median": 1,
+      "p95": 1
+    },
+    "triangles": {
+      "samples": 1,
+      "mean": 3402309,
+      "median": 3402309,
+      "p95": 3402309
+    },
+    "textureMiB": {
+      "samples": 1,
+      "mean": 319.876,
+      "median": 319.876,
+      "p95": 319.876
+    },
+    "trackedMiB": {
+      "samples": 1,
+      "mean": 429.99,
+      "median": 429.99,
+      "p95": 429.99
+    }
+  },
+  "activityCpuMs": {
+    "samples": 75,
+    "mean": 1.596,
+    "median": 1.4,
+    "p95": 2.6
+  },
+  "pairedGpuMs": {
+    "samples": 1,
+    "mean": 1041.269,
+    "median": 1041.269,
+    "p95": 1041.269
+  },
+  "pairedWallMs": {
+    "samples": 1,
+    "mean": 1133.6,
+    "median": 1133.6,
+    "p95": 1133.6
+  },
+  "targets": {
+    "frameMs": 33.33,
+    "sceneCalls": 150,
+    "shadowCalls": 150,
+    "triangles": 3000000,
+    "textureMiB": 500,
+    "activityCpuMs": 1.5,
+    "activityGpuMs": 2
+  },
+  "notes": [
+    "Times include a queue fence or readback. A quick sample is diagnostic only.",
+    "Tracked memory is Three.js accounting. Actual driver allocation is unavailable.",
+    "The isolated CPU sample covers updating local students, route walkers, cyclists, parked bikes and cars. Static seating is hidden for the render comparison."
+  ],
+  "rows": [
+    {
+      "on": true,
+      "sceneCalls": 204,
+      "otherCalls": 1,
+      "shadowCalls": 240,
+      "updateMs": 37.1,
+      "submitMs": 192.7,
+      "wallMs": 18984.4,
+      "gpuMs": 18836.824,
+      "calls": 445,
+      "triangles": 4072250,
+      "textureMiB": 319.876,
+      "trackedMiB": 429.99
+    },
+    {
+      "on": false,
+      "sceneCalls": 171,
+      "otherCalls": 1,
+      "shadowCalls": 160,
+      "updateMs": 4,
+      "submitMs": 54.9,
+      "wallMs": 17850.8,
+      "gpuMs": 17795.555,
+      "calls": 332,
+      "triangles": 3402309,
+      "textureMiB": 319.876,
+      "trackedMiB": 429.99
+    }
+  ]
+}

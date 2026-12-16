@@ -3,12 +3,37 @@ import { commuter } from './commuter.js';
 // racks and rental stations keep their own geometry and collision.
 import * as T from 'three/webgpu';
 import { NF } from '../world/magistrale.js';
-import { parkedGeometry } from '../world/bike.js';
+import { bikeMaterial, KIND, OX, parkedGeometry } from '../world/bike.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { uniform } from 'three/tsl';
 import { random, point } from './shapes.js';
 
 const paints = [0x424e54, 0x356c70, 0xb84f30, 0x294e69, 0x71664a, 0xe0c791];
 const white = point(1, 1, 1),
   axis = point(0, 1, 0);
+
+// The low-poly rental has a flat side insert at ±73 mm. Restore just
+// the two decal quads on nearby instances, using the rideable bike's
+// shared texture and ?marks=0 toggle. Its high-detail mesh stays unloaded.
+function rental(id) {
+  const lean = -0.08;
+  const bike = parkedGeometry(true, { x: 0, y: 0, z: 0, yaw: Math.PI / 2, steer: (id - 3) * 0.06, crank: id * 1.52, lean });
+  const panels = [-1, 1].map(side => {
+    const g = new T.PlaneGeometry(0.28, 0.08);
+    if (side < 0) g.rotateY(Math.PI);
+    g.translate(OX - 0.07, 0.575, side * 0.075).rotateX(lean);
+    const uv = g.attributes.uv;
+    const finish = new T.Float32BufferAttribute(new Float32Array(16), 4);
+    for (let i = 0; i < 4; i++) {
+      uv.setY(i, uv.getY(i) * 0.5);
+      finish.setXYZW(i, 0.65, 0, KIND.decal, 0);
+    }
+    g.setAttribute('color', new T.Float32BufferAttribute(new Float32Array(12).fill(1), 3));
+    g.setAttribute('aM', finish);
+    return g;
+  });
+  return mergeGeometries([bike, ...panels]);
+}
 
 export function parkedBikes(parent, world, props, models) {
   // Some rows extend across a stair approach. Reserve a turning circle at
@@ -50,30 +75,45 @@ export function parkedBikes(parent, world, props, models) {
   // The surveyed points are stands, not an occupancy count. Keep the
   // seeded campus layout, then try the empty stands near the busiest doors
   // in shuffled order to represent a roughly half-full teaching day.
-  const courts = [[211, -270], NF.w(83, -38)].map(([x, z]) => ({ x, z, empty: [], full: 0 }));
+  const radius = 105;
+  const courts = [
+    ['MW', 211, -270],
+    ['MI', ...NF.w(83, -38)],
+  ].map(([site, x, z]) => ({ site, x, z, empty: [], full: 0 }));
+  let stands = 0;
   for (let i = 0; i < a.length; i += 5) {
     if (a[i + 4] !== 3) continue;
+    stands++;
     const occupied = rng() <= 0.53 && place(i, rng);
-    const court = courts.find(c => (c.x - a[i]) ** 2 + (c.z - a[i + 2]) ** 2 < 105 ** 2);
+    const court = courts.find(c => (c.x - a[i]) ** 2 + (c.z - a[i + 2]) ** 2 < radius ** 2);
     if (!court) continue;
     if (occupied) court.full++;
     else court.empty.push(i);
   }
+  // This counts occupied stand models, including those outside the current
+  // view. It is independent of the frame budget and of live rental data.
+  const occupancy = {};
   const refill = random(860);
   for (const court of courts) {
-    const target = Math.round((court.empty.length + court.full) * 0.51);
+    const total = court.empty.length + court.full;
+    const target = Math.round(total * 0.51);
     while (court.empty.length && court.full < target) {
       const [i] = court.empty.splice(Math.floor(refill() * court.empty.length), 1);
       if (place(i, refill)) court.full++;
     }
+    occupancy[court.site] = { stands: total, occupied: court.full, radius };
   }
+  occupancy.campus = { stands, occupied: rows.length };
+  parent.userData.simulatedBikeParking = occupancy;
 
   const material = new T.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.49, metalness: 0.26 });
+  const labels = bikeMaterial({ fade: uniform(1), spin: uniform(0), stand: uniform(1) });
   const colors = paints.map(c => new T.Color(c));
   const meshes = groups.map((items, id) => {
     let g;
-    if (id % 3 === 0) {
-      g = parkedGeometry(true, { x: 0, y: 0, z: 0, yaw: Math.PI / 2, steer: (id - 3) * 0.06, crank: id * 1.52, lean: -0.08 });
+    const shared = id % 3 === 0;
+    if (shared) {
+      g = rental(id);
       g.name = 'Rental step-through';
       const paint = colors[id],
         cols = g.attributes.color;
@@ -81,7 +121,7 @@ export function parkedBikes(parent, world, props, models) {
         if (cols.getZ(i) > cols.getX(i) * 2 && cols.getZ(i) > 0.2) cols.setXYZ(i, paint.r, paint.g, paint.b);
       }
     } else g = commuter(paints[id], id % 3 === 2);
-    const o = new T.InstancedMesh(g, material, items.length);
+    const o = new T.InstancedMesh(g, shared ? labels : material, items.length);
     o.name = 'Campus • parked bikes ' + id;
     o.count = 0;
     o.castShadow = o.receiveShadow = true;
@@ -119,5 +159,5 @@ export function parkedBikes(parent, world, props, models) {
       }
     }
   }
-  return { update, rows, meshes };
+  return { update, rows, meshes, occupancy };
 }

@@ -243,6 +243,7 @@ export function walkers(scene, pack, world, camera, player, people, data, clock)
   const court = people.filter(a => a.neighbour).map(a => a.neighbour);
   const models = wardrobe.map((a, i) => {
     crowdSkin(a);
+    a.crowdPose = true;
     crowdShadow(a.mesh);
     const history = new WeakMap();
     crowd.add(a.group);
@@ -259,9 +260,14 @@ export function walkers(scene, pack, world, camera, player, people, data, clock)
   });
   const pos = point(),
     delta = point(),
-    sight = point();
+    sight = point(),
+    front = point();
   function update(dt) {
     const eye = camera.position;
+    // Keep a generous margin behind the camera. Beyond it an animated
+    // instanced walker can still cast a shadow without consuming a live
+    // skeleton that could be used by someone in front of us.
+    if (camera.isPerspectiveCamera) front.set(0, 0, -1).applyQuaternion(camera.quaternion);
     const body = player.body;
     const near = flow.advance(dt, eye, player.free ? null : body, court);
     sight.copy(body.shown).sub(eye);
@@ -285,11 +291,12 @@ export function walkers(scene, pack, world, camera, player, people, data, clock)
       }
       delta.copy(pos).sub(eye);
       delta.y += 1;
+      const behind = camera.isPerspectiveCamera && delta.dot(front) < -3;
       const along = T.MathUtils.clamp(delta.dot(sight) / distance, 0, 1);
       const hide = !player.free && (delta.addScaledVector(sight, -along).lengthSq() < 0.37 || d < 1.46);
       if (hide) continue;
       const m = models[w.look - 1];
-      if (d < 12.5 && w.fade === 1 && !m.selected) {
+      if (d < 12.5 && !behind && w.fade === 1 && !m.selected) {
         m.selected = w;
         const { a, close } = m;
         close.pos.copy(pos);
@@ -308,6 +315,7 @@ export function walkers(scene, pack, world, camera, player, people, data, clock)
       }
     }
     for (const m of models) {
+      if (!m.selected) m.owner = null;
       m.medium.finish();
       m.far.finish();
     }

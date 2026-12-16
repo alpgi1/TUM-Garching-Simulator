@@ -122,6 +122,12 @@ export function printShop(designs) {
     c.restore();
     areas.set(key, [(left + 6) / paper.width, 1 - (top + 250) / paper.height, 500 / paper.width, 244 / paper.height]);
   });
+  return printPanels(paper, areas);
+}
+
+// A UV rectangle per sign. The same renderer handles both regular tiles
+// and sheets laid out to suit tall directories and wide inscriptions.
+export function printPanels(paper, areas) {
   const map = new T.CanvasTexture(paper);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;

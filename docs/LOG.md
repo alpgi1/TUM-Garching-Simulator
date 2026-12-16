@@ -1412,3 +1412,32 @@ The sound check passes 70 files from 20 sources at 2.60 MB. Chromium played the 
 scenes and retained a zero wind setting alongside existing levels. The [matched walk](AUDIO.md)
 compares both mixes and their isolated wind layers. The first nine seconds dropped 17.5 LU
 on the wind layers. Speaker and headphone impressions are still open.
+
+## Batch 38 · A teaching day
+
+The simulated campus now follows the Munich civil date and the
+[teaching and meal calendar](buildings/public-routes.md). The default 11:00 fixture
+places 467 people across groups, including the underground scene. The full browser
+count covers [437 bikes on regular stands](buildings/bike-parking.md), 43 of 84
+near MW and 16 of 32 near MI. The train clock and Mensa sound levels stay as before.
+
+The [MI exhibition front](buildings/mi.md), [wayfinding](buildings/photo-audit.md)
+and [six building fronts](buildings/city-details.md) use additional photographs,
+plans and site records. The exhibition door stays closed. Line 230 now distinguishes
+arrival, layover, boarding and the empty trip on the destination display.
+The real bus allocation, unphotographed elevations and many dimensions remain uncertain.
+
+The [crowd tests](ACTIVITY_CPU.md) matched 1,170 poses exactly. Median CPU cost fell
+at all three stops. MW p95 increased in the calendar comparison. The
+[1920 × 1200 low preset](measurements/mw-b38-1920.json) used 445 calls, 4,072,250
+triangles and 319.9 MiB of tracked textures. The isolated activity CPU median
+was 1.4 ms over 75 samples. The single SwiftShader pair took 18.98 s for the
+populated frame. The GPU difference changed sign across quick checks. It is
+unsuitable for a physical device claim.
+
+Calendar, bike parking, animation parity, boards, actors, season, footways, cycling,
+traffic, swing, benchmark, suite, platform, signs, outside, exteriors and interior
+checks passed. The standalone Chromium check covered the swing, passport, three U6
+round trips and after-class activities. The progressive build opened at 3,973,757
+encoded bytes and resolved all 82 late tiles. All 397 files in the web resource
+table matched the independently served ZIP and all 70 embedded MP3s matched their sources.

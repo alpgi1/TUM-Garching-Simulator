@@ -1,4 +1,4 @@
-The autumn model adds hall windows and coping. See [batch 36 coverage and open questions](city-details.md).
+The autumn model distinguishes the two hall elevations using the 2016 aerial photographs. See [coverage and references](city-details.md).
 
 # Speicherbibliothek (storage library of the Bayerische Staatsbibliothek)
 
@@ -25,7 +25,7 @@ Energie-Wende-Garching (a fenced yard north-east, about (-375, 205)), and the co
 | OpenStreetMap (way 179243741 and the entrances, roads, parking round it) | name, address, entrances, roads | ODbL |
 | German Wikipedia "Speicherbibliothek Garching"; KIT catalogue entry for the 1989 inauguration Festschrift (Bauamt der TU München); De Gruyter chapter "Garching - the Bavarian Storage Library" (title only) | facts below | reference only |
 
-No photo of the facades was found that may be used; see the photo inventory.
+See the photo inventory for two open-licence aerial views showing the elevations.
 
 ## Facts (from the sources)
 
@@ -84,32 +84,29 @@ side at (-423.2, 362.9); secondary doors at (-428.3, 370.2) and (-418.8, 375.9).
 
 ## Photo inventory
 
-There is no Panoramax coverage within 150 m (searched 2026-12-14), and no usable facade photo was found on the web.
-Commons titles to fetch later (from `photos.md`): "Speicherbibliothek-Garching 2016-08-15 1.jpg" and "... 2.jpg"
-(CC BY 4.0, 2016); the category "Speicherbibliothek Garching" may hold more. Fetch them before modelling the walls: the
-wall material, the window pattern (a store has few or none) and the tower cladding are all unknown.
+The [first](https://commons.wikimedia.org/wiki/File:Speicherbibliothek-Garching_2016-08-15_1.jpg)
+and [second](https://commons.wikimedia.org/wiki/File:Speicherbibliothek-Garching_2016-08-15_2.jpg) aerial views by
+Ghost writ0r (2016, CC BY 4.0) show broad white framing on the eastern halls, narrower grey panels on the western pair,
+roof lights and a red accent at the entrance. The broad walls are modelled. The exact tower glazing is still open.
 
 ## Modelling plan
 
 One model `speicherbibliothek` replacing `5284375` and `5284502`. Walls from `FOOT`, everything in the 8.2 degree frame.
 
-- **East halls**: two `block`s 28.8 x 33 m to 17.3 with `roof` pyramids to 18.8 in `ribLight` (or `greyPanel` until the
-  photos say otherwise); the eight towers as 8-sided `wall` rings to 20.8 with flat tops and a `white` rim; the link a
+- **East halls**: two `block`s 28.8 x 33 m to 17.3 with `roof` pyramids to 18.8 in `ribLight`; the eight towers as 8-sided `wall` rings to 20.8 with flat tops and a `white` rim; the link a
   flat `block` with `glassWhite` skylight strips; the west canopies as `slab`s at 10.7 on posts. About 1,600 triangles.
 - **West halls**: two `block`s 29 x 47 m to 17.45 with gable `roof`s to 19.4 in `ribLight`; four end bars as `block`s to
   20.8 in `greyPanel` with a `white` coping; the link flat with a few `box`es of plant. About 1,000 triangles.
 - **Entrance link**: a low glazed hall (`glassBlue` roof, `glassDoor` front) with the main door on the north. About 200.
 - **Ground** (`m.ground`): courtyard paving (`plate`), the roads `asphalt`, parking bays, the hedge left to the planting.
 
-Total about 3,000 triangles. Simple shapes; the hard part is that the walls are not known: do not model the facades
-before the Commons photos are fetched.
+Total about 3,000 triangles. The public aerial views support the general panel rhythm.
 
-New surfaces: probably none (`ribLight`, `greyPanel`, `white`, `glassBlue` cover it); maybe a facade colour once the
-photos are seen.
+New surfaces: probably none (`ribLight`, `greyPanel`, `white`, `glassBlue` cover it); use the 2016 aerial views to compare the two greys.
 
 ## Left out or unsure
 
 - Which LoD2 part carries the entrance link, and which building is which stage: the years are inferred from the roof forms
   and the plan (the east building with its corner towers looks like a 1980s design, the plain sheds like 2005).
-- Facade materials, colours, windows, doors and signs: no photo. The OSM colour "grey" is the only hint.
+- The detailed tower cladding, entrance and door layout.
 - The planned third stage and the LRZ substation to the east are not built in the data and are left out.

@@ -24,11 +24,13 @@ import { SlideInput } from './slide.js';
 
 const EAR = 1.6;                                       // m above the feet
 
-/** Seconds since local midnight and the weekday, in Munich, of a Date. */
+/** Civil date, seconds since local midnight and weekday, in Munich, of a Date. */
 export function munichClock(date) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hourCycle: 'h23', weekday: 'short',
+    year: 'numeric', month: '2-digit', day: '2-digit',
     hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(date).map(p => [p.type, p.value]));
-  return { seconds: +parts.hour * 3600 + +parts.minute * 60 + +parts.second, weekday: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday) };
+  return { date: [parts.year, parts.month, parts.day].join('-'),
+    seconds: +parts.hour * 3600 + +parts.minute * 60 + +parts.second, weekday: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday) };
 }
 
 export function createAudio(app, { trees, map, when = new Date(), base = 'assets/' }) {

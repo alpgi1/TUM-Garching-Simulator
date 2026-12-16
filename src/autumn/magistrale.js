@@ -18,6 +18,7 @@ import {
 } from '../world/magistrale.js';
 import { point as p, random } from './shapes.js';
 import { BISTRO, SOUTH_BAY } from '../world/miBistro.js';
+import { exhibition } from './ixQuadrat.js';
 import { fittings } from './fittings.js';
 import { positionWorld, vec2, vec3, dot } from 'three/tsl';
 import { tnoise } from '../look/noise.js';
@@ -86,7 +87,7 @@ function galleries(kit, north) {
         box(0xd0d6d5, x, y + 1.08, w - 0.056, 1.048, 2.16, 0.037);
         box(ink, x + 0.38, y + 1.13, w - 0.106, 0.179, 0.033, 0.081);
       }
-      for (const x of [-11.68, -4.5, 2.58, 9.78]) {
+      for (const x of [floor === 3 ? -11.68 : -10.86, -4.5, 2.58, 9.78]) {
         box(steel, x, y + 1.64, w - 0.046, 1.71, 1.21, 0.09);
         sign('news' + (floor % 3), x, y + 1.64, w - 0.096, 1.62, 1.1, face);
         lamp(0xffefcd, x, top - 0.128, w - 0.37, 1.28, 0.074, 0.29);
@@ -96,6 +97,7 @@ function galleries(kit, north) {
     for (let i = 0, q = 1.5; q + 6 < len; q += 7.2, i++) {
       const u = start - dir * (q + 0.55),
         w = u - dir * 3.25;
+      if (north && !floor && ((u > -51.9 && w < -41.26) || Math.abs(w + 59.41) < 2)) continue;
       if (!north && ((floor && u > -17 && u < 16) || (!floor && u > -21 && u < 11.6))) continue;
       // Match the exact openings emitted by the model bake. The inset glass
       // remains visible around the pinboard and across the transom.
@@ -120,9 +122,13 @@ function galleries(kit, north) {
       // The room directory places the wing, the baked openings fix the
       // nearest door. Never draw a second door over a window.
       const bay = Math.round(((start - u) * dir - 2.05) / 7.2);
-      const door = start - dir * (2.05 + bay * 7.2);
-      box(col, door, y + 2.55, v(0.01), 1.34, 0.64, 0.025);
-      for (const s of [-1, 1]) box(col, door + 0.63 * s, y + 1.12, v(0.027), 0.08, 2.24, 0.066);
+      // Wing 10 has a mapped double leaf below and narrower gallery doors
+      // above. Its trim must sit on the new face, clear of the old wall.
+      const door = id === 10 ? (floor ? -6.96 : -6.88) : start - dir * (2.05 + bay * 7.2);
+      const panel = d => (id === 10 ? (floor ? SOUTH_BAY.wall - 0.05 : 6.43) - d : v(d));
+      const half = id === 10 && !floor ? 0.93 : 0.63;
+      box(col, door, y + 2.55, panel(0.01), 2 * half + 0.08, 0.64, 0.025);
+      for (const s of [-1, 1]) box(col, door + half * s, y + 1.12, panel(0.027), 0.08, 2.24, 0.066);
       if (floor) {
         const flag = !north && u > SOUTH_BAY.west && u < SOUTH_BAY.east ? SOUTH_BAY.rail + 0.04 : v(1.95);
         // A numbered flag viewed along the gallery in either direction.
@@ -378,25 +384,65 @@ function palms(kit) {
   }
 }
 
-// Suspended struts in the west bay. The photograph establishes the envelope,
-// the pattern of the tension cables is a simplified interpretation.
+// OSM 13692205035 locates the hanging sphere in plan. Silver struts
+// are skewed along the 30 edges of an icosahedron, joined by fine cables.
+// The photograph gives the outline, not the exact tension network.
 function suspension({ pole }) {
-  const centre = p(-54.1, 17.4, -5.14);
-  const nodes = [];
-  for (let i = 0; i < 42; i++) {
-    const h = 1 - (i + 0.5) / 21,
-      r = Math.sqrt(1 - h * h);
-    nodes.push(
-      p(Math.cos(i * 2.4) * r, h, Math.sin(i * 2.4) * r)
-        .multiplyScalar(2.46)
-        .add(centre),
-    );
+  const centre = p(-51, 17.4, -5.4);
+  const sphere = new T.IcosahedronGeometry(1),
+    edges = new T.EdgesGeometry(sphere);
+  const positions = edges.attributes.position,
+    nodes = [];
+  for (let i = 0; i < positions.count; i += 2) {
+    const a = p(0, 0, 0).fromBufferAttribute(positions, i);
+    const b = p(0, 0, 0).fromBufferAttribute(positions, i + 1);
+    const radial = a.clone().add(b).normalize();
+    const tangent = b
+      .sub(a)
+      .normalize()
+      .applyAxisAngle(radial, Math.PI / 6);
+    const middle = centre.clone().addScaledVector(radial, 2.09);
+    const ends = [-1, 1].map(side => middle.clone().addScaledVector(tangent, side * 1.29));
+    nodes.push(...ends);
+    pole(i % 4 === 0 ? 0xbfcbd0 : 0x8799a6, ends[0], ends[1], 0.039);
   }
+  edges.dispose();
+  sphere.dispose();
+  const links = new Set();
   nodes.forEach((v, i) => {
-    if (i < 3) pole(steel, v, p(v.x, 22.94, v.z), 0.012);
-    pole(ink, v, nodes[(i + 7) % nodes.length], 0.031);
-    for (let j = 0; j < i; j++) if (v.distanceTo(nodes[j]) < 1.6) pole(steel, v, nodes[j], 0.009);
+    const near = nodes.map((w, j) => ({ j, d: v.distanceToSquared(w) })).sort((a, b) => a.d - b.d);
+    for (const { j } of near.slice(1, 4)) {
+      const key = Math.min(i, j) * nodes.length + Math.max(i, j);
+      if (links.has(key)) continue;
+      pole(ink, v, nodes[j], 0.009);
+      links.add(key);
+    }
   });
+  // Carry the top nodes to the two neighbouring roof girders.
+  for (const [x, z] of [
+    [-54.1, -5.4],
+    [-48.9, -6.9],
+    [-48.9, -3.9],
+  ]) {
+    const top = p(x, 22.75 + 0.142 * (z + 10) - 0.75, z);
+    const nearest = nodes.reduce((a, b) => (top.distanceToSquared(a) < top.distanceToSquared(b) ? a : b));
+    pole(steel, nearest, top, 0.013);
+  }
+}
+
+// Site map between the western bays. Schematic of MI's two five-finger wings.
+function hallMap({ box, shadow, solid }) {
+  const u = -59.41;
+  box(ink, u, F + 1.56, -12.28, 1.66, 1.24, 0.14);
+  box(ivory, u, F + 1.56, -12.196, 1.59, 1.17, 0.03);
+  box(0x155f8f, u, F + 2.044, -12.172, 1.59, 0.188, 0.021);
+  for (const side of [-1, 1]) {
+    box(steel, u, F + 1.47 + 0.108 * side, -12.17, 1.28, 0.074, 0.022);
+    for (let i = -2; i <= 2; i++) box(steel, u + 0.292 * i, F + 1.47 + 0.253 * side, -12.17, 0.112, 0.234, 0.022);
+  }
+  box(0xd44421, u - 0.517, F + 1.47, -12.148, 0.057, 0.057, 0.022);
+  shadow(u, F, -12.166, 2.01, 0.7);
+  solid(u, -12.249, 1.66, 0.196, F + 0.94, 1.24);
 }
 
 // A small Node test can construct the same layout without the texture sheet or actors.
@@ -408,6 +454,8 @@ export function buildMagistrale(scene, world, atlas, person) {
     s = fittings(hall, world, 'MI • south', SF, atlas);
   galleries(n, true);
   galleries(s, false);
+  exhibition(n);
+  hallMap(n);
   information(s);
   cafeteria(s, person);
   suspension(n);

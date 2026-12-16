@@ -18,7 +18,14 @@ const root = new T.Group(),
 const world = { addBox: q => boxes.push(q) };
 let sitting = 0,
   standing = 0;
-const update = buildMagistrale(root, world, null, (kit, id, x, y, z, angle, scale) => {
+const signs = [];
+const atlas = {
+  panels: panels => {
+    signs.push(...panels);
+    return new T.Group();
+  },
+};
+const update = buildMagistrale(root, world, atlas, (kit, id, x, y, z, angle, scale) => {
   spawn(kit, id, x, y, z, angle, scale);
   if (id <= 6) sitting++;
   else standing++;
@@ -36,6 +43,27 @@ assert.equal(hit(...NF.w(-36, -5.43)).length, 2);
 for (let u = -47; u <= 47; u += 0.25) assert.equal(hit(...NF.w(u, -10.6)).length, 0);
 for (const b of boxes) assert.ok(b.y0 >= FLOOR && b.y1 > b.y0);
 const hall = root.children[0];
+const entrance = signs.filter(s => s.key === 'ixQuadrat');
+assert.equal(entrance.length, 1);
+assert.ok(Math.hypot(entrance[0].x + 47.36, entrance[0].z + 11.69) < 0.12);
+// The sculpture hangs over the western bay. Check the centre of its struts
+// independently of the shorter connecting wires and roof hangers.
+const centre = new T.Vector3(),
+  matrix = new T.Matrix4(),
+  scale = new T.Vector3();
+let struts = 0;
+hall.getObjectByName('MI • north').traverse(o => {
+  if (!o.isInstancedMesh || o.geometry.type !== 'CylinderGeometry') return;
+  for (let i = 0; i < o.count; i++) {
+    o.getMatrixAt(i, matrix);
+    scale.setFromMatrixScale(matrix);
+    if (Math.abs(scale.y - 2.58) > 0.001 || Math.abs(scale.x - 0.039) > 0.001) continue;
+    centre.add(new T.Vector3().setFromMatrixPosition(matrix));
+    struts++;
+  }
+});
+assert.equal(struts, 30);
+assert.ok(centre.divideScalar(struts).distanceTo(new T.Vector3(-51, 17.4, -5.4)) < 0.001);
 update({ position: new T.Vector3(222, 6, -271) });
 assert.ok(!hall.visible);
 update({ position: new T.Vector3(2, 7, 81) });
@@ -65,6 +93,11 @@ assert.ok(sitting >= 30 && standing >= 10 && calls < 40);
 // the door clear, both side windows solid, and the counter reachable.
 assert.ok(hit(...SF.w(5.35, 9.71)).some(b => b.y0 === FLOOR));
 for (const x of [16.36, 16.98]) assert.ok(hit(...SF.w(x, 6.6)).length);
+for (const u of [-50.8, -47.36, -41.55]) {
+  const v = -11.69 + ((u + 47.36) * 0.91) / 9.85;
+  assert.ok(hit(...NF.w(u, v)).length, 'missing ix-quadrat glazing or door');
+}
+assert.ok(hit(...NF.w(-59.41, -12.25)).length, 'missing hall map');
 const { world: physical } = loadWorld();
 buildMagistrale(new T.Group(), physical);
 const body = new Body(physical);
@@ -127,6 +160,8 @@ for (const y of LEVELS)
     ),
   );
 
+const approach = u => SF.l(...NF.w(u, -10.18));
+console.log('Map and ix-quadrat frontage', walk(approach(-63), [approach(-38), approach(-63)], FLOOR));
 const lanes = [];
 for (const [i, side] of [
   [0, 1],

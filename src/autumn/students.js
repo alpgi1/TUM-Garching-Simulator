@@ -285,6 +285,7 @@ export function students(parent, pack, world, player, camera, people) {
   const crowd = paths.people.map((neighbour, i) => {
     const { avatar: a } = student(pack, i + 1);
     crowdSkin(a);
+    a.crowdPose = true;
     crowdShadow(a.mesh);
     a.neighbour = neighbour;
     people.push(a);
@@ -301,7 +302,7 @@ export function students(parent, pack, world, player, camera, people) {
         o.material.transparent = true;
       }
     });
-    return { a, body, scale, opacity: 1, acc: 0 };
+    return { a, body, scale, opacity: 1, acc: 0, travelled: 0, offset: (i * 0.618033989) % 1 };
   });
   const sight = point(0, 0, 0),
     offset = point(0, 0, 0);
@@ -334,12 +335,23 @@ export function students(parent, pack, world, player, camera, people) {
       }
       a.group.visible = opacity > 0.015;
       a.mesh.castShadow = opacity > 0.4;
-      // Preserve the ankle solver on walkers. Distant stationary poses breathe
-      // at a lower rate, but the accumulated clip time never drifts.
+      // Walk the routes and move each root every frame. Stagger expensive
+      // skeletal solves at distance so the entire court never wakes at once.
+      // Accumulate metres as well as time to keep gait phase on a speed change.
       person.acc += dt;
-      if (dt && !lane && body.pos.distanceToSquared(camera.position) > 14 ** 2 && person.acc < 1 / 24 && elapsed > dt) return;
+      person.travelled += body.speed * dt;
+      const d2 = body.pos.distanceToSquared(camera.position);
+      const hz = lane ? (d2 > 24 ** 2 ? 30 : 0) : d2 > 30 ** 2 ? 12 : d2 > 14 ** 2 ? 20 : d2 > 8 ** 2 ? 30 : 0;
+      if (dt && elapsed > dt && hz && Math.floor(elapsed * hz + person.offset) === Math.floor((elapsed - dt) * hz + person.offset)) {
+        if (lane) {
+          a.group.position.copy(body.pos);
+          a.group.rotation.y = Math.PI - yaw;
+        }
+        return;
+      }
+      if (person.acc > dt) body.speed = person.travelled / person.acc;
       a.update(person.acc, body, world);
-      person.acc = 0;
+      person.acc = person.travelled = 0;
       const t = elapsed + i * 1.83;
       a.spine.head.rotateY(0.18 * Math.sin(t * 0.9));
       a.spine.head.rotateX(0.08 * Math.sin(2.4 * t));

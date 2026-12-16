@@ -36,6 +36,7 @@ import { autumnLeaves } from './leaffall.js';
 import { planting } from './planting.js';
 import { extras, prepareExtraShadows } from './extras.js';
 import { servingLunch } from './flow.js';
+import { campusCast } from './calendarFlow.js';
 import { roadTraffic } from './traffic.js';
 import { buildMagistrale } from './magistrale.js';
 import { miPrint } from './miPrint.js';
@@ -92,16 +93,17 @@ export async function loadAutumn() {
       const swap = buildHall(group, models.group.getObjectByName('model_mw'), maps, reflections.map);
       const drift = buildCourt(group, world, params.get('leaves') !== '0' && params.get('detail') !== '0');
       const animate = params.get('crowd') === '0' ? null : students(group, pack, world, player, camera, people);
-      const person = animate ? extras(pack) : null;
+      const clock = munichClock(when);
+      const fullCast = animate ? extras(pack) : null;
+      const person = campusCast(fullCast, clock);
       const insideMI =
         params.get('hall') !== '0' && params.get('detail') !== '0' ? buildMagistrale(scene, world, miPrint(), person) : null;
       const detailed = params.get('detail') !== '0';
       const road = detailed ? faculty(scene, world, person) : null;
       const square = detailed ? miSquare(scene, world, person) : null;
       const terrace = detailed ? galileo(scene, world, person) : null;
-      const clock = munichClock(when);
-      const lunchCrowd = servingLunch(clock.seconds, clock.weekday);
-      const lunch = detailed ? dining(scene, world, lunchCrowd ? person : null) : null;
+      const lunchCrowd = servingLunch(clock.seconds, clock.weekday, clock.date);
+      const lunch = detailed ? dining(scene, world, lunchCrowd ? fullCast : null) : null;
       const entrances = detailed ? station(scene, world, person) : null;
       const platform = detailed && params.get('platform') !== '0' ? concourse(scene, world, person, clock) : null;
       if (platform) {
@@ -116,7 +118,7 @@ export async function loadAutumn() {
       const traffic = paths ? walkers(scene, pack, world, camera, player, people, paths, clock) : null;
       const riders = lanes ? cycling(scene, pack, world, lanes, clock, player) : null;
       const roadUsers = traffic && params.get('cars') !== '0' && params.get('traffic') !== '0'
-        ? roadTraffic(scene, world, player, traffic.flow.people, riders?.flow.riders ?? [], clock, person) : null;
+        ? roadTraffic(scene, world, player, traffic.flow.people, riders?.flow.riders ?? [], clock, fullCast) : null;
       prepareExtraShadows(scene);
       const lamps = entranceLight(scene);
       const shade = contacts(scene, people, world, player),

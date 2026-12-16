@@ -1,8 +1,8 @@
-# Campus reference audit · batches 28–30
+# Campus reference audit
 
 The [register](../../tools/sites/signs.json) records sign designs and examples in metres.
 The coordinates describe the **model**. Repeated signs use offsets or additional centres.
-The frame key distinguishes world coordinates and the three local building grids.
+The frame key distinguishes world coordinates and local building grids.
 On a field visit, take a straight view and an oblique one which includes a known bay or door.
 Keep faces, number plates, student names and documents out of the frame.
 
@@ -89,3 +89,29 @@ poles have bare halyards. The current appearance of artworks and flags,
 locations of temporary cones and places with traffic mirrors all need photos.
 For side-by-side inspection use `?warehouse`, or e.g. `?warehouse=benchBack&lod=far`
 to compare a simplified mesh under the same game lighting.
+
+## Entrance plates and physical references
+
+The surface layer adds six plates and the MI roof mark. The photographs below
+were inspected at source resolution. No image, logo file or font from them is
+included. The text is set locally, fitting line lengths and margins to the
+reference. Names describe what was visible when each picture was taken.
+Confirm current printed names, typefaces, exact dimensions and bracket depths
+before treating the model as a survey.
+
+| Site and view | Observations and reconstruction |
+|---|---|
+| [COS · Alexander Pach, NavigaTUM 5132](https://nav.tum.de/cdn/lg/5132_0.webp) | In the 3840 × 2565 view the dark blue face is about 150 × 500 pixels. White TUM initials sit at top right. The centres of **5132**, **Boltzmannstraße 12** and the two English name lines fall at approximately 22%, 26%, 36% and 38% down the face. The printed area is 0.844 × 2.392 m above the plinth of the [existing stele](cos.md). |
+| [Chemistry · Gerd Fahrenhorst, Kopffüßler 5](https://commons.wikimedia.org/wiki/File:Kopffüßler_(Horst_Antes)_Garching_5.jpg) | The blue board is on the narrow pane to the right of the round-window doors. It reads **Department Chemie** near the top and **5400** above the address at the foot. [NavigaTUM](https://nav.tum.de/api/locations/chemie) confirms Lichtenbergstraße 4. A roughly 86 × 148 px oblique view and the model door height give an estimated 0.565 × 0.730 m face. The recess in [CH1](chemistry.md) is approximate. A plain facing covers the previous schematic blue rectangle on the left. The adjacent cylindrical bin follows the silver rim, perforated band and dark foot in this picture. |
+| [Physics I · Andreas Battenberg / TUM](https://www.ph.nat.tum.de/fileadmin/w00bya/ph/News/Broschuere_50_Jahre_Physik-Department.pdf#page=9) | The 1328 × 885 photo is on **PDF page 9** of the 2016 brochure. The earlier reference to page 2 in [the dossier](physics.md) is incorrect. The corners (799,324), (847,319), (847,354), (800,357) projected back with the dossier pose suggest a board roughly 1.92 × 0.93 m at u 50.25. We kept the slightly wider 2.30 × 0.85 m support already in the model. The blue **Fakultät für Physik** heading is legible. The university name is abbreviated to its standard form and the unresolved fine print is left out. |
+| [Entrepreneurship Center · 2022](https://commons.wikimedia.org/wiki/File:Garching_Lichtenbergstrasse_6.jpg) | The east approach shows a light directional stele distinct from the white entrance marker at the portal. The right arrow sits above **Anlieferung / Parkplätze**, then the three names TUM, UnternehmerTUM and MakerSpace. Projecting its foot to the terrain with the [2022 pose](entrepreneurship.md) gives a centre near (−141, −467.2). A 1.10 × 2.99 m face gives a close visual fit. The lower right is partly obscured by grasses. |
+| [MLL · 2011](https://commons.wikimedia.org/wiki/File:Maier-Leibnitz-Laboratorium_01.jpg) | White capitals **BESCHLEUNIGERLABORATORIUM** occupy about 79% of the 3.15 m fascia. The lettering uses a small printed relief shadow. The red-bordered **BMZ** plate covers roughly 40% of one 1.6 m joint interval. A small potted tree and low metal cycle rack stand in the north end of the arcade. Their outlines and positions are approximate. These are historical references. |
+| [MI · east elevation, August 2016](https://commons.wikimedia.org/wiki/File:TUM-Mathe-Informatik_2016-08-15_1.jpg) | The blue initials stand immediately before the white **MATHEMATIK INFORMATIK** line. They span about one tenth of the lettering width. The 1.486 m face follows the existing fifth-wing mount. The backing is a pale plate as the packed model has a solid rectangular support. |
+
+[Runtime layouts](../../src/autumn/campusBoards.js) preserve the photographed
+line breaks on a single 1024 × 1024 sheet. Check them with
+`node tools/check/campusBoards.mjs`. For six mounted signs the test casts nine
+rays each onto **all** triangles of the original model, including non-colliding
+panels. The measured clearance behind the printed face includes any backing.
+The test also checks the directional stele against its source view, checks
+the four new ground footprints and verifies sheet margins and register text.
