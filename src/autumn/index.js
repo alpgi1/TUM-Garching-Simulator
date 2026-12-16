@@ -1,4 +1,4 @@
-// ?look=autumn • an art-direction trial at the engineering entrance.
+// ?look=autumn • art, movement and the public spaces of Garching.
 import * as T from 'three/webgpu';
 import { prepareCourtLight } from '../look/courtLight.js';
 import { performancePanel } from './performance.js';
@@ -7,6 +7,7 @@ import { walkers, prepareWalks } from './walkers.js';
 import { loadPack, loadJson } from '../data/pack.js';
 import { doorReflections } from './reflections.js';
 import { buildHall } from './hall.js';
+import { campusGuide } from './guide.js';
 import { guidedWalk } from './walk.js';
 import { contacts, packMotion } from './motion.js';
 import { buildCourt } from './court.js';
@@ -81,6 +82,7 @@ export async function loadAutumn() {
       let elapsed = 0;
       return {
         performancePanel,
+        campusGuide,
         render() {
           shade();
           if (!group.visible) return;

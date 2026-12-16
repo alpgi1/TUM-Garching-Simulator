@@ -282,13 +282,16 @@ async function main() {
   // --- sound (batch 4b.3, src/audio/): footsteps, ambience, the bike's generators; ?sound=0 turns it off
   if (params.get('sound') !== '0') app.audio = createAudio(app, { trees: treePack, map: mapJson, when });
   if (app.audio && player.slide) player.slide.sound = app.audio.slide;
+  if (app.ui && courtyard) app.guide = courtyard.campusGuide(app);
   const sim = installDebug(app);
   // where to start: ?at=x,z,yaw,pitch (a shared spot), ?p=<place> (a shared place: its door), or the spawn
   const at = params.get('at')?.split(',').map(Number), shared = params.get('p');
   if (at?.length > 4) sim.go([at[0], at[1]], { yaw: at[2], pitch: at[3], h: at[4] });        // a height: the free camera
   else if (at?.length >= 2) sim.play([at[0], at[1]], { yaw: at[2] ?? 0, pitch: at[3] });
   else if (shared && app.ui?.byId(shared)) app.ui.goPlace(shared, { card: false });
-  else if (autumn) sim.play([222.1, -271.35], { yaw: -99, pitch: 1 });
+  else if (autumn) {
+    if (!app.guide?.visit(params.get('visit'))) sim.play([222.1, -271.35], { yaw: -99, pitch: 1 });
+  }
   else sim.play(manifest.spawn.at, { yaw: manifest.spawn.yaw });
   // the bike stands a few metres ahead and to the right, side on, where it is seen at once
   {

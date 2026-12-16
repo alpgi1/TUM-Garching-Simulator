@@ -16,10 +16,17 @@ This is a fan project. It is not made or endorsed by the Technical University of
 
 ![MI and the campus from 230 m](docs/shots/b2-03-mi-aerial.jpg)
 
-## Autumn at MW
+## Autumn in Garching
 
-Start the server below and open [the courtyard](http://localhost:5391/?look=autumn). The single-file edition
-starts here automatically. The normal start and the earlier looks are still available in the repository.
+The [campus](http://localhost:5391/) and the offline version both start under the maples at MW.
+Press **G** for the campus guide. Use the arrow keys or select a location, then press **Enter** or
+**Start here**. Esc returns to your previous position. Each image shows a view from the simulator.
+Selecting a stop puts you on foot. Call the bike again with **E** where there is space.
+
+Direct links use `?visit=` followed by one of `mw`, `mi`, `square`, `u6`, `terrace`, `stairs`, `mensa`.
+For example [MI slides](http://localhost:5391/?visit=mi) and [Mensa upstairs](http://localhost:5391/?visit=mensa)
+open on the correct floor. An explicit map location takes precedence. Use `?look=classic` to compare
+the earlier appearance. The two style studies are available with `?look=maket` and `?look=maket&ink=1`.
 
 ![The MW entrance from the player camera](docs/shots/b7-04-courtyard.jpg)
 
@@ -37,14 +44,14 @@ Run `node tools/check/interior.mjs` to check the instanced poses and furniture l
 - Press **P** to see frame time, fps, p95, resolution, draw calls and triangles. The four quality presets
   change resolution limits, shadow size, antialiasing, effects and foliage density. Changing a preset reloads
   the scene. The default is **high**. Use `&preset=low` or `&preset=medium` on slower hardware.
-- Add `&sway=0` for a steady camera, `&crowd=0` to remove pedestrians or `&leaves=0` to hide leaf litter
+- Use `?walks=0` to keep the groups at the stops without foot traffic. Add `&sway=0` for a steady camera, `&crowd=0` to remove pedestrians or `&leaves=0` to hide leaf litter
   and falling leaves. Reduced motion also disables camera sway.
 - The curved window reflection and the rear of the study space are illustrated. The flat doors add moving
   silhouettes on medium and above. The doors stay closed. The students, furniture and signs are a staging study.
   The courtyard has a baked first diffuse bounce for the chosen sun angle. Use `&gi=0` for comparison.
   An explicit time or date such as `&t=11:00` or `&d=2026-10-15` restores the calculated sun angle and skips the bake.
 
-Run `node tools/standalone/autumn.mjs` to build `dist/Garching-7.html` with art, campus data, sound and licences
+Run `node tools/standalone/autumn.mjs` to build `dist/Garching-Campus.html` with art, campus data, sound and licences
 embedded. Run `node tools/check/season.mjs` for light, clothing, motion, leaf and frame statistics checks.
 With Playwright and Chromium installed, run `node tools/check/autumn.mjs` against the dev server or add
 `--standalone` to serve the single file in memory and reject other network requests. Use `--file` for a direct

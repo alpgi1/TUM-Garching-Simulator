@@ -938,3 +938,22 @@ survey, room directory and photographic observations from estimates. No referenc
 - Chromium WebGL, medium with SMAA, [MW crossing](shots/b13-01-crossing.jpg),
   [MI square](shots/b13-02-square.jpg), [revised lettering](shots/b13-03-galileo.jpg)
   and [the southern U6 approach](shots/b13-04-south.jpg).
+
+## Batch 14 · Campus guide
+
+- Autumn is the default on the server and in the offline edition. The other
+  looks are still accessible. The loading screen shows a real view of MW.
+- G opens a keyboard and pointer guide with seven playable destinations.
+  It pauses the scene, releases the mouse and puts the walker on the selected
+  floor. It respects the map, the slide and the existing MW tour. Named
+  `?visit=` links also select the correct storey. The offline edition embeds
+  all seven pictures. The browser does not fetch them until the guide opens,
+  apart from the loading image.
+- Checked the [guide](shots/b14-01-guide.jpg) in isolation at 1024×650,
+  800×500, 675×375 and 390×820, with an MW still behind it. The [load
+  screen](shots/b14-02-arrival.jpg) shows a fixed bar position for the layout
+  check. The application drives this from the asset loader.
+- The standalone WebGL test rejects external requests. It checked all seven
+  landings with no drift after 30 steps, Esc, keyboard travel, the map, the
+  three tour update rates and the credits. The test browser uses a local route
+  for the HTML bytes because its policy blocks direct file navigation.
