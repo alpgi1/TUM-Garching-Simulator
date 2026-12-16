@@ -205,3 +205,11 @@ The platform axis and lift location are based on way 245215106 and node
 under ODbL 1.0. The derived coordinates are available under the same licence.
 See [station notes](docs/buildings/u6.md) for photographs and measurements.
 The simulation uses original meshes, diagrams and signage.
+
+### Campus cycle routes
+
+The centre lines in `assets/autumn/cycleways.json` use ways 22900877,
+23316547, 24013611, 32458178, 35105017, 179269052 and 727241267.
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+under ODbL 1.0. The derived data is available under ODbL 1.0. Checked the
+alignments against the Bavarian DOP20 imagery credited above.

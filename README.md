@@ -46,6 +46,12 @@ See the [station notes](docs/buildings/u6.md) for the reference dimensions and l
 
 ![The station under Boltzmannstraße](docs/shots/b18-01-platform.jpg)
 
+Cyclists ride eight stretches of designated paths. Look along Galileo towards the north
+or walk the east-west path between MI and MW. `?cycles=0` hides ambient riders.
+`?walks=0` disables both moving groups. Riding your own bike still works.
+[Photo mode](docs/shots/b20-01-photo.jpg) and the [campus guide](docs/shots/b19-01-guide.jpg)
+also work in the standalone build.
+
 Five open car parks fill according to the initial day and time. Use `?cars=0` to clear them.
 
 Run `node tools/check/interior.mjs` to check the instanced poses and furniture layout.
