@@ -1,4 +1,5 @@
 // From the repository root run node tools/standalone/autumn.mjs to make a local, single-file demo.
+import { stops } from '../../src/world/stops.js';
 import { build } from 'esbuild';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -11,6 +12,7 @@ for (const dir of ['assets', 'data/pack']) {
     if (/\.(?:png|webp|jpg|json|gz|mp3)$/.test(name)) files[name] = readFileSync(name).toString('base64');
   }
 }
+for (const { image } of stops) files[image] = readFileSync(image).toString('base64');
 let credits = read('CREDITS.md');
 for (const [title, path] of [
   ['Simulator', 'LICENSE'],
@@ -45,9 +47,7 @@ const bundle = await build({
   ],
 });
 const html = read('index.html')
-  .replace('An unofficial campus you can walk around', 'Autumn at MW · Walk the Garching campus')
-  .replace('<html lang="en">', '<html lang="en" data-look="autumn">')
-  .replace('<title>TUM Garching Simulator</title>', '<title>Garching • Autumn at MW · 7</title><link rel="icon" href="data:,">')
+  .replace('src="./' + stops[0].image + '"', () => 'src="data:image/jpeg;base64,' + files[stops[0].image] + '"')
   .replace('<link rel="stylesheet" href="./src/ui/ui.css">', () => `<style>${read('src/ui/ui.css')}</style>`)
   .replace(/<script type="importmap">[\s\S]*?<\/script>/, '')
   .replace(
@@ -57,5 +57,7 @@ const html = read('index.html')
     <script>${bundle.outputFiles[0].text}</script>`,
   );
 mkdirSync('dist', { recursive: true });
-writeFileSync('dist/Garching-7.html', html);
-console.log(`dist/Garching-7.html • ${(Buffer.byteLength(html) / 1e6).toFixed(1)} MB • ${Object.keys(files).length} embedded files`);
+writeFileSync('dist/Garching-Campus.html', html);
+console.log(
+  `dist/Garching-Campus.html • ${(Buffer.byteLength(html) / 1e6).toFixed(1)} MB • ${Object.keys(files).length} embedded files`,
+);

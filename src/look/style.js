@@ -1,8 +1,7 @@
-// Which look the app draws while the stylized look is tried out (batch 6). Today's look is the default.
-//   ?look=autumn  MW art direction prototype. The single-file edition starts here.
-//   ?look=maket   look A, the "Föhn model": a painted light ramp, cool coloured shadows, painted clouds, baked shade
-//   &ink=1        look B's ink outlines, drawn on top (B = ?look=maket&ink=1); also works alone for comparisons
-// Once the owner has chosen, the chosen look becomes the only one and this switch goes (docs/BACKLOG.md, L16).
+// Autumn is the default in the browser. The Node bakes keep the base scene.
+//   ?look=classic   original appearance before batch 7
+//   ?look=maket     Föhn tones, painted clouds and baked shade
+//   &ink=1          ink outline comparison
 const q = new URLSearchParams(globalThis.location?.search ?? '');
 const on = k => q.has(k) && q.get(k) !== '0';
 

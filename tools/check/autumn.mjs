@@ -32,8 +32,8 @@ try {
   });
   const local = process.argv.includes('--file');
   if (local || process.argv.includes('--standalone')) {
-    const path = 'dist/Garching-7.html';
-    const url = (local ? pathToFileURL(path).href : 'http://localhost:5391/Garching-7.html') + '?debug&quality=fixed&webgl';
+    const path = 'dist/Garching-Campus.html';
+    const url = (local ? pathToFileURL(path).href : 'http://localhost:5391/Garching-Campus.html') + '?debug&quality=fixed&webgl';
     await page.route(/^https?:/, route => {
       if (!local && route.request().url() === url) return route.fulfill({ path, contentType: 'text/html' });
       errors.push('Unexpected request in the single-file build: ' + route.request().url());
@@ -41,7 +41,7 @@ try {
     });
     await page.goto(url);
   } else {
-    await page.goto('http://localhost:5391/?debug&quality=fixed&webgl&look=autumn');
+    await page.goto('http://localhost:5391/?debug&quality=fixed&webgl');
   }
   await page
     .waitForFunction(() => window.sim || document.querySelector('#loading.error'), null, { polling: 200 })
@@ -118,10 +118,48 @@ try {
     sim.play([222, -271]);
     sim.step(1);
     return (
-      off && group.visible && mw.geometry.index.count + group.getObjectByName('MW • reflected court').geometry.index.count === closedCount
+      off &&
+      group.visible &&
+      mw.geometry.index.count + group.getObjectByName('MW • reflected court').geometry.index.count === closedCount
     );
   });
   assert.ok(away);
+  await page.keyboard.press('g');
+  assert.ok(await page.evaluate(() => sim.app.paused && sim.app.guide.panel.isOpen));
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  const first = await page.evaluate(() => sim.step(18));
+  assert.ok(first.grounded && Math.abs(first.y - 6.55) < 0.1 && Math.abs(first.x - 17.84) < 0.05);
+  await page.keyboard.press('g');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => sim.app.paused), false);
+  const visits = await page.evaluate(async () => {
+    const { app } = sim;
+    const entries = Array.from(document.querySelectorAll('#guide [data-visit]'));
+    await Promise.all([...document.querySelectorAll('#guide img')].map(img => img.decode()));
+    return entries.map(row => {
+      document.querySelector('#guide-button').click();
+      row.click();
+      document.querySelector('#guide .arrive').click();
+      const p = sim.step(1),
+        landed = sim.step(30);
+      return [
+        row.dataset.visit,
+        landed.x,
+        landed.y,
+        landed.z,
+        landed.camera,
+        landed.grounded,
+        Math.hypot(p.x - landed.x, p.y - landed.y, p.z - landed.z),
+        app.paused,
+      ];
+    });
+  });
+  console.table(visits);
+  assert.equal(visits.length, 7);
+  assert.ok(visits.every(([, , , , camera, grounded, drift, paused]) => grounded && camera > 1 && drift < 0.1 && !paused));
+  assert.ok(Math.abs(visits.at(-1)[2] - 8.15) < 0.1);
   await page.evaluate(() => sim.app.ui.credits.open());
   await page.waitForFunction(() => document.getElementById('creditspanel').textContent.includes('MW autumn prototype'));
   assert.deepEqual(errors, []);

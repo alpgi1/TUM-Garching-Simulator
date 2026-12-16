@@ -1,24 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-look="autumn">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>TUM Garching Simulator</title>
+  <title>Garching · TUM Campus Simulator</title>
+  <link rel="icon" href="data:,">
   <meta name="description" content="An unofficial, walkable 3D model of the TUM Garching campus, built from Bavarian open data and OpenStreetMap.">
   <style>
     :root { --ink: #1d2a36; --sky: #d6e6ef; --blue: #3070b3; }
     html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sky); color: var(--ink);
       font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
     #app, #app canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
-    #loading { position: fixed; inset: 0; display: grid; place-content: center; gap: 14px; text-align: center;
-      background: linear-gradient(#3f7fc4 0%, #9ec3e0 55%, var(--sky) 100%); transition: opacity .7s ease; z-index: 10; }
-    #loading.done { opacity: 0; pointer-events: none; }
-    #loading h1 { margin: 0; font-size: 34px; letter-spacing: -.01em; color: #fff; text-shadow: 0 1px 12px #0003; }
-    #loading .sub { margin: -8px 0 6px; color: #f3f8fc; }
-    #loading .bar { width: min(380px, 70vw); height: 6px; border-radius: 3px; background: #ffffff55; overflow: hidden; margin: 0 auto; }
-    #loading .bar > i { display: block; height: 100%; width: 0; background: #fff; transition: width .2s; }
-    #loading .status { font-size: 13px; color: #31465a; min-height: 1.4em; }
-    #loading.error .status { color: #8b1d1d; }
+    #loading { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; justify-content:flex-end;
+      box-sizing:border-box; padding:7vh 7vw; color:#fffaf0; background:#0f273b; transition:opacity .7s ease; }
+    #loading img, #loading::after { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-1; }
+    #loading::after { content:''; background:linear-gradient(0deg,#071421ed,transparent 71%),linear-gradient(90deg,#091c2c82,transparent 75%); }
+    #loading.done { opacity:0; pointer-events:none; }
+    #loading h1 { font-size:clamp(54px,min(10vw,20vh),150px); margin:0 0 .11em -.05em; letter-spacing:-.072em; font-weight:650; line-height:1.04; }
+    #loading .sub { margin:0; font-size:clamp(13px,1.4vw,20px); }
+    #loading .bar { width:100%; height:3px; border-radius:3px; background:#ffffff47; overflow:hidden; margin:9vh 0 12px; }
+    #loading .bar > i { display:block; height:100%; width:0; background:#ffca76; transition:width .2s; }
+    #loading .status { font-size:13px; color:#f6f1e7; min-height:1.4em; }
+    #loading.error .status { color:#ffb798; }
     #hint { position: fixed; left: 50%; bottom: 34px; translate: -50% 0; padding: 8px 16px; border-radius: 9px; white-space: nowrap;
       font-size: 14px; color: #fff; background: #14202ccc; transition: opacity .8s ease; pointer-events: none; z-index: 5; }
     #hint.done { opacity: 0; }
@@ -38,10 +41,12 @@
 <body>
   <div id="app"></div>
   <div id="loading">
-    <h1>TUM Garching Simulator</h1>
-    <p class="sub">An unofficial campus you can walk around</p>
+    <img src="./docs/shots/b7-01-mw-autumn.jpg" alt="">
+    <span class="eyebrow">Munich · October</span>
+    <h1>Garching</h1>
+    <p class="sub">An unofficial walk through the TUM campus</p>
     <div class="bar"><i></i></div>
-    <div class="status">Starting</div>
+    <div class="status" role="status">Starting</div>
   </div>
   <div id="hint"><kbd>WASD</kbd> walk · <kbd>Shift</kbd> run · <kbd>Space</kbd> jump · <kbd>E</kbd> bike: get on, off, or call it · <kbd>Q</kbd> bell · <kbd>M</kbd> map · hold <kbd>R</kbd> if stuck · click and move the mouse to look</div>
   <div id="hud"></div>
