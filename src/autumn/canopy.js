@@ -11,7 +11,7 @@ import { random } from './shapes.js';
 function leafMap(lobed) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
-  const c = canvas.getContext('2d');
+  const c = canvas.getContext('2d', { willReadFrequently: true });
   c.translate(64, 64);
   const blade = new Path2D();
   blade.moveTo(0, 43);
@@ -68,7 +68,29 @@ function leafMap(lobed) {
       c.stroke();
     }
   c.restore();
-  const map = new T.CanvasTexture(canvas);
+  // Extend the leaf gradient through the clear texels before mip generation.
+  // Alpha alone cuts out the silhouette. Filtered edges keep their colour as
+  // the card tilts into the wind. A canvas would premultiply the padding away.
+  const mask = c.getImageData(0, 0, 128, 128).data;
+  c.globalCompositeOperation = 'destination-over';
+  c.fillStyle = grad;
+  c.fillRect(-64, -64, 128, 128);
+  const painted = c.getImageData(0, 0, 128, 128).data;
+  const pixels = new Uint8Array(painted.length);
+  for (let y = 0; y < 128; y++)
+    for (let x = 0; x < 128; x++) {
+      const src = (128 * y + x) * 4,
+        dst = (128 * (127 - y) + x) * 4;
+      pixels[dst] = painted[src];
+      pixels[dst + 1] = painted[src + 1];
+      pixels[dst + 2] = painted[src + 2];
+      pixels[dst + 3] = mask[src + 3];
+    }
+  const map = new T.DataTexture(pixels, 128, 128);
+  map.generateMipmaps = true;
+  map.minFilter = T.LinearMipmapLinearFilter;
+  map.magFilter = T.LinearFilter;
+  map.needsUpdate = true;
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
   return map;
@@ -130,7 +152,8 @@ export function foliage(map, ground = false) {
         .pow(3);
       m.emissiveNode = attribute('color', 'vec3')
         .mul(vec3(1, 0.79, 0.51))
-        .mul(sun.mul(0.42).add(0.092)).mul(1 - night * .965);
+        .mul(sun.mul(0.42).add(0.092))
+        .mul(1 - night * 0.965);
     }
     const o = new T.Mesh(g, m);
     o.name = name;
@@ -142,9 +165,10 @@ export function foliage(map, ground = false) {
   return { leaf, finish };
 }
 
+let maple, hornbeam;
 export function leafLibrary() {
-  const maple = leafMap(true),
-    hornbeam = leafMap(false);
+  maple ??= leafMap(true);
+  hornbeam ??= leafMap(false);
   return { maple, crown: foliage(maple), shrub: foliage(hornbeam), fallen: foliage(maple, true) };
 }
 

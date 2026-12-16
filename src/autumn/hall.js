@@ -193,20 +193,20 @@ export function buildHall(parent, mw, [panorama, lounge], moving) {
   }
   for (let i = 0; i < 4; i++) {
     const z = -277.45 + 1.9 * i;
-    if (i === 1) {
-      // The centre rail and handles move with the doors.
-      for (const h of [8.5, 11.8, 15.1, 18.4, 21.7]) kit.box(iron, 202.056, h, z, .063, .097, 1.9);
-      continue;
-    }
+    if (i === 1) continue;  // leave the open bay free at hand height
     kit.box(iron, 202.07, 7.25, z, 0.1, 2.5, 0.05);
     for (const s of [-1, 1]) {
       kit.box(bronze, 202.19, 7.12, z + 0.1 * s, 0.035, 0.68, 0.032);
       for (const y of [6.84, 7.4]) kit.box(iron, 202.13, y, z + 0.1 * s, 0.12, 0.022, 0.032);
     }
-    for (const h of [6.13, 7.22, 8.5, 11.8, 15.1, 18.4, 21.7]) {
+    for (const h of [6.13, 7.22]) {
       kit.box(h === 7.22 ? '#aea999' : iron, 202.056, h, z, 0.063, h === 7.22 ? 0.035 : 0.097, 1.9);
     }
   }
+  // Single unbroken transoms. Mount outside the reflection plane with the
+  // ends tucked into the surveyed jambs, instead of meeting at four butt joints.
+  for (const h of [8.5, 11.8, 15.1, 18.4, 21.7])
+    kit.box(iron, 202.077, h, -274.75, .074, .1, 7.88);
   for (let j = 0; j < 12; j++) {
     kit.box('#95603c', 202.18 + j * 0.23, 9.52 - j * 0.115, -275, 0.21, 0.045, 6.66);
   }

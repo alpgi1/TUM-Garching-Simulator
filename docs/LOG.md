@@ -1248,3 +1248,11 @@ and 0.087 on the 0–255 scale. This measures agreement, not human reading dista
 The curved capitals add 3,920 triangles and the straight ones add 816 before removing the old strokes.
 The Boltzmannstraße platform has a two-sided historical board and a newspaper box based on the
 photograph and [OSM way](https://www.openstreetmap.org/way/392233400). No bus service is simulated.
+
+## 31 · Upper windows and autumn leaf edges
+
+Continuous transoms meet the upright frames across each glazed bay. The redundant
+inner band disappeared with the new MW interior. Leaf textures retain edge colour in
+transparent texels before mip generation. The [bike rack view at 20.7 seconds](shots/b31-01-glass.jpg)
+and a repeat eight steps later show continuous lines in Chromium WebGL 2 at 960 × 600.
+The season and outdoor checks passed. Temporal stability on a physical display remains open.
