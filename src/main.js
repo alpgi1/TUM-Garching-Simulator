@@ -265,6 +265,7 @@ async function main() {
       }
       tracks.update(dt);
       app.ui?.update(dt);
+      app.passport?.update(dt);
     },
     render() {
       sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); leaves?.update(camera);
@@ -289,6 +290,7 @@ async function main() {
     app.guide = courtyard.campusGuide(app);
     app.photo = courtyard.photoMode(app);
     app.studio = courtyard.studio(app);
+    app.passport = courtyard.passport(app);
   }
   const sim = installDebug(app);
   // where to start: ?at=x,z,yaw,pitch (a shared spot), ?p=<place> (a shared place: its door), or the spawn

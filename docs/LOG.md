@@ -1144,3 +1144,22 @@ and owner confirmation of uncertain locations remain separate checks.
 - The extended browser run with `--standalone --cover --photo` also
   verified outfit changes, timings at three simulation rates, all eight
   guide landings, all three U6 transfers and an 800 × 500 PNG download.
+
+## Batch 24 · Campus passport
+
+- **J** opens a book of [six small prints](shots/b24-01-passport.jpg).
+  Select one for a lead and a matching picture of the starting point.
+  The selected stop is playable from the book. Each print also has a
+  short note about the place after collection.
+- Checked the actual walk to MW, the ground and upper landings of the
+  Mensa staircase, a transfer at A, a lens adjustment on the Galileo
+  terrace, two rides on the shared cycle path and the west MI slide.
+  The guide alone cannot satisfy the stair or platform tasks. Cuts and
+  mounts are excluded from the distance calculation.
+- The [Summit outfit](shots/b24-02-summit.jpg) adds a woven roll and
+  six enamel pins to the existing bag. The preview camera now orbits the
+  model and coalesces changes into a single draw. This fixes a stale pose
+  when a preset changes the clothes and flips the preview in one click.
+- `node tools/check/journal.mjs`, outfits and season checks, the offline
+  build and Chromium checks. The passport can run in memory when the
+  browser blocks local storage. Progress belongs to this browser and origin.

@@ -261,6 +261,44 @@ try {
   await page.keyboard.press('Escape');
   assert.deepEqual(await photoState(), original);
   console.log('Photo controls and camera restoration passed');
+  if (process.argv.includes('--passport')) {
+    const stamps = () => page.evaluate(() => [...sim.app.passport.book.earned].sort());
+    assert.deepEqual(await stamps(), ['maple', 'rail']);
+    await page.keyboard.press('j');
+    await page.locator('#passport [data-stamp=lunch]').click();
+    await page.locator('#passport .apply').click();
+    const landing = await page.evaluate(() => {
+      sim.step(2);
+      return sim.drive(6, { y: 1, run: true }, { fps: 30 });
+    });
+    assert.ok(Math.abs(landing.y - 8.15) < 0.02);
+    await page.evaluate(() => {
+      sim.app.guide.visit('terrace');
+      sim.step(3);
+    });
+    await page.keyboard.press('c');
+    await page.keyboard.press('=');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => {
+      sim.bike([293.2, -320], { yaw: -171.45 });
+      sim.ride(16, { push: 1, run: true }, { fps: 30 });
+      sim.bike([278.36, -222], { yaw: 8.6 });
+      sim.ride(5, { push: 1, run: true }, { fps: 30 });
+      sim.app.guide.visit('mi');
+      sim.step(5);
+      sim.slide(0, { at: 25, fps: 60 });
+    });
+    assert.deepEqual(await stamps(), ['chute', 'lens', 'lunch', 'maple', 'pedal', 'rail']);
+    await page.keyboard.press('j');
+    assert.equal(await page.locator('#passport .earned').count(), 6);
+    assert.equal(await page.locator('#passport .earned:focus').getAttribute('data-stamp'), 'chute');
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('k');
+    await page.locator('#studio .looks button').last().click();
+    await page.locator('#studio .apply').click();
+    assert.equal(await page.evaluate(() => sim.app.studio.style.trim), 1);
+    console.log('Six campus stamps and the Summit pack passed');
+  }
   await page.evaluate(() => sim.app.ui.credits.open());
   await page.waitForFunction(() => document.getElementById('creditspanel').textContent.includes('MW autumn prototype'));
   assert.deepEqual(errors, []);

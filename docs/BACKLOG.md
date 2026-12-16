@@ -170,7 +170,7 @@ Street furniture and dressing:
 | M7 | [ ] | Wave 5d.5: the IPP site (about 60 buildings; research first). |
 | M8 | [ ] | Wave 5d.6: the west (EI, Siemens, SAP, the OvM tower, the storage library, Newton and the unnamed). |
 | M9 | [~] (12) | Passages under buildings that are open in reality are still closed (Galileo, Mensa, StudiTUM). **11.** Walkable Mensa east and south entrances, foyer, upper circuit and cafe. See the building notes for closed areas. **12.** Verified the existing Galileo arcade and stairs with the new furniture. Interior lobbies are still closed. |
-| M10 | [~] (23) | The campus calendar (GLÜHNIX, GARNIX, hackaTUM, Campus Run, Open House), basketball, stamps, the 8 am lecture dash, the U6 arrival scene, photo mode, the title screen, publishing (`DESIGN.md` section 9). **18.** The arrival is visible on the platform in the regular U6 cycle. **20.** C pauses for a photograph with camera, zoom, composition grid and local PNG export. **22.** Student studio with a locally saved outfit and a rotatable preview. **23.** Illustrated title, keyboard entry and a shared navigation strip. |
+| M10 | [~] (24) | The campus calendar (GLÜHNIX, GARNIX, hackaTUM, Campus Run, Open House), basketball, stamps, the 8 am lecture dash, the U6 arrival scene, photo mode, the title screen, publishing (`DESIGN.md` section 9). **18.** The arrival is visible on the platform in the regular U6 cycle. **20.** C pauses for a photograph with camera, zoom, composition grid and local PNG export. **22.** Student studio with a locally saved outfit and a rotatable preview. **23.** Illustrated title, keyboard entry and a shared navigation strip. **24.** Six stamps and a wearable reward. |
 
 ## 7. For the maintainer
 

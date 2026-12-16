@@ -10,6 +10,7 @@ import { loadPack, loadJson } from '../data/pack.js';
 import { doorReflections } from './reflections.js';
 import { buildHall } from './hall.js';
 import { photoMode } from './photo.js';
+import { passport } from './passport.js';
 import { shelf } from './shelf.js';
 import { studio } from './studio.js';
 import { readOutfit } from './outfits.js';
@@ -108,6 +109,7 @@ export async function loadAutumn() {
         moveBag = packMotion(avatar, bag);
       let elapsed = 0;
       return {
+        passport,
         performancePanel,
         shelf,
         campusGuide,
