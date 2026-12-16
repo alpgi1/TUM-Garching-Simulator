@@ -136,10 +136,11 @@ The prints (`assets/character/hoodie.png`) are drawn in code by `tools/character
 The original Freesound recording links are retained alongside the edited collections.
 They identify the original artists, recordings and licences in both online and offline editions.
 
-Every sound in `assets/sounds/` is cut, folded to mono, set to a loudness and encoded by `npm run sounds`
+Every sound in `assets/sounds/` is trimmed, levelled and encoded by `npm run sounds`
 (`tools/sounds.mjs`, recipes in `tools/sounds/recipes.mjs`), which writes each sound's source, cut and measured loudness
-into `assets/sounds.json` and the table below. The wind, the bike's tyres, freewheel, chain, brake, wind in the ears and
-the short reverb are made in code (`src/audio/`) and need no recording.
+into `assets/sounds.json` and the table below. The outdoor breeze and canopy layers retain the stereo field of Thimras’s
+park recording, with a rumble filter and crossfaded loop points. The bike’s tyres, freewheel, chain, brake, air at speed,
+slide tube and short reverb are generated in code (`src/audio/`).
 
 Public Domain Mark items (radio aporee ::: maps on archive.org) and the public-domain recordings on Wikimedia Commons need
 no credit; they are credited here as a courtesy. The CC BY 3.0 footsteps by congusbongus (OpenGameArt) are derived from
@@ -163,6 +164,7 @@ there. All sounds were changed: cut, filtered, mixed to mono, loudness-normalise
 | [Parus_major.ogg (a great tit in southern Finland)](https://commons.wikimedia.org/wiki/File:Parus_major.ogg) | Oona Räisänen (Mysid) | [Public domain](https://commons.wikimedia.org/wiki/Template:PD-self) | 1 |
 | [High traffic road sounds](https://opengameart.org/content/high-traffic-road-sounds) | IgnasD | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
 | [Park ambiences (park_ambience_river.wav)](https://opengameart.org/content/park-ambiences) | Thimras | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 1 |
+| [Park ambiences (park_ambience_wind.wav)](https://opengameart.org/content/park-ambiences) | Thimras | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 2 |
 | [St.-Quirin-Platz, 81547 München, Deutschland - u-bahn münchen (the platform at Kolumbusplatz)](https://archive.org/details/aporee_60844_69935) | ulrich.lampen, radio aporee ::: maps | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) | 3 |
 | [Rüttenscheid, Essen, Deutschland - essen, rüttenscheider str, subway station (escalators)](https://archive.org/details/aporee_22761_26418) | Frank Schulte, radio aporee ::: maps | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) | 1 |
 | [Schwäbisch Gmünd, Deutschland - Mensa HfG Schwäbisch Gmünd](https://archive.org/details/aporee_22990_26703) | claudia.gruber (HfG Schwäbisch Gmünd), radio aporee ::: maps | [Public Domain Mark 1.0](https://creativecommons.org/publicdomain/mark/1.0/) | 1 |

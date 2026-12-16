@@ -1,7 +1,7 @@
 {
  "version": 1,
- "generated": "2026-12-15T02:29:30.534Z",
- "bytes": 1940138,
+ "generated": "2026-12-16T11:17:35.389Z",
+ "bytes": 2595050,
  "sources": {
   "cb-boots": {
    "title": "Footsteps on different surfaces (boots)",
@@ -92,6 +92,13 @@
   },
   "thimras-river": {
    "title": "Park ambiences (park_ambience_river.wav)",
+   "author": "Thimras",
+   "licence": "CC0 1.0",
+   "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "page": "https://opengameart.org/content/park-ambiences"
+  },
+  "thimras-wind": {
+   "title": "Park ambiences (park_ambience_wind.wav)",
    "author": "Thimras",
    "licence": "CC0 1.0",
    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
@@ -1091,6 +1098,58 @@
     "start": 0.154531,
     "end": 30.154531,
     "seam": -4.8
+   }
+  },
+  "amb.breeze": {
+   "file": "amb-breeze.mp3",
+   "bytes": 447552,
+   "duration": 37.296,
+   "group": "amb.breeze",
+   "bus": "wind",
+   "source": "thimras-wind",
+   "cut": [
+    55,
+    95
+   ],
+   "measure": "integrated",
+   "target": -23,
+   "loudness": -23,
+   "truePeak": -4.18,
+   "limited": 0,
+   "gain": 51.3767,
+   "rate": 32000,
+   "kbps": 96,
+   "channels": 2,
+   "loop": {
+    "start": 0.154531,
+    "end": 37.154531,
+    "seam": -8
+   }
+  },
+  "amb.canopy": {
+   "file": "amb-canopy.mp3",
+   "bytes": 207360,
+   "duration": 17.28,
+   "group": "amb.canopy",
+   "bus": "wind",
+   "source": "thimras-wind",
+   "cut": [
+    146,
+    165
+   ],
+   "measure": "integrated",
+   "target": -25,
+   "loudness": -25,
+   "truePeak": -7.42,
+   "limited": 0,
+   "gain": 38.40371,
+   "rate": 32000,
+   "kbps": 96,
+   "channels": 2,
+   "loop": {
+    "start": 0.154531,
+    "end": 17.154531,
+    "seam": -35.4
    }
   },
   "ubahn.arrive": {

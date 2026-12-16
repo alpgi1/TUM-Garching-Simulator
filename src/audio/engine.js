@@ -1,7 +1,7 @@
 // engine.js: Web Audio for the director's commands (docs/plans/4b.md 5.1).
 //
 //   sources → buses steps, bike, ui → effects ─┐
-//             bus ambience → duck → ambience ──┴→ master → limiter (a compressor: -6 dB, ratio 12, knee 6) → out
+//             wind → bus ambience → duck → ambience ──┴→ master → limiter (a compressor: -6 dB, ratio 12, knee 6) → out
 //   steps (and bike) → reverb send → convolver (procedural.js impulse) → effects
 //
 // One AudioContext, made at once and resumed on the first pointerdown or keydown (browsers start nothing before a
@@ -10,7 +10,8 @@
 // rolloff is 0. Non-positional ones (steps, the bike, UI) take a stereo pan. At most 24 voices (voices.js).
 //
 // One-shots skip the MP3 encoder's delay (MP3_DELAY below). Loading is staged: the steps, the bike's samples, the thuds and the UI load at once (about 0.1 MB); the beds and
-// phrases (about 1.7 MB) after the first gesture. A bed whose file is not there yet starts when it arrives.
+// phrases (about 2.5 MB) after the first gesture. A bed whose file is not there yet starts when it arrives.
+import { WIND_VOLUME } from './breeze.js';
 import { VoicePool } from './voices.js';
 import { SHOTS, LOOPS, impulse } from './procedural.js';
 
@@ -50,8 +51,9 @@ export class AudioEngine {
     this.master = g(0.8); this.effects = g(1); this.ambience = g(0.7); this.duck = g(1);
     this.master.connect(this.limiter).connect(ctx_.destination);
     this.effects.connect(this.master); this.duck.connect(this.ambience).connect(this.master);
-    this.bus = { steps: g(1), bike: g(1), ui: g(1), ambience: g(1) };
+    this.bus = { steps: g(1), bike: g(1), ui: g(1), ambience: g(1), wind: g(WIND_VOLUME) };
     this.bus.steps.connect(this.effects); this.bus.bike.connect(this.effects); this.bus.ui.connect(this.effects);
+    this.bus.wind.connect(this.bus.ambience);
     this.bus.ambience.connect(this.duck);
     // the short reverb under roofs and in pits
     this.convolver = ctx_.createConvolver();
@@ -112,11 +114,12 @@ export class AudioEngine {
   // -------------------------------------------------------------- the mix
 
   /** Volumes 0..1 (settings.volume) and mute; ramped so a slider never clicks. */
-  volumes({ master = 0.8, effects = 1, ambience = 0.7 } = {}, muted = false) {
+  volumes({ master = 0.8, effects = 1, ambience = 0.7, wind = WIND_VOLUME } = {}, muted = false) {
     const t = this.now;
     this.master.gain.setTargetAtTime(muted ? 0 : master, t, 0.03);
     this.effects.gain.setTargetAtTime(effects, t, 0.03);
     this.ambience.gain.setTargetAtTime(ambience, t, 0.03);
+    this.bus.wind.gain.setTargetAtTime(wind, t, 0.04);
   }
 
   /** Lower the ambience (the full map is open). */
@@ -192,7 +195,7 @@ export class AudioEngine {
       }
       if (b.ended) continue;
       b.fading = null;
-      follow(b.gain.gain, w.gain, t);
+      follow(b.gain.gain, w.gain, t, w.fade);
       if (b.filter && w.lowpass) follow(b.filter.frequency, w.lowpass, t);
       if (b.synthFilters) for (const [node, param, , q] of b.synthFilters) {
         if (param) follow(node.frequency, w[param], t);
@@ -254,7 +257,7 @@ export class AudioEngine {
     head.connect(this.bus[w.bus] ?? this.bus.ambience);
     src.start(this.now, offset);
     gain.gain.__target = w.gain;
-    gain.gain.setTargetAtTime(w.gain, this.now, synth ? TAU : 0.05);
+    gain.gain.setTargetAtTime(w.gain, this.now, w.fade ?? (synth ? TAU : 0.05));
     src.onended = () => { b.ended = true; this.pool.release(voice); };
     this.beds.set(key, b);
     return b;

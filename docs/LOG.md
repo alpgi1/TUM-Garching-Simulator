@@ -1400,3 +1400,15 @@ journal and the single-file browser test including `--swing --passport
 --activities --low` passed. The progressive Chromium run reached the first
 playable frame at 3,865,210 encoded bytes. The local ZIP was unpacked and
 served independently. All 395 downloaded resources matched the build.
+
+## Batch 37 · Outdoor air
+
+Two overlapping stereo excerpts replace the short brown-noise and filtered-noise loops outdoors.
+The wind follows the grass field. A separate overhead probe fades it under high roofs. Wind is a
+saved control on the full map, under ambience. The train, dining hall, bike and slide assets and
+their gains are unchanged. The original tube generator still serves the slides.
+
+The sound check passes 70 files from 20 sources at 2.60 MB. Chromium played the five audition
+scenes and retained a zero wind setting alongside existing levels. The [matched walk](AUDIO.md)
+compares both mixes and their isolated wind layers. The first nine seconds dropped 17.5 LU
+on the wind layers. Speaker and headphone impressions are still open.

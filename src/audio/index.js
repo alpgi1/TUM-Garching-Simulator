@@ -12,6 +12,8 @@
 //   app.audio.clock    { seconds, weekday }: the audio's clock (from ?d= and ?t=, running in real time)
 import * as THREE from 'three/webgpu';
 import { loadJson } from '../data/pack.js';
+import { STYLE } from '../look/style.js';
+import { windNow } from '../look/wind.js';
 import { noiseTexture } from '../look/noise.js';
 import { grassUniforms } from '../world/grass.js';
 import { Probe } from './probe.js';
@@ -67,6 +69,7 @@ export function createAudio(app, { trees, map, when = new Date(), base = 'assets
     camera.getWorldDirection(_f);
     _u.set(0, 1, 0).applyQuaternion(camera.quaternion);
     sys.engine.listen(_ear, _f, _u);
+    const wind = STYLE.autumn || STYLE.maket ? windNow() : null;
     const shaderTime = app.renderer?._nodes?.nodeFrame?.time ?? performance.now() / 1000;
     if (sys.bikeState && !sys.faking) sys.bike.update(sys.bikeState());   // the real bike, unless sim.fakeRide plays
     const state = {
@@ -77,7 +80,8 @@ export function createAudio(app, { trees, map, when = new Date(), base = 'assets
       landed: free ? 0 : landed,
       clock: sys.clock,
       platform: !free && !!player.station?.underground(),
-      gust: gustAt(noiseTexture.image.data, _ear.x, _ear.z, shaderTime) * Math.min(1.5, grassUniforms.wind.value),
+      gust: gustAt(noiseTexture.image.data, _ear.x, _ear.z, shaderTime, wind),
+      windStrength: (wind?.strength ?? 1) * grassUniforms.wind.value,
       bike: { state: sys.bike.state, events: sys.bike.take() },
       slide: { state: sys.slide.state, events: sys.slide.take() },
     };
