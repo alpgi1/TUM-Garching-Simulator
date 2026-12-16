@@ -108,12 +108,15 @@ export function photoMode(app) {
     },
     { passive: false },
   );
+  function open() {
+    if (player.free || player.input.blocked || player.slide?.active || document.body.classList.contains('guided')) return;
+    panel.open();
+  }
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input,textarea,[contenteditable]')) return;
     if (e.code === 'KeyC' && !e.repeat) {
       if (panel.isOpen) return panel.close();
-      if (player.free || player.input.blocked || player.slide?.active || document.body.classList.contains('guided')) return;
-      panel.open();
+      open();
       return;
     }
     if (panels.top !== panel) return;
@@ -175,6 +178,7 @@ export function photoMode(app) {
     }
   }
   return {
+    open,
     frame() {
       if (panels.top !== panel || !frames) return;
       app.render();

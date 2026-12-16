@@ -51,7 +51,7 @@ const bundle = await build({
 const css = read('src/ui/ui.css').replace(/\.\.\/\.\.\/(assets\/autumn\/fonts\/\w+\.woff2)/g,
   (_, path) => 'data:font/woff2;base64,' + readFileSync(path).toString('base64'));
 const html = read('index.html')
-  .replace('src="./' + stops[0].image + '"', () => 'src="data:image/jpeg;base64,' + files[stops[0].image] + '"')
+  .replace('<script src="./src/ui/cover.js"></script>', () => `<script>${read('src/ui/cover.js')}</script>`)
   .replace('<link rel="stylesheet" href="./src/ui/ui.css">', () => `<style>${css}</style>`)
   .replace(/<script type="importmap">[\s\S]*?<\/script>/, '')
   .replace(

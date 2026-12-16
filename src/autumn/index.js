@@ -10,6 +10,7 @@ import { loadPack, loadJson } from '../data/pack.js';
 import { doorReflections } from './reflections.js';
 import { buildHall } from './hall.js';
 import { photoMode } from './photo.js';
+import { shelf } from './shelf.js';
 import { studio } from './studio.js';
 import { readOutfit } from './outfits.js';
 import { campusGuide } from './guide.js';
@@ -108,6 +109,7 @@ export async function loadAutumn() {
       let elapsed = 0;
       return {
         performancePanel,
+        shelf,
         campusGuide,
         photoMode,
         studio: app => studio(app, pack, style),

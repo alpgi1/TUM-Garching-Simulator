@@ -16,6 +16,19 @@ This is a fan project. It is not made or endorsed by the Technical University of
 
 ![MI and the campus from 230 m](docs/shots/b2-03-mi-aerial.jpg)
 
+## Between lectures
+
+![The illustrated campus cover](docs/shots/b23-01-cover.jpg)
+
+Choose **Enter campus** or press **Enter** to walk. A movement key also works.
+The poster is an original illustration of the courtyard. It takes liberties with the
+view of the Alps. Shared links, guide jumps, diagnostic runs and `?skip` go straight
+into the scene. The cover and the in-game camera respect reduced motion.
+
+The bottom strip opens the guide, studio, camera and menu. **H** shows the controls,
+map, audio settings, guided walk, graphics diagnostics and credits. The original
+keyboard shortcuts remain available throughout the walk.
+
 ## Autumn in Garching
 
 The [campus](http://localhost:5391/) and the offline version both start under the maples at MW.
@@ -61,7 +74,7 @@ Five open car parks fill according to the initial day and time. Use `?cars=0` to
 Run `node tools/check/interior.mjs` to check the instanced poses and furniture layout.
 `npm run check:slide -- routes ride bike edges --furnished` checks the furnished interior.
 
-- Press **T** or click **Walk to MW** for a 30-second approach from the plaza. Press a movement key, click in
+- Press **T** or choose **Guided walk** in the menu for a 30-second approach from the plaza. Press a movement key, click in
   the view or press **T** again to take over.
 - Press **C** for photo mode. Drag or use the arrow keys to look around. Scroll or use + and − to zoom.
   **Student** hides the walker. **Grid** shows thirds. **Save PNG** downloads the canvas at its current
@@ -85,7 +98,7 @@ Run `node tools/standalone/autumn.mjs` to build `dist/Garching-Campus.html` with
 embedded. Run `node tools/check/season.mjs` for light, clothing, motion, leaf and frame statistics checks.
 With Playwright and Chromium installed, run `node tools/check/autumn.mjs` against the dev server or add
 `--standalone` to serve the single file in memory and reject other network requests. Use `--file` for a direct
-local navigation check on browsers that permit it. Add `--photo` for a PNG download check. Set `CHROMIUM_PATH` to use a system Chromium.
+local navigation check on browsers that permit it. Add `--cover` for the illustrated entry and `--photo` for a PNG download check. Set `CHROMIUM_PATH` to use a system Chromium.
 
 The light volume is included. To rebuild after changing the MW structure, run
 `blender -b --factory-startup --python-exit-code 1 -P tools/blender/court_light.py` from the repository root.
