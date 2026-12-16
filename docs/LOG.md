@@ -1215,3 +1215,12 @@ could leave the player grounded beyond its edge. We now check support after that
 - Chromium WebGL2 on software, 1024 × 640. Key and mouse casts, midair release, jump, E exclusion and
   guide reset exercised from the court. Browser regression available in `tools/check/autumn.mjs --swing`.
   [Ascent](shots/b27-01-swing.jpg). No hardware timing inferred from the software renderer.
+
+## Batch 28 · Through the glass
+
+Opened one full entrance bay to MW. New stone, wall returns, galleries, bridges, hanging frames,
+student workspaces and a display follow the [source notes](buildings/mw.md). Removed the flat
+entrance backdrop. Updated the model pack and baked 15,251,280 occlusion rays across 53 models.
+`node tools/check/avenue.mjs` covered 485 m round trip with 2.44 m minimum clearance, and 36 m to
+the desks and back with 2.39 m clearance.
+See the [entrance view](shots/b28-01-street.jpg) from the software renderer before the final display adjustment.

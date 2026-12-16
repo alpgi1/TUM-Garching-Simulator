@@ -47,7 +47,22 @@ const roofY = z => z < ROOF.valley ? 24.9 - (z - ROOF.n) / (ROOF.valley - ROOF.n
   m.wall([[w + 0.7, s - 0.9], [w + 0.7, n + 0.9]], FOOT, (x, z) => top(z), 'glassWhite', { v0: 5.95 });
   // the entrance front: a tall glass wall between the louvred wing and the drum
   m.wall([[202, n + 0.9], [202, -270.8]], 8.45, (x, z) => top(z), 'glassTall', { v0: 8.45 });
-  m.wall([[202, n + 0.9], [202, -270.8]], 5, 8.45, 'glassDoor', { v0: 5.95 });
+  // One open bay. Keep the two jambs, the transom and the three neighbouring pairs of doors.
+  for (const [a,b] of [[-278.7,-276.5],[-274.6,-270.8]]) m.wall([[202,a],[202,b]],5,8.45,'glassDoor',{v0:5.95});
+  // Level the faculty road over the interpolated ground, with a shallow apron to the court.
+  const west = w + .7, floor = 6.01;
+  m.block([[west,-278.7],[202,-278.7],[202,-266.2],[west,-266.2]],4.1,floor,{top:'mwStone',side:'concrete'});
+  m.slab([[202,-278.64],[205.8,-278.64],[205.8,-270.8],[202,-270.8]], x=>floor-(x-202)*.053, 'mwStone');
+  for(const z of [-278.64,-270.8]) m.wall([[202,z],[205.8,z]],4.8,x=>floor-(x-202)*.053,'concrete');
+  // Return walls and galleries. Preserve the drum where it cuts into the east end.
+  for (const [z,end,d] of [[-278.7,202,1],[-266.2,187,-1]]) {
+    m.box([(west+end)/2,10.05,z],[end-west,11.94,.18],'magiWall');
+    for (const y of [10.08,14.05,18.02]) m.box([(west+end)/2,y,z+d*1.04],[end-west,.32,2.1],'magiWall');
+  }
+  m.box([194.5,12.9,-270.71],[15,14,.18],'magiWall');
+  m.box([187,12.9,-268.4],[.18,14,4.63],'magiWall');
+  for (const x of [165,110,55,0]) for(const y of [10.08,14.05]) m.box([x,y,-272.45],[2.25,.3,8.34],'magiWall');
+
   m.wall([[202, -270.8], [202, s - 0.9]], 21.4, (x, z) => top(z), 'glassTall', { v0: 8.45 });
   for (const z of [-278.4, -276.5, -274.6, -272.7, -270.9]) m.beam([202.06, 5.9, z], [202.06, 24, z], 0.12, 0.12, 'greySteel', { ends: false });
   // sloping canopy over the doors
