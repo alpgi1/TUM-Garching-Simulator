@@ -41,10 +41,17 @@ export function sample(edge, distance, out) {
   return out;
 }
 
+// The Garching Mensa and the food counter at StuBistro close at different
+// times. Term weekday hours from Studierendenwerk. No holiday calendar.
+export function servingLunch(seconds, weekday) {
+  const hour = (seconds / 3600) % 24;
+  return weekday >= 1 && weekday <= 5 && hour >= 10.75 && hour < (weekday === 5 ? 14 : 15);
+}
+
 export function population(seconds, weekday) {
   const h = (seconds / 3600) % 24;
   const workday = weekday >= 1 && weekday <= 5;
-  const lunch = mensaLevel(h, weekday);
+  const lunch = servingLunch(seconds, weekday) ? mensaLevel(h, weekday) : 0;
   const light = clamp(Math.min(h - 6.15, 21.5 - h) / 1.8, 0, 1);
   const change = workday && h > 7.5 && h < 19 ? Math.max(0, 1 - Math.abs(((seconds + 450) % 1800) - 450) / 330) : 0;
   return { lunch, change, walkers: Math.round(9 + (workday ? 122 : 45) * light + 32 * lunch + 22 * change) };
@@ -54,7 +61,7 @@ const trainStops = ['north', 'mid', 'south'];
 const northward = new Set(['front', 'ias', 'mensa', 'court', 'tent', 'terrace']);
 const slots = 16;
 export function footTraffic(data, clock) {
-  const { edges, neighbours, length } = graph(data.routes);
+  const { edges, neighbours } = graph(data.routes);
   const rng = random(129740);
   const people = [];
   let serial = 0;
@@ -88,18 +95,24 @@ export function footTraffic(data, clock) {
     w.yaw = Math.atan2(w.dx, -w.dz);
     people.push(w);
   }
+  // Preserve the activity around the central square. Distribute the same
+  // headcount over a longer network with a lighter tail at research entrances.
+  const weights = data.routes.map(({ density = 1 }, i) => edges[2 * i].length * density);
+  const total = weights.reduce((sum, d) => sum + d, 0);
   // Stratify the initial positions in metres, to give long paths their
   // share and avoid clusters immediately after loading the scene.
   let end = 0;
   for (let i = 0; i < edges.length; i += 2) {
     const edge = edges[i],
+      weight = weights[i / 2],
       n = initial.walkers;
-    for (let k = Math.floor((end * n) / length); k < Math.floor(((end + edge.length) * n) / length); k++) {
-      const t = clamp(((k + 0.79 + rng() * 0.19) * length) / n - end, 1, edge.length - 1);
+    const last = i + 2 === edges.length ? n : Math.floor(((end + weight) * n) / total);
+    for (let k = Math.floor((end * n) / total); k < last; k++) {
+      const t = clamp(((((k + 0.79 + rng() * 0.19) * total) / n - end) * edge.length) / weight, 1, edge.length - 1);
       const reverse = rng() < 0.5;
       newPerson(edges[i + Number(reverse)], reverse ? edge.length - t : t);
     }
-    end += edge.length;
+    end += weight;
   }
   let t = clock.seconds,
     waveNo = -1,
@@ -112,10 +125,11 @@ export function footTraffic(data, clock) {
   const prev = {},
     next = {},
     target = {};
-  function advance(dt, eye, body) {
+  function advance(dt, eye, body, court = []) {
     t += dt;
     const near = [];
-    const { lunch } = population(t, clock.weekday);
+    const day = (clock.weekday + Math.floor(t / 86400)) % 7;
+    const { lunch, walkers } = population(t, day);
     const slot = ubahnSlot(t);
     if (slot) {
       if (slot.n !== waveNo) {
@@ -128,9 +142,19 @@ export function footTraffic(data, clock) {
         released++;
       }
     }
+    // A long walk can span the start or end of lunch. Reconcile off camera
+    // and never make an existing pedestrian disappear in front of the player.
+    let ordinary = 0;
+    for (const w of people) if (!w.wave) ordinary++;
+    if (ordinary < walkers) {
+      const edge = choose(edges);
+      const [x, z] = edge.pts[0];
+      if ((x - eye.x) ** 2 + (z - eye.z) ** 2 > 100 ** 2) newPerson(edge, 0.131);
+    }
     for (let i = people.length - 1; i >= 0; i--) {
       const w = people[i];
-      if (w.wave && w.cool > 95 && Math.hypot(w.x - eye.x, w.z - eye.z) > 72) {
+      if ((w.wave ? w.cool > 95 : ordinary > walkers) && (w.x - eye.x) ** 2 + (w.z - eye.z) ** 2 > 95 ** 2) {
+        if (!w.wave) ordinary--;
         people.splice(i, 1);
         continue;
       }
@@ -168,19 +192,35 @@ export function footTraffic(data, clock) {
     for (const w of near) {
       let side = 0,
         pace = w.speed;
-      for (const q of near) {
+      for (let i = 0; i < near.length + court.length; i++) {
+        const q = i < near.length ? near[i] : court[i - near.length];
         if (w === q) continue;
         const x = q.x - w.x,
           z = q.z - w.z;
-        if (x * x + z * z > 3.32) continue;
+        if (x * x + z * z > 5.76) continue;
         const ahead = x * w.dx + z * w.dz,
           right = z * w.dx - x * w.dz;
-        if (ahead < -0.15 || Math.abs(right) > 0.64) continue;
+        if (ahead < -0.15) continue;
         const same = w.dx * q.dx + w.dz * q.dz;
+        // Project perpendicular traffic before it reaches our lane. One
+        // walker yields, the other owns the crossing until they clear it.
+        if (Math.abs(same) < 0.62 && ahead > 0.05) {
+          const approaching = -(x * q.dx + z * q.dz);
+          if (
+            approaching > 0 &&
+            (q.serial < 0 || approaching < ahead - 0.12 || (Math.abs(approaching - ahead) <= 0.12 && q.serial < w.serial))
+          ) {
+            const ours = ahead / w.speed;
+            const theirs = approaching / (q.speed ?? 1.3);
+            if (Math.abs(ours - theirs) < 0.73 && ours < 1.85)
+              pace = Math.min(pace, clamp((ahead - 0.57) / (theirs + 0.45), 0.12, w.speed));
+          }
+        }
+        if (Math.abs(right) > 0.64) continue;
         if (same > 0.62 && ahead > 0.02 && Math.abs(right) < 0.48) {
           pace = Math.min(pace, clamp((ahead - 0.5) * 1.6, 0.18, w.speed));
         }
-        const sign = Math.abs(right) < 0.02 ? (w.serial < q.serial ? 1 : -1) : right < 0 ? 1 : -1;
+        const sign = Math.abs(right) < 0.02 ? (same < 0 || w.serial < q.serial ? 1 : -1) : right < 0 ? 1 : -1;
         side += sign * Math.max(0, 1 - ahead * 0.56) * (0.63 - Math.abs(right));
       }
       if (body) {

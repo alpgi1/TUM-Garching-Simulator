@@ -1,6 +1,6 @@
 # Campus reference audit · batches 28–30
 
-The [register](../../tools/sites/signs.json) records 31 sign designs and examples in metres.
+The [register](../../tools/sites/signs.json) records sign designs and examples in metres.
 The coordinates describe the **model**. Repeated signs use offsets or additional centres.
 The frame key distinguishes world coordinates and the three local building grids.
 On a field visit, take a straight view and an oblique one which includes a known bay or door.
@@ -37,3 +37,36 @@ node tools/check/signs.mjs
 # With the dev server running, Playwright and a Vulkan-capable Chromium
 CHROMIUM_PATH=/usr/bin/chromium node tools/check/signs.mjs --browser
 ```
+
+## U6 field details, branding and coverage
+
+* At the bus terminal the [MVV GTFS](https://www.mvv-muenchen.de/fileadmin/mediapool/developer/opendata/mvv_gtfs.zip)
+  feed version 20261210, © Münchner Verkehrs- und Tarifverbund GmbH, gives the departures.
+  For stop prefix `de:09184:460:30:`, join stop_times to trips and routes and check first stops.
+  Bay 1 serves 690 and X660, bay 2 serves 292 and bay 3 serves 230, X201 and X205.
+  The blue strips abbreviate destinations. Stop `31:4` handles arrivals in this sample.
+  The H plates sit on the footway at [1](https://www.openstreetmap.org/way/370169707),
+  [2](https://www.openstreetmap.org/way/370169710) and [3](https://www.openstreetmap.org/way/1223208351).
+  Measurements of the posts are estimates. The second post reuses the forecourt model.
+  The historical Boltzmannstraße plate above is a different stop.
+* [Ticket machine 5732](https://www.openstreetmap.org/node/12633643480) at B and the
+  [food machine](https://www.openstreetmap.org/node/14358210514) east of A use the mapped
+  centres. Their screen graphics, stock and orientation are illustrative. The four information
+  boards at [A](https://www.openstreetmap.org/node/12618606308),
+  [B west](https://www.openstreetmap.org/node/12618589214),
+  [B east](https://www.openstreetmap.org/node/12618589169) and
+  [C](https://www.openstreetmap.org/node/12633655765) use a short U6 diagram for now.
+  Field photos are still needed to replace their panels and frames.
+* The [municipal archive PDF](https://stadtarchiv-garching.de/wp-content/uploads/2024/07/11_Infotafel-Forschungszentrum.pdf)
+  for [board 11](https://www.openstreetmap.org/node/13158294661) specifies a 600 × 400 mm page.
+  The red header, white title area and teal base inform the miniature timeline. It uses three
+  dates instead of the original photographs and prose. The embedded Calibri and Sansumi fonts
+  apply to this document only. The model uses system sans-serif and an estimated mounting height.
+* The [March 2024 platform photographs](u6.md) show a pale directory above a dark station strip.
+  The lettering and directory entries in the model remain approximate. The MI north pots follow
+  the entrance photo above in character, with positions chosen to clear the portals. The U6
+  reference set still does not establish a reliable planter count or placement.
+* The MI portal and [rental fleet](../plans/4b-myradl.md) use locally drawn TUM initials and
+  typeset myRadl lettering. The station stele at U6 repeats the rental label. Other virtual bays
+  retain simple pavement markings. Use `?marks=0` for blank inserts. No official artwork is
+  bundled. Confirm trademark permissions separately before distribution.

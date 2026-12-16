@@ -1,3 +1,4 @@
+import { crowdShadow } from './crowdMesh.js';
 // Bake a small set of poses once from the same dressed rig used by the walker.
 // Instance them at desks and in groups, without updating dozens of skeletons every tick.
 import * as T from 'three/webgpu';
@@ -73,4 +74,10 @@ export function extras(pack) {
     kit.place(library.get(id), 0xffffff, x, y, z, scale, scale, scale, turn, fabric);
     kit.shadow(x, y, z, 0.95, 0.8, turn);
   };
+}
+
+export function prepareExtraShadows(scene) {
+  scene.traverse(o => {
+    if (o.material?.userData?.seatedOrStanding) crowdShadow(o);
+  });
 }

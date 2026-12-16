@@ -1,6 +1,7 @@
 // Furniture at the three surface entrances. Keep the stair widths, landing
 // heights and closed grilles from tools/models/u6.mjs.
 import { fittings, printShop } from './fittings.js';
+import { terminalFurniture, terminalPrints } from './transitFurniture.js';
 import { point as p } from './shapes.js';
 
 const steel = 0x9ca5a5,
@@ -8,12 +9,13 @@ const steel = 0x9ca5a5,
   black = 0x192331;
 export const stops = [
   { id: 'A', x: 259.2, end: 266.4, z: -256, dir: 1, machine: [267.14, -260.23], board: [262.67, -260.35], u: [254, -268.2] },
-  { id: 'B', x: 241, end: 249, z: -178.5, dir: 1, machine: [248.75, -186.35], board: [245, -188.74], u: [239.2, -208] },
+  { id: 'B', x: 241, end: 249, z: -178.5, dir: 1, machine: [237.36, -187.02], board: [245, -188.74], u: [239.2, -208] },
   { id: 'C', x: 218.3, end: 225.5, z: -81.8, dir: -1, machine: [226.31, -80.26], board: [223.68, -84.62], u: [235.4, -76] },
 ];
 
 function prints() {
   return printShop([
+    ...terminalPrints(),
     [
       'bolt',
       '#fffced',
@@ -284,6 +286,7 @@ export function station(scene, world, person, printed = true) {
   for (const stop of stops) {
     const kit = fittings(scene, world, 'U6 • entrance ' + stop.id, null, atlas);
     machine(kit, world, stop);
+    terminalFurniture(kit, world, stop.id);
     stairs(kit, world, stop);
     const students = {
       A: [

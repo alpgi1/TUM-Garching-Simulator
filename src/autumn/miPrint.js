@@ -49,7 +49,7 @@ export function miPrint() {
       (c, t) => {
         c.save();
         c.scale(1, 3.1);
-        t('CAFETERIA', 24, 39, 43, '#fff6dd');
+        t('FMI Bistro', 24, 39, 43, '#fff6dd');
         t('00.10.021', 323, 39, 24, '#ebbb7e');
         c.restore();
       },

@@ -232,7 +232,7 @@ export function concourse(scene, world, person, clock, printed = true) {
   const train = metro(kit.group, world, atlas, person);
   // This level is enclosed. Skip the surface city and its shadow casters.
   root.traverse(o => o.layers.set(1));
-  world.lower = { contains: below, floor: floorY };
+  world.lower = { contains: below, floor: floorY, train: null };
   let seconds = clock.seconds;
   root.visible = false;
   return function update(dt, camera) {
@@ -240,6 +240,7 @@ export function concourse(scene, world, person, clock, printed = true) {
     const { x, y, z } = camera.position;
     root.visible = below(x, y, z);
     camera.layers?.set(root.visible ? 1 : 0);
-    if (root.visible) train(trainAt(seconds));
+    world.lower.train = root.visible ? trainAt(seconds) : null;
+    if (root.visible) train(world.lower.train);
   };
 }

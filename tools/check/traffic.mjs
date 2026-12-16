@@ -1,0 +1,117 @@
+import assert from 'node:assert/strict';
+import * as T from 'three/webgpu';
+import { GROUND } from '../../src/look/palette.js';
+import { streetFlow, publicRoads, acceleration, busTimes } from '../../src/autumn/trafficFlow.js';
+import { roadTraffic } from '../../src/autumn/traffic.js';
+import { loadWorld } from './world.mjs';
+import { extras } from '../../src/autumn/extras.js';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { decodePack } from '../../src/data/pack.js';
+
+const clock = { seconds: 39600, weekday: 4 },
+  roads = publicRoads(),
+  dt = 0.05;
+assert.equal(busTimes(4).arrivals.length, 51);
+assert.equal(busTimes(0).departures.length, 45);
+assert.equal(busTimes(6).arrivals[0], (6 * 60 + 43) * 60);
+assert.ok(acceleration(8, 10, 5, 0) < 0);
+assert.ok(acceleration(8, 10, 50, 10) > 0);
+const { world } = loadWorld();
+const sample = new T.Vector3();
+for (const lane of [roads.main, roads.reverse, roads.branch]) {
+  let n = 0,
+    asphalt = 0;
+  for (let s = 0; s < lane.length; s += 0.5) {
+    const { x, z } = lane.pose(s, 1.55, {}),
+      y = world.terrain.surfaceAt(x, z);
+    const name = GROUND[world.classAt(x, z)][0];
+    n++;
+    asphalt += Number(name === 'asphalt');
+    const moved = world.pushOut(sample.set(x, y, z), 0.95, y + 0.18, y + 1.86);
+    assert.ok(moved < 0.001, 'Obstructed lane at ' + x + ', ' + z);
+  }
+  console.log(n, 'lane samples', asphalt, 'asphalt');
+  assert.ok(asphalt / n > 0.98);
+}
+
+// Signed clearance of oriented vehicle rectangles on both axes of both cars.
+function separation(a, b) {
+  const x = a.x - b.x,
+    z = a.z - b.z;
+  if (Math.abs(x) > 14 || Math.abs(z) > 14) return Infinity;
+  const dot = Math.abs(a.dx * b.dx + a.dz * b.dz),
+    cross = Math.abs(a.dx * b.dz - a.dz * b.dx);
+  return Math.max(
+    Math.abs(x * a.dx + z * a.dz) - (a.length + b.length * dot + b.width * cross) * 0.5,
+    Math.abs(x * a.dz - z * a.dx) - (a.width + b.width * dot + b.length * cross) * 0.5,
+    Math.abs(x * b.dx + z * b.dz) - (b.length + a.length * dot + a.width * cross) * 0.5,
+    Math.abs(x * b.dz - z * b.dx) - (b.width + a.width * dot + a.length * cross) * 0.5,
+  );
+}
+const f = streetFlow(clock),
+  stops = new Map();
+assert.ok(f.cars.length >= 11 && f.cars.length <= 26);
+let closest = Infinity,
+  yields = 0,
+  restarts = 0;
+for (let frame = 0; frame < (21 * 60) / dt; frame++) {
+  f.advance(dt);
+  if (f.bus.dwell > 0) stops.set(f.bus.stop, f.bus.dwell);
+  for (let i = 0; i < f.cars.length; i++) {
+    const v = f.cars[i];
+    if (v.active === false) continue;
+    assert.ok(v.speed >= 0 && v.speed < 14);
+    if (v.route === roads.main && Math.abs(v.s - roads.main.junction) < 32 && v.blocked) yields++;
+    if (!v.bus && v.s < 0.3) restarts++;
+    for (let j = 0; j < i; j++) {
+      const w = f.cars[j];
+      if (w.active !== false) closest = Math.min(closest, separation(v, w));
+    }
+  }
+}
+console.log('21 minutes, separation', closest, 'm, yield frames', yields, 'restarts', restarts, 'stops', stops);
+assert.ok(closest > 0.1 && yields > 0 && restarts > 0);
+assert.ok(stops.get(0) > 19.8 && stops.get(1) > 27 && stops.get(2) > 29.8);
+
+// A car can wrap to the west entry just as the last inbound trip starts.
+const midnight = streetFlow({ seconds: 0, weekday: 4 });
+for (let i = 0; i < 60 / dt; i++) {
+  midnight.advance(dt);
+  if (midnight.bus.active) for (const v of midnight.cars) if (!v.bus) assert.ok(separation(v, midnight.bus) > 0.1);
+}
+assert.ok(midnight.bus.active);
+
+// Player, walker and cyclist enter the MW zebra separately. Traffic recovers.
+for (let id = 0; id < 3; id++) {
+  const isolated = streetFlow(clock);
+  const v = isolated.cars[0],
+    s = v.route.nearest([240.31, -268.6]).s;
+  isolated.cars.splice(1);
+  v.s = s - 29;
+  v.speed = 10;
+  v.route.pose(v.s, 1.55, v);
+  const p = v.route.pose(s, 1.55, { pace: 0 });
+  p.dx = 0;
+  p.dz = 0;
+  for (let k = 0; k < 200; k++) isolated.advance(dt, id === 0 ? p : null, id === 1 ? [p] : [], id === 2 ? [p] : []);
+  assert.ok(v.speed < 0.1 && v.s + v.length / 2 < s - 1 && v.s > s - 10);
+  for (let k = 0; k < 140; k++) isolated.advance(dt);
+  assert.ok(v.s > s + 5);
+}
+
+const scene = new T.Group(),
+  camera = { position: new T.Vector3(225, 6, -144) },
+  player = { body: { pos: new T.Vector3(225, 6, -160) } };
+const pack = decodePack(Uint8Array.from(gunzipSync(readFileSync('assets/character/student.bin.gz'))).buffer);
+const rig = roadTraffic(scene, world, player, [], [], { ...clock, seconds: 40595 }, extras(pack));
+rig.update(0.05, camera);
+assert.ok(rig.bus.root.visible);
+assert.ok(rig.bus.root.children.some(v => v.name === '230 • sliding doors' && v.position.x > 0.6));
+assert.ok(rig.bus.root.children.some(v => v.visible && v.material.userData.seatedOrStanding));
+rig.rig.updateMatrixWorld(true);
+rig.rig.traverse(o => assert.ok(o.matrixWorld.elements.every(Number.isFinite)));
+camera.position.set(-3000, 10, 2000);
+rig.update(0.05, camera);
+assert.equal(rig.rig.visible, false);
+console.log('Traffic, junction, crossing, bus stop, passenger and culling checks passed');

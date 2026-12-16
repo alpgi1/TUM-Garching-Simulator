@@ -44,6 +44,12 @@ const safeDiv = (a, d) => a.div(select(d.greaterThanEqual(0), max(d, 1e-5), min(
 const STYLE_A = [[1.35, 0, 1, 1], [2.6, 0.2, 0.8, 0], [1.5, 0, 1, 1], [3.0, 0.41, 0.59, 0], [4.0, 0.03, 0.97, 0], [2.8, 0.3, 0.7, 0]];
 const STYLE_B = [[0.3, 0.8, 0.12, 0.05], [0.25, 0.75, 0.22, 0.06], [0.2, 0.995, 0.05, 0.055], [0.2, 0.82, 0.16, 0.04], [0, 0, 0.1, 0.05], [0.3, 0.78, 0.15, 0.06]];
 
+// Autumn profiles 6..10: SAP, black timber auditorium, ECE, Siemens, MSB.
+if (STYLE.autumn) {
+  STYLE_A.push([1.35,0,1,1], [6.8,.22,.78,0], [2.05,0,1,1], [2.7,.16,.84,0], [1.45,0,1,1]);
+  STYLE_B.push([.05,.95,.1,.047], [.22,.77,.24,.085], [.27,.94,.13,.06], [.23,.88,.25,.06], [.22,.8,.15,.06]);
+}
+
 // How much of a surface texture's own colour variation to keep on top of the palette colour (0 = palette colour
 // only); some surfaces keep their own colour entirely.
 const KEEP = { plaster: 0.7, concrete: 0.95, formed: 0.9, metal: 0.6, brick: 1, pebbles: 0.9, bitumen: 0.8, sedum: 0.9, tiles: 1 };
@@ -99,7 +105,7 @@ export function facadeNodes(infoTex, facScale, set) {
 
   // --- wall frame: N out of the wall, T along u, up along v; the view ray in that frame
   const N = normalize(normalWorldGeometry);
-  const T = normalize(vec3(N.z, 0, N.x.negate()));
+  const T = normalize(vec3(N.z, 1e-6, N.x.negate()));
   const V = normalize(positionWorld.sub(cameraPosition));
   const d = vec3(dot(V, T), V.y, min(dot(V, N), -0.02));
 
@@ -107,17 +113,21 @@ export function facadeNodes(infoTex, facScale, set) {
   const sA = SA.element(style), sB = SB.element(style);
   const nb = max(1, floor(w.div(sA.x).add(0.5))), bw = w.div(nb);
   const bi = floor(u.div(bw)), cu = u.sub(bi.mul(bw));
-  const g0 = float(0.15);
+  const g0 = STYLE.autumn ? select(style.equal(9), float(2.94), float(.15)) : float(.15);
   const row = floor(v.sub(g0).div(storeyH)), cvS = v.sub(g0).sub(row.mul(storeyH));
   const isHall = style.greaterThan(3.5).and(style.lessThan(4.5));
   const cy = select(isHall, v, cvS);
   const ribbon = sA.w.greaterThan(0.5);
-  const x0 = select(ribbon, float(-1e4), sA.y.mul(bw)), x1 = select(ribbon, float(1e4), sA.z.mul(bw));
+  const narrow = STYLE.autumn ? style.equal(10).and(row.equal(0)) : null;
+  const full = STYLE.autumn ? ribbon.and(narrow.not()) : ribbon;
+  const left = STYLE.autumn ? select(narrow, .21, sA.y) : sA.y, right = STYLE.autumn ? select(narrow, .79, sA.z) : sA.z;
+  const x0 = select(full, float(-1e4), left.mul(bw)), x1 = select(full, float(1e4), right.mul(bw));
   const y0 = select(isHall, top.sub(2.4), sB.x.mul(storeyH)), y1 = select(isHall, top.sub(1.1), sB.y.mul(storeyH));
   const D = sB.z, fw = sB.w;
   // windows only in whole storeys below the parapet
   const storeyOK = select(isHall, step(3.5, top), step(0, row).mul(step(row.mul(storeyH).add(g0).add(y1), top.sub(0.55))));
-  const winMask = band(cu, x0, x1).mul(band(cy, y0, y1)).mul(storeyOK).mul(select(hasWindows, 1, 0));
+  const glazed = STYLE.autumn ? hasWindows.and(style.equal(7).and(row.lessThan(.5)).not()) : hasWindows;
+  const winMask = band(cu, x0, x1).mul(band(cy, y0, y1)).mul(storeyOK).mul(select(glazed, 1, 0));
 
   // --- ray against the window box (x0..x1, y0..y1, depth D)
   const tB = D.div(d.z.negate());
@@ -175,13 +185,16 @@ export function facadeNodes(infoTex, facScale, set) {
   //   panels: concrete; hall: ribbed metal; house: plaster or brick. Concrete walls are fair-faced concrete cast in
   //   formwork ('formed': panel joints and tie holes); the smoother 'concrete' layer is the hand-made models' own.
   const [P, C, M, B] = ['plaster', 'formed', 'metal', 'brick'].map(L);
-  const wallLayer = int(select(style.lessThan(0.5), select(vari.lessThan(0.55), float(C), float(P)),
+  const defaultLayer = int(select(style.lessThan(0.5), select(vari.lessThan(0.55), float(C), float(P)),
     select(style.lessThan(1.5), select(vari.lessThan(0.8), float(P), float(B)),
       select(style.lessThan(2.5), float(M),
         select(style.lessThan(3.5), float(C),
           select(style.lessThan(4.5), float(M), select(vari.lessThan(0.6), float(P), float(B))))))));
   const base = walls.element(mod(style.mul(3).add(floor(vari.mul(3))), 8)).toVar();
-  const wallTint = select(isHall, mix(walls.element(3), walls.element(7), vari), base);
+  const wallLayer = STYLE.autumn ? select(style.greaterThan(5.5), select(style.equal(7).or(style.equal(10)), int(C), int(M)), defaultLayer) : defaultLayer;
+  const palette = select(isHall, mix(walls.element(3), walls.element(7), vari), base);
+  const wallTint = STYLE.autumn ? select(style.greaterThan(5.5),
+    select(style.equal(7), vec3(.022,.019,.016), select(style.equal(8), vec3(.52,.49,.42), vec3(.71,.73,.75))), palette) : palette;
   // texture on the wall: u along, v up (the texture's top at the top), shifted per building so walls don't line up
   const wallUv = vec2(u.add(hash(bid).mul(7.3)), v.negate()).mul(tileOf.element(wallLayer));
   // roofs: 0 flat (gravel or bitumen), 1 green, 2 pitched (clay tiles), 3 metal; their frame in the roof plane has T
@@ -194,17 +207,35 @@ export function facadeNodes(infoTex, facScale, set) {
   const roofUv = vec2(dot(positionWorld, Tr), dot(positionWorld, Br)).mul(tileOf.element(roofLayer));
   const roofBase = roofCols.element(clamp(roofKind, 0, 3)).mul(mix(0.92, 1.06, vari));
   const wallTex = surface(wallLayer, wallUv, wallTint), roofTex = surface(roofLayer, roofUv, roofBase);
+  const resolved = smoothstep(.09,.42,max(fwidth(u),fwidth(v))).oneMinus();
   const weather = lessA(n2d(vec2(u.mul(0.35), v.mul(1.5)), bid, 0).sub(0.6)).mul(0.1).add(1);
   const splash = mix(0.7, 1, smoothstep(0, 0.7, v.add(n2d(vec2(u.mul(2), 0.5), bid, 1).mul(0.25))));        // dirt at the foot
   const streakN = n2d(vec2(u.mul(2.5), v.mul(0.12)), bid.add(5), 2);
   const streaks = float(1).sub(float(1).sub(smoothstep(0, 5, top.sub(v))).mul(smoothstep(0.55, 0.9, streakN)).mul(0.16));
   const corner = mix(0.9, 1, smoothstep(0, 0.35, min(u, w.sub(u))));
   // streaks under each window sill
-  const underSill = band(cu, x0.add(0.05), x1.sub(0.05)).mul(smoothstep(0.9, 0, y0.sub(cy))).mul(step(cy, y0)).mul(storeyOK)
+  const underSill = band(cu, x0.add(0.05), x1.sub(0.05)).mul(smoothstep(0, .9, y0.sub(cy)).oneMinus()).mul(step(cy, y0)).mul(storeyOK)
     .mul(select(hasWindows, 1, 0)).mul(n2d(vec2(u.mul(6), v.mul(0.5)), bid, 3).mul(0.5).add(0.5));
   const panelJoint = select(style.greaterThan(2.5).and(style.lessThan(3.5)),
     float(1).sub(float(1).sub(band(fract(u.div(1.5)), 0.012, 0.988)).mul(0.1)).sub(float(1).sub(band(fract(cvS.div(storeyH)), 0.01, 0.99)).mul(0.08)), float(1));
-  const wallAlbedo = wallTex.albedo.mul(weather).mul(splash).mul(streaks).mul(corner).mul(float(1).sub(underSill.mul(0.12))).mul(panelJoint);
+  // Fine weather traces converge to their mean before the bay is
+  // subpixel. The broad splash and orientation-dependent moss remain.
+  const fine = streaks.mul(float(1).sub(underSill.mul(.12))).mul(panelJoint);
+  let wallAlbedo = wallTex.albedo.mul(weather).mul(splash).mul(corner).mul(mix(.989,fine,resolved));
+  if (STYLE.autumn) {
+    const seed = hash(bid.add(738.3)).sub(.5);
+    const tone = seed.abs().mul(.06).add(.03).mul(seed.sign());
+    const north = smoothstep(.25,.95,N.z.negate());
+    const wet = splash.oneMinus().mul(1.7).add(fine.oneMinus().mul(resolved));
+    const moss = north.mul(wet).mul(smoothstep(.33,.77,streakN));
+    wallAlbedo = wallAlbedo.mul(vec3(1).add(vec3(1,.91,.76).mul(tone))).mul(mix(vec3(1),vec3(.7,.86,.61),moss));
+  }
+  if (STYLE.autumn) {
+    // Auditorium boards bow in and out in a long wave. Fade out the 12 cm joints before they can alias.
+    const rib = float(1).sub(band(fract(u.div(.12)), .025, .975)).mul(smoothstep(.03, .12, fwidth(u)).oneMinus());
+    const wave = u.mul(1.13).add(v.mul(.39)).sin().mul(.19);
+    wallAlbedo = wallAlbedo.mul(select(style.equal(7), wave.add(1).sub(rib.mul(.45)), 1));
+  }
   // the wall texture's relief: texture +u along T, texture +v down the wall (see texarray.js for the green channel)
   const up = vec3(0, 1, 0);
   const nWall = normalize(T.mul(wallTex.n.x).sub(up.mul(wallTex.n.y)).add(N.mul(max(wallTex.n.z, 0.2))));
@@ -265,7 +296,14 @@ export function facadeNodes(infoTex, facScale, set) {
   emissive = select(isRoof, vec3(0), emissive);
   ior = select(isRoof, float(1.5), ior);
   const metalness = select(isTrim, float(0.5), select(isRoof, select(roofKind.greaterThan(2.5), float(0.35), float(0)), metal));
-  const ao = select(isRoof, roofTex.orm.r, mix(wallTex.orm.r, float(1), max(inGlass, far)));
+  let ao = select(isRoof, roofTex.orm.r, mix(wallTex.orm.r, float(1), max(inGlass, far)));
+  if (STYLE.autumn || MAKET && MAKET_OPT.bakedAO) {
+    // Measured visibility changes the ambient component alone. Keep the
+    // ground's shadow local even on an unsubdivided 20-metre-high quad.
+    const sky = attribute('aSky','float');
+    const foot = STYLE.autumn ? select(isRoof.or(isTrim),float(1),mix(.68,1,smoothstep(.02,1.65,v))) : float(1);
+    ao = ao.mul(mix(.44,1,sky)).mul(foot);
+  }
   // --- parapet copings and inner faces: light metal flashing
   const trimCol = vec3(0.56, 0.58, 0.59).mul(tnoise(xz.mul(0.3), 1).mul(0.12).add(0.94));
   albedo = select(isTrim, trimCol, albedo);

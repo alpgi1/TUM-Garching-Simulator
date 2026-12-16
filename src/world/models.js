@@ -1,6 +1,8 @@
 // models.js: the hand-made models (tools/models, packed by tools/bake/models.mjs) -> meshes, and a collision mesh of the
 // parts that stop the player.
 import * as THREE from 'three/webgpu';
+import { wallMasks } from '../look/architecture.js';
+import { STYLE } from '../look/style.js';
 import { KIT_INDEX } from '../look/kitmaterials.js';
 import { clearGlassMaterial, kitMaterial } from '../look/kit.js';
 import { barsMaterial } from '../look/bars.js';
@@ -28,9 +30,13 @@ export function buildModels(pack, facadeSet, groundSet, occlusion = null, materi
       const s = q[idx[i] * 4 + 2];
       if (s !== HIDDEN) (s === CLEAR ? through : s === BARS ? barred : seen).push(idx[i], idx[i + 1], idx[i + 2]);
     }
+    const aging = STYLE.autumn && new THREE.BufferAttribute(
+      wallMasks(m, pos.array, nrm.array, q, idx, posQ, materials.terrain), 4, true,
+    );
     const mesh = (index, material) => {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', pos);
+      if (aging && material === mat) g.setAttribute('aWeather', aging);
       if (material) { g.setAttribute('normal', nrm); g.setAttribute('aKit', aKit); }
       g.setIndex(new THREE.BufferAttribute(new idx.constructor(index), 1));
       g.computeBoundingBox(); g.computeBoundingSphere();

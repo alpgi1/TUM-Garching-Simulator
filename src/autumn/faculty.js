@@ -142,6 +142,28 @@ function display(k, x) {
   sign('display', x, F + 0.24, z - 0.51, 0.94, 0.46, Math.PI);
 }
 
+// Windfang West. Thin visual trims follow the solid portals in the pack.
+function westPortal({ box, lamp, sign }) {
+  for (const [x, z] of [
+    [-29.98, -273.75],
+    [-25.9, -273.86],
+  ]) {
+    for (const side of [-1, 1]) {
+      box(steel, x, F + 1.23, z + side * 1.04, 0.138, 2.46, 0.06);
+      box(white, x, F + 1.16, z + side * 1.24, 0.104, 0.056, 0.39);
+    }
+    box(ink, x, F + 2.49, z, 0.165, 0.075, 2.13);
+  }
+  box(ink, -30.07, F + 2.76, -273.75, 0.074, 0.47, 0.964);
+  sign('road', -30.113, F + 2.76, -273.75, 0.92, 0.45, -Math.PI / 2);
+  lamp(0xffedc9, -27.9, F + 2.986, -273.8, 2.72, 0.055, 0.18);
+  box(0x424746, -27.9, F + 0.009, -273.8, 3.54, 0.018, 2.12);
+  for (let i = -16; i <= 16; i++) box(steel, -27.9 + i * 0.105, F + 0.021, -273.8, 0.028, 0.007, 2.1);
+  // Guide the last bay around the offset between the street and vestibule.
+  box(0x535655, -14.5, F + 0.005, centre, 13, 0.008, 0.075);
+  box(0x535655, -23.45, F + 0.005, -273.155, Math.hypot(4.9, 1.41), 0.008, 0.075, -Math.atan2(1.41, 4.9));
+}
+
 export function faculty(scene, world, person, atlas = drawings()) {
   const bays = [],
     rng = random(9712);
@@ -195,8 +217,9 @@ export function faculty(scene, world, person, atlas = drawings()) {
         lamp(0xe3f4ff, a, 21.48, z - d * 0.47, 4.94, 0.3, 0.76);
       }
     }
-    box(0x535655, x, F + 0.005, i ? centre : -275.55, 29.99, 0.008, 0.075);
-    frame(k, x - 3, i ? centre : -274.75, i % 3 === 2 ? 0x126550 : 0xd1262c);
+    if (i === 7) westPortal(k);
+    else box(0x535655, x, F + 0.005, i ? centre : -275.55, 29.99, 0.008, 0.075);
+    frame(k, i === 7 ? x + 3 : x - 3, i ? centre : -274.75, i % 3 === 2 ? 0x126550 : 0xd1262c);
     if (i === 0) display(k, 192.95);
     if (i % 2 === 1) bridges(k, 165 - (i - 1) * 27.5);
     station(k, x + 6, person, i);

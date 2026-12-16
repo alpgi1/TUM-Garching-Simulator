@@ -7,12 +7,12 @@
 // are where the bikes really stand; the map's station symbols are moved onto them as well (mapStations()).
 //
 // Each station is one mesh per level of detail: its bikes posed once and merged (src/world/bike.js, parkedGeometry), a
-// white outline on the ground, and at the U-Bahn station the plain grey stele of an MVV mobility point. The bikes are
+// white outline on the ground, and at the U-Bahn station the grey stele of an MVV mobility point. The bikes are
 // solid for the walker and the bike (a box each).
 import * as THREE from 'three/webgpu';
 import { uniform } from 'three/tsl';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { parkedGeometry, bikeMaterial, LOD_FAR } from './bike.js';
+import { parkedGeometry, bikeMaterial, LOD_FAR, KIND } from './bike.js';
 
 const DEG = Math.PI / 180;
 
@@ -74,7 +74,7 @@ function paint(g, hex, rough, metal) {
   return g;
 }
 
-/** The basic MVV mobility point stele: a grey panel 2.80 x 0.60 x 0.07 m on two feet; its face left blank. */
+/** The basic MVV mobility point stele: a grey panel 2.80 x 0.60 x 0.07 m on two feet with a two-sided rental identifier. */
 function stele(terrain, x, z, yaw) {
   const y = terrain.surfaceAt(x, z), m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -yaw), new THREE.Vector3(1, 1, 1));
   const parts = [
@@ -84,6 +84,20 @@ function stele(terrain, x, z, yaw) {
     paint(new THREE.BoxGeometry(0.08, 0.2, 0.12).translate(-0.22, 0.1, 0), '#55585c', 0.6, 0.3),
     paint(new THREE.BoxGeometry(0.08, 0.2, 0.12).translate(0.22, 0.1, 0), '#55585c', 0.6, 0.3),
   ];
+  // The repeated mark uses the same material and UV range as a rear panel.
+  for (const d of [-1, 1]) {
+    const plane = new THREE.PlaneGeometry(0.44, 0.126).toNonIndexed();
+    const uv = plane.attributes.uv.clone();
+    if (d < 0) plane.rotateY(Math.PI);
+    const face = paint(plane.translate(0, 2.12, d * 0.042), '#ffffff', 0.45, 0);
+    for (let i = 0; i < uv.count; i++) {
+      face.attributes.aM.setZ(i, KIND.decal);
+      uv.setY(i, uv.getY(i) * 0.5);
+    }
+    face.setAttribute('uv', uv);
+    parts.push(face);
+    parts.push(paint(new THREE.BoxGeometry(0.52, 0.19, 0.005).translate(0, 2.12, d * 0.038), '#1e0a8c', 0.46, 0));
+  }
   return parts.map(g => g.applyMatrix4(m));
 }
 

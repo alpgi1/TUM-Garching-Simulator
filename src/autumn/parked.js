@@ -1,3 +1,4 @@
+import { crowdShadow } from './crowdMesh.js';
 // Private, stationary vehicles on the surveyed open lots. Headings are
 // perpendicular to the measured row. Keep the aisles and footpaths open.
 import * as T from 'three/webgpu';
@@ -87,7 +88,15 @@ export function parkedCars(scene, world, lots, clock) {
         const o = new T.InstancedMesh(g, material, list.length);
         o.castShadow = !low;
         o.receiveShadow = true;
-        o.frustumCulled = false;
+        if (!low) {
+          g.setIndex(
+            new T.BufferAttribute(
+              Uint16Array.from({ length: g.attributes.position.count }, (_, i) => i),
+              1,
+            ),
+          );
+          crowdShadow(o, 330);
+        }
         o.count = 0;
         o.name = styles[id][0] + (low ? ' • distant' : ' • close');
         o.instanceMatrix.setUsage(T.DynamicDrawUsage);
@@ -112,7 +121,10 @@ export function parkedCars(scene, world, lots, clock) {
       count += n;
       o.count = n;
       o.visible = n > 0;
-      if (n) colors.needsUpdate = o.instanceMatrix.needsUpdate = true;
+      if (n) {
+        o.computeBoundingSphere();
+        colors.needsUpdate = o.instanceMatrix.needsUpdate = true;
+      }
     }
     rig.visible = count > 0;
   }

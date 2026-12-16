@@ -43,6 +43,20 @@ export function destination(gate, inward) {
 
 // A terminal working, tied to the same service slot as the audio. An
 // approximate braking curve brings the six cars to rest along the island.
+export const carPitch = 115 / 6;
+export const doorOffsets = [-5.91, 0, 5.91];
+export const carDoors = Array.from({ length: 6 }, (_, i) => {
+  const centre = 69 + (i - 2.5) * carPitch;
+  return doorOffsets.map(d => ({ car: i, centre, v: centre + d }));
+}).flat();
+
+export function openDoor(p, train) {
+  if (!train?.boarding || !below(p.x, p.y, p.z) || Math.abs(p.y - floorY) > 0.12) return null;
+  const [u, v] = stationFrame.l(p.x, p.z);
+  if (u < 2.38 || u > 3.61) return null;
+  return carDoors.find(door => Math.abs(door.v - v) < 0.83) ?? null;
+}
+
 export function trainAt(seconds) {
   const slot = ubahnSlot(seconds);
   if (!slot) return null;
@@ -53,5 +67,7 @@ export function trainAt(seconds) {
   if (early > 24 || late > 24) return null;
   const offset = 0.445 * Math.max(0, early, late) ** 2;
   const open = Math.min(1, Math.max(0, Math.min(-early - 0.9, -late - 2.5) / 1.6));
-  return { z: 69 + offset, doors: open * open * (3 - 2 * open), id: slot.n };
+  // Stop boarding before door movement. The simulation covers the terminus only.
+  const boarding = open === 1 && late < -6;
+  return { boarding, z: 69 + offset, doors: open * open * (3 - 2 * open), id: slot.n };
 }

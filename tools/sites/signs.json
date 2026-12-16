@@ -318,9 +318,9 @@
       "site": "MI.SF",
       "key": "miInfo",
       "at": [
-        -17.2,
-        8.84,
-        6.82
+        -16.65,
+        9.36,
+        6.414
       ],
       "size": [
         1.76,
@@ -348,20 +348,20 @@
       "site": "MI.SF",
       "key": "cafeteria",
       "at": [
-        4.65,
-        9.367,
-        6.64
+        6.33,
+        10.01,
+        6.422
       ],
       "size": [
         4.1,
         0.64
       ],
-      "text": "CAFETERIA   00.10.021",
-      "style": "teal fascia",
-      "source": "https://nav.tum.de/api/locations/5610.EG.021",
+      "text": "FMI Bistro   00.10.021",
+      "style": "dark fascia",
+      "source": "https://www.wilhelm-gastronomie.de/Uni-Gastronomie/",
       "msdf": [
         [
-          "CAFETERIA    00.10.021",
+          "FMI Bistro    00.10.021",
           "regular",
           0.49,
           0.53
@@ -372,9 +372,9 @@
       "site": "MI.SF",
       "key": "cafePlate",
       "at": [
-        8.85,
+        7.68,
         8.33,
-        6.672
+        6.452
       ],
       "size": [
         0.69,
@@ -870,6 +870,176 @@
       "text": "Boltzmannstraße · 230 · 292 · 690",
       "style": "two-sided, design from historical photograph",
       "source": "https://commons.wikimedia.org/wiki/File:Garching_b_M%C3%BCnchen,_Bushaltestelle_Boltzmannstra%C3%9Fe,_1.jpeg"
+    },
+    {
+      "site": "MI.NF",
+      "key": "campusMark",
+      "at": [
+        58.796,
+        9.71,
+        -17.82
+      ],
+      "size": [
+        0.565,
+        0.272
+      ],
+      "text": "TUM",
+      "style": "white geometric letters on blue, reconstructed",
+      "source": "https://www.tum.de/"
+    },
+    {
+      "site": "U6",
+      "key": "stele",
+      "at": [
+        244.44,
+        2.12,
+        -201.79
+      ],
+      "heightDatum": "above terrain",
+      "size": [
+        0.44,
+        0.126
+      ],
+      "text": "myRadl",
+      "style": "white lettering at the mobility point, both faces",
+      "source": "docs/plans/4b-myradl.md"
+    },
+    {
+      "site": "U6",
+      "key": "name",
+      "at": [
+        253.184,
+        0.384,
+        -214.087
+      ],
+      "size": [
+        3.385,
+        0.837
+      ],
+      "text": "Garching-Forschungszentrum",
+      "style": "white directory, black name strip, two-sided",
+      "source": "docs/buildings/u6.md",
+      "repeatStationV": [
+        45,
+        75,
+        103,
+        114
+      ]
+    },
+    {
+      "site": "U6",
+      "key": "bay1",
+      "at": [
+        231.35,
+        2.1,
+        -177
+      ],
+      "heightDatum": "above terrain",
+      "size": [
+        0.602,
+        1.095
+      ],
+      "text": "Garching, Forschungszentrum 1 · 690 Neufahrn / Eching · X660 Freising",
+      "style": "green stop name, white routes on blue, MVV feed 20261210",
+      "source": "https://www.mvv-muenchen.de/fileadmin/mediapool/developer/opendata/mvv_gtfs.zip"
+    },
+    {
+      "site": "U6",
+      "key": "bay2",
+      "at": [
+        233.432,
+        6.5,
+        -198.88
+      ],
+      "size": [
+        0.48,
+        0.73
+      ],
+      "text": "Garching, Forschungszentrum 2 · 292 Oberschleißheim",
+      "style": "green stop name, white routes on blue, MVV feed 20261210",
+      "source": "https://www.mvv-muenchen.de/fileadmin/mediapool/developer/opendata/mvv_gtfs.zip"
+    },
+    {
+      "site": "U6",
+      "key": "bay3",
+      "at": [
+        226.95,
+        2.1,
+        -149
+      ],
+      "heightDatum": "above terrain",
+      "size": [
+        0.602,
+        1.095
+      ],
+      "text": "Garching, Forschungszentrum 3 · 230 Haar · X201 Dachau Bahnhof · X205 Arabellapark Nord",
+      "style": "green stop name, white routes on blue, MVV feed 20261210",
+      "source": "https://www.mvv-muenchen.de/fileadmin/mediapool/developer/opendata/mvv_gtfs.zip"
+    },
+    {
+      "site": "U6",
+      "key": "history11",
+      "at": [
+        239.99,
+        1.48,
+        -193.33
+      ],
+      "heightDatum": "above terrain",
+      "size": [
+        0.6,
+        0.4
+      ],
+      "text": "Spuren der Garchinger Geschichte · Hochschul- und Forschungszentrum",
+      "style": "red and teal, adapted timeline",
+      "source": "https://stadtarchiv-garching.de/wp-content/uploads/2024/07/11_Infotafel-Forschungszentrum.pdf"
+    },
+    {
+      "site": "U6",
+      "key": "guideU6",
+      "at": [
+        263.07,
+        1.48,
+        -266.26
+      ],
+      "heightDatum": "above terrain",
+      "size": [
+        1.28,
+        0.625
+      ],
+      "text": "Campus Garching · U6",
+      "style": "simplified route strip, first three stations",
+      "source": "https://www.openstreetmap.org/node/12618606308",
+      "otherCentresXZ": [
+        [
+          258.22,
+          -183.36
+        ],
+        [
+          274.02,
+          -174.7
+        ],
+        [
+          219.83,
+          -74.38
+        ]
+      ]
+    },
+    {
+      "site": "U6",
+      "key": "snack",
+      "at": [
+        274.256,
+        0.206,
+        -254.29
+      ],
+      "heightDatum": "above terrain",
+      "size": [
+        0.76,
+        0.225
+      ],
+      "text": "SmartFoodie",
+      "style": "white label, illustrative cabinet",
+      "source": "https://www.openstreetmap.org/node/14358210514"
     }
   ]
 }

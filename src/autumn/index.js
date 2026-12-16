@@ -32,7 +32,9 @@ import { parkedBikes } from './parking.js';
 import { miSquare } from './miSquare.js';
 import { prepareDrum } from '../look/drum.js';
 import { autumnLeaves } from './leaffall.js';
-import { extras } from './extras.js';
+import { extras, prepareExtraShadows } from './extras.js';
+import { servingLunch } from './flow.js';
+import { roadTraffic } from './traffic.js';
 import { buildMagistrale } from './magistrale.js';
 import { miPrint } from './miPrint.js';
 import { faculty } from './faculty.js';
@@ -95,7 +97,7 @@ export async function loadAutumn() {
       const square = detailed ? miSquare(scene, world, person) : null;
       const terrace = detailed ? galileo(scene, world, person) : null;
       const clock = munichClock(when);
-      const lunchCrowd = clock.seconds >= 10 * 3600 && clock.seconds < 15 * 3600 && clock.weekday >= 1 && clock.weekday <= 5;
+      const lunchCrowd = servingLunch(clock.seconds, clock.weekday);
       const lunch = detailed ? dining(scene, world, lunchCrowd ? person : null) : null;
       const entrances = detailed ? station(scene, world, person) : null;
       const platform = detailed && params.get('platform') !== '0' ? concourse(scene, world, person, clock) : null;
@@ -109,6 +111,9 @@ export async function loadAutumn() {
       const falling = detailed && params.get('leaves') !== '0' ? autumnLeaves(scene, world, forest) : null;
       const traffic = paths ? walkers(scene, pack, world, camera, player, people, paths, clock) : null;
       const riders = lanes ? cycling(scene, pack, world, lanes, clock, player) : null;
+      const roadUsers = traffic && params.get('cars') !== '0' && params.get('traffic') !== '0'
+        ? roadTraffic(scene, world, player, traffic.flow.people, riders?.flow.riders ?? [], clock, person) : null;
+      prepareExtraShadows(scene);
       const lamps = entranceLight(scene);
       const shade = contacts(scene, people, world, player),
         moveBag = packMotion(avatar, bag);
@@ -125,7 +130,7 @@ export async function loadAutumn() {
             const actors = new Set(people.slice(1).map(a => a.group));
             scene.traverse(o => {
               if (actors.has(o) || o.material?.userData?.seatedOrStanding ||
-                ['Campus • cyclists', 'Campus • footways', 'Campus • open lots'].includes(o.name) ||
+                ['Campus • cyclists', 'Campus • footways', 'Campus • open lots', 'Campus • road traffic'].includes(o.name) ||
                 o.name.startsWith('Campus • parked bikes ')) {
                 hidden.set(o, o.visible);
                 o.visible = false;
@@ -137,6 +142,7 @@ export async function loadAutumn() {
           if (hidden.size) return;
           traffic?.update(dt);
           riders?.update(dt, camera);
+          roadUsers?.update(dt, camera);
           bikes?.update(camera);
           cars?.update(camera);
           if (group.visible) animate?.(dt);

@@ -11,7 +11,8 @@ import { fileURLToPath } from 'node:url';
 import { writeDetail } from './bake/detail.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), cache = join(ROOT, 'data', 'cache', 'osm.json');
+const wearOnly = process.argv.includes('--wear-only');
 const osmRaw = existsSync(cache) ? JSON.parse(readFileSync(cache, 'utf8')) : null;
-if (!osmRaw) console.warn('detail: no data/cache/osm.json, road covers left out');
-const t0 = performance.now(), d = await writeDetail(join(ROOT, 'data', 'pack'), osmRaw);
+if (!osmRaw && !wearOnly) console.warn('detail: no data/cache/osm.json, road covers left out');
+const t0 = performance.now(), d = await writeDetail(join(ROOT, 'data', 'pack'), osmRaw, { wearOnly });
 if (d) console.log(`detail: ${d.summary}; ${(d.bytes / 1e3).toFixed(0)} kB in ${((performance.now() - t0) / 1e3).toFixed(1)} s`);

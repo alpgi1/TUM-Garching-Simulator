@@ -19,6 +19,7 @@ import {
   fract, fwidth, abs, smoothstep, mix, select, max, min, normalize, cameraViewMatrix, cameraPosition, length, time, sin, dot, property,
   dFdx, dFdy, hash, sqrt, reflect,
 } from 'three/tsl';
+import { windDrift } from './wind.js';
 import { tnoise, tnoise4 } from './noise.js';
 import { inkTag, INK } from './ink.js';
 import { GROUND, colors, familyColor } from './palette.js';
@@ -160,6 +161,7 @@ export function groundMaterial(classTex, set, { detail: groundDetail = null } = 
 
   // Built once and shared by colour, roughness and AO (the shader computes a node used in several places only once).
   const cl = cells();
+  const leafShare = property('float', 'gndLeafShare');
   const orm = ormOf(place(cl.c, cl));
 
   mat.colorNode = Fn(() => {
@@ -212,8 +214,31 @@ export function groundMaterial(classTex, set, { detail: groundDetail = null } = 
       if (night) outEmit.addAssign(lightAt(p, albedo));
     }
     // batch 6: fallen leaves and worn grass on top (src/look/grounddetail.js; off with ?leaves=0&wear=0)
-    if (groundDetail) albedo.assign(groundDetail(albedo, cl, albedoOf, outAo));
-    return select(c.equal(WATER), MAKET ? vec3(WATER_A.r, WATER_A.g, WATER_A.b) : vec3(0.016, 0.034, 0.036), albedo);
+    leafShare.assign(0);
+    if (groundDetail) albedo.assign(groundDetail(albedo, cl, albedoOf, outAo, leafShare));
+    if (STYLE.autumn || MAKET) {
+      // The class raster stores the bank distance out to 1.99 m, a visual
+      // proxy for depth. It carries no surveyed bathymetry. Break the foam
+      // into short runs and soften it as the bank narrows below a pixel.
+      const surface = tnoise4(p.mul(.86).sub(windDrift(.047)), 7);
+      const depth = smoothstep(.02, 1.88, s.add(surface.x.sub(.5).mul(.12)));
+      const shallow = MAKET ? vec3(.16,.29,.26) : vec3(.066,.138,.113);
+      const deep = MAKET ? vec3(WATER_A.r, WATER_A.g, WATER_A.b) : vec3(.009,.042,.054);
+      const foamEdge = s.sub(surface.y.mul(.085));
+      const foam = smoothstep(.015,.095,foamEdge).oneMinus().mul(smoothstep(.35,.68,surface.z))
+        .mul(float(.075).div(max(.075,pix))).mul(.48);
+      const water = mix(mix(shallow,deep,depth),vec3(.62,.72,.67),foam);
+      const wet = c.equal(WATER);
+      const shore = select(c.notEqual(c2), smoothstep(0,near.add(.04),s), float(1));
+      const lip = select(wet, water, shallow);
+      const path = select(wet, mix(albedo,water,shore.mul(.55).add(.45)), mix(albedo,lip,shore.oneMinus().mul(.36)));
+      albedo.assign(select(wet.or(c2.equal(WATER)),path,albedo));
+      outRough.assign(select(wet,depth.mul(-.17).add(.26).add(foam.mul(.42)),outRough));
+      outAo.assign(select(wet,depth.mul(.18).add(.82),outAo));
+      if (STYLE.autumn) outEmit.assign(select(wet,vec3(0),outEmit));
+      return albedo;
+    }
+    return select(c.equal(WATER), vec3(0.016, 0.034, 0.036), albedo);
   })();
 
   // Roughness and AO are written by the colour input, which the material builds first; built as inputs of their own
@@ -230,13 +255,13 @@ export function groundMaterial(classTex, set, { detail: groundDetail = null } = 
     const nT = normalOf(place(c, cl)).toVar();
     // water: small moving waves
     If(c.equal(WATER), () => {
-      const q = p.mul(0.9), tt = time.mul(0.6);
+      const q = p.mul(0.9).sub(windDrift(.046)), tt = time.mul(0.6);
       const wx = tnoise(q.add(vec2(tt, 0)), 0).sub(tnoise(q.add(vec2(0, tt.mul(0.7))), 1));
       const wz = tnoise(q.mul(1.7).add(vec2(0, tt)), 2).sub(tnoise(q.mul(1.3).sub(vec2(tt, 0)), 3));
       nT.assign(vec3(wx.mul(0.14), wz.mul(0.14), 1));
     });
     // tangent frame on the ground: u = +x, v = +z (see texarray.js for the green channel); detail fades with distance
-    const s = groundUniforms.normalStrength.mul(smoothstep(260, 60, length(positionWorld.sub(cameraPosition))));
+    const s = groundUniforms.normalStrength.mul(leafShare.oneMinus()).mul(smoothstep(60, 260, length(positionWorld.sub(cameraPosition))).oneMinus());
     const nW = normalize(vec3(nT.x.mul(s), nT.z, nT.y.mul(s)));
     return normalize(cameraViewMatrix.mul(vec4(nW, 0)).xyz);
   })();

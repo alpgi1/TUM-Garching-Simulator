@@ -1,7 +1,8 @@
 // A six-car C2-inspired working for the terminal. X remains fixed. Two
-// subgroups slide the door leaves along Z. The player stays on the island.
+// subgroups slide the door leaves along Z. The island side opens during the dwell.
 import * as T from 'three/webgpu';
 import { fittings } from './fittings.js';
+import { carPitch, doorOffsets } from '../world/platform.js';
 import { point } from './shapes.js';
 const navy = 0x1d5192,
   dark = 0x101f30,
@@ -16,7 +17,7 @@ export function metro(parent, world, prints, person) {
   const coach = fittings(consist, world, 'U6 • saloons', null, prints);
   const leaves = [-1, 1].map(d => fittings(consist, world, 'U6 • doors ' + d));
   const { box, pole, sign, lamp } = coach;
-  const pitch = 115 / 6;
+  const pitch = carPitch;
   for (let k = 0; k < 6; k++) {
     const z = (k - 2.5) * pitch;
     const end = k === 0 ? -1 : k === 5 ? 1 : 0;
@@ -41,7 +42,7 @@ export function metro(parent, world, prints, person) {
     // The platform-facing side has working doors. Seen through them are
     // the grey floor, blue benches, steel grab poles and opposite doors.
     box(0xbac3cc, 1.371, 1.156, centre, 0.117, 2.3, length);
-    for (const v of [-5.91, 0, 5.91]) {
+    for (const v of doorOffsets) {
       const at = z + v;
       box(0x47555e, 1.302, 1.135, at, 0.09, 2.223, 1.48);
       for (const t of [-1, 1]) {
@@ -102,7 +103,7 @@ export function metro(parent, world, prints, person) {
   for (const kit of leaves) kit.finish();
   const strips = fittings(consist, world, 'U6 • door strips');
   for (let k = 0; k < 6; k++)
-    for (const v of [-5.91, 0, 5.91])
+    for (const v of doorOffsets)
       for (const t of [-1, 1]) {
         strips.lamp(0x60f5b3, -1.476, 1.122, (k - 2.5) * pitch + v + t * 0.737, 0.022, 2.163, 0.028);
       }
