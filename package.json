@@ -19,6 +19,7 @@
     "check:slide": "node --no-warnings tools/check/slide.mjs",
     "check:sounds": "node --no-warnings tools/check/sounds.mjs",
     "check:walk": "node --no-warnings tools/check/walk.mjs",
+    "check:swing": "node --no-warnings tools/check/swing.mjs",
     "data": "npm run fetch && npm run textures && npm run bake",
     "decals": "node tools/decals.mjs",
     "dev": "node tools/serve.mjs 5391",

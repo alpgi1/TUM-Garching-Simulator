@@ -81,6 +81,30 @@ try {
   assert.equal(await page.evaluate(() => sim.app.avatar.palette[0]), 0xa93d28);
   assert.equal(await page.evaluate(() => sim.app.paused), false);
   console.log('Campus menu, map, studio preview, cancel and apply passed');
+  if (process.argv.includes('--swing')) {
+    const start = () => page.evaluate(() => { sim.app.guide.visit('mw'); sim.step(3); });
+    await start();
+    await page.keyboard.press('b');
+    await page.keyboard.down('x');
+    assert.ok(await page.evaluate(() => { sim.step(37); return sim.app.player.web.on && !sim.app.player.body.grounded; }));
+    await page.keyboard.press('Space');
+    await page.keyboard.up('x');
+    assert.ok(await page.evaluate(() => { sim.step(22); return sim.app.player.body.flying; }));
+    await start();
+    await page.mouse.down({ button: 'right' });
+    await page.keyboard.press('e');
+    assert.ok(await page.evaluate(() => {
+      sim.step(8);
+      const { player } = sim.app;
+      return player.web.on && player.state === 'walk' && !player.calling;
+    }));
+    await page.mouse.up({ button: 'right' });
+    assert.ok(await page.evaluate(() => { sim.step(1); return sim.app.player.body.flying; }));
+    await page.keyboard.press('b');
+    await start();
+    assert.ok(await page.evaluate(() => !sim.app.player.web.on && !sim.app.player.body.flying));
+    console.log('Web, jump, mouse, interaction lock and guide reset passed');
+  }
   const start = await page.evaluate(() => {
     const { app } = sim;
     app.renderer.setAnimationLoop(null);

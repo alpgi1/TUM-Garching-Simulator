@@ -1202,3 +1202,16 @@ and owner confirmation of uncertain locations remain separate checks.
   external resources. The single HTML document was served in memory.
   This environment's browser policy blocks direct file navigation.
   Physical device performance remains unmeasured.
+
+## Batch 27 · Above the court
+
+Held X or secondary mouse casts to a real surface. B shows anchors. Shift shortens the line, Space
+launches and release carries momentum into the next cast. The camera, hand target, airborne pose and
+line respond to the same physics. E is reserved for interactions. A wall correction at a thin ledge
+could leave the player grounded beyond its edge. We now check support after that correction.
+
+- `npm run check:swing -- places chains random --runs 300 --seed 27` passed 1,132 trials, including
+  the former ledge case. 755 attachments and 132 finishes on higher ground.
+- Chromium WebGL2 on software, 1024 × 640. Key and mouse casts, midair release, jump, E exclusion and
+  guide reset exercised from the court. Browser regression available in `tools/check/autumn.mjs --swing`.
+  [Ascent](shots/b27-01-swing.jpg). No hardware timing inferred from the software renderer.

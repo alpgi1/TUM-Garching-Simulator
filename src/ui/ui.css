@@ -599,3 +599,8 @@ body:has(#artprint.open) #studio { visibility:hidden; }
   #artprint .sheet { padding-inline:10px; }
   #artprint button,#artprint button:not(.apply),#studio footer button { font-size:13px; padding:9px 11px; }
 }
+
+#swing-guide { position:fixed; z-index:5; left:50%; translate:-50% 0; bottom:89px; width:max-content; max-width:90vw;
+  font:650 13px var(--body); text-align:center; white-space:pre-wrap; color:var(--navy); background:#ffdf97;
+  padding:8px 16px; border-radius:24px; box-shadow:0 6px 26px #03203230; pointer-events:none; }
+body:has(.overlay.open) :is(#swing-guide,#webAim,#webMark), body:has(#swing-guide:not([hidden])) #hint { display:none!important; }

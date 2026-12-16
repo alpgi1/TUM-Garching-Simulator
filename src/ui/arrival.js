@@ -31,7 +31,7 @@ export function arrive(app, loading, params, autumn) {
         return;
       }
       const key = e.code;
-      if (painted && !e.repeat && /^(Enter|Space|Escape|Key[WASDEMGCTKPHJ]|Arrow(Left|Right|Up|Down))$/.test(key)) {
+      if (painted && !e.repeat && /^(Enter|Space|Escape|Key[WASDEMGCTKPHJXB]|Arrow(Left|Right|Up|Down))$/.test(key)) {
         play();
         if (!['Enter', 'Space', 'Escape'].includes(key)) return;
       }

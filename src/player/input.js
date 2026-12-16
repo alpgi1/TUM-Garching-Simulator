@@ -19,6 +19,10 @@ const LOOK = 0.0024;                                   // radians per pixel of m
 export class Input {
   constructor(dom) {
     this.held = new Set();
+    this.mouseWeb = false;
+    dom.addEventListener('contextmenu', e => e.preventDefault());
+    dom.addEventListener('mousedown', e => { if (!this.blocked && e.button === 2) this.mouseWeb = true; });
+    addEventListener('mouseup', e => { if (e.button === 2) this.mouseWeb = false; });
     this.once = new Map();                             // action -> time it was pressed
     this.look = { x: 0, y: 0 };
     this.zoom = 0;
@@ -28,7 +32,7 @@ export class Input {
     let drag = false;
 
     // Click to hold the mouse; where the browser will not (an embedded view), dragging looks around as well.
-    dom.addEventListener('pointerdown', e => { drag = true; if (e.pointerType === 'mouse') dom.requestPointerLock?.()?.catch?.(() => {}); });
+    dom.addEventListener('pointerdown', e => { if (e.button !== 0 || this.blocked) return; drag = true; if (e.pointerType === 'mouse') dom.requestPointerLock?.()?.catch?.(() => {}); });
     addEventListener('pointerup', () => { drag = false; });
     addEventListener('mousemove', e => {
       if (document.pointerLockElement !== dom && !drag) return;
@@ -49,7 +53,7 @@ export class Input {
       if (e.key === 'Meta') this.held.clear();         // macOS sends no keyup for keys let go while Command is down
       this.held.delete(e.code);
     });
-    addEventListener('blur', () => { this.held.clear(); this.once.clear(); drag = false; });
+    addEventListener('blur', () => { this.mouseWeb = false; this.held.clear(); this.once.clear(); drag = false; });
   }
 
   get move() {
@@ -65,11 +69,12 @@ export class Input {
 
   /** While a panel is open the keys are its own: nothing held, nothing looked at. */
   block(on) {
-    this.blocked = on;
+    this.blocked = on; this.mouseWeb = false;
     this.held.clear(); this.once.clear();
     this.look = { x: 0, y: 0 }; this.zoom = 0;
   }
 
+  get web() { return !this.blocked && (this.override ? !!this.override.web : this.mouseWeb || this.held.has('KeyX')); }
   get run() { return this.override ? !!this.override.run : this.held.has('ShiftLeft') || this.held.has('ShiftRight'); }
   has(code) { return this.held.has(code); }
   press(name) { this.once.set(name, performance.now()); }
