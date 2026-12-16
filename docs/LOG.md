@@ -1066,3 +1066,43 @@ a separate review.
   network requests blocked. The delayed E test passed, the guide decoded
   all three lighting sets, and the camera exported an 800 × 500 PNG before
   returning to exactly the initial state.
+
+## Batch 21 · Bicycles in motion
+
+- Retrieved shared paths and designated cycle routes from OpenStreetMap
+  (Overpass data dated 2026-12-16, IDs in [the credits](../CREDITS.md)).
+  Compared the routes with the aerials west of MW, at the Mensa, by Galileo
+  and along the northern approach. Removed sections where railings, other
+  objects or sharp changes of direction left little room for two bikes.
+  The JSON keeps the centre lines and the start and end distances in metres.
+- Eight stretches total 1,517 m. The weekday scene starts with 30 cyclists,
+  fewer on weekends and none overnight. The closest rider uses the player's
+  articulated bike, steered grips and pedal targets. A 32-frame animation
+  texture drives both wheels, crank, pedals and rider farther away. Fixed the
+  direction of the sampled walking poses on paths running north or south.
+- Routes keep right. Riders slow behind the player and others in the same
+  lane. The streams fade at the ends and beyond the visible area. The flow
+  is illustrative. Riders can still cross through moving pedestrians and
+  they do not have physical collision bodies.
+- `node tools/check/cycling.mjs` checked 15,176 surfaces and clearances, the
+  wrap of the motion texture, the change to live posing, spacing behind the
+  player and six minutes of route updates. Both directions use paths that
+  were checked with the campus props, parked vehicles and tree trunks.
+- Chromium WebGL 2 at medium quality, SMAA. [By the Mensa](shots/b21-01-mensa.jpg),
+  [opposite directions at Galileo](shots/b21-02-galileo.jpg)
+  and [the path between MI and MW](shots/b21-03-path.jpg).
+- Final validation ran the cycling, footways, season, platform, vehicles,
+  evening, lighting, interior, outside and dining suites. The standalone
+  browser check passed with `--standalone --photo` (53.1 MB, 242 embedded
+  files). It served the HTML from memory and blocked other network requests.
+  It included a delayed transfer at C and an 800 × 500 PNG export. No laptop
+  GPU timing was inferred from the software renderer.
+
+### Remaining scope
+
+The busiest locations have received individual passes. Secondary buildings
+retain their existing levels of detail. Full facade coverage, the other
+interior and building waves, through traffic, buses, calendar events and
+streaming are still open in [the backlog](BACKLOG.md). The early-load budget
+does not apply to this single-file packaging test. Real-device measurements
+and owner confirmation of uncertain locations remain separate checks.

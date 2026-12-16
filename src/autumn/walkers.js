@@ -31,21 +31,29 @@ const strideBody = pos => ({ pos, shown: pos, speed: 1.41, yaw: Math.PI, turn: 0
 // Each row holds the three affine rows per joint. The final row repeats
 // the first, so hardware interpolation also works across the loop.
 export function walkTexture(a) {
-  const skeleton = a.mesh.skeleton;
-  const width = 3 * skeleton.bones.length;
-  const pixels = new Uint16Array(width * (frames + 1) * 4);
   const body = strideBody(point());
-  for (let frame = 0; frame < frames; frame++) {
-    a.phase = frame / frames;
+  return poseTexture([a.mesh.skeleton], phase => {
+    a.phase = phase;
     a.update(0, body, flat);
     a.group.updateMatrixWorld(true);
-    skeleton.update();
-    for (let i = 0; i < skeleton.bones.length; i++) {
-      for (let r = 0; r < 3; r++)
-        for (let c = 0; c < 4; c++) {
-          const k = (frame * width + i * 3 + r) * 4 + c;
-          pixels[k] = T.DataUtils.toHalfFloat(skeleton.boneMatrices[16 * i + c * 4 + r]);
-        }
+  });
+}
+
+export function poseTexture(skeletons, pose) {
+  const width = 3 * skeletons.reduce((sum, s) => sum + s.bones.length, 0);
+  const pixels = new Uint16Array(width * (frames + 1) * 4);
+  for (let frame = 0; frame < frames; frame++) {
+    pose(frame / frames);
+    let joint = 0;
+    for (const skeleton of skeletons) {
+      skeleton.update();
+      for (let i = 0; i < skeleton.bones.length; i++, joint++) {
+        for (let r = 0; r < 3; r++)
+          for (let c = 0; c < 4; c++) {
+            const k = (frame * width + joint * 3 + r) * 4 + c;
+            pixels[k] = T.DataUtils.toHalfFloat(skeleton.boneMatrices[16 * i + c * 4 + r]);
+          }
+      }
     }
   }
   pixels.copyWithin(width * frames * 4, 0, width * 4);
@@ -55,7 +63,7 @@ export function walkTexture(a) {
   return map;
 }
 
-function fabric(atlas) {
+export function fabric(atlas) {
   const m = new T.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.86 });
   const joint = attribute('aJoint', 'vec3'),
     origin = attribute('aStart', 'vec4'),
@@ -84,7 +92,8 @@ function fabric(atlas) {
       c = row(2),
       pos = vec4(positionLocal, 1),
       norm = vec4(normalLocal, 0);
-    const rotate = v => vec3(v.x.mul(dir.y).negate().add(v.z.mul(dir.x)), v.y, v.x.mul(dir.x).negate().sub(v.z.mul(dir.y)));
+    // In the sampled rest frame forward is +Z. Rotate that axis onto (dx,dz).
+    const rotate = v => vec3(v.x.mul(dir.y).add(v.z.mul(dir.x)), v.y, v.z.mul(dir.y).sub(v.x.mul(dir.x)));
     const skin = v => rotate(vec3(dot(a, v), dot(b, v), dot(c, v)));
     normalLocal.assign(skin(norm).normalize());
     return skin(pos).mul(origin.w).add(origin.xyz);
@@ -94,7 +103,7 @@ function fabric(atlas) {
 
 // Retain the two strongest weights at distance. Rigid garments, hair and
 // packs are carried by the joint of their parent and keep their bind pose.
-function outfit(a) {
+export function outfit(a) {
   const out = new T.BufferGeometry();
   const pos = [],
     nrm = [],
@@ -140,7 +149,7 @@ function outfit(a) {
   return out;
 }
 
-function instances(shape, surface, scene, far) {
+export function instances(shape, surface, scene, far) {
   const g = new T.InstancedBufferGeometry();
   for (const [name, a] of Object.entries(shape.attributes)) g.setAttribute(name, a);
   if (far && MeshoptSimplifier.supported) {
