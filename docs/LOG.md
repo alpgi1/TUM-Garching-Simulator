@@ -1043,3 +1043,26 @@ a separate review.
   reload destination in Chromium. `node tools/check/lighting.mjs` checks the
   image paths and 48 location and time combinations for web and file URLs.
   A selected stop stays selected when the pointer crosses other rows.
+
+## Batch 20 · Photo mode
+
+- C pauses game updates at the current camera. Drag or use the arrow keys to
+  reframe, adjust the field of view, toggle a thirds grid or hide the walker.
+  Esc or C restores the original view. The world clock and traffic pause while
+  composing. Shader-driven details can still move when the image redraws.
+- PNG output reads only the canvas on the task that drew the frame. The
+  browser downloads the image locally. The standalone version needs no
+  capture server. Temporal antialiasing gets extra settling frames.
+- [Composing at the U6](shots/b20-01-photo.jpg). In Chromium with WebGL 2
+  and SMAA, a test hid the student, turned the view, zoomed and downloaded
+  a 1024 × 640 PNG. After Escape, camera rotation, field of view and
+  character visibility matched their initial values. Added `--photo` to
+  `tools/check/autumn.mjs` for an optional rendering and download test.
+- Under load the single-file regression missed one E press returning via C.
+  Interaction had shared the 150 ms action buffer. Hold a single interaction
+  until the next update and clear pending presses when focus leaves the game
+  or a panel opens. The regression now deliberately waits 220 ms on this trip.
+- Rebuilt the 53.1 MB bundle and ran the full Chromium check with other
+  network requests blocked. The delayed E test passed, the guide decoded
+  all three lighting sets, and the camera exported an 800 × 500 PNG before
+  returning to exactly the initial state.

@@ -188,11 +188,55 @@ try {
     for (const level of [-1.94, 2.344]) {
       assert.ok(await page.isVisible('#platform-note'));
       await page.keyboard.press('e');
+      // The C landing regression occurred on frames longer than 150 ms.
+      if (x === 220.64 && level > 0) await page.waitForTimeout(220);
       const at = await page.evaluate(() => sim.step(4));
       assert.ok(at.grounded && Math.abs(at.y - level) < 0.02, JSON.stringify({ x, z, level, at }));
     }
   }
   console.log('Eight guide positions and three U6 round trips passed');
+  // Exercise composition and cancellation, including the original walk camera.
+  await page.evaluate(() => {
+    sim.app.guide.visit('platform');
+    sim.step(4);
+  });
+  const photoState = () =>
+    page.evaluate(() => {
+      const { camera, avatar, paused } = sim.app;
+      return [camera.fov, ...camera.quaternion.toArray(), avatar.group.visible, paused];
+    });
+  const original = await photoState();
+  await page.keyboard.press('c');
+  assert.equal((await photoState()).at(-1), true);
+  await page.locator('#photo button', { hasText: 'Student' }).click();
+  await page.locator('#photo button', { hasText: 'Grid' }).click();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('=');
+  const posed = await photoState();
+  assert.ok(posed[0] < original[0] && !posed.at(-2));
+  assert.ok(await page.locator('#photo .finder.grid').count());
+  if (process.argv.includes('--photo')) {
+    const download = page.waitForEvent('download');
+    await page.locator('#photo .take').click();
+    await page.evaluate(() => {
+      const { renderer: r, photo, post } = sim.app;
+      for (let j = 0; j < (post.nodes.traa ? 8 : 1); j++) {
+        r.info.reset();
+        r._nodes.nodeFrame.update();
+        r.info.frame = r._nodes.nodeFrame.frameId;
+        photo.frame();
+      }
+    });
+    const file = await download;
+    const { readFileSync } = await import('node:fs');
+    const png = readFileSync(await file.path());
+    assert.equal(png.subarray(1, 4).toString(), 'PNG');
+    assert.ok(png.length > 16000);
+    console.log('Camera export', png.readUInt32BE(16), png.readUInt32BE(20), png.length, 'bytes');
+  }
+  await page.keyboard.press('Escape');
+  assert.deepEqual(await photoState(), original);
+  console.log('Photo controls and camera restoration passed');
   await page.evaluate(() => sim.app.ui.credits.open());
   await page.waitForFunction(() => document.getElementById('creditspanel').textContent.includes('MW autumn prototype'));
   assert.deepEqual(errors, []);

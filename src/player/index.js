@@ -267,7 +267,9 @@ export class Player {
       const p = this.camera.position;
       if (this.free) this.place(p.x, p.z, this.flight.yaw); else this.fly(p.x, p.y, p.z);
     }
-    if (input.pressed('interact')) this.interact();
+    // Even a frame that compiles a new scene can take longer than the
+    // short jump buffer. Keep E until this update, unless focus was lost.
+    if (input.pressed('interact', Infinity)) this.interact();
     if (input.pressed('bell') && this.riding && !this.free) this.bike.emit('bell');
     const look = this.free ? null : input.takeLook(), zoom = this.free ? 0 : input.takeZoom();
     const sliding = !this.free && !!this.slide?.active;   // batch 6: the slide moves the body, the camera and the avatar

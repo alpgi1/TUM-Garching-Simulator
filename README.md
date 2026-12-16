@@ -53,6 +53,10 @@ Run `node tools/check/interior.mjs` to check the instanced poses and furniture l
 
 - Press **T** or click **Walk to MW** for a 30-second approach from the plaza. Press a movement key, click in
   the view or press **T** again to take over.
+- Press **C** for photo mode. Drag or use the arrow keys to look around. Scroll or use + and − to zoom.
+  **Student** hides the walker. **Grid** shows thirds. **Save PNG** downloads the canvas at its current
+  resolution. The controls and grid stay out of the file. Press **Esc** or **C** to restore the original view.
+  The map, slide ride, guided walk and free camera have their own controls.
 - Press **P** to see frame time, fps, p95, resolution, draw calls and triangles. The four quality presets
   change resolution limits, shadow size, antialiasing, effects and foliage density. Changing a preset reloads
   the scene. The default is **high**. Use `&preset=low` or `&preset=medium` on slower hardware.
@@ -71,7 +75,7 @@ Run `node tools/standalone/autumn.mjs` to build `dist/Garching-Campus.html` with
 embedded. Run `node tools/check/season.mjs` for light, clothing, motion, leaf and frame statistics checks.
 With Playwright and Chromium installed, run `node tools/check/autumn.mjs` against the dev server or add
 `--standalone` to serve the single file in memory and reject other network requests. Use `--file` for a direct
-local navigation check on browsers that permit it. Set `CHROMIUM_PATH` to use a system Chromium.
+local navigation check on browsers that permit it. Add `--photo` for a PNG download check. Set `CHROMIUM_PATH` to use a system Chromium.
 
 The light volume is included. To rebuild after changing the MW structure, run
 `blender -b --factory-startup --python-exit-code 1 -P tools/blender/court_light.py` from the repository root.

@@ -242,3 +242,32 @@ body:has(.overlay.open) #platform-note { display:none; }
   #guide p { margin:7px 0 12px; font-size:13px; }
   #guide .arrive { padding:8px 16px; }
 }
+
+body.photograph > :is(#hud,#hint,#guide-button,#mw-walk,#mw-perf,#mw-stats,#minimap,#platform-note,#slidehint) { display:none; }
+#photo { background:none; padding:0; backdrop-filter:none; -webkit-backdrop-filter:none; user-select:none; transition:none; }
+#photo .photo-stage { position:absolute; inset:0; color:#fff9ee; }
+#photo .finder { position:absolute; inset:0; cursor:grab; touch-action:none; outline:0; }
+#photo .finder:active { cursor:grabbing; }
+#photo .grid::before { content:''; position:absolute; inset:0 33.33%; border-inline:1px solid #fff9; }
+#photo .grid::after { content:''; position:absolute; inset:33.33% 0; border-block:1px solid #fff9; }
+#photo header { position:absolute; top:18px; left:20px; padding:9px 15px; background:#102436e8; border-radius:14px;
+  display:flex; gap:12px; align-items:center; flex-wrap:wrap; font-size:14px; pointer-events:none; max-width:calc(100% - 70px); }
+#photo header span { color:#f4dfc1; font-size:13px; }
+#photo .photo-tools { position:absolute; left:50%; translate:-50% 0; bottom:18px; width:max-content; max-width:calc(100% - 38px);
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px; background:#102436ee; padding:8px; border-radius:24px;
+  box-shadow:0 6px 24px #0a162545; }
+#photo button { min-height:34px; min-width:34px; padding:6px 14px; font:600 14px system-ui; color:inherit; background:#fff1;
+  border:0; border-radius:18px; cursor:pointer; }
+#photo .lens { display:flex; align-items:center; }
+#photo .lens output { font:600 14px ui-monospace,monospace; text-align:center; width:48px; }
+#photo .lens button,#photo .photo-tools>button:last-child { font-size:21px; padding:2px 6px; }
+#photo button[aria-pressed=true] { color:#142737; background:#eae9dd; }
+#photo button.take { color:#112738; background:#ffce7e; }
+#photo button:focus-visible { outline:2px solid #ffce7e; outline-offset:2px; }
+#photo button:hover { box-shadow:inset 0 0 0 2px #ffce7e; }
+#photo button:disabled { opacity:.6; cursor:progress; }
+@media(max-width:560px) {
+  #photo .photo-tools { border-radius:18px; }
+  #photo button { padding:5px 9px; font-size:13px; }
+  #photo header { top:10px; gap:4px; }
+}
