@@ -1,3 +1,4 @@
+import { tasks } from './journal.js';
 import { alpinePrint } from './alps.js';
 import { el } from '../ui/panel.js';
 import { deskPanel } from './desk.js';
@@ -71,6 +72,7 @@ export function studio(app, pack, initial) {
         onclick: () => {
           draft = preset(set, draft);
           choose(0);
+          if (draft.trim) focusView(1);
         },
       },
       el(
@@ -157,6 +159,7 @@ export function studio(app, pack, initial) {
     label: 'Style',
     content,
     onOpen() {
+      looks.at(-1).hidden = !saved.trim && app.passport?.book.earned.size !== tasks.length;
       draft = saved;
       choose(0);
     },

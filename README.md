@@ -25,7 +25,7 @@ The poster is an original illustration of the courtyard. It takes liberties with
 view of the Alps. Shared links, guide jumps, diagnostic runs and `?skip` go straight
 into the scene. The cover and the in-game camera respect reduced motion.
 
-The bottom strip opens the guide, studio, camera and menu. **H** shows the controls,
+The bottom strip opens the guide, studio, passport, camera and menu. **H** shows the controls,
 map, audio settings, guided walk, graphics diagnostics and credits. The original
 keyboard shortcuts remain available throughout the walk.
 
@@ -38,6 +38,12 @@ Choose **Day**, **Dusk** or **Night** to see that stop at 11:00, 18:30 or 19:30 
 Changing the time reloads the scene at the selected stop and resets the session.
 Opening and closing the guide keeps your current time and position.
 Selecting a stop puts you on foot. Call the bike again with **E** where there is space.
+
+Press **J** for the [campus passport](docs/shots/b24-01-passport.jpg). Pick a stamp for its clue or
+use **Start here** to travel to the start. Walk to MW, change levels at the U6, zoom in photo mode
+on the Galileo terrace, climb the Mensa stairs, cycle 100 m and finish an MI slide. Completed stamps
+are kept locally when storage is available. The cycling distance and the current climb last for the
+session. Collect all six for the [Summit kit](docs/shots/b24-02-summit.jpg) in the studio.
 
 Press **K** to open the [student studio](docs/shots/b22-01-studio.jpg). Drag the portrait or use the arrow
 keys to turn. Pick an outfit, change individual fabrics or try a hat and glasses. **Wear outfit** keeps
@@ -98,7 +104,7 @@ Run `node tools/standalone/autumn.mjs` to build `dist/Garching-Campus.html` with
 embedded. Run `node tools/check/season.mjs` for light, clothing, motion, leaf and frame statistics checks.
 With Playwright and Chromium installed, run `node tools/check/autumn.mjs` against the dev server or add
 `--standalone` to serve the single file in memory and reject other network requests. Use `--file` for a direct
-local navigation check on browsers that permit it. Add `--cover` for the illustrated entry and `--photo` for a PNG download check. Set `CHROMIUM_PATH` to use a system Chromium.
+local navigation check on browsers that permit it. Add `--passport` for all six stamps, `--cover` for the illustrated entry and `--photo` for a PNG download check. Set `CHROMIUM_PATH` to use a system Chromium.
 
 The light volume is included. To rebuild after changing the MW structure, run
 `blender -b --factory-startup --python-exit-code 1 -P tools/blender/court_light.py` from the repository root.

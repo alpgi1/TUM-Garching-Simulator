@@ -74,7 +74,9 @@ export function photoMode(app) {
     refresh();
   }
   function zoom(delta) {
+    const before = camera.fov;
     camera.fov = MathUtils.clamp(camera.fov + delta, 23, Math.max(68, original.fov));
+    if (camera.fov !== before) app.passport?.book.frame();
     camera.updateProjectionMatrix();
     refresh();
   }

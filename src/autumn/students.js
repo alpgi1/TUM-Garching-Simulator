@@ -25,7 +25,7 @@ const looks = [
 ];
 const cloth = new T.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.87 });
 
-function satchel(chest, color, hero) {
+function satchel(chest, color, hero, summit) {
   const b = batch(),
     edge = new T.Color(color).multiplyScalar(0.52),
     trim = 0x412c22;
@@ -79,6 +79,35 @@ function satchel(chest, color, hero) {
     b.rod(0x506969, point(-0.167, -0.14, -0.196), point(-0.167, -0.048, -0.196), 0.032);
     b.rod(0x23252b, point(-0.167, -0.05, -0.196), point(-0.167, -0.02, -0.196), 0.026);
   }
+  if (summit) {
+    // Rolled wool blanket and a pair of brass fasteners on the straps.
+    const roll = (x1, x2, color, r) => b.rod(color, point(x1, 0.073, -0.303), point(x2, 0.073, -0.303), r, r, 18);
+    roll(-0.193, 0.193, 0x23575c, 0.059);
+    for (const sign of [-1, 1]) {
+      roll(sign * 0.134, sign * 0.154, 0xf5bd66, 0.06);
+      roll(sign * 0.164, sign * 0.175, 0xffe6af, 0.061);
+      roll(sign * 0.083, sign * 0.109, 0x533425, 0.063);
+      roll(sign * 0.193, sign * 0.195, 0xe5a44a, 0.049);
+      roll(sign * 0.195, sign * 0.197, 0x557174, 0.041);
+      roll(sign * 0.197, sign * 0.199, 0xf8d585, 0.03);
+      roll(sign * 0.199, sign * 0.201, 0x366164, 0.021);
+      b.box(0xfac673, sign * 0.096, 0.071, -0.369, 0.028, 0.021, 0.006);
+      b.box(0x65381d, sign * 0.096, 0.071, -0.373, 0.017, 0.01, 0.004);
+    }
+    for (let i = 0; i < 6; i++) {
+      const x = 0.017 + (i % 3) * 0.024,
+        y = -0.155 - Math.floor(i / 3) * 0.026;
+      b.rod(0xffe89c, point(x, y, -0.327), point(x, y, -0.334), 0.011, 0.011, 12);
+      b.rod(
+        [0xc73829, 0x2d64a2, 0x894970, 0xf59721, 0x227559, 0x252a47][i],
+        point(x, y, -0.334),
+        point(x, y, -0.336),
+        0.008,
+        0.008,
+        12,
+      );
+    }
+  }
   return b.mesh('Canvas daypack', chest);
 }
 
@@ -128,6 +157,7 @@ function dress(avatar, parts, id, style) {
       if (Math.abs(x) > 0.475 && Math.abs(x) < 0.51 && id % 4 === 0) color.set(0xd4a750);
       if (id % 4 === 1 && Math.abs(x) > 0.23) color.set(0xf0d2a3);
       if (id % 3 === 0 && Math.abs(x) > 0.22 && Math.abs(x) < 0.257) color.multiplyScalar(1.33);
+      if (style?.trim && Math.abs(x) > 0.23 && Math.abs(x) < 0.41) color.set(Math.abs(x) < 0.36 ? 0xffdda0 : 0xc95021);
       // Inflate across seams by position, not split normals.
       const ripple = Math.sin(y * 66 + z * 20 + x * 35) * 0.041;
       const sleeve = Math.abs(x) > 0.21;
@@ -153,7 +183,7 @@ function dress(avatar, parts, id, style) {
   g.setAttribute('color', col);
   const chest = avatar.bones.find(b => b.name === 'Chest'),
     head = avatar.spine.head;
-  const pack = bag && satchel(chest, bag, id === 0);
+  const pack = bag && satchel(chest, bag, id === 0, style?.trim);
   const b = batch();
   for (let i = 0; i < 3; i++) {
     const ring = new T.TorusGeometry(0.121 - i * 0.006, 0.032, 8, 24).rotateX(1.47 + 0.06 * i).rotateZ(0.13 * i);

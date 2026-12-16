@@ -12,12 +12,13 @@ export const cuts = {
   head: ['Curls', 'Knit hat', 'Ball cap', 'Braid'],
   gear: ['Headphones', 'Glasses', 'Both', 'Neither'],
 };
-export const choices = { ...fabrics, ...cuts };
+export const choices = { ...fabrics, ...cuts, trim: [0, 1] };
 export const collection = [
   ['Isar', 0, 0, 0, 0, 0, 0, 0],
   ['Ember', 1, 7, 2, 3, 1, 1, 1],
   ['Pine', 4, 3, 1, 4, 2, 2, 3],
   ['Iris', 6, 1, 3, 6, 0, 3, 2],
+  ['Summit', 4, 0, 1, 1, 0, 1, 0, 1],
 ];
 export function outfit(value) {
   return Object.fromEntries(
@@ -30,8 +31,8 @@ export function outfit(value) {
 export function palette(style) {
   return ['coat', 'jeans', 'hair', 'scarf', 'bag', 'skin'].map(k => parseInt(fabrics[k][style[k]], 16));
 }
-export function preset([, coat, jeans, scarf, bag, jacket, head, gear], previous) {
-  return outfit({ ...previous, coat, jeans, scarf, bag, jacket, head, gear });
+export function preset([, coat, jeans, scarf, bag, jacket, head, gear, trim = 0], previous) {
+  return outfit({ ...previous, coat, jeans, scarf, bag, jacket, head, gear, trim });
 }
 const key = 'garching.outfit.1';
 export function readOutfit() {

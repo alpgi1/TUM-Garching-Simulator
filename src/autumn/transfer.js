@@ -21,6 +21,7 @@ export function transfers(player) {
     const go = nearby();
     if (go) {
       enter(destination(go, !underground()));
+      player.station?.onTransfer?.();
       return 'station';
     }
     if (underground()) return 'platform';

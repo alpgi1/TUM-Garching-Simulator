@@ -1,6 +1,6 @@
 import { el } from '../ui/panel.js';
 
-// Keyboard shortcuts and a compact shelf under the map. Only one notebook
+// Keyboard shortcuts and the bottom action strip. Only one notebook
 // can be active, including while a photo or the full map owns the controls.
 export function deskPanel(app, { id, title, key, label, content, onOpen, onClose, onKey }) {
   const {
@@ -21,7 +21,9 @@ export function deskPanel(app, { id, title, key, label, content, onOpen, onClose
     onOpen() {
       panel.root.inert = false;
       onOpen?.();
-      content.querySelector('button[aria-pressed=true], button:not([disabled])')?.focus({ preventScroll: true });
+      (content.querySelector('button[aria-pressed=true]') ?? content.querySelector('button:not([disabled])'))?.focus({
+        preventScroll: true,
+      });
     },
     onClose() {
       panel.root.inert = true;

@@ -267,7 +267,7 @@ body.photograph > :is(#hud,#hint,#guide-button,#mw-walk,#mw-perf,#mw-stats,#mini
 :root { --paper:#fff8e9; --navy:#123344; --fire:#ab3a21; --body:DM,system-ui,sans-serif; --title:Fraunces,Georgia,serif; }
 .notebook.overlay { background:#041b29a8; font:500 15px/1.35 var(--body); grid-template: minmax(0,1fr) / minmax(0,1fr); }
 .notebook > .panel { position:relative; border-radius:22px; background:var(--paper); color:var(--navy); box-shadow:0 30px 110px #06141b75; }
-.notebook button { font:650 14px var(--body); transition:background .15s,transform .15s; }
+.notebook button { font:650 14px var(--body); transition:transform .15s; }
 .notebook button:hover { transform:translateY(-2px); }
 .notebook button:active { transform:scale(.97); }
 .notebook button:focus-visible { outline:3px solid #337bac; outline-offset:2px; }
@@ -472,3 +472,73 @@ body:is(.guided,.photograph,:has(.overlay.open),:has(#slideclock.on)) #desk,body
   .autumn #mappanel footer button { padding:5px 8px; }
 }
 @media(max-height:500px) { .autumn #mappanel footer { max-height:25vh; overflow:auto; } }
+/* A bound stamp book with a photographic page for the selected walk. */
+#passport .panel { display:grid; grid-template-columns:55% 45%; max-width:1024px; max-height:610px; }
+#passport .book { min-width:0; display:flex; flex-direction:column; padding:clamp(20px,3vw,42px); overflow:auto;
+  background:linear-gradient(to right,#fff9ec 93%,#e0d4bd); box-shadow:inset 7px 0 #c87732; }
+#passport header { display:flex; align-items:center; justify-content:space-between; }
+#passport header b { font-size:14px; letter-spacing:.06em; font-variant-numeric:tabular-nums; }
+#passport h2 { margin:6px 0 15px; }
+#passport .stamp-grid { flex:1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; align-content:center; }
+#passport .stamp-grid button { display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:4px; padding:3px 0 10px; background:transparent; color:#48606a; font-size:clamp(11px,1.22vw,14px); border-radius:14px; }
+#passport .stamp-grid button:hover { background:#eee2cb; }
+#passport .stamp-grid button[aria-pressed=true] { background:#f7e6c6; box-shadow:inset 0 0 0 1px #b17539; }
+#passport .stamp { display:block; width:86%; max-width:min(125px,21vh); filter:grayscale(1); opacity:.42; }
+#passport .stamp-grid button.earned { color:var(--navy); }
+#passport button.earned .stamp { filter:drop-shadow(1px 2px 1px #491a1438); opacity:1; transform:rotate(-5deg); }
+#passport button.earned:nth-child(even) .stamp { transform:rotate(5deg); }
+.stamp svg { display:block; width:100%; }
+#passport .reward { text-align:center; font-size:14px; padding-top:16px; margin-top:14px; border-top:1px dashed #c3ad8b; }
+#passport .reward.complete { color:var(--fire); font-weight:700; }
+#passport .story { position:relative; isolation:isolate; display:flex; align-items:end; color:var(--paper); background:var(--navy); }
+#passport .window,#passport img,#passport .window::after { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+#passport .window { z-index:-1; }
+#passport .window::after { content:''; background:linear-gradient(0deg,#071d2b 0%,#071d2bf5 17%,#0e2031a1 48%,transparent 80%),linear-gradient(90deg,#03131c52,transparent 11%); }
+#passport img { opacity:0; transition:opacity .27s; }
+#passport img.active { opacity:1; }
+#passport .caption { padding:clamp(20px,3vw,40px); }
+#passport .caption small,#new-stamp small { display:block; text-transform:uppercase; font-weight:800; font-size:11px; color:#ffd286; letter-spacing:.12em; }
+#passport h3 { font:575 clamp(27px,3.8vw,46px)/1.07 var(--title); letter-spacing:-.02em; margin:9px 0; }
+#passport p { font:500 clamp(14px,1.45vw,16px)/1.5 var(--body); text-wrap:pretty; margin:10px 0 22px; }
+#passport button.apply { color:var(--navy); background:#ffcb6b; }
+#passport .close { top:16px; right:16px; color:var(--navy); background:var(--paper); font-size:24px; }
+#new-stamp { position:fixed; right:18px; top:20px; z-index:4; background:var(--navy); border-radius:14px; color:var(--paper);
+  padding:10px 22px 10px 8px; box-shadow:0 6px 24px #13293838; pointer-events:none; }
+#new-stamp:not([hidden]) { display:flex; align-items:center; gap:10px; }
+#new-stamp .stamp { width:80px; transform:rotate(-7deg); }
+#new-stamp strong { display:block; font:575 22px var(--title); margin:.18em 0; }
+#new-stamp div span { font-size:12px; }
+body:has(.overlay.open,#slidecard.on,#mw-stats:not([hidden])) #new-stamp,body:is(.photograph,.guided) #new-stamp { display:none; }
+#desk .new .icon { color:#ffc565; }
+@media(prefers-reduced-motion:no-preference) {
+  #new-stamp .stamp { animation:impress .32s ease-out; }
+  @keyframes impress { from { transform:rotate(-20deg) scale(1.7); opacity:0; } }
+}
+@media(prefers-reduced-motion:reduce) { #passport img { transition:none; } }
+@media(max-height:510px) {
+  #passport .caption,#passport .book { padding:15px; }
+  #passport .reward { margin-top:6px; padding-top:6px; font-size:12px; }
+  #passport h2 { font-size:26px; margin:3px 0; }
+  #passport .stamp { max-width:17vh; }
+  #passport p { margin:6px 0 10px; }
+  #passport .stamp-grid { gap:3px; }
+}
+@media(max-width:680px) and (orientation:portrait) {
+  #passport .panel { max-height:100%; grid-template-columns:1fr; grid-template-rows:55% 45%; }
+  #passport .book { padding:16px 18px; background:linear-gradient(#fff9ec 93%,#efe2ce); box-shadow:inset 0 5px #c87732; }
+  #passport header { margin-right:40px; }
+  #passport h2 { margin:5px 0 7px; }
+  #passport .stamp { width:84%; max-width:min(12vh,94px); }
+  #passport .stamp-grid { gap:3px; }
+  #passport .reward { font-size:12px; margin-top:9px; padding-top:9px; }
+  #passport .story { overflow:auto; align-items:safe end; }
+  #passport .caption { padding:16px 18px; }
+  #passport .window::after { background:linear-gradient(0deg,#051624,#061c30ce 55%,#06162455); }
+  #passport .close { top:11px; right:12px; background:#ece3d4; }
+  #passport h3 { font-size:28px; }
+  #passport p { margin:7px 0 12px; }
+  #new-stamp { right:12px; padding:7px; }
+  #new-stamp .stamp { width:48px; }
+  #new-stamp strong { font-size:16px; }
+}

@@ -4,6 +4,7 @@ import { student, refit } from './students.js';
 // A dedicated, small canvas lets the main renderer retain its paused frame,
 // post pipeline and shadows. No drawing or extra GL context until K opens.
 export function portrait(pack, canvas, notice) {
+  const lights = new T.Group();
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 12);
   const body = { speed: 0, turn: 0, grounded: true, pos: new T.Vector3(), shown: new T.Vector3(), yaw: Math.PI };
@@ -17,9 +18,9 @@ export function portrait(pack, canvas, notice) {
   function light(color, power, x, y, z) {
     const sun = new T.DirectionalLight(color, power);
     sun.position.set(x, y, z);
-    scene.add(sun);
+    lights.add(sun);
   }
-  scene.add(new T.HemisphereLight(0xfff8eb, 0xd4aa93, 1.58));
+  scene.add(lights, new T.HemisphereLight(0xfff8eb, 0xd4aa93, 1.58));
   light(0xffebce, 2.1, 4, 5, 4);
   light(0xffdeb3, 3.8, -3, 3, -4);
   light(0xbde7ff, 1.22, -4, 1, 2);
@@ -32,7 +33,15 @@ export function portrait(pack, canvas, notice) {
     draw();
     notice.hidden = true;
   }
+  // The cut, the pose and the new view can all change on a single click.
+  // Submit one frame after those changes and keep the skeleton stationary.
+  let queued = false;
   function draw() {
+    if (!queued) requestAnimationFrame(render);
+    queued = true;
+  }
+  function render() {
+    queued = false;
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h || !model || !ready || !canvas.closest('.open')) return;
     if (dirty) {
@@ -46,10 +55,10 @@ export function portrait(pack, canvas, notice) {
     camera.right = half * a;
     camera.top = half;
     camera.bottom = -half;
-    camera.position.set(0, y + (close ? 0.16 : 0.52), 5);
+    camera.position.set(-5 * Math.sin(turn), y + (close ? 0.16 : 0.52), 5 * Math.cos(turn));
     camera.lookAt(0, y, 0);
     camera.updateProjectionMatrix();
-    model.group.rotation.y = turn;
+    lights.rotation.y = -turn;
     const size = renderer.getSize(new T.Vector2());
     if (size.x !== w || size.y !== h) renderer.setSize(w, h, false);
     renderer.render(scene, camera);
