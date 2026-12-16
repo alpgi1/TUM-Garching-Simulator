@@ -1,4 +1,4 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+The autumn model adds champagne frames, six roof lights and a dark screen. See [batch 36 coverage and open questions](city-details.md).
 
 # Electrical and Computer Engineering (TUM building 5901)
 

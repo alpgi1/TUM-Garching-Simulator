@@ -13,6 +13,14 @@ export class Terrain {
       q[k] = d[k] + (i && j ? q[k - 1] + q[k - nx] - q[k - nx - 1] : i ? q[k - 1] : j ? q[k - nx] : 0);
       h[k] = q[k] * m.step;
     }
+    // Laser interpolation across the MW roof can rise above the faculty road.
+    // Cap the affected grid nodes before either collision or render meshes sample them.
+    for (let j = Math.max(0, Math.floor((-278.7-m.z0)/(2*m.cell))*2); j < m.nz && m.z0+j*m.cell < -262; j++) {
+      for (let i = Math.max(0, Math.floor((-36.9-m.x0)/(2*m.cell))*2); i < nx && m.x0+i*m.cell <= 200; i++) {
+        const k = j * nx + i;
+        h[k] = Math.min(5.89, h[k]);
+      }
+    }
     this.h = h;
     this.holes = [];
     this.x1 = m.x0 + (m.nx - 1) * m.cell;

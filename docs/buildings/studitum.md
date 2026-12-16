@@ -72,3 +72,10 @@ The free camera's pitch stops at -88.8 degrees. That is why the aerial camera st
 - The deck is a weathered grey-brown, as on the 2025 aerial photo; the 2019 photo shows new brown timber.
 - The parking bay west of the house (x 102-112) is sett with grass joints in the photo, but the OpenStreetMap ground
   paints it as asphalt. That ground was not changed.
+
+### Covered corner, batch 29
+
+The west and south-west openings under the screen already exist. The walking test
+in `tools/check/avenue.mjs` follows the west pavement into the covered terrace and out along the
+southern edge of the opening. The hedge south of the terrace and the screened stair remain solid.
+No surveyed public shortcut across the student house has been established.

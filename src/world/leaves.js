@@ -11,7 +11,7 @@
 import * as THREE from 'three/webgpu';
 import {
   attribute, uniform, vec2, vec3, vec4, float, ivec2, floor, clamp, mix, smoothstep, select, textureLoad, texture,
-  positionLocal, positionPrevious, positionWorld, time, sin, cos, normalize, cameraViewMatrix, faceDirection, length,
+  positionLocal, positionPrevious, positionWorld, time, deltaTime, sin, cos, normalize, cameraViewMatrix, faceDirection, length,
   max, abs, Fn, If, varyingProperty, cameraProjectionMatrix,
 } from 'three/tsl';
 import { STYLE } from '../look/style.js';
@@ -26,10 +26,10 @@ export const leafUniforms = { wind: uniform(1.0) };
  * The local wind: gust strength 0..1 at p (world x, z) and the direction it blows to. Patches of gust drift
  * downwind over the ground.
  */
-export const leafWind = p => {
-  if(STYLE.autumn) return {dir:windUniforms.dir,g:smoothstep(.03,.48,gustAt(p)).mul(windUniforms.strength).mul(leafUniforms.wind)};
+export const leafWind = (p, at = time) => {
+  if(STYLE.autumn) return {dir:windUniforms.dir,g:smoothstep(.03,.48,gustAt(p, at)).mul(windUniforms.strength).mul(leafUniforms.wind)};
   const dir = vec2(0.94, 0.34);
-  const g = smoothstep(0.5, 0.82, tnoise(p.mul(0.07).sub(dir.mul(time.mul(0.35))), 1)).mul(leafUniforms.wind);
+  const g = smoothstep(0.5, 0.82, tnoise(p.mul(0.07).sub(dir.mul(at.mul(0.35))), 1)).mul(leafUniforms.wind);
   return { g, dir };
 };
 
@@ -91,7 +91,7 @@ export function createLeaves(terrain, classTex, maskTex, runtime, atlas) {
   const rect = atlas.meta.tiles.leaves.uv, { cols, rows } = atlas.meta.sprites;
 
   const m = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, roughness: 0.75, alphaTest: 0.5 });
-  const place = Fn(() => {
+  const place = Fn(([instant]) => {
     const origin = centre.xz.sub(side / 2), rel = root.sub(origin);
     const p = origin.add(rel.sub(floor(rel.div(side)).mul(side)));
     const d = length(vec2(length(p.sub(centre.xz)), max(eyeH.sub(1.7), 0)));
@@ -107,13 +107,13 @@ export function createLeaves(terrain, classTex, maskTex, runtime, atlas) {
       // shows when the litter here is thick enough for its rank; shrinks in at the edge of reach
       const size = clamp(cover.mul(0.85).sub(rnd.x).div(0.08), 0, 1).mul(clamp(fade.sub(rnd.x.mul(0.3)).div(0.15), 0, 1));
       If(size.greaterThan(0.001), () => {
-        const { g, dir } = leafWind(p);
+        const { g, dir } = leafWind(p, instant);
         const len = mix(R.size[0], R.size[1], rnd.y).mul(size).div(0.74);       // the sprite's leaf fills 74 % of its cell
-        const flutter = sin(time.mul(rnd.z.mul(4).add(7)).add(rnd.w.mul(40)));
+        const flutter = sin(instant.mul(rnd.z.mul(4).add(7)).add(rnd.w.mul(40)));
         const yaw = rnd.w.mul(6.2832).add(g.mul(flutter).mul(0.35));
         const ax = vec2(cos(yaw), sin(yaw).negate()), ay = vec2(sin(yaw), cos(yaw));
         // a slide downwind and back in gusts, never further than `skitter`
-        const slide = dir.mul(g.mul(R.skitter).mul(sin(time.mul(1.3).add(rnd.z.mul(20))).mul(0.5).add(0.5)));
+        const slide = dir.mul(g.mul(R.skitter).mul(sin(instant.mul(1.3).add(rnd.z.mul(20))).mul(0.5).add(0.5)));
         const fold = rnd.z.sub(0.5).mul(0.5).add(g.mul(0.25)), across = shape.y.sub(0.5);
         const xz = p.add(slide).add(ax.mul(shape.x.sub(0.54).mul(len))).add(ay.mul(across.mul(len)));
         const y = groundY(xz).add(R.lift).add(abs(across).mul(2).mul(fold).mul(len).mul(0.35)).add(g.mul(flutter.abs()).mul(0.01).mul(shape.x));
@@ -126,8 +126,10 @@ export function createLeaves(terrain, classTex, maskTex, runtime, atlas) {
     return pos;
   });
   m.setupPosition = function (builder) {
-    positionLocal.assign(place());
-    if (builder.needsPreviousData()) positionPrevious.assign(positionLocal);
+    // Evaluate the folded card at both times for the velocity buffer. Wrap
+    // both roots around today's patch to avoid long streaks at its boundary.
+    if (builder.needsPreviousData()) positionPrevious.assign(place(time.sub(deltaTime.min(0.1))));
+    positionLocal.assign(place(time));
     return positionLocal;
   };
   const col = texture(atlas.color, vUv);

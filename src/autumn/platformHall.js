@@ -2,7 +2,7 @@
 // pictures, and estimates are described in docs/buildings/u6.md.
 import * as T from 'three/webgpu';
 import { abs, cos, cameraPosition, vec3, texture, mix, positionWorld, smoothstep, normalWorldGeometry } from 'three/tsl';
-import { floorY, stationFrame, below, trainAt } from '../world/platform.js';
+import { floorY, stationFrame, below, trainAt, lowerFlight, fromEnd } from '../world/platform.js';
 import { fittings } from './fittings.js';
 import { point } from './shapes.js';
 import { platformPrint } from './platformPrint.js';
@@ -152,14 +152,39 @@ function architecture(kit, person) {
   barrier(0, 52, 2.34, 4.04, 3.46);
   shadow(0, 0, 52, 3.99, 6.92);
   for (const d of [1, -1]) {
-    const z0 = d === 1 ? 0 : 138;
-    const Z = n => z0 + d * n;
+    const Z = n => fromEnd(d, n);
+    const { steps, rise, tread, foot, width } = lowerFlight;
+    const top = steps * rise,
+      pad = foot - (steps - 1) * tread;
+
+    // The upper landing is a real platform with the transfer to the street
+    // directly behind it. The two end bays retain their full track barriers.
     box(0x666763, 0, 1.96, Z(0), 7.49, 4.42, 0.43);
     box(0x232e32, 0, 1.76, Z(0.247), 4.92, 3.52, 0.16);
-    for (let k = 0; k < 17; k++) box(0xa49f94, 0, 0.154 * k + 0.044, Z(5.96 - k * 0.331), 3.84, 0.155, 0.351);
+    barrier(0, Z(0.162), 7.49, 0.33, 4.12);
+    box(tile, 0, top / 2, Z(pad / 2), width, top, pad);
+    barrier(0, Z(pad / 2), width, pad + 0.001, top);
+
+    // Every visible nosing corresponds to a solid tread. The tiny overlap
+    // prevents the centre of a foot from sampling a numerical seam.
+    for (let i = 0; i < steps; i++) {
+      const h = (i + 1) * rise,
+        edge = foot - i * tread;
+      if (i < steps - 1) {
+        const v = Z(edge - tread / 2);
+        box(tile, 0, h / 2, v, width, h, tread);
+        barrier(0, v, width, tread + 0.001, h);
+      }
+      box(i === 0 || i === steps - 1 ? 0xe4d9af : 0x626567, 0, h + 0.003, Z(edge - 0.032), width - 0.15, 0.008, 0.061);
+    }
     for (const side of [-1, 1]) {
-      box(ceramic, side * 2.05, 1.375, Z(3), 0.361, 2.75, 5.87);
-      pole(metal, point(side * 1.77, 0.982, Z(6.78)), point(side * 1.77, 3.56, Z(0.52)), 0.052);
+      box(ceramic, side * 2.05, 1.375, Z(foot / 2), 0.361, 2.75, foot);
+      barrier(side * 2.8, Z(foot / 2), 1.846, foot, 3.8);
+      const hand = (h, v) => point(side * 1.77, h, Z(v));
+      pole(metal, hand(0.957, foot + 0.22), hand(top + 0.957, pad), 0.042);
+      pole(metal, hand(top + 0.957, pad), hand(top + 0.957, 0.36), 0.042);
+      pole(metal, hand(0.957, foot + 0.22), hand(0.04, foot + 0.22), 0.036);
+      pole(metal, hand(top + 0.957, pad - 0.08), hand(top, pad - 0.08), 0.036);
       box(0x505768, side * 2.64, 1.114, Z(7.18), 0.93, 2.228, 0.71);
       box(blue, side * 2.64, 1.23, Z(7.574), 0.868, 1.963, 0.11);
       const a = d === 1 ? 0 : pi;
@@ -167,9 +192,10 @@ function architecture(kit, person) {
       sign('network', side * 2.64, 1.387, Z(7.638), 0.64, 0.402, a);
       barrier(side * 2.64, Z(7.18), 0.976, 0.846);
     }
-    barrier(0, Z(3.07), 7.49, 6.13, 3.52);
-    box(0x25262b, 0, 3, Z(6.21), 2.384, 0.572, 0.13);
-    sign('go', 0, 3, Z(6.29), 2.362, 0.556, d === 1 ? 0 : pi);
+    // Keep the hanging exit strip above the sightline to the arriving cab.
+    for (const side of [-1, 1]) pole(metal, point(side * 0.89, 3.83, Z(6.21)), point(side * 0.89, 4.14, Z(6.21)), 0.028);
+    box(0x25262b, 0, 3.65, Z(6.21), 2.384, 0.572, 0.13);
+    sign('go', 0, 3.65, Z(6.29), 2.362, 0.556, d === 1 ? 0 : pi);
   }
   for (const z of [16, 38, 64, 97, 120]) {
     for (const x of [-1.28, 1.28]) {
@@ -232,7 +258,7 @@ export function concourse(scene, world, person, clock, printed = true) {
   const train = metro(kit.group, world, atlas, person);
   // This level is enclosed. Skip the surface city and its shadow casters.
   root.traverse(o => o.layers.set(1));
-  world.lower = { contains: below, floor: floorY };
+  world.lower = { contains: below, floor: floorY, train: null };
   let seconds = clock.seconds;
   root.visible = false;
   return function update(dt, camera) {
@@ -240,6 +266,7 @@ export function concourse(scene, world, person, clock, printed = true) {
     const { x, y, z } = camera.position;
     root.visible = below(x, y, z);
     camera.layers?.set(root.visible ? 1 : 0);
-    if (root.visible) train(trainAt(seconds));
+    world.lower.train = root.visible ? trainAt(seconds) : null;
+    if (root.visible) train(world.lower.train);
   };
 }

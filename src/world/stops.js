@@ -5,7 +5,7 @@ export const stops = [
     'mw',
     'MW courtyard',
     'Mechanical Engineering',
-    'Walk under the maples toward the curved glass entrance.',
+    'Go through the open glass doors and follow the striped frames along Faculty Street.',
     'b7-01-mw-autumn',
     222.1,
     null,

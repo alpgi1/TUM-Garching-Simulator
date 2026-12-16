@@ -1,3 +1,5 @@
+import { paintedTexture } from '../data/stream.js';
+import { prepareLetters } from './wayfinding.js';
 // ?look=autumn • art, movement and the public spaces of Garching.
 import { night, entranceLight } from '../look/evening.js';
 import * as T from 'three/webgpu';
@@ -10,6 +12,7 @@ import { loadPack, loadJson } from '../data/pack.js';
 import { doorReflections } from './reflections.js';
 import { buildHall } from './hall.js';
 import { photoMode } from './photo.js';
+import { afterClass } from './afterClass.js';
 import { passport } from './passport.js';
 import { shelf } from './shelf.js';
 import { studio } from './studio.js';
@@ -30,22 +33,28 @@ import { parkedBikes } from './parking.js';
 import { miSquare } from './miSquare.js';
 import { prepareDrum } from '../look/drum.js';
 import { autumnLeaves } from './leaffall.js';
-import { extras } from './extras.js';
+import { planting } from './planting.js';
+import { extras, prepareExtraShadows } from './extras.js';
+import { servingLunch } from './flow.js';
+import { roadTraffic } from './traffic.js';
 import { buildMagistrale } from './magistrale.js';
 import { miPrint } from './miPrint.js';
+import { faculty } from './faculty.js';
 
 export async function loadAutumn() {
   const loader = new T.TextureLoader();
   const q = new URLSearchParams(location.search);
   const travel = q.get('crowd') !== '0' && q.get('walks') !== '0';
-  const [pack, maps, paths, lots, lanes] = await Promise.all([
+  const [pack, maps, paths, lots, lanes, plantingData] = await Promise.all([
     loadPack('./assets/character/student.bin.gz'),
-    Promise.all([loader.loadAsync('./assets/autumn/court.webp'), loader.loadAsync('./assets/autumn/lounge.webp')]),
+    Promise.all([paintedTexture(loader, './assets/autumn/court.webp'), paintedTexture(loader, './assets/autumn/lounge.webp')]),
     travel ? loadJson('./assets/autumn/paths.json') : null,
     q.get('detail') !== '0' && q.get('cars') !== '0' ? loadJson('./assets/autumn/parking-rows.json') : null,
     travel && q.get('cycles') !== '0' ? loadJson('./assets/autumn/cycleways.json') : null,
+    q.get('detail') !== '0' ? loadJson('./assets/autumn/planting.json') : null,
     travel ? prepareWalks() : null,
     prepareDrum(loader),
+    prepareLetters(loader),
     !q.has('t') && !q.has('d') && q.get('gi') !== '0' ? prepareCourtLight() : null,
   ]);
   for (const tex of maps) {
@@ -87,10 +96,11 @@ export async function loadAutumn() {
       const insideMI =
         params.get('hall') !== '0' && params.get('detail') !== '0' ? buildMagistrale(scene, world, miPrint(), person) : null;
       const detailed = params.get('detail') !== '0';
+      const road = detailed ? faculty(scene, world, person) : null;
       const square = detailed ? miSquare(scene, world, person) : null;
       const terrace = detailed ? galileo(scene, world, person) : null;
       const clock = munichClock(when);
-      const lunchCrowd = clock.seconds >= 10 * 3600 && clock.seconds < 15 * 3600 && clock.weekday >= 1 && clock.weekday <= 5;
+      const lunchCrowd = servingLunch(clock.seconds, clock.weekday);
       const lunch = detailed ? dining(scene, world, lunchCrowd ? person : null) : null;
       const entrances = detailed ? station(scene, world, person) : null;
       const platform = detailed && params.get('platform') !== '0' ? concourse(scene, world, person, clock) : null;
@@ -102,14 +112,50 @@ export async function loadAutumn() {
       const bikes = detailed && params.get('parking') !== '0' ? parkedBikes(scene, world, propsPack, survey) : null;
       const cars = lots ? parkedCars(scene, world, lots, clock) : null;
       const falling = detailed && params.get('leaves') !== '0' ? autumnLeaves(scene, world, forest) : null;
+      const gardens = plantingData ? planting(scene, world, plantingData) : null;
       const traffic = paths ? walkers(scene, pack, world, camera, player, people, paths, clock) : null;
       const riders = lanes ? cycling(scene, pack, world, lanes, clock, player) : null;
+      const roadUsers = traffic && params.get('cars') !== '0' && params.get('traffic') !== '0'
+        ? roadTraffic(scene, world, player, traffic.flow.people, riders?.flow.riders ?? [], clock, person) : null;
+      prepareExtraShadows(scene);
       const lamps = entranceLight(scene);
       const shade = contacts(scene, people, world, player),
         moveBag = packMotion(avatar, bag);
       let elapsed = 0;
+      // The A/B test masks only campus actors. Store the original visibility,
+      // including distance-culling state, so cancelling a run is reversible.
+      const hidden = new Map();
+      const activity = {
+        set(on) {
+          if (on) {
+            for (const [object, was] of hidden) object.visible = was;
+            hidden.clear();
+          } else if (!hidden.size) {
+            const actors = new Set(people.slice(1).map(a => a.group));
+            scene.traverse(o => {
+              if (actors.has(o) || o.material?.userData?.seatedOrStanding ||
+                ['Campus • cyclists', 'Campus • footways', 'Campus • open lots', 'Campus • road traffic'].includes(o.name) ||
+                o.name.startsWith('Campus • parked bikes ')) {
+                hidden.set(o, o.visible);
+                o.visible = false;
+              }
+            });
+          }
+        },
+        step(dt) {
+          if (hidden.size) return;
+          traffic?.update(dt);
+          riders?.update(dt, camera);
+          roadUsers?.update(dt, camera);
+          bikes?.update(camera);
+          cars?.update(camera);
+          if (group.visible) animate?.(dt);
+        },
+      };
       return {
+        activity,
         passport,
+        afterClass,
         performancePanel,
         shelf,
         campusGuide,
@@ -127,21 +173,19 @@ export async function loadAutumn() {
           platform?.(dt, camera);
           lamps?.(camera);
           insideMI?.(camera);
+          road?.(camera);
           square?.(camera);
           terrace?.(camera);
-          traffic?.update(dt);
-          riders?.update(dt, camera);
           lunch?.(camera);
           entrances?.(camera);
           flock?.(dt, camera);
-          bikes?.update(camera);
-          cars?.update(camera);
           falling?.(camera, dt, player.body);
+          gardens?.(camera);
           const near = Math.hypot(camera.position.x - 217, camera.position.z + 272) < 110;
           group.visible = near;
+          activity.step(dt);
           swap(near);
           if (near) {
-            animate?.(dt);
             drift?.(dt, player.body);
             elapsed += dt;
           }

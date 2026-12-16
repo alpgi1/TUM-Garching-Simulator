@@ -1,3 +1,4 @@
+import { inscription } from './inscriptions.mjs';
 // mi.mjs: the building of the faculties for mathematics and informatics (MI, BMBW Architekten, 1999-2002), modelled
 // by hand. Form, sizes and sources: docs/buildings/mi.md. Heights are world metres (470 m above sea level = 0).
 //
@@ -300,31 +301,14 @@ porch(NF, -81.0, -8.3, -75.8, -5.0, [], [[13.7 + 0.6, 13.7 + 2.7], [5.2 + 0.6, 5
 }
 
 // ---------------------------------------------------------------- lettering on the parapet of the fifth north finger
-const GLYPH = {
-  A: 'a0 m4 m4 c0 b2 d2', E: 'c4 a4 a4 a0 a0 c0 a2 b2', F: 'c4 a4 a4 a0 a2 b2', H: 'a0 a4 c0 c4 a2 c2', I: 'm0 m4', K: 'a0 a4 c4 a2 a2 c0',
-  M: 'a0 a4 a4 m1.5 m1.5 c4 c4 c0', N: 'a0 a4 a4 c0 c0 c4', O: 'a0 a4 a4 c4 c4 c0 c0 a0', R: 'a0 a4 a4 c4 c4 c2 c2 a2 m2 c0', T: 'a4 c4 m4 m0',
-};
-/** Letters of flat strokes standing upright on a line from a to b (world [x, z]), read from the side `n` points to. */
-function letters(text, a, b, y, h, mat) {
-  const X = { a: 0, b: 0.25, m: 0.5, d: 0.75, c: 1 }, widths = [...text].map(ch => ch === ' ' ? 0.55 : ch === 'I' ? 0.3 : ch === 'M' ? 0.95 : 0.72);
-  const total = widths.reduce((t, w) => t + w + 0.28, 0) - 0.28, L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, sx = L / total, t = h * 0.075;
-  let u = 0;
-  m.thin(() => [...text].forEach((ch, i) => {
-    const g = GLYPH[ch];
-    if (g) {
-      const q = g.split(' ').map(k => [(u + X[k[0]] * widths[i]) * sx, +k.slice(1) / 4 * h]);
-      for (let k = 0; k + 1 < q.length; k += 2) {
-        const [p0, p1] = [q[k], q[k + 1]], du = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(du, dy), su = -dy / l * t / 2, sy = du / l * t / 2;
-        const P3 = (s, yy) => [a[0] + ux * s, y + yy, a[1] + uz * s], quad = [P3(p0[0] - su, p0[1] - sy), P3(p1[0] - su, p1[1] - sy), P3(p1[0] + su, p1[1] + sy), P3(p0[0] + su, p0[1] + sy)];
-        m.face(quad, mat); m.face(quad.slice().reverse(), mat);
-      }
-    }
-    u += widths[i] + 0.28;
-  }));
-}
 {
   const u = NFING[4] + NW - 0.6;
-  letters('MATHEMATIK INFORMATIK', NF.w(u, -25.6), NF.w(u, -40.0), TOP + 0.05, 1.0, 'white');
+  inscription(m, 'parapet', (along, up, out) => {
+    const [x,z] = NF.w(u + out, -25.6 - along);
+    return [x, TOP + 0.05 + up, z];
+  }, 'white', 0.105);
+  const [rx,rz] = NF.w(u + .055,-32.8);
+  m.thin(() => m.box([rx,TOP + .034,rz],[.14,.078,14.48],'greySteel',NF.deg));
   m.thin(() => m.box([NF.w(u, -24.4)[0], TOP + 0.45, NF.w(u, -24.4)[1]], [0.12, 0.8, 1.5], 'blue', NF.deg));
 }
 

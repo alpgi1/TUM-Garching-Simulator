@@ -42,8 +42,34 @@ export function performancePanel(app, preset) {
     el('div.budget', {}, '30 fps target · 33.3 ms'),
     info,
     actions,
-    el('small', {}, 'Changing quality restarts the scene.'),
+    el(
+      'button.device-run',
+      {
+        type: 'button',
+        onclick: async () => {
+          if (app.paused || document.querySelector('#device-test')) return;
+          const { showBenchmark } = await import('./benchmark.js');
+          await showBenchmark(app, preset);
+        },
+      },
+      'Test this device  ·  1920 × 1200',
+    ),
+    el(
+      'button.device-run',
+      {
+        type: 'button',
+        onclick: async () => {
+          if (app.paused || document.querySelector('#device-test')) return;
+          const { suiteURL } = await import('./suite.js');
+          location.assign(suiteURL(location.href, 0, false));
+        },
+      },
+      'Compare all four presets',
+    ),
+    el('small', {}, 'Comparison reloads the scene for each preset. Keep this tab visible. Results stay on this device.'),
   );
+  const device = panel.querySelector('.device-run');
+  const caption = device.textContent;
   const button = el(
     'button#mw-perf',
     { type: 'button', title: 'Performance (P)', onclick: toggle, 'aria-expanded': 'false' },
@@ -69,6 +95,13 @@ export function performancePanel(app, preset) {
     times.length = 0;
   });
   return dt => {
+    if (app.delivery?.fast && !panel.hidden) {
+      const waiting = !app.delivery.done || app.delivery.pending.length > 0;
+      if (device.disabled !== waiting) {
+        device.disabled = waiting;
+        device.textContent = waiting ? 'Loading the full campus…' : caption;
+      }
+    }
     if (app.paused || document.hidden) {
       skip = true;
       return;
@@ -94,7 +127,9 @@ export function performancePanel(app, preset) {
       r.drawCalls +
       ' draws   ·   ' +
       (r.triangles / 1e6).toFixed(2) +
-      'M tris';
+      'M tris   ·   ' +
+      Math.round(renderer.info.memory.texturesSize / 1048576) +
+      ' MiB textures';
     g.clearRect(0, 0, 480, 86);
     times.forEach((v, i) => {
       g.fillStyle = v <= 1000 / 30 ? '#80daca' : '#ffb35a';

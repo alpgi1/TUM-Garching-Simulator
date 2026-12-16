@@ -11,6 +11,8 @@ import { GROUND } from '../../src/look/palette.js';
 import { miSquare } from '../../src/autumn/miSquare.js';
 import { station } from '../../src/autumn/station.js';
 import { galileo } from '../../src/autumn/galileo.js';
+import { parkedCars } from '../../src/autumn/parked.js';
+import { styles } from '../../src/autumn/carBody.js';
 import { parkedBikes } from '../../src/autumn/parking.js';
 
 const source = JSON.parse(readFileSync(process.argv[2] ?? 'data/cache/osm.json', 'utf8'));
@@ -30,6 +32,13 @@ miSquare(scene, world, null, false);
 galileo(scene, world, null, false);
 station(scene, world, avoid, false);
 parkedBikes(scene, world, pack(manifest.props), models);
+// Buffer parked cars before routing, including the stalls next to the
+// western research access road. The morning peak contains the evening fleet.
+const parking = JSON.parse(readFileSync('assets/autumn/parking-rows.json'));
+for (const { x, y, z, id, heading } of parkedCars(scene, world, parking, { weekday: 4, seconds: 39600 }).cars) {
+  const [, length, width] = styles[id];
+  world.addBox({ x, z, hx: length / 2 + 0.75, hz: width / 2 + 0.75, yaw: Math.PI / 2 - heading, y0: y, y1: y + 2 });
+}
 // Reserve the rack and planters of the MW entrance and space around the waiting groups.
 for (const [x, z, r] of [
   [221.35, -277.05, 1],
@@ -45,10 +54,10 @@ world.addBox({ x: 216.5, z: -267.4, yaw: 1.75, hx: 4, hz: 0.89, y0: 5, y1: 8 });
 // Cost field at 0.75 m. Favour the centre of mapped pedestrian paths and
 // paved forecourts. Motor lanes are expensive, lawns only a short fallback.
 const step = 0.75,
-  x0 = -251,
-  z0 = -628,
-  nx = 866,
-  nz = 1101,
+  x0 = -551,
+  z0 = -778,
+  nx = 1610,
+  nz = 1360,
   size = nx * nz;
 const lane = new Uint8Array(size);
 const key = (x, z) => Math.round((x - x0) / step) + nx * Math.round((z - z0) / step);
@@ -222,7 +231,7 @@ function smooth(path) {
   }
   return pts;
 }
-const anchors = {
+const core = {
   mi: [63, 61],
   drum: [93, 97],
   grove: [115, 42],
@@ -249,6 +258,24 @@ const anchors = {
   westEnd: [-92, 89],
   bikes: [67, -540],
   front: [249, -283],
+};
+const anchors = {
+  ...core,
+  // West footway, research entrances and public approaches. Keep the
+  // pedestrian graph outside controlled labs and the reactor enclosure.
+  westGate: [-51.6, -270.1],
+  westCourt: [-140, -281],
+  signal: [-180, -286],
+  founders: [-79, -454],
+  sportsWest: [-72, -155],
+  enterprise: [-194, -491],
+  electric: [-381, -233],
+  energy: [-21, -461],
+  chemistry: [45, -536],
+  biology: [362, -489],
+  physics: [472, -418],
+  northLab: [550, -572],
+  schottky: [554, -608],
 };
 const links = [
   'drum-mi',
@@ -286,6 +313,21 @@ const links = [
   'sports-west',
   'sports-westEnd',
   'sports-lecture',
+  'west-westCourt',
+  'westCourt-westGate',
+  'westGate-energy',
+  'westCourt-signal',
+  'signal-electric',
+  'signal-founders',
+  'founders-enterprise',
+  'founders-energy',
+  'westGate-sportsWest',
+  'energy-chemistry',
+  'chemistry-bikes',
+  'east-biology',
+  'biology-physics',
+  'physics-northLab',
+  'northLab-schottky',
 ];
 const points = Object.fromEntries(Object.entries(anchors).map(([id, [x, z]]) => [id, nearest(x, z)]));
 const routes = [];
@@ -293,6 +335,6 @@ for (const link of links) {
   const [a, b] = link.split('-');
   const pts = smooth(path(points[a], points[b]));
   console.log(link, pts.length, pts[0], pts.at(-1));
-  routes.push({ a, b, pts });
+  routes.push(a in core && b in core ? { a, b, pts } : { a, b, pts, density: 0.24 });
 }
 writeFileSync(process.argv[3] ?? 'assets/autumn/paths.json', JSON.stringify({ date: source.osm3s?.timestamp_osm_base, routes }));

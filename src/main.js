@@ -1,9 +1,12 @@
 // main.js: load the baked campus and show it.
+import { updateWallDissolve } from './look/wallDissolve.js';
+import { delivery } from './data/stream.js';
 import { lightWalks } from './look/evening.js';
 import * as THREE from 'three/webgpu';
 import { STYLE, graphics, preset } from './look/style.js';
 import { loadJson, loadPack } from './data/pack.js';
 import { Terrain, groundTexture, outerRing } from './world/terrain.js';
+import { detailCity } from './autumn/cityDetails.js';
 import { chunkMesh } from './world/buildings.js';
 import { Forest } from './world/trees.js';
 import { buildingInfoTexture, buildingMaterial } from './look/materials.js';
@@ -22,6 +25,7 @@ import { munichTime, sunPosition } from './look/sun.js';
 import { GROUND } from './look/palette.js';
 import { CollisionWorld } from './player/collision.js';
 import { Avatar } from './player/avatar.js';
+import { swingView } from './player/webline.js';
 import { Player } from './player/index.js';
 import { FOV, RUN_FOV, RIDE_FOV_MAX } from './player/camera.js';
 import { BikeModel } from './world/bike.js';
@@ -38,7 +42,7 @@ import { MAKET, MAKET_OPT, maketScene, maketUniforms, paintRamp, RAMPS } from '.
 import { fetchOcclusion, matchOcclusion } from './world/occlusion.js';
 import { buildVariation, variationUniforms } from './look/variation.js';
 import { TONE, TONE_NAME } from './look/tones.js';
-import { cloudUniforms, skyPaint } from './look/clouds.js';
+import { linkSunClouds, cloudUniforms, skyPaint } from './look/clouds.js';
 import { windUniforms } from './look/wind.js';
 import { createSlides } from './world/slides.js';
 import { Slide } from './player/slide.js';
@@ -60,6 +64,11 @@ const ui = {
 const progress = (f, text) => { ui.bar.style.width = `${(100 * f).toFixed(1)}%`; if (text) ui.status.textContent = text; };
 
 async function main() {
+  if (autumn && params.has('suite') && !params.has('suiteStep')) {
+    const { suiteURL } = await import('./autumn/suite.js');
+    const href = suiteURL(location.href, 0, params.get('suite') === 'quick');
+    if (href !== location.href) return location.replace(href);
+  }
   // --- ?sounds: the audition page (every sound with its loudness and licence) instead of the campus
   if (params.has('sounds')) return (await import('./audio/audition.js')).audition(ui);
 
@@ -84,11 +93,12 @@ async function main() {
   // --- data
   progress(0, 'Reading the campus index');
   const manifest = await loadJson(DATA + 'manifest.json');
-  const total = manifest.files.reduce((a, f) => a + f.bytes, 0);
+  const total = delivery?.fast ? manifest.bootBytes : manifest.files.reduce((a, f) => a + f.bytes, 0);
   let got = 0;
   const onBytes = n => { got += n; progress(Math.min(got / total, 1) * 0.63, `Loading the campus · ${(got / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`); };
   const autumnModule = autumn ? import('./autumn/index.js').then(m => m.loadAutumn()) : null;
-  const aoPack = (MAKET && MAKET_OPT.bakedAO) || autumn ? fetchOcclusion(DATA + 'ao.bin.gz') : null;   // baked occlusion
+  const sites = delivery?.prepare(manifest, onBytes);
+  const aoPack = sites ? sites.then(s => s.ao) : (MAKET && MAKET_OPT.bakedAO) || autumn ? fetchOcclusion(DATA + 'ao.bin.gz') : null;   // baked occlusion
   // batch 6, the small ground detail (decals, fallen leaves, worn grass): ?detail=0 turns all of it off, ?decals=0 the
   // decals and the aged road paint, ?leaves=0 the litter and the leaf cards, ?wear=0 the worn grass
   const off = k => params.get(k) === '0' || params.get('detail') === '0';
@@ -101,16 +111,16 @@ async function main() {
     loadPack(DATA + manifest.alps, onBytes),
     loadPack(DATA + manifest.props, onBytes),
     loadPack(DATA + manifest.terrain, onBytes),
-    loadPack(DATA + manifest.ground, onBytes),
+    delivery ? delivery.surface(onBytes) : loadPack(DATA + manifest.ground, onBytes),
     loadPack(DATA + manifest.street, onBytes),
-    loadPack(DATA + manifest.models, onBytes),
+    sites ? sites.then(s => s.models) : loadPack(DATA + manifest.models, onBytes),
     loadPack(DATA + manifest.trees, onBytes),
-    loadPack(DATA + manifest.treeModels, onBytes),
+    delivery ? delivery.grove(onBytes) : loadPack(DATA + manifest.treeModels, onBytes),
     loadJson(DATA + manifest.buildings.info, onBytes),
     manifest.map ? loadJson(DATA + manifest.map, onBytes) : null,             // the map's roads, zones, symbols (tools/bake/map.mjs)
     withDetail ? loadPack(DATA + manifest.detail, onBytes) : null,           // decals and the leaf and wear masks (tools/bake/detail.mjs)
     withDetail ? loadDecalAtlas(TEXTURES) : null,
-    ...manifest.buildings.chunks.map(c => loadPack(DATA + c, onBytes)),
+    ...(sites ? [] : manifest.buildings.chunks.map(c => loadPack(DATA + c, onBytes))),
   ]);
   progress(0.65, 'Building the world');
   await new Promise(r => setTimeout(r, 0));
@@ -126,8 +136,9 @@ async function main() {
   const groundMat = groundMaterial(groundTex, groundSet, {
     detail: detailMask && groundDetail(detailMask, detailPack.meta.runtime, decalAtlas, { leaves: want.leaves, wear: want.wear }),
   });
-  const models = buildModels(modelPack, facadeSet, groundSet, matchOcclusion(await aoPack, modelPack));   // hand-made buildings, see tools/models
-  const holes = models.holes.map(({ poly, floor }) => { const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), floor }; });
+  const models = buildModels(modelPack, facadeSet, groundSet, matchOcclusion(await aoPack, modelPack), { terrain });   // hand-made buildings, see tools/models
+  const survey = manifest.survey ?? modelPack.meta.models;
+  const holes = survey.flatMap(m => m.holes).map(({ poly, floor }) => { const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), floor }; });
   scene.add(terrain.buildMeshes(groundMat, { step: 2, chunks: 4, holes }));
   scene.add(models.group);
   scene.add(buildStreet(streetPack, terrain, groundMat, { aged: !!detailPack && want.decals }));
@@ -139,7 +150,13 @@ async function main() {
   const bmat = buildingMaterial(buildingInfoTexture(info.buildings), manifest.buildings.facScale, facadeSet);
   const buildings = new THREE.Group();
   buildings.name = 'buildings';
-  for (const c of chunks) buildings.add(chunkMesh(c, bmat));
+  if (sites) chunks.push(...(await sites).chunks);
+  const cityMesh = pack => {
+    const mesh = chunkMesh(pack, bmat);
+    if (autumn) detailCity(mesh, info.buildings, terrain, propsPack.arrays.entrances);
+    return mesh;
+  };
+  for (const c of chunks) buildings.add(cityMesh(c));
   scene.add(buildings);
 
   progress(0.75, 'Growing the trees');
@@ -181,13 +198,17 @@ async function main() {
   sun.target.position.copy(centre);
   // Cascaded shadows: the first cascade is for the player and what stands around them (about 3 cm per texel), the last
   // still covers distant buildings from the air.
+  if (autumn) linkSunClouds(sun);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(graphics.shadow);
   sun.shadow.camera.near = 1;
   sun.shadow.camera.far = 5000;
+  // Keep the near split (contact shadows) detailed on every profile. On low
+  // the city beyond the last split uses its baked shading and daylight.
+  const ranges = autumn && preset === 'low' ? [24, 195] : autumn && preset === 'medium' ? [22, 90, 490] : [22, 90, 380, 1800];
   const csm = new CSMShadowNode(sun, {
-    cascades: 4, maxFar: 1800, lightMargin: 400, mode: 'custom',
-    customSplitsCallback: (n, near, far, breaks) => breaks.push(22 / far, 90 / far, 380 / far, 1),
+    cascades: ranges.length, maxFar: ranges.at(-1), lightMargin: 400, mode: 'custom',
+    customSplitsCallback: (n, near, far, breaks) => breaks.push(...ranges.slice(0, -1).map(d => d / far), 1),
   });
   csm.fade = true;
   sun.shadow.shadowNode = csm;
@@ -229,6 +250,7 @@ async function main() {
   const bikeModel = new BikeModel();
   scene.add(bikeModel.group);
   const player = new Player({ camera, dom: renderer.domElement, world, avatar, bikeModel, debug: params.has('debug') });
+  const swing = swingView(player, scene, camera, params);
   const stations = createStations(terrain, { world, fits: (x, y, z, yaw) => player.bike.fits(x, y, z, yaw) });
   scene.add(stations.group);
   const tracks = new Tracks();
@@ -246,17 +268,18 @@ async function main() {
     }
   }
   const courtyard = autumn && (await autumnModule).install({
-    scene, models, world, player, camera, sun, renderer, gradeUniforms, params, propsPack, forest, when, survey: modelPack.meta.models,
+    scene, models, world, player, camera, sun, renderer, gradeUniforms, params, propsPack, forest, when, survey,
   });
   const app = {
-    renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
-    bikeModel, stations, tracks, slides, decals, leaves,
+    delivery, renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
+    activity: courtyard?.activity, fitShadows, swing, bikeModel, stations, tracks, slides, decals, leaves,
     paused: false,                                                       // a panel that stops the 3D view is open (the full map)
     frozen: false,                                                       // sim.freeze(): the world stands still, frames still drawn
     update(dt) {
       if (app.frozen) return;
       if (courtyard) courtyard.guide(dt);
       player.update(dt);
+      swing.update(dt);
       if (courtyard) courtyard.update(dt);
       if (!!player.slide?.active !== sliding) { sliding = !sliding; fitShadows(sliding ? 96 : RUN_FOV); }   // the slide's widest view
       if (player.state === 'ride' || player.state === 'dismount') {
@@ -266,10 +289,12 @@ async function main() {
       tracks.update(dt);
       app.ui?.update(dt);
       app.passport?.update(dt);
+      app.activities?.update(dt);
     },
     render() {
       sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); leaves?.update(camera);
       bikeModel.update(camera, player.bike.speed); stations.update(camera);
+      if (autumn) updateWallDissolve(player, camera);
       if (courtyard) courtyard.render();
       post.pipeline.render();
     },
@@ -291,11 +316,14 @@ async function main() {
     app.photo = courtyard.photoMode(app);
     app.studio = courtyard.studio(app);
     app.passport = courtyard.passport(app);
+    app.activities = courtyard.afterClass(app);
   }
+  if (params.has('warehouse')) app.warehouse = (await import('./autumn/warehouse.js')).warehouse(app, params, facadeSet);
   const sim = installDebug(app);
   // where to start: ?at=x,z,yaw,pitch (a shared spot), ?p=<place> (a shared place: its door), or the spawn
   const at = params.get('at')?.split(',').map(Number), shared = params.get('p');
-  if (at?.length > 4) sim.go([at[0], at[1]], { yaw: at[2], pitch: at[3], h: at[4] });        // a height: the free camera
+  if (app.warehouse && !at && !shared) app.warehouse.show();
+  else if (at?.length > 4) sim.go([at[0], at[1]], { yaw: at[2], pitch: at[3], h: at[4] });        // a height: the free camera
   else if (at?.length >= 2) sim.play([at[0], at[1]], { yaw: at[2] ?? 0, pitch: at[3] });
   else if (shared && app.ui?.byId(shared)) app.ui.goPlace(shared, { card: false });
   else if (autumn) {
@@ -330,6 +358,7 @@ async function main() {
     last = now;
     if (app.paused) performanceFrame && performanceFrame(0);
     if (app.paused) { app.photo?.frame(); return; }
+    if (delivery?.blocked(player.body.pos)) return;
     app.update(dt);
     app.render();
     if (performanceFrame) performanceFrame(real);
@@ -346,6 +375,33 @@ async function main() {
   requestAnimationFrame(() => requestAnimationFrame(() => fitShadows()));   // the cascades exist after the first frame
   progress(0.97, 'Lighting the campus');
   arrive(app, ui.loading, params, autumn);
+  if (delivery?.fast) {
+    // Let the first interactive frame reach the display before starting refinements.
+    requestAnimationFrame(() => requestAnimationFrame(() => delivery.start({
+      where: () => player.body.pos, groundTex, forest,
+      install(tile, pack) {
+        if (!tile.model) {
+          const mesh = cityMesh(pack);
+          world.addMeshes([mesh]);
+          buildings.add(mesh);
+          return;
+        }
+        const stamp = pack.meta.shade;
+        const shading = stamp && matchOcclusion({ meta: { models: [stamp] }, arrays: { [stamp.id]: pack.arrays.shade } }, pack);
+        const batch = buildModels(pack, facadeSet, groundSet, shading, models.materials);
+        if (!hall) for (const o of batch.group.children) if (inHall(o)) o.visible = false;
+        world.addMeshes(batch.solids.filter(o => hall || !inHall(o)));
+        models.group.add(...batch.group.children);
+      },
+    })));
+  }
+  if (params.has('suite') && courtyard) {
+    const { showSuite } = await import('./autumn/suite.js');
+    await showSuite(app, preset);
+  } else if (params.has('benchmark') && courtyard) {
+    const { showBenchmark } = await import('./autumn/benchmark.js');
+    await showBenchmark(app, preset, params.get('benchmark') === 'quick');
+  }
   const walked = () => {                                                 // the controls are explained until they are used
     const { x, y } = player.input.move;
     if (!x && !y) return;

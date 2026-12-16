@@ -27,6 +27,8 @@ export function shelf(app, hint) {
     ['M', 'Map & sound', () => ui.fullmap.open()],
     ['T', 'Guided walk · 30 s', () => walk.click()],
     ['P', 'Graphics & performance', () => stats.click()],
+    ['B', 'Web swing • aim', () => app.swing.toggle()],
+    ['L', 'After class • games', () => app.activities.open()],
     ['', 'Credits', () => ui.credits.open()],
   ];
   const destinations = actions.map(([key, label, go]) =>
@@ -49,6 +51,8 @@ export function shelf(app, hint) {
     ['Space', 'Jump'],
     ['E', 'Interact or ride'],
     ['Q', 'Bike bell'],
+    ['Hold X', 'Swing on a web'],
+    ['Right click', 'Swing on a web'],
     ['F', 'Change camera'],
     ['Hold R', 'Get unstuck'],
   ];
@@ -71,6 +75,8 @@ export function shelf(app, hint) {
     label: 'Menu',
     content,
     onOpen() {
+      destinations[3].firstChild.textContent = player.webAim ? 'Hide web aim' : 'Show web aim';
+      destinations[4].disabled = !!player.input.override || !!player.slide?.active || player.free;
       destinations[1].disabled = player.state !== 'walk' || !!player.slide?.active || player.free;
     },
   });

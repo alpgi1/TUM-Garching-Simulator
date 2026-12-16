@@ -32,7 +32,7 @@ try {
   });
   const local = process.argv.includes('--file');
   const cover = process.argv.includes('--cover');
-  const query = '?' + (cover ? '' : 'debug&') + 'quality=fixed&webgl';
+  const query = '?' + (cover ? '' : 'debug&') + 'quality=fixed&webgl' + (process.argv.includes('--low') ? '&preset=low' : '');
   if (local || process.argv.includes('--standalone')) {
     const path = 'dist/Garching-Campus.html';
     const url = (local ? pathToFileURL(path).href : 'http://localhost:5391/Garching-Campus.html') + query;
@@ -81,6 +81,31 @@ try {
   assert.equal(await page.evaluate(() => sim.app.avatar.palette[0]), 0xa93d28);
   assert.equal(await page.evaluate(() => sim.app.paused), false);
   console.log('Campus menu, map, studio preview, cancel and apply passed');
+  if (process.argv.includes('--swing')) {
+    const start = () => page.evaluate(() => { sim.app.guide.visit('mw'); sim.step(3); });
+    await start();
+    await page.keyboard.press('b');
+    await page.keyboard.down('x');
+    assert.ok(await page.evaluate(() => { sim.step(37); return sim.app.player.web.on && !sim.app.player.body.grounded; }));
+    await page.keyboard.press('Space');
+    await page.keyboard.up('x');
+    assert.ok(await page.evaluate(() => { sim.step(22); return sim.app.player.body.flying; }));
+    await start();
+    await page.mouse.down({ button: 'right' });
+    await page.evaluate(() => sim.step(8));
+    await page.keyboard.press('e');
+    assert.ok(await page.evaluate(() => {
+      sim.step(2);
+      const { player } = sim.app;
+      return player.web.on && player.state === 'walk' && !player.calling;
+    }));
+    await page.mouse.up({ button: 'right' });
+    assert.ok(await page.evaluate(() => { sim.step(1); return sim.app.player.body.flying; }));
+    await page.keyboard.press('b');
+    await start();
+    assert.ok(await page.evaluate(() => !sim.app.player.web.on && !sim.app.player.body.flying));
+    console.log('Web, jump, mouse, interaction lock and guide reset passed');
+  }
   const start = await page.evaluate(() => {
     const { app } = sim;
     app.renderer.setAnimationLoop(null);
@@ -99,7 +124,8 @@ try {
   assert.equal(await page.locator('#mw-stats .profiles button').count(), 4);
   await page.keyboard.press('p');
   assert.equal(await page.locator('#mw-stats').isVisible(), false);
-  assert.ok(await page.evaluate(() => sim.app.scene.getObjectByName('MW • drifting leaves').count >= 200));
+  const drifting = await page.evaluate(() => sim.app.scene.getObjectByName('MW • drifting leaves').count);
+  assert.equal(drifting, process.argv.includes('--low') ? Math.round(230 * 0.42) : 230);
   await page.keyboard.press('t');
   const route = await page.evaluate(() => {
     const frames = [];
@@ -158,6 +184,11 @@ try {
   assert.ok(away);
   await page.keyboard.press('g');
   assert.ok(await page.evaluate(() => sim.app.paused && sim.app.guide.panel.isOpen));
+  if (process.argv.includes('--swing')) {
+    // The swing reset visited MW. Confirm the guide remembered it, then choose MI.
+    assert.equal(await page.locator('#guide [data-visit][aria-pressed=true]').getAttribute('data-visit'), 'mw');
+    await page.keyboard.press('ArrowDown');
+  }
   for (const mode of ['dusk', 'night']) {
     await page
       .locator('#guide .moments button')
@@ -217,7 +248,7 @@ try {
       },
       { x, z },
     );
-    for (const level of [-1.94, 2.344]) {
+    for (const level of [x === 243.23 ? -1.94 : -0.224, 2.344]) {
       assert.ok(await page.isVisible('#platform-note'));
       await page.keyboard.press('e');
       // The C landing regression occurred on frames longer than 150 ms.
@@ -374,6 +405,35 @@ try {
     await page.keyboard.press('Escape');
     assert.ok(await page.evaluate(() => !sim.app.paused));
     console.log('Poster, desktop and phone PNGs passed');
+  }
+  if (process.argv.includes('--activities')) {
+    await page.keyboard.press('h');
+    await page.locator('#campus-menu nav button').filter({ hasText: 'After class' }).click();
+    assert.equal(await page.locator('#after-class .date').count(), 5);
+    await page.locator('#after-class .challenge').nth(1).click();
+    await page.evaluate(() => sim.step(3));
+    for (let shot = 1; shot <= 5; shot++) {
+      await page.keyboard.down('z');
+      await page.evaluate(() => sim.step(43));
+      await page.keyboard.up('z');
+      assert.equal(await page.evaluate(() => sim.app.activities.play.shots), shot);
+      await page.evaluate(() => sim.step(190));
+      if (shot < 5) assert.equal(await page.evaluate(() => sim.app.activities.play.points), 2 * shot);
+    }
+    assert.match(await page.locator('#match').innerText(), /10 pts/);
+    await page.keyboard.press('l');
+    assert.match(await page.locator('#after-class .challenge').nth(1).innerText(), /10 pts/);
+    await page.locator('#after-class .challenge').first().click();
+    await page.evaluate(() => sim.step(2));
+    assert.equal(await page.evaluate(() => sim.app.activities.run.next), 0);
+    await page.keyboard.press('l');
+    const before = await page.evaluate(() => sim.app.activities.run.time);
+    await page.evaluate(() => sim.step(3));
+    assert.equal(await page.evaluate(() => sim.app.activities.run.time), before);
+    await page.locator('#after-class .date').nth(2).click();
+    assert.equal(await page.evaluate(() => sim.app.activities.run), null);
+    assert.ok(await page.evaluate(() => sim.where().z > 75 && sim.where().z < 90));
+    console.log('After class, basketball, local score, dash pause and calendar visits passed');
   }
   await page.evaluate(() => sim.app.ui.credits.open());
   await page.waitForFunction(() => document.getElementById('creditspanel').textContent.includes('MW autumn prototype'));

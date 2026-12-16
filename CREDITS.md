@@ -6,6 +6,10 @@ student's hoodie shows the kind of hoodie students wear there; the name and logo
 
 ## Data
 
+Bus 230 operating times and stop locations adapted from [Münchner Verkehrs- und Tarifverbund GmbH (MVV)](https://www.mvv-muenchen.de/fahrplanauskunft/fuer-entwickler/opendata/index.html),
+[CC BY](https://opendefinition.org/licenses/cc-by/), feed version 20261210, retrieved 2026-12-16.
+Winter week samples, illustrative dwell and vehicle allocation.
+
 | What | Source | Licence |
 |---|---|---|
 | Buildings (LoD2, tiles 696_5348 and 698_5348) | Bayerische Vermessungsverwaltung, [geodaten.bayern.de](https://geodaten.bayern.de/opengeodata/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), data changed (triangulated, simplified, styled) |
@@ -51,6 +55,8 @@ using Blender’s BVH. The standalone Blender script in `tools/blender/` is GPL-
 the computed lighting data.
 
 ### Textures (CC0)
+
+[Powered by Poly Haven](https://polyhaven.com/). The texture bake uses the Poly Haven API to fetch the source maps listed below.
 
 | Used as | Source | Licence |
 |---|---|---|
@@ -126,6 +132,9 @@ CC0 barks above replace them.
 The prints (`assets/character/hoodie.png`) are drawn in code by `tools/character/prints.mjs`.
 
 ### Sounds
+
+The original Freesound recording links are retained alongside the edited collections.
+They identify the original artists, recordings and licences in both online and offline editions.
 
 Every sound in `assets/sounds/` is cut, folded to mono, set to a loudness and encoded by `npm run sounds`
 (`tools/sounds.mjs`, recipes in `tools/sounds/recipes.mjs`), which writes each sound's source, cut and measured loudness
@@ -220,3 +229,14 @@ alignments against the Bavarian DOP20 imagery credited above.
 - Fraunces by Undercase Type, Phaedra Charles and Flavia Zimbardi. Copyright 2018 The Fraunces Project Authors. [Source](https://github.com/google/fonts/tree/main/ofl/fraunces) · [SIL OFL 1.1](assets/autumn/fonts/fraunces-OFL.txt).
 
 Local Latin subsets prepared with FontTools. DM Sans uses optical size 14 at weights 400–800. Fraunces uses optical size 110, weight 575, softness 42 and wonk 1.
+
+### Type and directional signs
+
+Distance fields generated with [msdfgen](https://github.com/Chlumsky/msdfgen).
+The regular [TeX Gyre Heros](https://ctan.org/pkg/tex-gyre) outlines by the TeX Gyre project
+are used under the [GUST Font License](assets/autumn/fonts/heros-GUST.txt).
+D-DIN Exp © 2017 Datto Inc., via [typeface-d-din 0.0.67](https://www.npmjs.com/package/typeface-d-din/v/0.0.67),
+[SIL Open Font License 1.1](assets/autumn/fonts/d-din-OFL.txt). Only the glyph artwork is distributed.
+[Boltzmannstraße platform](https://www.openstreetmap.org/way/392233400), newspaper dispenser and route facts
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+Photographs used for reference are linked in the [audit](docs/buildings/photo-audit.md).

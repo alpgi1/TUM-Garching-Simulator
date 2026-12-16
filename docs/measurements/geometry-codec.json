@@ -1,0 +1,443 @@
+{
+  "report": {
+    "models": 53,
+    "sourceBytes": 4017527,
+    "meshoptBytes": 1525397,
+    "triangles": 306700,
+    "distantTriangles": 302165,
+    "mensa": {
+      "id": "mensa",
+      "tris": 21158,
+      "original": 234015,
+      "packed": 61904,
+      "distant": 17958,
+      "errorMetres": 0.03528
+    }
+  },
+  "list": [
+    {
+      "id": "mw",
+      "tris": 21697,
+      "original": 267556,
+      "packed": 120264,
+      "distant": 21697,
+      "errorMetres": 0
+    },
+    {
+      "id": "u6-a",
+      "tris": 1322,
+      "original": 15204,
+      "packed": 5590,
+      "distant": 1322,
+      "errorMetres": 0
+    },
+    {
+      "id": "u6-b",
+      "tris": 1442,
+      "original": 16335,
+      "packed": 5778,
+      "distant": 1442,
+      "errorMetres": 0
+    },
+    {
+      "id": "u6-c",
+      "tris": 1362,
+      "original": 15547,
+      "packed": 5615,
+      "distant": 1362,
+      "errorMetres": 0
+    },
+    {
+      "id": "forecourt",
+      "tris": 1258,
+      "original": 15832,
+      "packed": 7288,
+      "distant": 1210,
+      "errorMetres": 0.19841
+    },
+    {
+      "id": "mensa",
+      "tris": 21158,
+      "original": 234015,
+      "packed": 61904,
+      "distant": 17958,
+      "errorMetres": 0.03528
+    },
+    {
+      "id": "galileo",
+      "tris": 14460,
+      "original": 212957,
+      "packed": 97350,
+      "distant": 14458,
+      "errorMetres": 0.03811
+    },
+    {
+      "id": "mi",
+      "tris": 9375,
+      "original": 119557,
+      "packed": 43047,
+      "distant": 9375,
+      "errorMetres": 0
+    },
+    {
+      "id": "mi-hall",
+      "tris": 378,
+      "original": 5857,
+      "packed": 4024,
+      "distant": 378,
+      "errorMetres": 0
+    },
+    {
+      "id": "mi-magistrale",
+      "tris": 18687,
+      "original": 198177,
+      "packed": 50533,
+      "distant": 18687,
+      "errorMetres": 0
+    },
+    {
+      "id": "exzellenzzentrum",
+      "tris": 1626,
+      "original": 19970,
+      "packed": 7358,
+      "distant": 1626,
+      "errorMetres": 0
+    },
+    {
+      "id": "studitum",
+      "tris": 1354,
+      "original": 17857,
+      "packed": 8841,
+      "distant": 1354,
+      "errorMetres": 0
+    },
+    {
+      "id": "physics1",
+      "tris": 6431,
+      "original": 81570,
+      "packed": 30196,
+      "distant": 6431,
+      "errorMetres": 0
+    },
+    {
+      "id": "physics2",
+      "tris": 1996,
+      "original": 23775,
+      "packed": 7517,
+      "distant": 1996,
+      "errorMetres": 0
+    },
+    {
+      "id": "physics3",
+      "tris": 4112,
+      "original": 50292,
+      "packed": 8576,
+      "distant": 4112,
+      "errorMetres": 0
+    },
+    {
+      "id": "chemistry",
+      "tris": 18098,
+      "original": 227999,
+      "packed": 95500,
+      "distant": 17261,
+      "errorMetres": 0.18051
+    },
+    {
+      "id": "atomei",
+      "tris": 17704,
+      "original": 292321,
+      "packed": 82430,
+      "distant": 17688,
+      "errorMetres": 0.17603
+    },
+    {
+      "id": "frm2",
+      "tris": 3487,
+      "original": 47154,
+      "packed": 23967,
+      "distant": 3487,
+      "errorMetres": 0
+    },
+    {
+      "id": "frm2gate",
+      "tris": 222,
+      "original": 3334,
+      "packed": 2560,
+      "distant": 222,
+      "errorMetres": 0
+    },
+    {
+      "id": "reactorfence",
+      "tris": 19868,
+      "original": 290967,
+      "packed": 34885,
+      "distant": 19436,
+      "errorMetres": 0.18412
+    },
+    {
+      "id": "esosupernova",
+      "tris": 15812,
+      "original": 264862,
+      "packed": 113783,
+      "distant": 15812,
+      "errorMetres": 0
+    },
+    {
+      "id": "esohq",
+      "tris": 10679,
+      "original": 133562,
+      "packed": 61176,
+      "distant": 10679,
+      "errorMetres": 0
+    },
+    {
+      "id": "esohq-2013",
+      "tris": 3916,
+      "original": 54015,
+      "packed": 27998,
+      "distant": 3916,
+      "errorMetres": 0
+    },
+    {
+      "id": "lrz",
+      "tris": 8252,
+      "original": 99780,
+      "packed": 37298,
+      "distant": 8252,
+      "errorMetres": 0
+    },
+    {
+      "id": "ias",
+      "tris": 4544,
+      "original": 52350,
+      "packed": 16870,
+      "distant": 4544,
+      "errorMetres": 0
+    },
+    {
+      "id": "mpp",
+      "tris": 9320,
+      "original": 115441,
+      "packed": 44137,
+      "distant": 9320,
+      "errorMetres": 0
+    },
+    {
+      "id": "mpampe",
+      "tris": 10233,
+      "original": 124030,
+      "packed": 58058,
+      "distant": 10233,
+      "errorMetres": 0
+    },
+    {
+      "id": "mpq",
+      "tris": 6102,
+      "original": 75985,
+      "packed": 24489,
+      "distant": 6102,
+      "errorMetres": 0
+    },
+    {
+      "id": "cbm",
+      "tris": 5142,
+      "original": 62810,
+      "packed": 29152,
+      "distant": 5142,
+      "errorMetres": 0
+    },
+    {
+      "id": "ndb",
+      "tris": 4628,
+      "original": 52456,
+      "packed": 12974,
+      "distant": 4628,
+      "errorMetres": 0
+    },
+    {
+      "id": "entrepreneurship",
+      "tris": 5412,
+      "original": 67376,
+      "packed": 27006,
+      "distant": 5412,
+      "errorMetres": 0
+    },
+    {
+      "id": "kinderhaus",
+      "tris": 4131,
+      "original": 54371,
+      "packed": 20235,
+      "distant": 4131,
+      "errorMetres": 0
+    },
+    {
+      "id": "cos",
+      "tris": 2812,
+      "original": 35495,
+      "packed": 16464,
+      "distant": 2812,
+      "errorMetres": 0
+    },
+    {
+      "id": "zei",
+      "tris": 1906,
+      "original": 24531,
+      "packed": 12017,
+      "distant": 1906,
+      "errorMetres": 0
+    },
+    {
+      "id": "manchot",
+      "tris": 2904,
+      "original": 40740,
+      "packed": 16706,
+      "distant": 2904,
+      "errorMetres": 0
+    },
+    {
+      "id": "crc",
+      "tris": 6446,
+      "original": 86746,
+      "packed": 46976,
+      "distant": 6446,
+      "errorMetres": 0
+    },
+    {
+      "id": "cpa",
+      "tris": 4342,
+      "original": 58148,
+      "packed": 18052,
+      "distant": 4342,
+      "errorMetres": 0
+    },
+    {
+      "id": "nmr",
+      "tris": 1155,
+      "original": 16229,
+      "packed": 9102,
+      "distant": 1155,
+      "errorMetres": 0
+    },
+    {
+      "id": "nmryard",
+      "tris": 554,
+      "original": 7809,
+      "packed": 5063,
+      "distant": 554,
+      "errorMetres": 0
+    },
+    {
+      "id": "nmrcanopy",
+      "tris": 488,
+      "original": 5714,
+      "packed": 2173,
+      "distant": 488,
+      "errorMetres": 0
+    },
+    {
+      "id": "p1",
+      "tris": 3632,
+      "original": 52631,
+      "packed": 25844,
+      "distant": 3632,
+      "errorMetres": 0
+    },
+    {
+      "id": "physicsyard",
+      "tris": 676,
+      "original": 9229,
+      "packed": 5499,
+      "distant": 676,
+      "errorMetres": 0
+    },
+    {
+      "id": "physicsyardcontainer",
+      "tris": 1322,
+      "original": 16250,
+      "packed": 5764,
+      "distant": 1322,
+      "errorMetres": 0
+    },
+    {
+      "id": "physicsyardbikes",
+      "tris": 932,
+      "original": 11050,
+      "packed": 4001,
+      "distant": 932,
+      "errorMetres": 0
+    },
+    {
+      "id": "wsi",
+      "tris": 6144,
+      "original": 74881,
+      "packed": 31993,
+      "distant": 6144,
+      "errorMetres": 0
+    },
+    {
+      "id": "znn",
+      "tris": 1348,
+      "original": 17066,
+      "packed": 8407,
+      "distant": 1348,
+      "errorMetres": 0
+    },
+    {
+      "id": "zqe",
+      "tris": 2398,
+      "original": 30169,
+      "packed": 12948,
+      "distant": 2398,
+      "errorMetres": 0
+    },
+    {
+      "id": "zqepit",
+      "tris": 3901,
+      "original": 68137,
+      "packed": 57712,
+      "distant": 3901,
+      "errorMetres": 0
+    },
+    {
+      "id": "mll",
+      "tris": 1174,
+      "original": 17141,
+      "packed": 12784,
+      "distant": 1174,
+      "errorMetres": 0
+    },
+    {
+      "id": "sww",
+      "tris": 586,
+      "original": 8150,
+      "packed": 5325,
+      "distant": 586,
+      "errorMetres": 0
+    },
+    {
+      "id": "lmu-physik",
+      "tris": 6867,
+      "original": 84873,
+      "packed": 30064,
+      "distant": 6867,
+      "errorMetres": 0
+    },
+    {
+      "id": "lex",
+      "tris": 1236,
+      "original": 16284,
+      "packed": 9273,
+      "distant": 1236,
+      "errorMetres": 0
+    },
+    {
+      "id": "cala",
+      "tris": 1669,
+      "original": 22940,
+      "packed": 12831,
+      "distant": 1669,
+      "errorMetres": 0
+    }
+  ]
+}

@@ -1,6 +1,10 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+The tower has a tapered skin, measuring booms and mast in the autumn model. See [batch 36 coverage and open questions](city-details.md).
 
 # Oskar-von-Miller-Turm (weather tower)
+
+![Autumn tower seen from the southwest](../shots/b36-03-weather-tower.jpg)
+
+Reproduce the view with `?at=-334,287,37,9,17` and medium graphics. The game capture uses a 51° field of view.
 
 The meteorological measuring tower of the TUM, at the far west of the campus on Anna-Boyksen-Straße, in the open field
 west of the LRZ (NavigaTUM building 7910, "Oskar-von-Miller-Turm (Meteo-Mast)"). Deubzer König + Rimmel Architekten,

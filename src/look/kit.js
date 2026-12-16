@@ -7,6 +7,7 @@
 // environment light is a pale, half-grey sky, too dull for the mirror of coated glass.
 import { night, office } from './evening.js';
 import * as THREE from 'three/webgpu';
+import { dissolveWall } from './wallDissolve.js';
 import {
   Fn, If, attribute, uniformArray, float, vec2, vec3, vec4, int, texture, floor, fract, mix, smoothstep, step, clamp, max, min, abs, sin, cos, select,
   dFdx, dFdy, fwidth, positionWorld, normalWorldGeometry, cameraPosition, cameraViewMatrix, normalize, dot, pow, hash, property, sqrt, reflect,
@@ -145,16 +146,49 @@ export function kitMaterial(facade, ground) {
       const light = courtLight(positionWorld.add(N.mul(0.52)));
       const solid = step(kind, 3.5);
       const vertical = float(1).sub(abs(N.y));
-      const foot = smoothstep(5.3, 6, positionWorld.y).mul(smoothstep(6.1, 7.3, positionWorld.y).oneMinus());
-      const streak = tnoise(vec2(uv.x.mul(4.8), uv.y.mul(0.19)), 3);
-      const weather = streak.mul(0.48).add(0.16).mul(foot).mul(vertical).mul(solid);
-      const close = smoothstep(0.015, 0.1, max(w.x,w.y)).oneMinus();
-      const grit = tnoise(uv.mul(41),2).sub(0.5).mul(close).mul(solid);
-      ao.mulAssign(mix(0.34, 1, kit.w).mul(mix(.69, 1, light.a)));
+      const mask = attribute('aWeather', 'vec4');
+      const crease = mask.r.mul(255).sub(128).div(127);
+      const aboveGrade = positionWorld.y.sub(mask.b.mul(255/8).sub(8));
+      const drop = mask.g.mul(255/8);
+      const exposure = vertical.mul(solid).mul(step(.01,mask.b));
+      const px = max(w.x,w.y);
+      const close = smoothstep(.015,.1,px).oneMinus();
+      const resolved = smoothstep(.09,.42,px).oneMinus();
+      const streak = tnoise(vec2(uv.x.mul(4.8), positionWorld.y.mul(.19)),3);
+      // A face's upper edge marks a change of plane. Staining runs down
+      // from it, with a stronger mark at inward corners and below lips.
+      const drip = smoothstep(.03,1.22,drop).oneMinus().mul(smoothstep(.43,.88,streak))
+        .mul(resolved).mul(mix(.4,1,crease.negate().max(0)));
+      const foot = smoothstep(-.95,-.1,aboveGrade).mul(smoothstep(.1,1.18,aboveGrade).oneMinus());
+      const splash = mix(.41,streak,resolved).mul(.48).add(.16).mul(foot);
+      const weather = splash.add(drip.mul(.32)).mul(exposure);
+      const north = smoothstep(.23,.94,N.z.negate());
+      const moss = weather.mul(north).mul(smoothstep(.38,.76,n2));
+      const seed = mask.a;
+      const tone = seed.sub(.5).abs().mul(.06).add(.03).mul(seed.sub(.5).sign());
+      const grit = tnoise(uv.mul(41),2).sub(.5).mul(close).mul(solid);
+      const cavity = crease.negate().max(0).mul(solid).mul(resolved);
+      const glint = crease.max(0).mul(solid).mul(resolved);
+      ao.mulAssign(mix(.34,1,kit.w).mul(mix(.69,1,light.a)).mul(cavity.mul(.095).oneMinus()));
       glow.addAssign(base.mul(light.rgb).mul(vec3(.39,.32,.26)).mul(kit.w));
       base.mulAssign(vec3(1,.957,.90).mul(weather.mul(.44).oneMinus()).mul(grit.mul(.22).add(1)));
+      base.mulAssign(vec3(1).add(vec3(1,.91,.76).mul(tone).mul(exposure)).add(glint.mul(.028)));
+      base.mulAssign(mix(vec3(1),vec3(.69,.85,.58),moss));
       rough.assign(rough.add(grit.mul(.17)).add(weather.mul(.21)).sub(metal.mul(.09)).clamp(.05,1));
       If(id.equal(int(KIT_INDEX.miMirror)), () => drumLight(N,base,glow,rough));
+      // MW clerestory. Project the ceiling slots onto polished stone and fade the
+      // reflection into the shadow of each gallery. Leave grout and grit in the wash.
+      If(id.equal(int(KIT_INDEX.mwStone)), () => {
+        const ray = positionWorld.sub(cameraPosition);
+        const t = min(float(15).div(max(ray.y.negate(), .25)), 5);
+        const hit = positionWorld.xz.add(ray.xz.mul(t));
+        const strip = smoothstep(1.7, 5.2, abs(hit.y.add(272.45))).mul(smoothstep(6, 12, abs(hit.y.add(272.45))).oneMinus());
+        const ribs = smoothstep(.01,.12,abs(fract(hit.x.div(5)).sub(.5)));
+        const edge = smoothstep(0, 2.7, min(positionWorld.z.add(278.7), float(-266.2).sub(positionWorld.z)));
+        const bounce = strip.mul(ribs).mul(.4).add(.31).mul(edge.mul(.7).add(.3));
+        glow.addAssign(base.mul(vec3(.94,.99,1.08)).mul(bounce).mul(1.65-1.42*night));
+        rough.assign(.31);
+      });
       // The terrazzo picks up broad patches of window light. Intersect
       // a reflected view ray with the outer facade or the courtyard void,
       // whichever it reaches first. Keep the tread risers matt.
@@ -222,6 +256,7 @@ export function kitMaterial(facade, ground) {
     });
     return normalize(cameraViewMatrix.mul(vec4(n, 0)).xyz);
   })();
+  dissolveWall(mat);
   return maket(mat, { glint: 1 });
 }
 

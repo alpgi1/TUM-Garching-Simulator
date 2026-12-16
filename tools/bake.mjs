@@ -10,6 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import polygonClipping from 'polygon-clipping';
 import { BOUNDS_UTM, CREDITS, ORIGIN, SOURCES, latLonToWorld, utmToWorld } from './config.mjs';
+import { bakeCitySky } from './bake/city-sky.mjs';
 import { parseLod2 } from './bake/lod2.mjs';
 import { buildBuilding } from './bake/mesh.mjs';
 import { buildCanopy, isCanopy } from './bake/canopy.mjs';
@@ -362,7 +363,7 @@ for (const c of [...chunks.values()].sort((a, b) => a.cj - b.cj || a.ci - b.ci))
       bidA[v] = bid;
     }
   }
-  chunkFiles.push(out(`bld_${c.key}.bin.gz`, encodePack({ pos, nrm, fac, bid: bidA, idx }, { key: c.key, ox, oy, oz, step: STEP, buildings: c.list.length, verts: nv, tris: ni / 3 })));
+  chunkFiles.push(out(`bld_${c.key}.bin.gz`, encodePack({ pos, nrm, fac, bid: bidA, idx, sky: bakeCitySky(pos, nrm, idx, STEP) }, { key: c.key, ox, oy, oz, step: STEP, buildings: c.list.length, verts: nv, tris: ni / 3 })));
 }
 
 const simplify = (pts, tol) => { // Douglas-Peucker
