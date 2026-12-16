@@ -7,6 +7,9 @@ import { Model } from '../models/kit.mjs';
 import register from '../sites/signs.json' with { type: 'json' };
 import data from '../../assets/autumn/wayfinding.json' with { type: 'json' };
 import sharp from 'sharp';
+import { bikeGeometry, KIND } from '../../src/world/bike.js';
+import { createStations } from '../../src/world/stations.js';
+import { terminalPrints, departureBays, guides } from '../../src/autumn/transitFurniture.js';
 
 const { width, height } = await sharp('assets/autumn/wayfinding.png').metadata();
 assert.deepEqual([width, height], [data.cols * data.cell, data.rows * data.cell]);
@@ -31,6 +34,42 @@ for (const key of ['drum', 'parapet']) {
   console.log(key, m.loose.length / 3, 'triangles with fronts, backs and returns');
 }
 console.log(keys.size, 'entries,', Object.keys(data.labels).length, 'typeset panels');
+
+// The simulated artwork and registered sites must agree about routes and positions.
+assert.deepEqual(
+  departureBays.map(b => b.routes.map(([line]) => line)),
+  [['690', 'X660'], ['292'], ['230', 'X201', 'X205']],
+);
+for (const { n, x, z, routes } of departureBays) {
+  const panel = register.signs.find(sign => sign.key === 'bay' + n);
+  assert.ok(Math.hypot(panel.at[0] - x, panel.at[2] - z) < 0.001);
+  for (const [number, to] of routes) assert.ok(panel.text.includes(number + ' ' + to));
+}
+assert.deepEqual(
+  register.signs.find(sign => sign.key === 'guideU6').otherCentresXZ,
+  guides.slice(1).map(([, x, z]) => [x, z]),
+);
+for (const [key] of terminalPrints()) assert.ok(keys.has(key), key);
+
+// Quads viewed from either side read left to right. At the basket's front
+// the right edge is towards negative z in the bike's local coordinates.
+const { position, aM, normal, uv } = bikeGeometry().attributes;
+let corners = 0;
+for (let i = 0; i < position.count; i++) {
+  if (aM.getZ(i) !== KIND.decal) continue;
+  const right = normal.getX(i) > 0.99 ? -position.getZ(i) : (position.getX(i) + 0.62) * normal.getZ(i);
+  assert.equal(uv.getX(i), right > 0 ? 1 : 0);
+  corners++;
+}
+assert.equal(corners, 12);
+const station = createStations({ surfaceAt: () => 0 }).stations.find(row => row.station.stele);
+for (const mesh of station.lods) {
+  const { position, aM } = mesh.geometry.attributes;
+  let points = 0;
+  for (let i = 0; i < position.count; i++) if (aM.getZ(i) === KIND.decal && position.getY(i) > 2) points++;
+  assert.equal(points, 12, 'two printed faces on the mobility point');
+}
+console.log('Terminal signage, myRadl basket, rear panels and station marks passed');
 
 if (process.argv.includes('--browser')) {
   const { chromium } = createRequire(import.meta.url)('playwright');

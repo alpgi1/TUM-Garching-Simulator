@@ -1,3 +1,4 @@
+import { crowdSkin, crowdShadow } from './crowdMesh.js';
 // Eight stretches of shared paths. Distances along the measured centre
 // line trim the ends at turns, trees and parked bikes. Both directions
 // keep to the right. All times and rider counts are illustrative.
@@ -146,6 +147,8 @@ export function cycling(scene, pack, world, roads, clock, player) {
   const paint = instances(wheels(cast[0].mesh.skeleton.bones.length), skin, root, false);
   const riders = clothes.map(g => instances(g, skin, root, false));
   for (const a of cast) {
+    crowdSkin(a);
+    crowdShadow(a.mesh);
     a.group.visible = false;
     root.add(a.group);
   }

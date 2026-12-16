@@ -32,6 +32,27 @@ function cloth() {
 function doorSigns() {
   return printShop([
     [
+      'campusMark',
+      '#0065bd',
+      c => {
+        if (new URLSearchParams(location.search).get('marks') === '0') return;
+        // White, interlocked geometric capitals on a TUM-blue panel.
+        c.fillStyle = '#fff';
+        c.translate(25, 32);
+        for (const [x, y, w, h] of [
+          [0, 0, 162, 36],
+          [50, 32, 36, 148],
+          [126, 32, 36, 148],
+          [162, 144, 82, 36],
+          [208, 0, 36, 144],
+          [244, 0, 206, 36],
+          [312, 32, 36, 148],
+          [414, 32, 36, 148],
+        ])
+          c.fillRect(x, y, w, h);
+      },
+    ],
+    [
       'mi',
       '#075887',
       (_, t) => {
@@ -121,6 +142,7 @@ export function miSquare(scene, world, person, printed = true) {
     box(zinc, x, 7.99, -17.726, 0.066, 2.9, 0.13);
     box(0x31393e, x, 6.69, -17.74, 0.078, 0.25, 0.157);
   }
+  sign('campusMark', 58.796, 9.71, -17.82, 0.565, 0.272, Math.PI);
   sign('hours', 56, 8.17, -17.773, 0.43, 0.24, Math.PI);
   sign('mi', 59.82, 8.36, -17.767, 0.885, 0.538, Math.PI);
   box(0x163746, 57.8, 9.71, -17.769, 2.88, 0.386, 0.088);
@@ -128,6 +150,28 @@ export function miSquare(scene, world, person, printed = true) {
   for (let i = 0; i < 15; i++) box(i % 2 ? 0x4f5355 : 0x74736d, 57.8, 6.601, -17.53 - i * 0.052, 2.94, 0.017, 0.05);
   box(0x273b4b, 85.53, 10.47, 10.41, 0.132, 0.72, 2.36);
   sign('hs', 85.61, 10.47, 10.41, 2.31, 0.69, Math.PI / 2);
+  // Low square planters frame the entrance without crossing the porch slot.
+  // Position and finish are estimates from the MI exterior view.
+  for (const [x, z] of [
+    [53.54, -20.4],
+    [65.42, -20.4],
+  ]) {
+    const h = ground(x, z);
+    box(0x776b5a, x, h + 0.279, z, 1.08, 0.546, 1.08);
+    box(0xbaa78c, x, h + 0.571, z, 1.146, 0.085, 1.146);
+    box(0x493729, x, h + 0.616, z, 1.013, 0.034, 1.013);
+    shadow(x, h, z, 2.1, 2.1);
+    solid(x, z, 1.116, 1.116, h, 0.625);
+    for (let i = 0; i < 13; i++) {
+      const t = i * 2.4,
+        r = 0.12 * Math.sqrt(i);
+      const ox = Math.cos(t) * r,
+        oz = Math.sin(t) * r;
+      const H = 0.35 + (i % 3) * 0.14;
+      kit.leaves([0x51672a, 0x849044, 0x9b692a][i % 3], x + ox, h + 0.67 + H * 0.2, z + oz, 0.176, H * 0.6, 0.187, t);
+      pole(0xc69b59, p(x + ox, h + 0.63, z + oz), p(x + 1.25 * ox, h + 0.71 + H, z + 1.25 * oz), 0.012);
+    }
+  }
   // Drain grate and access cover by the curved cladding.
   const u = 100.25,
     v = -16.99,

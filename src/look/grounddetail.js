@@ -103,7 +103,7 @@ export function groundDetail(maskTex, runtime, atlas, { leaves = true, wear = tr
   const F = detailFunctions(maskTex, runtime), L = atlas.meta.litter, k = -Math.log(1 - Math.min(L.cover, 0.95));
   const mean = vec3(...L.mean), DIRT = IDX('dirt');
   const TURN = 2.31, SC = 1.37, cT = Math.cos(TURN) * SC, sT = Math.sin(TURN) * SC;
-  return (albedo, cl, albedoOf, ao = null) => {
+  return (albedo, cl, albedoOf, ao = null, leafShare = null) => {
     const out = albedo.toVar(), { p } = cl, raw = F.maskAt(p);
     if (wear) {
       const w = F.wearAmount(cl, raw.y, p);
@@ -137,7 +137,9 @@ export function groundDetail(maskTex, runtime, atlas, { leaves = true, wear = tr
         const farMix = smoothstep(0.012, 0.045, pixD);
         out.assign(mix(near, far, farMix));
         // a leaf lies over the joints between stones: the surface's occlusion (dark joints, pits) does not reach it
-        if (ao) ao.assign(mix(ao, float(1), mix(max(showA, showB), cover, farMix)));
+        const share = mix(max(showA, showB), cover, farMix);
+        if (ao) ao.assign(mix(ao, float(1), share));
+        if (leafShare) leafShare.assign(share);
       });
     }
     return out;

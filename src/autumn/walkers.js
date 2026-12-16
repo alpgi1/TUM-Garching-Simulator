@@ -6,6 +6,7 @@ import {
   Fn,
   attribute,
   positionLocal,
+  positionPrevious,
   normalLocal,
   screenCoordinate,
   fract,
@@ -17,7 +18,7 @@ import {
   dot,
   mix,
 } from 'three/tsl';
-import { MeshoptSimplifier } from 'three/addons/libs/meshopt_simplifier.module.js';
+import { prepareCrowd, reducedIndex, crowdSkin, crowdShadow } from './crowdMesh.js';
 import { student } from './students.js';
 import { footTraffic } from './flow.js';
 import { point } from './shapes.js';
@@ -67,36 +68,42 @@ export function fabric(atlas) {
   const m = new T.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.86 });
   const joint = attribute('aJoint', 'vec3'),
     origin = attribute('aStart', 'vec4'),
-    dir = attribute('aMove', 'vec4');
+    dir = attribute('aMove', 'vec4'),
+    previousOrigin = attribute('aLastStart', 'vec4'),
+    previousDir = attribute('aLastMove', 'vec4');
   // Dither at the far boundary and the station entrances without shrinking
   // people or putting the entire stream into the transparent pass.
   const cell = fract(dot(screenCoordinate.xy, vec2(0.06711056, 0.00583715))).mul(52.982);
   m.opacityNode = step(fract(cell), dir.w);
   m.alphaTest = 0.5;
   const tex = texture(atlas);
-  const coord = (index, offset) =>
+  const coord = (index, offset, motion) =>
     vec2(
       index
         .mul(3)
         .add(offset + 0.5)
         .div(atlas.image.width),
-      dir.z
+      motion.z
         .mul(frames)
         .add(0.5)
         .div(frames + 1),
     );
-  m.positionNode = Fn(() => {
-    const row = n => mix(tex.sample(coord(joint.y, n)).level(0), tex.sample(coord(joint.x, n)).level(0), joint.z).toVar();
-    const a = row(0),
-      b = row(1),
-      c = row(2),
-      pos = vec4(positionLocal, 1),
-      norm = vec4(normalLocal, 0);
-    // In the sampled rest frame forward is +Z. Rotate that axis onto (dx,dz).
-    const rotate = v => vec3(v.x.mul(dir.y).add(v.z.mul(dir.x)), v.y, v.z.mul(dir.y).sub(v.x.mul(dir.x)));
-    const skin = v => rotate(vec3(dot(a, v), dot(b, v), dot(c, v)));
-    normalLocal.assign(skin(norm).normalize());
-    return skin(pos).mul(origin.w).add(origin.xyz);
+  m.positionNode = Fn(builder => {
+    // Sample the previous pose at its own phase and rotation. Copying the
+    // current vertices gives zero velocity even when a foot is off the ground.
+    const transform = (base, motion, pos, normals) => {
+      const row = n =>
+        mix(tex.sample(coord(joint.y, n, motion)).level(0), tex.sample(coord(joint.x, n, motion)).level(0), joint.z).toVar();
+      const a = row(0),
+        b = row(1),
+        c = row(2);
+      const rotate = v => vec3(v.x.mul(motion.y).add(v.z.mul(motion.x)), v.y, v.z.mul(motion.y).sub(v.x.mul(motion.x)));
+      const skin = v => rotate(vec3(dot(a, v), dot(b, v), dot(c, v)));
+      if (normals) normalLocal.assign(skin(vec4(normalLocal, 0)).normalize());
+      return skin(vec4(pos, 1)).mul(base.w).add(base.xyz);
+    };
+    if (builder.needsPreviousData()) positionPrevious.assign(transform(previousOrigin, previousDir, positionPrevious, false));
+    return transform(origin, dir, positionLocal, true);
   })();
   return m;
 }
@@ -149,44 +156,79 @@ export function outfit(a) {
   return out;
 }
 
-export function instances(shape, surface, scene, far) {
+export function instances(shape, surface, scene, far, history = new WeakMap()) {
   const g = new T.InstancedBufferGeometry();
   for (const [name, a] of Object.entries(shape.attributes)) g.setAttribute(name, a);
-  if (far && MeshoptSimplifier.supported) {
-    const [idx] = MeshoptSimplifier.simplifySloppy(shape.index.array, shape.attributes.position.array, 3, null, 2250, 0.075);
-    if (idx.length >= 300) g.setIndex(new T.BufferAttribute(idx, 1));
-  }
-  if (!g.index) g.setIndex(shape.index);
+  g.setIndex(new T.BufferAttribute(reducedIndex(shape, far ? 750 : 2000), 1));
   const cap = 128;
   const start = new T.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(T.DynamicDrawUsage);
   const move = new T.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(T.DynamicDrawUsage);
+  const previousStart = new T.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(T.DynamicDrawUsage);
+  const previousMove = new T.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(T.DynamicDrawUsage);
+  g.setAttribute('aLastStart', previousStart);
+  g.setAttribute('aLastMove', previousMove);
   g.setAttribute('aStart', start);
   g.setAttribute('aMove', move);
   const o = new T.Mesh(g, surface);
   o.name = far ? 'Paths • distant walkers' : 'Paths • students';
-  o.frustumCulled = false;
+  // Bind-space bounds are meaningless after aStart. Rebuild a conservative
+  // world-space sphere enclosing the active subset for the camera and CSM.
+  const box = new T.Box3(),
+    center = point();
+  g.boundingSphere = new T.Sphere();
+  let tick = 0;
   o.receiveShadow = true;
   o.castShadow = !far;
   scene.add(o);
   return {
     reset() {
       g.instanceCount = 0;
+      box.makeEmpty();
+      tick++;
     },
     add(w, y, stride, scale) {
       if (g.instanceCount >= cap) return;
       const i = g.instanceCount++;
+      const phase = (w.phase / stride) % 1;
+      box.expandByPoint(center.set(w.x, y + 1, w.z));
       start.setXYZW(i, w.x, y, w.z, w.scale);
-      move.setXYZW(i, w.dx, w.dz, (w.phase / stride) % 1, scale);
+      move.setXYZW(i, w.dx, w.dz, phase, scale);
+      // Instance slots are compacted every frame. History follows the person
+      // between both LODs, even when another person took the old slot.
+      let h = history.get(w);
+      if (!h) {
+        h = {};
+        history.set(w, h);
+      }
+      if (h.tick === tick - 1 && (h.x - w.x) ** 2 + (h.z - w.z) ** 2 < 9) {
+        previousStart.setXYZW(i, h.x, h.y, h.z, h.scale);
+        previousMove.setXYZW(i, h.dx, h.dz, h.phase, scale);
+      } else {
+        previousStart.copyAt(i, start, i);
+        previousMove.copyAt(i, move, i);
+      }
+      h.tick = tick;
+      h.x = w.x;
+      h.y = y;
+      h.z = w.z;
+      h.scale = w.scale;
+      h.dx = w.dx;
+      h.dz = w.dz;
+      h.phase = phase;
     },
     finish() {
       o.visible = g.instanceCount > 0;
-      if (o.visible) start.needsUpdate = move.needsUpdate = true;
+      if (o.visible) {
+        box.getBoundingSphere(g.boundingSphere);
+        g.boundingSphere.radius += 1.75;
+        start.needsUpdate = move.needsUpdate = previousStart.needsUpdate = previousMove.needsUpdate = true;
+      }
     },
   };
 }
 
 export async function prepareWalks() {
-  if (MeshoptSimplifier.supported) await MeshoptSimplifier.ready;
+  await prepareCrowd();
 }
 
 export function walkers(scene, pack, world, camera, player, people, data, clock) {
@@ -198,7 +240,11 @@ export function walkers(scene, pack, world, camera, player, people, data, clock)
   const clothes = wardrobe.map(outfit);
   const stride = wardrobe[0].clips.walk.stride;
   const skin = fabric(walkTexture(wardrobe[0]));
+  const court = people.filter(a => a.neighbour).map(a => a.neighbour);
   const models = wardrobe.map((a, i) => {
+    crowdSkin(a);
+    crowdShadow(a.mesh);
+    const history = new WeakMap();
     crowd.add(a.group);
     people.push(a);
     a.group.visible = false;
@@ -207,8 +253,8 @@ export function walkers(scene, pack, world, camera, player, people, data, clock)
       a,
       close,
       selected: null,
-      medium: instances(clothes[i], skin, crowd, false),
-      far: instances(clothes[i], skin, crowd, true),
+      medium: instances(clothes[i], skin, crowd, false, history),
+      far: instances(clothes[i], skin, crowd, true, history),
     };
   });
   const pos = point(),
@@ -217,7 +263,7 @@ export function walkers(scene, pack, world, camera, player, people, data, clock)
   function update(dt) {
     const eye = camera.position;
     const body = player.body;
-    const near = flow.advance(dt, eye, player.free ? null : body);
+    const near = flow.advance(dt, eye, player.free ? null : body, court);
     sight.copy(body.shown).sub(eye);
     sight.y += 1;
     const distance = Math.max(0.015, sight.lengthSq());

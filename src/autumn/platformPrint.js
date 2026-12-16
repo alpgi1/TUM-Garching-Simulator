@@ -39,10 +39,16 @@ export function platformPrint() {
     [
       'name',
       '#242e39',
-      (_, t) => {
-        t('U6', 17, 55, 46, '#5ea9eb');
-        t('Garching', 16, 119, 54);
-        t('Forschungszentrum', 16, 181, 49);
+      (c, t) => {
+        // March 2024 photos 1–3 show a white directory with a dark name strip.
+        c.fillStyle = '#e9e9dc';
+        c.fillRect(0, 0, 500, 164);
+        c.scale(1, 1.91);
+        t('U6', 12, 20, 24, '#135992');
+        t('Technische Universität München', 75, 19, 21, '#282d30');
+        t('Maschinenwesen    •    Mathematik', 75, 45, 19, '#282d30', 400);
+        t('Informatik     •     Mensa     •     Bus', 75, 67, 19, '#282d30', 400);
+        t('Garching-Forschungszentrum', 12, 107, 33);
       },
     ],
     [

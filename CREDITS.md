@@ -6,6 +6,10 @@ student's hoodie shows the kind of hoodie students wear there; the name and logo
 
 ## Data
 
+Bus 230 operating times and stop locations adapted from [Münchner Verkehrs- und Tarifverbund GmbH (MVV)](https://www.mvv-muenchen.de/fahrplanauskunft/fuer-entwickler/opendata/index.html),
+[CC BY](https://opendefinition.org/licenses/cc-by/), feed version 20261210, retrieved 2026-12-16.
+Winter week samples, illustrative dwell and vehicle allocation.
+
 | What | Source | Licence |
 |---|---|---|
 | Buildings (LoD2, tiles 696_5348 and 698_5348) | Bayerische Vermessungsverwaltung, [geodaten.bayern.de](https://geodaten.bayern.de/opengeodata/) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), data changed (triangulated, simplified, styled) |

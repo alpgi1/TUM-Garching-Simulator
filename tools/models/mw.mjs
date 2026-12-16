@@ -45,13 +45,31 @@ const roofY = z => z < ROOF.valley ? 24.9 - (z - ROOF.n) / (ROOF.valley - ROOF.n
   const top = z => roofY(z) - 0.3, north = [[w + 0.7, n + 0.9], [202, n + 0.9]], south = [[202, s - 0.9], [w + 0.7, s - 0.9]];
   m.wall(north, 16, top(n + 0.9), 'glassWhite', { v0: 5.95 });
   m.wall(south, 16, top(s - 0.9), 'glassWhite', { v0: 5.95 });
-  m.wall([[w + 0.7, s - 0.9], [w + 0.7, n + 0.9]], FOOT, (x, z) => top(z), 'glassWhite', { v0: 5.95 });
+  // The roof extends west beyond room 0899A. A covered, open recess leads
+  // to its two thresholds. OSM 1430503415, 13149097533 and 13149097535.
+  const west = w + .7, floor = 6.01, head = floor + 3.05;
+  const outer = -29.98, inner = -25.9, left = -275.4, right = -271.58;
+  m.wall([[west, right], [west, left]], head, (x, z) => top(z), 'glassWhite', { v0: floor });
+  for (const [a, b] of [[s - .9, right], [left, n + .9]]) {
+    m.wall([[west, a], [west, b]], FOOT, (x, z) => top(z), 'glassWhite', { v0: floor });
+  }
+  m.box([(west + inner) / 2, head + .09, (left + right) / 2], [inner - west, .18, right - left], 'whiteSteel');
+  for (const z of [left, right]) {
+    m.box([(west + inner) / 2, (head + floor) / 2, z], [inner - west, head - floor, .11], 'glassTall');
+  }
+  for (const [x, centre] of [[outer, -273.75], [inner, -273.86]]) {
+    for (const [a, b] of [[left, centre - 1.03], [centre + 1.03, right]]) {
+      m.box([x, (head + floor) / 2, (a + b) / 2], [.09, head - floor, b - a], 'glassDoor');
+    }
+    m.box([x, head - .29, centre], [.12, .58, 2.06], 'greySteel');
+  }
+  // The ground grid drops about twelve centimetres just before this apron.
+  m.slab([[-40.8, left], [west, left], [west, right], [-40.8, right]], x => floor + (x - west) * .026, 'mwStone');
   // the entrance front: a tall glass wall between the louvred wing and the drum
   m.wall([[202, n + 0.9], [202, -270.8]], 8.45, (x, z) => top(z), 'glassTall', { v0: 8.45 });
   // One open bay. Keep the two jambs, the transom and the three neighbouring pairs of doors.
   for (const [a,b] of [[-278.7,-276.5],[-274.6,-270.8]]) m.wall([[202,a],[202,b]],5,8.45,'glassDoor',{v0:5.95});
   // Level the faculty road over the interpolated ground, with a shallow apron to the court.
-  const west = w + .7, floor = 6.01;
   m.block([[west,-278.7],[202,-278.7],[202,-266.2],[west,-266.2]],4.1,floor,{top:'mwStone',side:'concrete'});
   m.slab([[202,-278.64],[205.8,-278.64],[205.8,-270.8],[202,-270.8]], x=>floor-(x-202)*.053, 'mwStone');
   for(const z of [-278.64,-270.8]) m.wall([[202,z],[205.8,z]],4.8,x=>floor-(x-202)*.053,'concrete');

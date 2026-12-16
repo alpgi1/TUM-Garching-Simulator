@@ -1327,3 +1327,22 @@ textures given the 40 MB transfer budget.
 Run `node tools/check/mesh-codec.mjs`, `node tools/check/texture-formats.mjs`,
 `npm run build:web` and `node tools/check/stream.mjs` to repeat. The sound
 check passed for 68 clips from 19 sources. All original Freesound links stay.
+
+## Batch 35 · Crossing the campus
+
+The MW walk now reaches the west footway. See [public entries](buildings/public-routes.md),
+[MI](buildings/mi.md), [traffic](buildings/traffic.md) and [U6](buildings/u6.md)
+for reference limits. The U6 allows boarding at the terminus while stationary.
+Use E near a door. The simulation returns the player to the platform before departure.
+Use `?traffic=0` or `?marks=0` for comparisons.
+
+Compared the [earlier](measurements/mw-software-1920.json) and
+[revised](measurements/mw-b35-1920.json) MW camera at low quality. The new
+texture tier, skinned characters and shadows reduce 1,008 submissions to 429
+and 9.90 M triangles to 3.99 M. The renderer tracks 320 MiB of textures.
+This single pair from Linux Chromium on SwiftShader is useful for counting
+work. Physical GPU time and the laptop target remain unverified.
+
+Checks in a clean index export covered wallDissolve, exteriors, actors,
+traffic, signs, season, interior, platform, outside, cycling, vehicles, dining,
+footways, lighting and avenue. The longest MW return route was 519.7 m.

@@ -1,4 +1,5 @@
 // main.js: load the baked campus and show it.
+import { updateWallDissolve } from './look/wallDissolve.js';
 import { delivery } from './data/stream.js';
 import { lightWalks } from './look/evening.js';
 import * as THREE from 'three/webgpu';
@@ -40,7 +41,7 @@ import { MAKET, MAKET_OPT, maketScene, maketUniforms, paintRamp, RAMPS } from '.
 import { fetchOcclusion, matchOcclusion } from './world/occlusion.js';
 import { buildVariation, variationUniforms } from './look/variation.js';
 import { TONE, TONE_NAME } from './look/tones.js';
-import { cloudUniforms, skyPaint } from './look/clouds.js';
+import { linkSunClouds, cloudUniforms, skyPaint } from './look/clouds.js';
 import { windUniforms } from './look/wind.js';
 import { createSlides } from './world/slides.js';
 import { Slide } from './player/slide.js';
@@ -129,7 +130,7 @@ async function main() {
   const groundMat = groundMaterial(groundTex, groundSet, {
     detail: detailMask && groundDetail(detailMask, detailPack.meta.runtime, decalAtlas, { leaves: want.leaves, wear: want.wear }),
   });
-  const models = buildModels(modelPack, facadeSet, groundSet, matchOcclusion(await aoPack, modelPack));   // hand-made buildings, see tools/models
+  const models = buildModels(modelPack, facadeSet, groundSet, matchOcclusion(await aoPack, modelPack), { terrain });   // hand-made buildings, see tools/models
   const survey = manifest.survey ?? modelPack.meta.models;
   const holes = survey.flatMap(m => m.holes).map(({ poly, floor }) => { const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), floor }; });
   scene.add(terrain.buildMeshes(groundMat, { step: 2, chunks: 4, holes }));
@@ -186,13 +187,17 @@ async function main() {
   sun.target.position.copy(centre);
   // Cascaded shadows: the first cascade is for the player and what stands around them (about 3 cm per texel), the last
   // still covers distant buildings from the air.
+  if (autumn) linkSunClouds(sun);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(graphics.shadow);
   sun.shadow.camera.near = 1;
   sun.shadow.camera.far = 5000;
+  // Keep the near split (contact shadows) detailed on every profile. On low
+  // the city beyond the last split uses its baked shading and daylight.
+  const ranges = autumn && preset === 'low' ? [24, 195] : autumn && preset === 'medium' ? [22, 90, 490] : [22, 90, 380, 1800];
   const csm = new CSMShadowNode(sun, {
-    cascades: 4, maxFar: 1800, lightMargin: 400, mode: 'custom',
-    customSplitsCallback: (n, near, far, breaks) => breaks.push(22 / far, 90 / far, 380 / far, 1),
+    cascades: ranges.length, maxFar: ranges.at(-1), lightMargin: 400, mode: 'custom',
+    customSplitsCallback: (n, near, far, breaks) => breaks.push(...ranges.slice(0, -1).map(d => d / far), 1),
   });
   csm.fade = true;
   sun.shadow.shadowNode = csm;
@@ -277,6 +282,7 @@ async function main() {
     render() {
       sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); leaves?.update(camera);
       bikeModel.update(camera, player.bike.speed); stations.update(camera);
+      if (autumn) updateWallDissolve(player, camera);
       if (courtyard) courtyard.render();
       post.pipeline.render();
     },

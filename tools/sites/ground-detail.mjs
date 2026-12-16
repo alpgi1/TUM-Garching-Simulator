@@ -100,15 +100,13 @@ export const PLACED = [];
 /** No scattered decals (cracks, gum, oil, tyre marks) inside these circles [x, z, r]; covers and drains still go in. */
 export const CALM = [];
 
-/**
- * Worn grass: lines people walk across lawns (desire lines), as polylines with a width and a strength (0..1). The 20 cm
- * summer photo shows no clear ones near the walk; this one is a likely short cut, to be confirmed or moved with photos
- * (the bake warns when a line runs mostly over paving). Lawn edges along paths and patches under benches and bicycle
- * stands are worn by rule.
- */
+// Two grassy shortcuts visible on DOP20 tile 32697_5349 (2025) and
+// marked informal on OSM ways 1359643410 and 983606057. Width and strength
+// are inferred. Dirt cuts 1361460774 and 1362903101 already have gravel.
+// See docs/buildings/planting.md. Coordinates © OpenStreetMap contributors.
 export const DESIRE = [
-  // the short cut from the tree-lined path to the MI square's north-east corner
-  { pts: [[160.5, -50.5], [153, -44], [148.5, -38]], w: 1.2, strength: 0.6 },
+  { pts: [[-80.3, -674.45], [-89.77, -675.34]], w: 1.18, strength: 0.53 },
+  { pts: [[-87.19, -588.9], [-98.49, -578.28]], w: 1.4, strength: 0.65 },
 ];
 
 export const WEAR = {

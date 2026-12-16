@@ -6,13 +6,15 @@ import * as T from 'three/webgpu';
 import { loadWorld } from './world.mjs';
 import { decodePack } from '../../src/data/pack.js';
 import { student } from '../../src/autumn/students.js';
-import { graph, population, footTraffic } from '../../src/autumn/flow.js';
+import { graph, population, footTraffic, servingLunch } from '../../src/autumn/flow.js';
 import { walkers, walkTexture, prepareWalks } from '../../src/autumn/walkers.js';
 
 const data = JSON.parse(readFileSync(process.argv[2] ?? 'assets/autumn/paths.json'));
 const paths = graph(data.routes),
   clock = { seconds: 11 * 3600, weekday: 4 };
-assert.ok(paths.neighbours.size >= 25);
+assert.ok(paths.neighbours.size >= 39);
+const outreach = ['westGate', 'chemistry', 'enterprise', 'electric', 'physics', 'schottky'];
+for (const name of outreach) assert.ok(paths.neighbours.has(name));
 const seen = new Set(),
   pending = ['mi'];
 while (pending.length) {
@@ -28,6 +30,28 @@ while (pending.length) {
 }
 assert.equal(seen.size, paths.neighbours.size);
 const traffic = footTraffic(data, clock);
+assert.equal(traffic.people.length, traffic.initial.walkers);
+assert.ok(traffic.people.some(w => outreach.includes(w.edge.b)));
+assert.equal(servingLunch(10.75 * 3600 - 1, 4), false);
+assert.equal(servingLunch(10.75 * 3600, 4), true);
+assert.equal(servingLunch(14 * 3600, 5), false);
+assert.equal(servingLunch(14.5 * 3600, 4), true);
+assert.equal(servingLunch(15 * 3600, 4), false);
+assert.equal(servingLunch(12 * 3600, 6), false);
+// Cross a weekday class-change peak while all departures are out of frame.
+const shift = footTraffic(data, { seconds: 11 * 3600, weekday: 4 });
+for (let i = 0; i < 3300; i++) shift.advance(0.1, { x: -2000, z: -2000 }, null);
+assert.equal(shift.people.length, population(11 * 3600 + 330, 4).walkers);
+assert.ok(shift.people.length < traffic.people.length);
+// A perpendicular local walker still outside our lane has priority.
+const crossing = footTraffic(data, clock),
+  plain = footTraffic(data, clock);
+const w = crossing.people[0],
+  eye = { x: w.x, z: w.z };
+const neighbour = { x: w.x + 1.1 * w.dx - 0.9 * w.dz, z: w.z + 1.1 * w.dz + 0.9 * w.dx, dx: w.dz, dz: -w.dx, serial: -1 };
+plain.advance(1 / 60, eye, null);
+crossing.advance(1 / 60, eye, null, [neighbour]);
+assert.ok(w.pace < plain.people[0].pace);
 assert.ok(traffic.initial.walkers > population(11 * 3600, 0).walkers);
 assert.ok(population(12 * 3600, 3).lunch > population(9 * 3600, 3).lunch);
 assert.ok(population(1 * 3600, 3).walkers < 10);

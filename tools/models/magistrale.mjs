@@ -6,6 +6,7 @@
 //
 // Kept plain so that a later batch can dress it (furniture, lamps, signs, posters): one storey's office front is one
 // wall with doors and windows, every railing is one call of `railing`.
+import { BISTRO, SOUTH_BAY, inBistro } from '../../src/world/miBistro.js';
 import { Model, DEG } from './kit.mjs';
 import {
   NF, SF, uS, southV, GW, GE, FLOOR, LEVELS, N_EDGE, N_BACK, S_EDGE, S_BACK, S_WEST, N_EAST, RAIL, BRIDGES, STAIRS,
@@ -69,16 +70,38 @@ m.slab([n(GW, N_BACK), n(N_EAST, N_BACK), n(N_EAST, -12.6), n(GE, -12.6), n(GE, 
 
 // ---------------------------------------------------------------- office fronts behind the galleries
 // White walls with a door and a window every 7.2 m on every storey (photos); 2 m behind the galleries' edges.
-function front(a, b) {
+function front(a, b, south = false) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), openings = [];
   for (const y of [FLOOR, ...LEVELS]) for (let q = 1.5; q + 6 < L; q += 7.2) {
+    if (south && y === FLOOR && inBistro(S_WEST + q + 2.55, 5.1)) continue;
     openings.push({ s0: q, s1: q + 1.1, y0: y, y1: y + 2.2, depth: 0.08, mat: 'magiDoor', side: 'magiWall' });
     openings.push({ s0: q + 2.5, s1: q + 5.1, y0: y + 1.0, y1: y + 2.4, depth: 0.1, mat: 'magiWindow', side: 'magiWall' });
   }
+  if (south) openings.push({
+    s0: BISTRO.west - S_WEST, s1: BISTRO.east - S_WEST, y0: FLOOR, y1: LEVELS[0] - SLAB, depth: 0, mat: 'none',
+  });
   m.wall([a, b], FLOOR, CEIL, 'magiWall', { openings, v0: FLOOR });
 }
 front(n(N_EAST, N_BACK), n(GW, N_BACK));
-front(s(S_WEST, S_BACK), meet(GE, S_BACK));
+front(s(S_WEST, S_BACK), meet(GE, S_BACK), true);
+
+// The Bistro has one public entrance off the hall. The other mapped door
+// opens into a service passage outside this room and is modelled shut.
+{
+  const { west: a, east: b, front: v, back, door, clear } = BISTRO;
+  const ceiling = LEVELS[0] - SLAB;
+  const room = [s(a, S_BACK), s(b, S_BACK), s(b, back), s(a, back)];
+  m.slab(room, FLOOR, 'magiFloor', { along: ALONG_N });
+  m.slab(room, ceiling, 'magiWall', { down: true, along: ALONG_S });
+  m.wall([s(a, v), s(a, back), s(b, back), s(b, v)], FLOOR, ceiling, 'magiWall');
+  for (const [x, u] of [[a, door - clear / 2], [door + clear / 2, b]]) {
+    m.wall([s(x, v), s(u, v)], FLOOR, FLOOR + .43, 'magiSteel');
+    m.wall([s(x, v), s(u, v)], FLOOR + .43, FLOOR + 3.02, 'railGlass');
+  }
+  m.wall([s(a, v), s(b, v)], FLOOR + 3.02, ceiling, 'magiWall');
+  m.wall([s(b, v), s(a, v)], FLOOR + 3.02, ceiling, 'magiWall');
+}
+
 // the galleries' ends: at the west gable (the north wing's own wall stands on from v -11.3), at the fifth north finger
 // (whose east wall, seen from inside, needs a face), at the south wing's west end and at the east gable
 m.wall([n(GW, N_BACK), n(GW, -11.3)], FLOOR, CEIL, 'magiWall');
@@ -101,7 +124,12 @@ m.slab([s(S_WEST, S_EDGE), meet(GE, S_EDGE), meet(GE, S_BACK), s(S_WEST, S_BACK)
 const southPoly = (y0, y1) => [s(S_WEST, y0), meet(GE, y0), meet(GE, y1), s(S_WEST, y1)];
 for (const y of LEVELS) {
   deck(rectN(GW, N_BACK, N_EAST, N_EDGE), y - SLAB, y);
-  deck(southPoly(S_EDGE, S_BACK), y - SLAB, y, { along: ALONG_S });
+  // The mapped central gallery projects farther into the atrium. Keep the
+  // surveyed bridges and both slide landings outside the two returns.
+  const { west: a, east: b, rail } = SOUTH_BAY;
+  const outline = southPoly(S_EDGE, S_BACK);
+  outline.splice(1, 0, s(a, S_EDGE), s(a, rail), s(b, rail), s(b, S_EDGE));
+  deck(outline, y - SLAB, y, { along: ALONG_S });
 }
 
 // ---------------------------------------------------------------- stairs
@@ -167,7 +195,12 @@ for (const [level, y] of LEVELS.entries()) {
   const here = BRIDGES.filter(b => b.level === level);
   railing(n(GW, N_EDGE), n(N_EAST, N_EDGE), y, y, here.map(b => [b.u - b.w / 2 - GW, b.u + b.w / 2 - GW]));
   railing(n(N_EAST, -11.3), n(N_EAST, N_EDGE), y, y);
-  railing(s(S_WEST, S_EDGE), meet(GE, S_EDGE), y, y, here.map(b => [b.u - b.w / 2, b.u + b.w / 2].map(u => SF.l(...n(u, southV(u)))[0] - S_WEST)));
+  const { west: a, east: b, rail } = SOUTH_BAY;
+  const gaps = here.map(b => [b.u - b.w / 2, b.u + b.w / 2].map(u => SF.l(...n(u, southV(u)))[0] - S_WEST));
+  railing(s(S_WEST, S_EDGE), meet(GE, S_EDGE), y, y, [...gaps, [a - S_WEST, b - S_WEST]]);
+  railing(s(a, S_EDGE), s(a, rail), y, y);
+  railing(s(a, rail), s(b, rail), y, y);
+  railing(s(b, rail), s(b, S_EDGE), y, y);
 }
 
 // ---------------------------------------------------------------- steel under the glass roof

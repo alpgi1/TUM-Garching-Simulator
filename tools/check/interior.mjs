@@ -1,4 +1,6 @@
 // Fast structural, posing and layout checks to complement slide.mjs --furnished.
+import { loadWorld } from './world.mjs';
+import { Body } from '../../src/player/body.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
@@ -59,21 +61,99 @@ console.log({ sitting, standing, poses: poses.size, calls, triangles, solids: bo
 assert.equal(poses.size, 12);
 assert.ok(sitting >= 30 && standing >= 10 && calls < 40);
 
-// The south counter is solid, the service aisle stays open and the two
-// run-outs travel in opposite directions beneath their respective bridges.
-assert.ok(hit(...SF.w(5.35, 6.31)).length);
-assert.equal(hit(...SF.w(5.35, 4.65)).length, 0);
-for (const [i, side] of [[0, 1], [1, -1]]) {
+// The southern counter moved inside the mapped room. Keep the centre of
+// the door clear, both side windows solid, and the counter reachable.
+assert.ok(hit(...SF.w(5.35, 9.71)).some(b => b.y0 === FLOOR));
+for (const x of [16.36, 16.98]) assert.ok(hit(...SF.w(x, 6.6)).length);
+const { world: physical } = loadWorld();
+buildMagistrale(new T.Group(), physical);
+const body = new Body(physical);
+function walk(start, points, y) {
+  const [x, z] = SF.w(...start);
+  body.place(x, y, z, 0);
+  let length = 0;
+  let min = Infinity;
+  for (const [u, v] of points) {
+    const [targetX, targetZ] = SF.w(u, v);
+    let steps = 500;
+    for (;;) {
+      const p = body.pos,
+        dx = targetX - p.x,
+        dz = targetZ - p.z,
+        d = Math.hypot(dx, dz);
+      if (d < 0.09) break;
+      assert.ok(--steps > 0, 'Blocked at ' + SF.l(p.x, p.z) + ' on way to ' + [u, v]);
+      const last = p.clone();
+      body.update(1 / 60, { x: dx / d, z: dz / d, run: true, jump: false });
+      length += last.distanceTo(p);
+      assert.ok(Math.abs(y - p.y) < 0.055, 'wrong floor at ' + SF.l(p.x, p.z) + ' ' + p.y);
+      assert.ok(!physical.indoors(p.x, p.y + 0.95, p.z), 'inside a solid at ' + SF.l(p.x, p.z));
+      min = Math.min(min, physical.headroom(p.x, p.y + 0.1, p.z, 10) + 0.1);
+    }
+  }
+  assert.ok(min > 1.91);
+  return [length.toFixed(2), min.toFixed(2)];
+}
+console.log(
+  'Door to counter and back [m, clearance]',
+  walk(
+    [6.33, 1.25],
+    [
+      [6.33, 8.52],
+      [0.75, 8.01],
+      [10.61, 8.01],
+      [6.33, 8.4],
+      [6.33, 1.25],
+    ],
+    FLOOR,
+  ),
+);
+for (const x of [2.91, 8.6]) {
+  const [w, d] = SF.w(x, 6.46);
+  const pos = new T.Vector3(w, FLOOR, d);
+  assert.ok(physical.pushOut(pos, 0.33, FLOOR + 0.32, FLOOR + 1.79) > 0.1, 'missing glazed wall');
+}
+for (const y of LEVELS)
+  console.log(
+    'Central gallery',
+    y,
+    walk(
+      [-14, 4.55],
+      [
+        [15, 4.55],
+        [-14, 4.55],
+      ],
+      y,
+    ),
+  );
+
+const lanes = [];
+for (const [i, side] of [
+  [0, 1],
+  [1, -1],
+]) {
   const path = slidePath(i, 0.05);
+  // OSM 380373189 and 380373190 confirm the lane order at NF u = 0.
+  let distance = Infinity;
+  for (let s = 0; s <= path.end; s += 0.05) {
+    const point = sampleAt(path, s);
+    const [u, v] = NF.l(point.x, point.z);
+    if (Math.abs(u) < distance) {
+      distance = Math.abs(u);
+      lanes[i] = v;
+    }
+  }
+  assert.ok(distance < 0.04);
   const a = sampleAt(path, 0);
   const b = sampleAt(path, path.mouth);
   const c = sampleAt(path, path.end);
-  assert.ok(Math.abs(a.y - LEVELS[2] - 0.45) < .001);
-  assert.ok(Math.abs(c.y - FLOOR - .04) < .001);
-  const [u,v] = NF.l(b.x,b.z);
-  const [end] = NF.l(c.x,c.z);
-  assert.ok(Math.abs(v - (-6.75 + i * 1.6)) < .01);
-  assert.ok((end-u)*side > 5.1);
-  assert.ok(Math.abs(a.ty) < .03 && Math.abs(c.ty) < .01);
+  assert.ok(Math.abs(a.y - LEVELS[2] - 0.45) < 0.001);
+  assert.ok(Math.abs(c.y - FLOOR - 0.04) < 0.001);
+  const [u, v] = NF.l(b.x, b.z);
+  const [end] = NF.l(c.x, c.z);
+  assert.ok(Math.abs(v - (-6.75 + i * 1.6)) < 0.01);
+  assert.ok((end - u) * side > 5.1);
+  assert.ok(Math.abs(a.ty) < 0.03 && Math.abs(c.ty) < 0.01);
 }
+assert.ok(lanes[0] < lanes[1], 'west entry must finish in the northern lane');
 console.log('MI cafeteria aisle and both slide lips passed');

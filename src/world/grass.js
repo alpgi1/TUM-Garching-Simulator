@@ -91,7 +91,15 @@ export function createGrass(terrain, classTex, { wear = null } = {}) {
     // batch 6: trodden grass is shorter and sparser (desire lines, lawn edges, in front of benches)
     if (wear) { const w = wear(cover, p); h = h.mul(w.h); dens = dens.mul(w.dens); }
     if(STYLE.autumn){
-      const edge=smoothstep(.03,.52,cover.s).oneMinus().mul(smoothstep(.45,.69,tuft));
+      // Neighbouring ground labels distinguish a kerb, a sheltered wall and an
+      // ordinary lawn boundary. Only blades on the grass side can grow here.
+      const wall = cover.c2.equal(CLASS('building'));
+      const kerb = ['asphalt', 'parking', 'paving', 'path', 'sett', 'slab', 'redpaver', 'greypaver']
+        .reduce((a, k) => a.or(cover.c2.equal(CLASS(k))), wall);
+      const clumps = smoothstep(.44, .7, tuft);
+      const damp = select(wall, float(1.55), select(kerb, float(1), float(.52)));
+      const edge = smoothstep(.02, .44, cover.s).oneMinus().mul(clumps).mul(damp);
+      dens = dens.mul(edge.mul(.35).add(1));
       h=h.mul(edge.mul(1.46).add(1));
       col=col.mul(vec3(1.22,.91,.66)).mul(mix(vec3(1),vec3(1.61,1.14,.91),edge));
     }

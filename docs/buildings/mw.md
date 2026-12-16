@@ -97,7 +97,7 @@ along the top bar, 2026-12-14), which gives about 9 cm per stripe; part of a str
 
 - The temporary lecture hall that has stood on the forecourt since about 2023 is left out on purpose: the forecourt is
   shown open, as designed.
-- The back of the building (workshops, west end) has no usable photo; its window bands are plausible, not measured.
+- The back of the building still lacks a usable straight-on elevation. Its window bands are estimates.
 - The artwork by Daniel Buren and the TUM name may need permission before a public release.
 
 ## Faculty Street, batch 28
@@ -113,8 +113,23 @@ One 1.90 m bay on the court is open. The entire surveyed roof footprint includes
 west return, so its through distance differs from HENN's programme length. A shallow apron meets the
 floor at 6.01. The terrain grid, interpolated through the roof, is capped under the slab. The ground
 floor and study tables are reachable. The gallery, overhead bridge positions, desk arrangement,
-striped-frame spacing and apparatus location are visual estimates. The university's rear doors,
-access to individual institutes and upper floors have no verified public route here. They stay closed.
-The historical views do not establish today's rear elevation. The dark line in the floor is a guide.
+striped-frame spacing and apparatus location are visual estimates. The dark line in the floor is a guide.
 
-Run `node tools/check/avenue.mjs` to walk back and forth from the forecourt with the furnishings solid.
+## Windfang West
+
+The [Magistrale](https://www.openstreetmap.org/way/407881869) carries permissive foot traffic to the
+[west entrance](https://www.openstreetmap.org/node/244232281), where a [paved footway](https://www.openstreetmap.org/way/999581091)
+continues west. The coarse entrance point falls inside the neighbouring room on the detailed indoor map.
+The model follows the [vestibule outline](https://www.openstreetmap.org/way/1430503415)
+and the [outer](https://www.openstreetmap.org/node/13149097535) and [inner](https://www.openstreetmap.org/node/13149097533)
+door positions. The TUM [room directory](https://nav.tum.de/api/locations/5508.EG.899A) names the vestibule
+Windfang West Cafeteria. Its coordinates also come from OSM.
+
+The 3.05 m high room is recessed beneath the overhang. Its paired openings turn the walk slightly south.
+Opening widths, threshold, cladding, lighting and hardware are visual estimates. The mapped west entrance
+has limited wheelchair access. Real opening times and accessibility may differ. The institute doors and
+upper galleries remain closed. The [directory of 5509](https://nav.tum.de/api/locations/5509) and HENN's
+historical images do not verify a continuous public upstairs route.
+
+Run `node tools/check/avenue.mjs` to walk from the forecourt through both western doors to the footway
+and back with the furnishings solid. See [public routes](public-routes.md) for the other checks.

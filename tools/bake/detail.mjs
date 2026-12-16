@@ -472,7 +472,7 @@ export function bakeDetail({ ground, terrain, street, trees, props, manifest, os
  * its end) and by tools/bake-detail.mjs. `osmRaw` is the Overpass answer (data/cache/osm.json); without it the road
  * covers and gum at bus stops are left out.
  */
-export async function writeDetail(outDir, osmRaw) {
+export async function writeDetail(outDir, osmRaw, { wearOnly = false } = {}) {
   const { readFileSync, writeFileSync, existsSync } = await import('node:fs');
   const { gunzipSync } = await import('node:zlib');
   const { join, dirname } = await import('node:path');
@@ -493,6 +493,17 @@ export async function writeDetail(outDir, osmRaw) {
   const osm = osmRaw ? parseOsm(osmRaw) : { roads: [], points: [] };
   const d = bakeDetail({ ground: load(manifest.ground), terrain, street: load(manifest.street), trees: load(manifest.trees), props: load(manifest.props),
     manifest, osm, holes, tiles: Object.keys(atlas.tiles) });
+  // A checkout without the original Overpass cache can still adjust desire
+  // lines without deleting road covers or moving unrelated decals.
+  if (wearOnly) {
+    const old = load(manifest.detail);
+    for (const key of ['x0','z0','nx','nz','res']) {
+      if (old.meta.mask[key] !== d.meta.mask[key]) throw Error('Ground extent changed. Run a full detail bake.');
+    }
+    d.arrays = { ...old.arrays, wear: d.arrays.wear };
+    d.meta = old.meta;
+    d.summary = 'updated grass wear only';
+  }
   const name = 'detail.bin.gz', bytes = writeGz(join(outDir, name), encodePack(d.arrays, d.meta));
   manifest.detail = name;
   manifest.files = manifest.files.filter(f => f.path !== name).concat({ path: name, bytes });

@@ -1,3 +1,5 @@
+import { courtPaths } from './courtPaths.js';
+import { shapeStudent, crowdSkin, crowdShadow } from './crowdMesh.js';
 // Reuse the student's rig and distance-driven walk. Tailor the clothes in bind space, so
 // the same outfit follows the player's running, cycling, foot placement and slide poses.
 import * as T from 'three/webgpu';
@@ -119,6 +121,7 @@ export function student(pack, id, style) {
   avatar.chest = avatar.bones.find(b => b.name === 'Chest');
   const bag = dress(avatar, pack.meta.parts, id, style);
   tailor(avatar, id, pack.meta.parts, style?.jacket);
+  if (id > 0) shapeStudent(avatar, id);
   avatar.gait = gait(id);
   return { avatar, bag };
 }
@@ -277,43 +280,13 @@ function dress(avatar, parts, id, style) {
   return pack;
 }
 
-// x,z and facing in compass degrees. Each pair faces its partner, outside the footpath.
-const groups = [
-  [216.8, -268.64, 163],
-  [210.62, -268.9, 64],
-  [211.64, -269.31, -114],
-  [210.39, -276.45, 85],
-  [211.63, -276.41, -89],
-  [211.05, -277.3, 173],
-  [204.13, -271.44, -51],
-  [203.29, -272.06, 127],
-];
-// Out and back on opposite sides of a narrow loop, turning smoothly at its ends.
-const lanes = [
-  [204.8, 224.1, -273.58, 0.64, 1.23, 0.234],
-  [204.8, 224.1, -273.58, 0.64, 1.23, 0.744],
-  [211, 224, -270.7, 0.52, 1.21, 0.38],
-  [229, 242, -271.25, 0.52, 1.07, 0.84],
-];
-
-function route([left, right, z, r, v, phase], t) {
-  const len = right - left,
-    arc = Math.PI * r,
-    loop = 2 * (len + arc);
-  const d = (phase * loop + t * v) % loop;
-  if (d < len) return [right - d, z - r, -Math.PI / 2];
-  if (d < len + arc) {
-    const a = (d - len) / r;
-    return [left - r * Math.sin(a), z - r * Math.cos(a), -Math.PI / 2 - a];
-  }
-  if (d < 2 * len + arc) return [left + (d - len - arc), z + r, Math.PI / 2];
-  const a = (d - 2 * len - arc) / r;
-  return [right + r * Math.sin(a), z + r * Math.cos(a), Math.PI / 2 - a];
-}
-
 export function students(parent, pack, world, player, camera, people) {
-  const crowd = Array.from({ length: groups.length + lanes.length }, (_, i) => {
+  const paths = courtPaths();
+  const crowd = paths.people.map((neighbour, i) => {
     const { avatar: a } = student(pack, i + 1);
+    crowdSkin(a);
+    crowdShadow(a.mesh);
+    a.neighbour = neighbour;
     people.push(a);
     a.time = i * 0.8;
     a.phase = i * 0.37;
@@ -328,39 +301,31 @@ export function students(parent, pack, world, player, camera, people) {
         o.material.transparent = true;
       }
     });
-    return { a, body, scale, yieldZ: 0, opacity: 1 };
+    return { a, body, scale, opacity: 1, acc: 0 };
   });
   const sight = point(0, 0, 0),
     offset = point(0, 0, 0);
   let elapsed = 0;
   return dt => {
     elapsed += dt;
+    paths.advance(dt, player.free ? null : player.body.pos);
     sight.copy(player.body.shown).sub(camera.position);
     sight.y += 1;
     const lengthSq = Math.max(0.01, sight.lengthSq());
     crowd.forEach((person, i) => {
       const { a, body, scale } = person;
-      const lane = lanes[i - groups.length];
-      const [x, z, yaw] = lane ? route(lane, elapsed) : groups[i];
-      const dx = x - player.body.pos.x,
-        dz = z - player.body.pos.z;
-      const yieldWeight = lane ? (1 - T.MathUtils.smoothstep(Math.abs(dx), 0.85, 3.8)) * Math.max(0, 1.23 - Math.abs(dz)) : 0;
-      const away = person.yieldZ && Math.abs(person.yieldZ) > 0.18 ? Math.sign(person.yieldZ) : Math.sign(dz || 1);
-      const old = person.yieldZ;
-      person.yieldZ += (away * yieldWeight - old) * (1 - Math.exp(-4.2 * dt));
-      const adjusted = z + person.yieldZ;
-      body.pos.set(x, world.terrain.surfaceAt(x, adjusted), adjusted);
-      body.yaw = lane ? yaw : (yaw * Math.PI) / 180;
-      const sideways = dt ? (person.yieldZ - old) / dt : 0;
-      if (lane) body.yaw += Math.sin(yaw) * Math.atan2(sideways, lane[4]);
-      body.speed = lane ? Math.hypot(lane[4], sideways) / scale : 0;
+      const { x, z, yaw, speed, lane } = a.neighbour;
+      body.pos.set(x, world.terrain.surfaceAt(x, z), z);
+      body.yaw = yaw;
+      body.speed = speed / scale;
       // Keep the walker's silhouette readable when the follow camera crosses a pedestrian.
       offset.copy(body.pos).sub(camera.position);
       offset.y += 0.97;
       const nearLens = T.MathUtils.smoothstep(Math.hypot(offset.x, offset.z), 0.65, 1.65);
       const along = T.MathUtils.clamp(offset.dot(sight) / lengthSq, 0, 1);
       const clear = T.MathUtils.smoothstep(offset.addScaledVector(sight, -along).length(), 0.34, 0.83);
-      const opacity = player.free ? 1 : Math.min(nearLens, clear);
+      const target = player.free ? 1 : Math.min(nearLens, clear);
+      const opacity = target <= person.opacity || !dt ? target : Math.min(target, person.opacity + dt * 6);
       if (opacity !== person.opacity) {
         a.group.traverse(o => {
           if (o.isMesh) o.material.opacity = opacity;
@@ -368,7 +333,13 @@ export function students(parent, pack, world, player, camera, people) {
         person.opacity = opacity;
       }
       a.group.visible = opacity > 0.015;
-      a.update(dt, body, world);
+      a.mesh.castShadow = opacity > 0.4;
+      // Preserve the ankle solver on walkers. Distant stationary poses breathe
+      // at a lower rate, but the accumulated clip time never drifts.
+      person.acc += dt;
+      if (dt && !lane && body.pos.distanceToSquared(camera.position) > 14 ** 2 && person.acc < 1 / 24 && elapsed > dt) return;
+      a.update(person.acc, body, world);
+      person.acc = 0;
       const t = elapsed + i * 1.83;
       a.spine.head.rotateY(0.18 * Math.sin(t * 0.9));
       a.spine.head.rotateX(0.08 * Math.sin(2.4 * t));

@@ -2,7 +2,7 @@
 // world-space gust. The leaf tips receive a faster, lower amplitude flutter.
 import { night } from '../look/evening.js';
 import * as T from 'three/webgpu';
-import { attribute, vec3, sin, time, positionLocal, cameraPosition, positionWorld, normalize, dot } from 'three/tsl';
+import { attribute, vec3, sin, time, deltaTime, positionLocal, positionPrevious, cameraPosition, positionWorld, normalize, dot } from 'three/tsl';
 import { windUniforms, gustAt, windNow } from '../look/wind.js';
 import { skyUniforms } from '../look/sky.js';
 import { graphics } from '../look/style.js';
@@ -96,10 +96,10 @@ function leafMap(lobed) {
   return map;
 }
 
-export function bend(p, reach, flutter) {
+export function bend(p, reach, flutter, at = time) {
   const wind = windUniforms;
-  const sway = gustAt(p.xz).add(0.29).mul(0.17).mul(reach);
-  const ripple = sin(time.mul(5.3).add(p.x.mul(4.1)).add(p.y.mul(6.7))).mul(flutter);
+  const sway = gustAt(p.xz, at).add(0.29).mul(0.17).mul(reach);
+  const ripple = sin(at.mul(5.3).add(p.x.mul(4.1)).add(p.y.mul(6.7))).mul(flutter);
   const k = sway.add(ripple.mul(0.4));
   return p.add(vec3(k.mul(wind.dir.x), ripple, k.mul(wind.dir.y)).mul(wind.strength));
 }
@@ -145,7 +145,11 @@ export function foliage(map, ground = false) {
     g.computeVertexNormals();
     const m = new T.MeshStandardNodeMaterial({ map, vertexColors: true, side: T.DoubleSide, roughness: 0.84, alphaTest: 0.39 });
     const f = attribute('aFlex', 'vec2');
-    m.positionNode = bend(positionLocal, f.x, f.y);
+    m.setupPosition = builder => {
+      if (builder.needsPreviousData()) positionPrevious.assign(bend(positionLocal, f.x, f.y, time.sub(deltaTime.min(0.1))));
+      positionLocal.assign(bend(positionLocal, f.x, f.y));
+      return positionLocal;
+    };
     if (!ground) {
       const sun = dot(normalize(positionWorld.sub(cameraPosition)), skyUniforms.sunDir)
         .max(0)
