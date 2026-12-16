@@ -124,7 +124,8 @@ try {
   assert.equal(await page.locator('#mw-stats .profiles button').count(), 4);
   await page.keyboard.press('p');
   assert.equal(await page.locator('#mw-stats').isVisible(), false);
-  assert.ok(await page.evaluate(() => sim.app.scene.getObjectByName('MW • drifting leaves').count >= 200));
+  const drifting = await page.evaluate(() => sim.app.scene.getObjectByName('MW • drifting leaves').count);
+  assert.equal(drifting, process.argv.includes('--low') ? Math.round(230 * 0.42) : 230);
   await page.keyboard.press('t');
   const route = await page.evaluate(() => {
     const frames = [];

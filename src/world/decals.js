@@ -1,3 +1,4 @@
+import { delivery } from '../data/stream.js';
 // decals.js: the small things on the ground (batch 6): manhole covers, gully grates and slot drains, cracks open and
 // sealed, asphalt patches, chewing gum, oil and tyre marks. Placed in the bake (tools/bake/detail.mjs, rules in
 // tools/sites/ground-detail.mjs), drawn from one atlas (tools/decals.mjs) as a single mesh with one material.
@@ -39,8 +40,24 @@ function atlasTexture(bitmap, srgb) {
 /** The atlas (assets/textures/decals.json and decals/*.png): { meta, color, normal, litter }. */
 export async function loadDecalAtlas(base, onBytes = () => {}) {
   const meta = await (await fetch(`${base}decals.json`)).json();
-  const [c, n, l] = await Promise.all(['decals/atlas_color.png', 'decals/atlas_normal.png', meta.litter.file].map(f => image(base + f)));
-  const color = atlasTexture(c, true), normal = atlasTexture(n, false), litter = atlasTexture(l, true);
+  async function layer(file, srgb) {
+    const url = base + file, preview = delivery?.preview(url);
+    if (!preview) return atlasTexture(await image(url), srgb);
+    const thumb = await image(preview.path);
+    const ready = await createImageBitmap(thumb, { resizeWidth: preview.w, resizeHeight: preview.h });
+    thumb.close();
+    const texture = atlasTexture(ready, srgb);
+    delivery.defer(async () => {
+      texture.image = await image(url);
+      texture.needsUpdate = true;
+      ready.close();
+    });
+    return texture;
+  }
+  const [color, normal, litter] = await Promise.all([
+    layer('decals/atlas_color.png', true), layer('decals/atlas_normal.png', false), layer(meta.litter.file, true),
+  ]);
+  const [c, n, l] = [color.image, normal.image, litter.image];
   litter.wrapS = litter.wrapT = THREE.RepeatWrapping;
   onBytes(4 * (c.width * c.height + n.width * n.height + l.width * l.height));
   return { meta, color, normal, litter };

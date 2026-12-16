@@ -9,6 +9,8 @@
     "node": ">=22.5"
   },
   "scripts": {
+    "build:web": "node tools/web/build.mjs",
+    "serve:web": "node tools/web/serve.mjs",
     "bake": "node --no-warnings tools/bake.mjs",
     "bake:detail": "node --no-warnings tools/bake-detail.mjs",
     "bake:models": "node --no-warnings tools/bake-models.mjs",

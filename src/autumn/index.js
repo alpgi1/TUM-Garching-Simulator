@@ -1,3 +1,4 @@
+import { paintedTexture } from '../data/stream.js';
 import { prepareLetters } from './wayfinding.js';
 // ?look=autumn • art, movement and the public spaces of Garching.
 import { night, entranceLight } from '../look/evening.js';
@@ -42,7 +43,7 @@ export async function loadAutumn() {
   const travel = q.get('crowd') !== '0' && q.get('walks') !== '0';
   const [pack, maps, paths, lots, lanes] = await Promise.all([
     loadPack('./assets/character/student.bin.gz'),
-    Promise.all([loader.loadAsync('./assets/autumn/court.webp'), loader.loadAsync('./assets/autumn/lounge.webp')]),
+    Promise.all([paintedTexture(loader, './assets/autumn/court.webp'), paintedTexture(loader, './assets/autumn/lounge.webp')]),
     travel ? loadJson('./assets/autumn/paths.json') : null,
     q.get('detail') !== '0' && q.get('cars') !== '0' ? loadJson('./assets/autumn/parking-rows.json') : null,
     travel && q.get('cycles') !== '0' ? loadJson('./assets/autumn/cycleways.json') : null,
