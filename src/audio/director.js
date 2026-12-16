@@ -136,20 +136,34 @@ export class Director {
     if (pl) {
       const loud = clamp01(0.55 + 0.45 * (pl.speed - 1.4) / 2.6);       // 0.55 walking (1.4 m/s) .. 1 running (4 m/s)
       for (const st of s.steps ?? []) {
-        const set = cover(this.probe.coverAt(st.x, st.y, st.z)).step;
+        const set = s.platform ? 'hard' : cover(this.probe.coverAt(st.x, st.y, st.z)).step;
         const id = this.pick(`step.${set}`);
         if (!id) continue;
         this.stats.steps++; this.stats.sets[set] = (this.stats.sets[set] ?? 0) + 1; this.stats.lastSet = set;
         out.events.push({ sound: id, bus: 'steps', gain: loud * (0.97 + 0.06 * rand()), rate: 0.96 + 0.08 * rand(), pan: st.side ? 0.1 : -0.1, step: set });
       }
       if (s.landed > 1.5) {
-        const set = cover(this.probe.coverAt(pl.x, pl.y, pl.z)).step, k = clamp01((s.landed - 1.5) / 4);
+        const set = s.platform ? 'hard' : cover(this.probe.coverAt(pl.x, pl.y, pl.z)).step, k = clamp01((s.landed - 1.5) / 4);
         for (const side of [0, 1]) {
           const id = this.pick(`step.${set}`);
           if (id) out.events.push({ sound: id, bus: 'steps', gain: 0.6 + 0.4 * k, rate: 0.94 + 0.06 * rand(), pan: side ? 0.1 : -0.1, when: side * 0.025 });
         }
         if (s.landed > 2.5) out.events.push({ sound: this.pick('thud'), bus: 'steps', gain: 0.25 + 0.75 * clamp01((s.landed - 2.5) / 4.5), rate: 0.95 + 0.1 * rand() });
       }
+    }
+
+    if (s.platform) {
+      out.reverb = 0.34;
+      const slot = ubahnSlot(s.clock.seconds);
+      if (slot) {
+        for (const [sound, start] of [['ubahn.arrive', ARRIVE_AT], ['ubahn.depart', DEPART_AT]]) {
+          const into = slot.phase - start;
+          if (into >= 0 && into < this.duration(sound) - .2)
+            out.beds.ubahnTrain = { sound, bus: 'ambience', gain: 0.92, at: [ear.x + 3.91, ear.y, ear.z + 0.86], id: sound + ':' + slot.n, offset: into, loop: false };
+        }
+      }
+      out.beds.ubahnPlatform = { sound: 'ubahn.platform', bus: 'ambience', gain: 1.65, at: null };
+      return out;
     }
 
     // --- wind: the grass's gust, louder over open ground, quieter in a pit or under a roof; leaves rustle in the trees

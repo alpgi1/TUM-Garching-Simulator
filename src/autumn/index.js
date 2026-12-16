@@ -16,6 +16,8 @@ import { student, students } from './students.js';
 import { birds } from './birds.js';
 import { galileo } from './galileo.js';
 import { dining } from './dining.js';
+import { concourse } from './platformHall.js';
+import { transfers } from './transfer.js';
 import { station } from './station.js';
 import { parkedCars } from './parked.js';
 import { parkedBikes } from './parking.js';
@@ -83,6 +85,11 @@ export async function loadAutumn() {
       const lunchCrowd = clock.seconds >= 10 * 3600 && clock.seconds < 15 * 3600 && clock.weekday >= 1 && clock.weekday <= 5;
       const lunch = detailed ? dining(scene, world, lunchCrowd ? person : null) : null;
       const entrances = detailed ? station(scene, world, person) : null;
+      const platform = detailed && params.get('platform') !== '0' ? concourse(scene, world, person, clock) : null;
+      if (platform) {
+        player.station = transfers(player);
+        avatar.group.traverse(o => o.layers.enable(1));
+      }
       const flock = detailed && animate ? birds(scene, world) : null;
       const bikes = detailed && params.get('parking') !== '0' ? parkedBikes(scene, world, propsPack, survey) : null;
       const cars = lots ? parkedCars(scene, world, lots, clock) : null;
@@ -97,12 +104,14 @@ export async function loadAutumn() {
         campusGuide,
         render() {
           shade();
-          if (!group.visible) return;
+          if (!group.visible || camera.layers.isEnabled(1)) return;
           reflections.update(elapsed, camera.position, people);
           elapsed = 0;
         },
         guide: guidedWalk(player, renderer.domElement),
         update(dt) {
+          player.station?.update();
+          platform?.(dt, camera);
           lamps?.(camera);
           insideMI?.(camera);
           square?.(camera);

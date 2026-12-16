@@ -6,7 +6,7 @@ import { stops } from '../world/stops.js';
 export function campusGuide(app) {
   const { player, ui } = app;
   const { panels } = ui;
-  const destinations = stops.filter(s => s.id !== 'mi' || app.slides);
+  const destinations = stops.filter(s => (s.id !== 'mi' || app.slides) && (s.id !== 'platform' || player.station));
   const title = el('h2'),
     area = el('span'),
     tip = el('p'),

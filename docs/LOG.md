@@ -1004,3 +1004,28 @@ a separate review.
   occupancy, orientation, collisions and culling. The closest centre to a
   tested pedestrian route is 3.06 m away. `node tools/check/walk.mjs random
   --campus --runs 80 --seed 17 --autumn` passed all 76,800 updates.
+
+## Batch 18 · Below Boltzmannstraße
+
+- A second walkable level connects all three existing U6 entrances. Press E
+  at a landing or an exit on the platform. Added the island to G. The camera
+  switches layers below ground so the surface scene can be skipped.
+- [Station notes and sources](buildings/u6.md) describe the reference views,
+  dimensions and the limitations of the transfers. A six-car C2 approaches,
+  opens its doors and departs on the existing sound clock. The audio clock now
+  advances before the first gesture so the sound and train stay in step.
+- [Island](shots/b18-01-platform.jpg), [cab](shots/b18-02-train.jpg),
+  [open doors](shots/b18-03-doors.jpg), [lift](shots/b18-04-lift.jpg) and
+  [south end](shots/b18-05-waiting.jpg) were captured at 11:01 in Chromium
+  WebGL, medium quality with SMAA. The first review caught missing vertex
+  colours on waiting passengers. Preserved the clothing colours and added
+  filtered speckles and soft reflections to the platform floor.
+- `node tools/check/platform.mjs` runs the two edges in both directions,
+  jumps against the edge limits, checks all six landings, the service break,
+  braking and doors. Total walking distance 480 m. The sound check covers
+  arrival, departure, quiet intervals, indoor steps and outdoor ambience.
+- Checked the 51.5 MB standalone bundle in Chromium with other HTTP requests
+  blocked. All eight guide views landed at the expected level and stayed put.
+  Three E-key round trips, the interrupted MW walk, map, credits, sound and
+  furnished MI slide tests passed. Added a regression for hard-floor footsteps
+  under the street.

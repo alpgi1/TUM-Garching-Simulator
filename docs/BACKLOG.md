@@ -60,7 +60,7 @@ Autumn at MW is the reference for light, materials and campus activity.
 | P8 | [~] (9) | Parked bikes: the MyRadl bike's far model instanced, with colour variants and other bikes, 300-600 in the racks, 40-90 % full near MW and MI. MyRadl logo allowed. **MW trial.** Eight recoloured bikes and stands at MW. **9.** Surveyed rack points across campus, six paint finishes. The collision fixture places 432. Other frame designs, logos and a rack occupancy survey remain open. |
 | P9 | [ ] | Cycling people using the bike's ride IK; a baked pedalling cycle for the far level of detail. |
 | P10 | [ ] | Bus 230: MAN Lion's City 12 (12.19 x 2.55 x 3.06 m), livery from a photo, a timetable, stops 20-40 s, people get on and off. |
-| P11 | [ ] | U-Bahn train (later, owner 2026-12-15): seen from the stairwells, arriving every 10 minutes; check which train type runs on the U6 now; the platform model with it. |
+| P11 | [~] (18) | U-Bahn train (later, owner 2026-12-15): seen from the stairwells, arriving every 10 minutes; check which train type runs on the U6 now; the platform model with it. **18.** Playable island, timetable, doors and a six-car C2. The upper landings connect via E. A continuous sight line and boarding remain open. |
 | P12 | [ ] | Budget for all life: under 1.5 ms CPU and 2 ms GPU at 1920x1200, measured with `sim.bench`. |
 | P13 | [~] (7) | MW trial follow-up. Check foot sliding and near-camera popping. Replace the short loops and visibility cutoff with people who steer around each other and the player. **7.** Stance foot locking, camera fades and local sidestepping around the player are in place. The four walkers still follow short routes and can overlap other people. |
 
@@ -170,7 +170,7 @@ Street furniture and dressing:
 | M7 | [ ] | Wave 5d.5: the IPP site (about 60 buildings; research first). |
 | M8 | [ ] | Wave 5d.6: the west (EI, Siemens, SAP, the OvM tower, the storage library, Newton and the unnamed). |
 | M9 | [~] (12) | Passages under buildings that are open in reality are still closed (Galileo, Mensa, StudiTUM). **11.** Walkable Mensa east and south entrances, foyer, upper circuit and cafe. See the building notes for closed areas. **12.** Verified the existing Galileo arcade and stairs with the new furniture. Interior lobbies are still closed. |
-| M10 | [ ] | The campus calendar (GLÜHNIX, GARNIX, hackaTUM, Campus Run, Open House), basketball, stamps, the 8 am lecture dash, the U6 arrival scene, photo mode, the title screen, publishing (`DESIGN.md` section 9). |
+| M10 | [~] (18) | The campus calendar (GLÜHNIX, GARNIX, hackaTUM, Campus Run, Open House), basketball, stamps, the 8 am lecture dash, the U6 arrival scene, photo mode, the title screen, publishing (`DESIGN.md` section 9). **18.** The arrival is visible on the platform in the regular U6 cycle. |
 
 ## 7. For the maintainer
 

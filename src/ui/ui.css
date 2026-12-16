@@ -217,3 +217,8 @@ body.guided #guide-button, body:has(#slideclock.on) #guide-button { visibility:h
   #guide .guide-cover::after { background:linear-gradient(0deg,#071827,#071827be 38%,transparent 86%); }
 }
 @media (prefers-reduced-motion:reduce) { #guide, #guide img { transition:none; } }
+
+#platform-note { position:fixed; bottom:18%; left:50%; translate:-50% 0; padding:10px 18px; border-radius:22px;
+  z-index:5; background:#102335ee; color:#fff9eb; pointer-events:none; font-weight:550; }
+#platform-note kbd { background:#ffcd73; color:#182b36; display:inline-block; padding:3px 6px; border-radius:5px; margin-right:5px; }
+body:has(.overlay.open) #platform-note { display:none; }
