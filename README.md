@@ -49,6 +49,12 @@ Press **K** to open the [student studio](docs/shots/b22-01-studio.jpg). Drag the
 keys to turn. Pick an outfit, change individual fabrics or try a hat and glasses. **Wear outfit** keeps
 the look on this device when browser storage is available. Esc discards the preview.
 
+Choose **Art print** inside the studio to [see the outfit in the illustration](docs/shots/b26-01-print.jpg).
+**Poster** saves a titled print. **Desktop** and **Phone** save the artwork without text.
+Use **Save PNG**, then **Esc** to return to the fitting. Printing a draft leaves your
+outfit untouched. The [opening poster](docs/shots/b26-02-summit-cover.jpg) wears your
+saved colours and accessories next time you open the walk.
+
 Direct links use `?visit=` followed by one of `mw`, `mi`, `square`, `u6`, `platform`, `terrace`, `stairs`, `mensa`.
 For example [MI slides](http://localhost:5391/?visit=mi) and [Mensa upstairs](http://localhost:5391/?visit=mensa)
 open on the correct floor. An explicit map location takes precedence. Use `?look=classic` to compare
@@ -109,7 +115,8 @@ With Playwright and Chromium installed, run `node tools/check/autumn.mjs` agains
 `--standalone` to serve the single file in memory and reject other network requests. Use `--file` for a direct
 local navigation check on browsers that permit it. Add `--passport` for all six stamps, `--cover` for the
 illustrated entry, `--photo` for a PNG download check or `--postcard` for both exports.
-Set `CHROMIUM_PATH` to use a system Chromium.
+Use `--print` to verify the three studio downloads and `node tools/check/poster.mjs` to
+check the artwork independently. Set `CHROMIUM_PATH` to use a system Chromium.
 
 The light volume is included. To rebuild after changing the MW structure, run
 `blender -b --factory-startup --python-exit-code 1 -P tools/blender/court_light.py` from the repository root.

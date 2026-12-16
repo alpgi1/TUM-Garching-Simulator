@@ -1180,3 +1180,27 @@ and owner confirmation of uncertain locations remain separate checks.
   camera frame and a 960 × 754 print on the U6 platform. The test
   switches the stamp, types a Turkish caption, clears it and checks the
   original design returns. Run with `--standalone --postcard --passport`.
+
+## Batch 26 · A poster of your own
+
+- The cover now draws the saved jacket colour, scarf, bag, skin, hair,
+  headwear and accessories in the poster's inks. The [Summit
+  illustration](shots/b26-02-summit-cover.jpg) carries the same rolled
+  blanket and six badges as the character. The landscape and framing stay
+  fixed when the student's silhouette changes.
+- **K → Art print** opens [a proof](shots/b26-01-print.jpg) of the
+  current draft. Export a poster, desktop background or phone wallpaper
+  without changing the saved outfit. Each PNG is drawn on demand from
+  vector shapes. The preview releases the full-size canvas on exit.
+- The standalone edition bundles the cover separately so the browser
+  can paint it while reading the game data. The starter illustration
+  can be released after leaving the title.
+- Checked all five illustrated looks, a saved outfit on reload, the
+  390 × 844 phone layout and all three PNG downloads. Ran
+  `node tools/check/poster.mjs` to check the colours, stable background
+  and malformed preference recovery.
+- Ran the combined Chromium check with `--standalone --cover --postcard
+  --passport --print`. It passed with WebGL 2 via SwiftShader and no
+  external resources. The single HTML document was served in memory.
+  This environment's browser policy blocks direct file navigation.
+  Physical device performance remains unmeasured.
