@@ -1,7 +1,7 @@
 import { printShop } from './fittings.js';
 import { random } from './shapes.js';
 
-const blue = '#086da9',
+const blue = '#005293',
   graphite = '#293946';
 const colours = ['#d98139', '#4e8799', '#184669', '#b1493b', '#fbfaf0', '#5b846c', '#7e644a'];
 // Original illustrations. These are campus subjects, without dates, logos or personal notices.
@@ -75,7 +75,7 @@ export function miPrint() {
     notices(1),
     notices(2),
     [
-      'info',
+      'miInfo',
       blue,
       (_, t) => {
         t('Information', 26, 106, 82);

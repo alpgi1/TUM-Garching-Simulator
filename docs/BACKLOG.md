@@ -105,11 +105,11 @@ Signs:
 
 | id | | item |
 |---|---|---|
-| D19 | [ ] | A sign list `tools/sites/signs.json` (position, size, text, style, source): building numbers, faculty and institute names, direction signs, door plates, posters, the MW and MI lettering. |
-| D20 | [ ] | Text rendering: an MSDF atlas per font (TeX Gyre Heros as the Helvetica-like face, D-DIN for technical plates), glyph quads baked as decals, a small TSL shader. (troika-three-text does not work with WebGPU.) |
-| D21 | [~] (12) | Big lettering on MW and MI as real geometry, so it casts shadows. **12.** The Galileo street front now uses raised metal strokes. MW and MI still use printed signs. |
+| D19 | [x] (30) | 31 sign entries with positions, dimensions, text, treatment and sources in [signs.json](../tools/sites/signs.json). |
+| D20 | [x] (30) | TeX Gyre Heros and D-DIN Exp MSDF sheet. Tested at three distances with WebGL 2 and WebGPU. Illustrated posters retain their artwork. |
+| D21 | [x] (30) | Extruded MI and MW letters follow the parapet and drum. Galileo uses raised strokes. |
 | D22 | [ ] | The TUM logo on signs and the MyRadl logo on bikes and stations (allowed by the maintainer, 2026-12-15). |
-| D23 | [ ] | Match the real sign typefaces and layouts from reference photos. |
+| D23 | [~] (30) | Compared photos and type styles. Physical typeface, mounting and sizes still need a close view. |
 
 Plants:
 
@@ -134,7 +134,7 @@ Street furniture and dressing:
 
 | id | | item |
 |---|---|---|
-| D33 | [~] (10) | Hotspot dressing (U6 roofs, MW entrance, MI entrance): more signs, bikes, bins, posters, planters and lamps. **MW trial.** MW has provisional posters, lettering, racks, plants and lamps. **9.** MI square has seats, flags, lights and signs. **10.** Added ticket machines, notice boxes, directional displays and stair details. Verify current street furniture and typography on site. |
+| D33 | [~] (30) | Compared MW, MI and U6 against the public reference set. Historical and on-site differences are recorded in the [audit](buildings/photo-audit.md). |
 | D34 | [ ] | A `?warehouse` debug scene: every prop in a grid under the game light, to judge palette and detail. |
 | D35 | [ ] | A rule stage in the bake (after footprints, ground and OSM props): seeded, rules as data, Poisson spacing, checked by `check:walk`. |
 | D36 | [ ] | Missing prop kinds: bollards, cones, traffic mirrors, vending machines (24 in OSM), information boards (16), artworks (40), the flagpole, bicycle shelters' roofs. Today props are benches, bins, lamps, picnic tables and racks. |
@@ -177,7 +177,7 @@ Street furniture and dressing:
 | id | | item |
 |---|---|---|
 | O7 | [x] (7) | Select a lighting study for the MW approach. |
-| O1 | [ ] | Campus photos (planned 2026-12-16), from a shot list Claude prepares: the U6 exits, the MW entrance, the MI entrance, signs and their typefaces, bike racks, planters, posters, manhole covers and drains, the bus 230. |
+| O1 | [x] (30) | Ranked photo gaps, reference links and views to take in the [audit](buildings/photo-audit.md). |
 | O2 | [ ] | Choose look A or B from the screenshots (B4). |
 | O3 | [ ] | Measure frame times on a laptop: today, A and B. |
 | O4 | [ ] | Listen to the sounds on `?sounds` before `batch-4b` goes to `main`. |

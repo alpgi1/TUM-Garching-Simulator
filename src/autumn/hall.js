@@ -1,3 +1,4 @@
+import { hasLettering, glyphMesh } from './wayfinding.js';
 // The MW entrance and the recessed arc of the drum, in the coordinates of tools/models/mw.mjs.
 // The open entrance bay and gallery floors live in the collision pack.
 import { night } from '../look/evening.js';
@@ -99,6 +100,7 @@ function poster(parent, x, y, z, yaw, title, caption, fill, w, h) {
     ctx.fillStyle = '#213543';
     ctx.fillRect(0, 0, 768, canvas.height);
     ctx.fillStyle = '#f9f4e3';
+    if (hasLettering("canopy")) { parent.add(glyphMesh([{ key:"canopy", x, y, z, w, h, turn:yaw }])); return; }
     ctx.font = 'bold 32px sans-serif';
     ctx.fillText(title, 30, 43);
     ctx.font = 'bold 18px sans-serif';

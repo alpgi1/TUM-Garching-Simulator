@@ -1,0 +1,875 @@
+{
+  "units": "metres. at = panel centre [x,y,z] or local [u,y,v]. repeat contains offsets. Locations are simulation geometry. Documentary sources identify subjects. Layouts are reconstructions.",
+  "frames": {
+    "MW": "world",
+    "MI.NF": "src/world/magistrale.js NF",
+    "MI.SF": "src/world/magistrale.js SF",
+    "U6": "world",
+    "Galileo": "src/autumn/galileo.js galFrame",
+    "Mensa": "src/world/mensa.js W"
+  },
+  "rows": "MSDF rows are text, font, centre from bottom, em height as fraction of panel height",
+  "signs": [
+    {
+      "site": "MW",
+      "key": "drum",
+      "at": [
+        200,
+        20.3,
+        -250.6
+      ],
+      "size": [
+        17.02,
+        0.6
+      ],
+      "text": "TECHNISCHE UNIVERSITÄT MÜNCHEN · FAKULTÄT FÜR MASCHINENWESEN · EBERHARD-VON-KUENHEIM-BAU",
+      "style": "dark metal, arc 5.9–55.4°, r19.73 about x,z",
+      "source": "docs/buildings/mw.md"
+    },
+    {
+      "site": "MW",
+      "key": "canopy",
+      "at": [
+        205.005,
+        8.36,
+        -275
+      ],
+      "size": [
+        6.82,
+        0.55
+      ],
+      "text": "MW  /  Maschinenwesen   Technische Universität München",
+      "style": "dark blue fascia, east",
+      "source": "docs/buildings/mw.md",
+      "msdf": [
+        [
+          "MW   /   Maschinenwesen      Technische Universität München",
+          "regular",
+          0.5,
+          0.57
+        ]
+      ]
+    },
+    {
+      "site": "MW",
+      "key": "poster0",
+      "at": [
+        205.095,
+        7.57,
+        -269.485
+      ],
+      "size": [
+        0.74,
+        1.1
+      ],
+      "text": "FORM / DESIGN",
+      "style": "illustration, curved wall",
+      "source": "src/autumn/hall.js"
+    },
+    {
+      "site": "MW",
+      "key": "poster1",
+      "at": [
+        210.596,
+        7.57,
+        -267.041
+      ],
+      "size": [
+        0.74,
+        1.1
+      ],
+      "text": "WERK / OPEN LAB",
+      "style": "illustration, curved wall",
+      "source": "src/autumn/hall.js"
+    },
+    {
+      "site": "MW",
+      "key": "road",
+      "at": [
+        166.232,
+        10.64,
+        -272.45
+      ],
+      "size": [
+        2.05,
+        1
+      ],
+      "text": "MW · Fakultätsstraße ← Institute",
+      "style": "bridge projection, reconstructed",
+      "source": "docs/buildings/mw.md",
+      "msdf": [
+        [
+          "Fakultätsstraße",
+          "regular",
+          0.67,
+          0.275
+        ],
+        [
+          "←  Institute",
+          "regular",
+          0.31,
+          0.27
+        ]
+      ],
+      "repeat": {
+        "x": [
+          0,
+          -55,
+          -110,
+          -165
+        ],
+        "y": [
+          0,
+          3.97
+        ]
+      }
+    },
+    {
+      "site": "MW",
+      "key": "out",
+      "at": [
+        163.768,
+        10.64,
+        -272.45
+      ],
+      "size": [
+        2.05,
+        1
+      ],
+      "text": "Ausgang · Boltzmannstraße →",
+      "style": "bridge projection, reconstructed",
+      "source": "docs/buildings/mw.md",
+      "msdf": [
+        [
+          "Ausgang",
+          "regular",
+          0.67,
+          0.33
+        ],
+        [
+          "Boltzmannstraße →",
+          "regular",
+          0.32,
+          0.21
+        ]
+      ],
+      "repeat": {
+        "x": [
+          0,
+          -55,
+          -110,
+          -165
+        ],
+        "y": [
+          0,
+          3.97
+        ]
+      }
+    },
+    {
+      "site": "MI.NF",
+      "key": "parapet",
+      "at": [
+        46.2,
+        23.05,
+        -32.8
+      ],
+      "size": [
+        14.4,
+        1
+      ],
+      "text": "MATHEMATIK INFORMATIK",
+      "style": "white metal, east",
+      "source": "docs/buildings/mi.md"
+    },
+    {
+      "site": "MI.NF",
+      "key": "mi",
+      "at": [
+        59.82,
+        8.36,
+        -17.767
+      ],
+      "size": [
+        0.885,
+        0.538
+      ],
+      "text": "MI · Mathematik Informatik · Boltzmannstraße 3",
+      "style": "blue entrance",
+      "source": "docs/buildings/mi.md",
+      "msdf": [
+        [
+          "MI",
+          "regular",
+          0.76,
+          0.36
+        ],
+        [
+          "Mathematik   Informatik",
+          "regular",
+          0.436,
+          0.154
+        ],
+        [
+          "Boltzmannstraße 3",
+          "regular",
+          0.21,
+          0.154
+        ]
+      ]
+    },
+    {
+      "site": "MI.NF",
+      "key": "slides",
+      "at": [
+        57.8,
+        9.71,
+        -17.819
+      ],
+      "size": [
+        1.17,
+        0.38
+      ],
+      "text": "Magistrale ↑ MI 05–12",
+      "style": "blue lintel",
+      "source": "docs/buildings/mi.md",
+      "msdf": [
+        [
+          "Magistrale",
+          "regular",
+          0.69,
+          0.374
+        ],
+        [
+          "↑  MI    05 – 12",
+          "regular",
+          0.275,
+          0.268
+        ]
+      ]
+    },
+    {
+      "site": "MI.NF",
+      "key": "hs",
+      "at": [
+        85.61,
+        10.47,
+        10.41
+      ],
+      "size": [
+        2.31,
+        0.69
+      ],
+      "text": "MI HS 1 · Friedrich L. Bauer",
+      "style": "navy projection",
+      "source": "docs/buildings/mi.md",
+      "msdf": [
+        [
+          "MI   HS 1",
+          "regular",
+          0.674,
+          0.41
+        ],
+        [
+          "Friedrich L. Bauer",
+          "regular",
+          0.27,
+          0.28
+        ]
+      ]
+    },
+    {
+      "site": "MI.NF",
+      "key": "hs1",
+      "at": [
+        69.32,
+        8.38,
+        -5.98
+      ],
+      "size": [
+        2.18,
+        1.06
+      ],
+      "text": "MI HS 1 · Friedrich L. Bauer · Hörsaal",
+      "style": "blue auditorium",
+      "source": "docs/buildings/mi.md",
+      "msdf": [
+        [
+          "MI   HS 1",
+          "regular",
+          0.77,
+          0.346
+        ],
+        [
+          "Friedrich L. Bauer",
+          "regular",
+          0.44,
+          0.233
+        ],
+        [
+          "Hörsaal",
+          "regular",
+          0.197,
+          0.175
+        ]
+      ]
+    },
+    {
+      "site": "MI.SF",
+      "key": "miInfo",
+      "at": [
+        -17.2,
+        8.84,
+        6.82
+      ],
+      "size": [
+        1.76,
+        0.849
+      ],
+      "text": "Information · 00.10.013",
+      "style": "blue desk",
+      "source": "https://nav.tum.de/api/locations/5610.EG.013",
+      "msdf": [
+        [
+          "Information",
+          "regular",
+          0.665,
+          0.38
+        ],
+        [
+          "00.10.013",
+          "numeric",
+          0.29,
+          0.245
+        ]
+      ]
+    },
+    {
+      "site": "MI.SF",
+      "key": "cafeteria",
+      "at": [
+        4.65,
+        9.367,
+        6.64
+      ],
+      "size": [
+        4.1,
+        0.64
+      ],
+      "text": "CAFETERIA   00.10.021",
+      "style": "teal fascia",
+      "source": "https://nav.tum.de/api/locations/5610.EG.021",
+      "msdf": [
+        [
+          "CAFETERIA    00.10.021",
+          "regular",
+          0.49,
+          0.53
+        ]
+      ]
+    },
+    {
+      "site": "MI.SF",
+      "key": "cafePlate",
+      "at": [
+        8.85,
+        8.33,
+        6.672
+      ],
+      "size": [
+        0.69,
+        0.335
+      ],
+      "text": "00.10.021 · Cafeteria",
+      "style": "blue door plate",
+      "source": "https://nav.tum.de/api/locations/5610.EG.021",
+      "msdf": [
+        [
+          "00.10.021",
+          "numeric",
+          0.662,
+          0.402
+        ],
+        [
+          "Cafeteria",
+          "regular",
+          0.285,
+          0.23
+        ]
+      ]
+    },
+    {
+      "site": "MI.SF",
+      "key": "scripts",
+      "at": [
+        54.1,
+        8.41,
+        6.956
+      ],
+      "size": [
+        2.35,
+        1.12
+      ],
+      "text": "06 → Skriptenverkauf · 00.06.039 MPIC",
+      "style": "blue wing direction",
+      "source": "https://nav.tum.de/api/locations/5606.EG.039",
+      "msdf": [
+        [
+          "06   →",
+          "regular",
+          0.776,
+          0.316
+        ],
+        [
+          "Skriptenverkauf",
+          "regular",
+          0.475,
+          0.263
+        ],
+        [
+          "00.06.039   MPIC",
+          "regular",
+          0.206,
+          0.197
+        ]
+      ]
+    },
+    {
+      "site": "MI.SF",
+      "key": "board",
+      "at": [
+        17.05,
+        8.162,
+        6.968
+      ],
+      "size": [
+        3.54,
+        1.73
+      ],
+      "text": "f (x) = ax² + bx + c",
+      "style": "illustrated chalkboard",
+      "source": "src/autumn/miPrint.js"
+    },
+    {
+      "site": "MI.NF",
+      "key": "bay5",
+      "at": [
+        40.3,
+        12.63,
+        -10.4
+      ],
+      "size": [
+        1.028,
+        0.77
+      ],
+      "text": "5",
+      "style": "two-sided wing flag",
+      "source": "https://nav.tum.de/api/locations/5605",
+      "msdf": [
+        [
+          "5",
+          "numeric",
+          0.5,
+          0.837
+        ]
+      ],
+      "repeat": {
+        "y": [
+          0,
+          3.65,
+          7.25
+        ]
+      }
+    },
+    {
+      "site": "MI.SF",
+      "key": "bay6",
+      "at": [
+        56.6,
+        12.63,
+        5.25
+      ],
+      "size": [
+        1.028,
+        0.77
+      ],
+      "text": "6",
+      "style": "two-sided wing flag",
+      "source": "https://nav.tum.de/api/locations/5606",
+      "msdf": [
+        [
+          "6",
+          "numeric",
+          0.5,
+          0.837
+        ]
+      ],
+      "repeat": {
+        "y": [
+          0,
+          3.65,
+          7.25
+        ]
+      }
+    },
+    {
+      "site": "MI.NF",
+      "key": "bay7",
+      "at": [
+        5.8,
+        12.63,
+        -10.4
+      ],
+      "size": [
+        1.028,
+        0.77
+      ],
+      "text": "7",
+      "style": "two-sided wing flag",
+      "source": "https://nav.tum.de/api/locations/5607",
+      "msdf": [
+        [
+          "7",
+          "numeric",
+          0.5,
+          0.837
+        ]
+      ],
+      "repeat": {
+        "y": [
+          0,
+          3.65,
+          7.25
+        ]
+      }
+    },
+    {
+      "site": "MI.SF",
+      "key": "bay8",
+      "at": [
+        24.6,
+        12.63,
+        5.25
+      ],
+      "size": [
+        1.028,
+        0.77
+      ],
+      "text": "8",
+      "style": "two-sided wing flag",
+      "source": "https://nav.tum.de/api/locations/5608",
+      "msdf": [
+        [
+          "8",
+          "numeric",
+          0.5,
+          0.837
+        ]
+      ],
+      "repeat": {
+        "y": [
+          0,
+          3.65,
+          7.25
+        ]
+      }
+    },
+    {
+      "site": "MI.NF",
+      "key": "bay9",
+      "at": [
+        -28.6,
+        12.63,
+        -10.4
+      ],
+      "size": [
+        1.028,
+        0.77
+      ],
+      "text": "9",
+      "style": "two-sided wing flag",
+      "source": "https://nav.tum.de/api/locations/5609",
+      "msdf": [
+        [
+          "9",
+          "numeric",
+          0.5,
+          0.837
+        ]
+      ],
+      "repeat": {
+        "y": [
+          0,
+          3.65,
+          7.25
+        ]
+      }
+    },
+    {
+      "site": "MI.SF",
+      "key": "bay10",
+      "at": [
+        -7.45,
+        12.63,
+        5.25
+      ],
+      "size": [
+        1.028,
+        0.77
+      ],
+      "text": "10",
+      "style": "two-sided wing flag",
+      "source": "https://nav.tum.de/api/locations/5610",
+      "msdf": [
+        [
+          "10",
+          "numeric",
+          0.5,
+          0.837
+        ]
+      ],
+      "repeat": {
+        "y": [
+          0,
+          3.65,
+          7.25
+        ]
+      }
+    },
+    {
+      "site": "MI.NF",
+      "key": "bay11",
+      "at": [
+        -63.1,
+        12.63,
+        -10.4
+      ],
+      "size": [
+        1.028,
+        0.77
+      ],
+      "text": "11",
+      "style": "two-sided wing flag",
+      "source": "https://nav.tum.de/api/locations/5611",
+      "msdf": [
+        [
+          "11",
+          "numeric",
+          0.5,
+          0.837
+        ]
+      ],
+      "repeat": {
+        "y": [
+          0,
+          3.65,
+          7.25
+        ]
+      }
+    },
+    {
+      "site": "MI.SF",
+      "key": "bay12",
+      "at": [
+        -39.4,
+        12.63,
+        5.25
+      ],
+      "size": [
+        1.028,
+        0.77
+      ],
+      "text": "12",
+      "style": "two-sided wing flag",
+      "source": "https://nav.tum.de/api/locations/5612",
+      "msdf": [
+        [
+          "12",
+          "numeric",
+          0.5,
+          0.837
+        ]
+      ],
+      "repeat": {
+        "y": [
+          0,
+          3.65,
+          7.25
+        ]
+      }
+    },
+    {
+      "site": "U6",
+      "key": "line",
+      "at": [
+        262.8,
+        4.846,
+        -246.546
+      ],
+      "size": [
+        2.526,
+        0.254
+      ],
+      "text": "U6   Garching-Forschungszentrum",
+      "style": "navy, escalator head",
+      "source": "docs/buildings/u6.md",
+      "msdf": [
+        [
+          "U6    Garching-Forschungszentrum",
+          "regular",
+          0.5,
+          0.578
+        ]
+      ],
+      "others": [
+        [
+          245,
+          4.846,
+          -167.546
+        ],
+        [
+          221.9,
+          4.846,
+          -95.754
+        ]
+      ]
+    },
+    {
+      "site": "Galileo",
+      "key": "inn",
+      "at": [
+        21.97,
+        9.91,
+        1.622
+      ],
+      "size": [
+        6.4,
+        0.603
+      ],
+      "text": "Apartment Hotel",
+      "style": "navy fascia",
+      "source": "docs/buildings/galileo.md",
+      "msdf": [
+        [
+          "Apartment Hotel",
+          "regular",
+          0.5,
+          0.706
+        ]
+      ]
+    },
+    {
+      "site": "Galileo",
+      "key": "hotel",
+      "at": [
+        67.2,
+        10.45,
+        -0.382
+      ],
+      "size": [
+        4.27,
+        0.45
+      ],
+      "text": "BY MARRIOTT",
+      "style": "navy fascia",
+      "source": "docs/buildings/galileo.md",
+      "msdf": [
+        [
+          "BY MARRIOTT",
+          "regular",
+          0.5,
+          0.706
+        ]
+      ]
+    },
+    {
+      "site": "Galileo",
+      "key": "centre",
+      "at": [
+        99.15,
+        8.393,
+        3.956
+      ],
+      "size": [
+        13.43,
+        0.67
+      ],
+      "text": "SCIENCE CONGRESS CENTER",
+      "style": "navy fascia",
+      "source": "docs/buildings/galileo.md",
+      "msdf": [
+        [
+          "SCIENCE CONGRESS CENTER",
+          "regular",
+          0.5,
+          0.706
+        ]
+      ]
+    },
+    {
+      "site": "Mensa",
+      "key": "cafe",
+      "at": [
+        21.01,
+        6.625,
+        23.576
+      ],
+      "size": [
+        3.92,
+        0.35
+      ],
+      "text": "←  CAFETERIA",
+      "style": "lit kitchen wall",
+      "source": "docs/buildings/mensa.md",
+      "msdf": [
+        [
+          "←  CAFETERIA",
+          "regular",
+          0.5,
+          0.698
+        ]
+      ]
+    },
+    {
+      "site": "Mensa",
+      "key": "mensa",
+      "at": [
+        31.41,
+        6.625,
+        23.576
+      ],
+      "size": [
+        2.72,
+        0.35
+      ],
+      "text": "MENSA  →",
+      "style": "lit kitchen wall",
+      "source": "docs/buildings/mensa.md",
+      "msdf": [
+        [
+          "MENSA  →",
+          "regular",
+          0.5,
+          0.698
+        ]
+      ]
+    },
+    {
+      "site": "U6",
+      "key": "bolt",
+      "at": [
+        45.57,
+        2.17,
+        232.08
+      ],
+      "heightDatum": "above terrain",
+      "size": [
+        0.602,
+        1.095
+      ],
+      "text": "Boltzmannstraße · 230 · 292 · 690",
+      "style": "two-sided, design from historical photograph",
+      "source": "https://commons.wikimedia.org/wiki/File:Garching_b_M%C3%BCnchen,_Bushaltestelle_Boltzmannstra%C3%9Fe,_1.jpeg"
+    }
+  ]
+}
