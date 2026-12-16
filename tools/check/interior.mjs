@@ -109,15 +109,17 @@ update({ position: new T.Vector3(222, 6, -271) });
 assert.ok(!hall.visible);
 update({ position: new T.Vector3(2, 7, 81) });
 assert.ok(hall.visible);
-let calls = 0,
+let fittingsCalls = 0,
+  calls = 0,
   triangles = 0;
 hall.traverse(o => {
   if (!o.isInstancedMesh) return;
   calls++;
+  if (o.parent.name === 'MI • north' || o.parent.name === 'MI • south') fittingsCalls++;
   const g = o.geometry;
   triangles += ((g.index?.count ?? g.attributes.position.count) / 3) * o.count;
   assert.ok(o.instanceMatrix.array.every(Number.isFinite));
-  if (!o.material.vertexColors || poses.has(g)) return;
+  if (!o.material.userData.seatedOrStanding || poses.has(g)) return;
   poses.add(g);
   assert.ok(g.attributes.normal.array.every(Number.isFinite));
   const { min, max } = g.boundingBox;
@@ -126,9 +128,9 @@ hall.traverse(o => {
   assert.ok(max.x < 1.1 && min.x > -0.6);
   assert.ok(max.z < 0.65 && min.z > -0.65);
 });
-console.log({ sitting, standing, poses: poses.size, calls, triangles, solids: boxes.length });
+console.log({ sitting, standing, poses: poses.size, fittingsCalls, calls, triangles, solids: boxes.length });
 assert.equal(poses.size, 12);
-assert.ok(sitting >= 30 && standing >= 10 && calls < 40);
+assert.ok(sitting >= 30 && standing >= 10 && fittingsCalls > 0 && fittingsCalls < 40 && calls < 65);
 
 // The southern counter moved inside the mapped room. Keep the centre of
 // the door clear, both side windows solid, and the counter reachable.

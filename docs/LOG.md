@@ -1487,3 +1487,38 @@ is replaced or the page closes. Scores can survive a reload.
   encoded bytes, then restored all 82 late tiles. Verified all 397 web
   resources from the extracted archive and the 70 embedded MP3s. The offline
   file is 54,120,984 bytes.
+
+## Batch 41 · MI coffee counter, Rechnerhalle and PGdP
+
+- Rebuilt the [wing 8 coffee counter](shots/b41-01-coffee.jpg) and
+  [abacus entrance](shots/b41-02-door.jpg) from three visitor photographs.
+  The [computer room](shots/b41-03-room.jpg) has two automatic doors in
+  the continuous Magistrale wall. See [measurements and estimates](buildings/mi.md).
+  The kiosk is separate from the glazed FMI Bistro. The original north and
+  south fittings together use 37 instanced batches. Including both entrances
+  and the room brings the structural test to 57. The room is culled from
+  the main aisle when the doors close.
+- Added the [PGdP practice laptop](shots/b41-04-pgdp.jpg). The player can
+  start from Story, ask for directions at the counter or walk in. The
+  camera moves to the seat for the close-up while the walker remains in
+  the aisle. Passes are stored locally. Drafts live only in page memory.
+  A typed, bounded evaluator runs ten cases without network access.
+- Tested 10 accepted Java solutions across 6,561 input pairs each and 47
+  malformed bodies. Checked 286 m of walking with a populated room, 72
+  door crossings and six slide routes with furniture. The camera, opaque
+  wall, MW 2001, activities, field photography and exterior checks passed.
+  The opening and closing sequence now releases keyboard focus immediately
+  so a second E press after Escape can reopen the draft in the same frame.
+- Played through the route, cancellation, draft recovery, diagnostics, 10/10
+  submission and replay in both the offline WebGL and web WebGPU builds.
+  Also checked 48 bike approaches each to the MI wing and the Magistrale,
+  150 dismounts, 150 bike calls and frame-rate determinism.
+- Captured both the entrance and the desk rows in Chromium software rendering.
+  A second 1152 × 768 WebGPU render inside the room took 14.79 s to complete
+  while other CPU and browser checks were running. No hardware frame rate
+  was measured. The 54,191,561-byte HTML contains 248 verified resources,
+  including the combined credits. All 397 files in the web resource table
+  matched the independently served ZIP. The stream check reconstructed all
+  82 deferred tiles.
+  The first playable web view transferred 4,032,825 encoded bytes. The browser
+  restored every model and made its first swing before the deferred load ended.

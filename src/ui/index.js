@@ -51,6 +51,7 @@ export function createUI(app, { data, tiles, settings = new Settings() }) {
     return player.unstuck();
   };
   const link = () => {
+    if (player.study?.inside) return shareLink(location.href, { visit: 'rechnerhalle' });
     if (player.lecture?.inside) return shareLink(location.href, { visit: 'mw2001' });
     const me = where(), deg = 180 / Math.PI;
     const there = arrival && Math.hypot(me.x - arrival.x, me.z - arrival.z) < 2;

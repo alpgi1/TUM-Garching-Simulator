@@ -98,7 +98,7 @@ export async function loadAutumn() {
       const fullCast = animate ? extras(pack) : null;
       const person = campusCast(fullCast, clock);
       const insideMI =
-        params.get('hall') !== '0' && params.get('detail') !== '0' ? buildMagistrale(scene, world, miPrint(), person) : null;
+        params.get('hall') !== '0' && params.get('detail') !== '0' ? buildMagistrale(scene, world, miPrint(), person, fullCast) : null;
       const detailed = params.get('detail') !== '0';
       const road = detailed ? faculty(scene, world, person) : null;
       const square = detailed ? miSquare(scene, world, person) : null;
@@ -160,7 +160,7 @@ export async function loadAutumn() {
         passport,
         afterClass(app) {
           player.lecture = lectureVisit(app, fullCast);
-          return afterClass(app);
+          return afterClass(app, !!insideMI);
         },
         performancePanel,
         shelf,
@@ -179,7 +179,7 @@ export async function loadAutumn() {
           platform?.(dt, camera);
           player.lecture?.update();
           lamps?.(camera);
-          insideMI?.(camera);
+          insideMI?.(camera, dt, player);
           road?.(camera);
           square?.(camera);
           terrace?.(camera);

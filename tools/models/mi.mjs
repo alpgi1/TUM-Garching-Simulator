@@ -1,3 +1,5 @@
+import { RECHNER } from '../../src/world/rechner.js';
+import { FLOOR } from '../../src/world/magistrale.js';
 import { inscription } from './inscriptions.mjs';
 // mi.mjs: the building of the faculties for mathematics and informatics (MI, BMBW Architekten, 1999-2002), modelled
 // by hand. Form, sizes and sources: docs/buildings/mi.md. Heights are world metres (470 m above sea level = 0).
@@ -98,7 +100,29 @@ function whiteStrips(ring, strips) {
 
 /** A wing: walls with their windows, the roof behind the parapet. */
 function wing(ring, spec) {
-  const { openings, strips } = layout(ring, spec);
+  let { openings, strips } = layout(ring, spec);
+  // The ground floor of 00.05.011 extends into the court between fingers
+  // 4 and 5. Only remove the portions of facade *inside* that room.
+  const corner = spec.findIndex(edge => edge.rechner);
+  if (corner !== -1) {
+    let edge = 0;
+    for (let i = 0; i <= corner; i++) edge += Math.hypot(ring[i+1][0] - ring[i][0], ring[i+1][1] - ring[i][1]);
+    const a = edge - (NFING[4] - RECHNER.west), b = edge + (NCOURT - RECHNER.back);
+    const top = FLOOR + RECHNER.height;
+    const clip = item => {
+      if (item.s1 <= a || item.s0 >= b || item.y0 >= top || item.y1 <= FLOOR) return [item];
+      const start = Math.max(a, item.s0), end = Math.min(b, item.s1);
+      const pieces = [];
+      if (item.s0 < a) pieces.push({ ...item, s1: a });
+      if (item.s1 > b) pieces.push({ ...item, s0: b });
+      if (item.y1 > top) pieces.push({ ...item, s0: start, s1: end, y0: top });
+      if (item.y0 < FLOOR) pieces.push({ ...item, s0: start, s1: end, y1: FLOOR });
+      return pieces;
+    };
+    strips = strips.flatMap(clip);
+    openings = openings.flatMap(clip);
+    openings.push({ s0: a, s1: b, y0: FLOOR, y1: top, depth: 0, mat: 'none' });
+  }
   m.wall(ring, FOOT, TOP, 'miPanel', { closed: true, openings, v0: 7.45 });
   whiteStrips(ring, strips);
   m.roof(ring, ROOF, TOP - ROOF, { top: 'gravel', wall: 'miPanel', cap: 'miAlu', t: 0.4 });
@@ -116,7 +140,7 @@ const NFING = [-104.1, -69.55, -35.05, -0.7, 33.85], NW = 12.95, NTIP = -69.65, 
     const last = i === NFING.length - 1;
     pts.push([u, NTIP]); spec.push({ tip: 'end' });
     pts.push([u + NW, NTIP]); spec.push(last ? { long: 'start', wrap: true, n: 11 } : { long: 'start', wrap: true });
-    if (!last) { pts.push([u + NW, NCOURT]); spec.push({ court: 5 }); pts.push([NFING[i + 1], NCOURT]); spec.push({ long: 'end' }); }
+    if (!last) { pts.push([u + NW, NCOURT]); spec.push({ court: 5, rechner: i === 3 }); pts.push([NFING[i + 1], NCOURT]); spec.push({ long: 'end' }); }
   });
   pts.push([NFING[4] + NW, NHALL]); spec.push({ open: [FOOT, HALL_CEIL] });   // the hall side
   pts.push([GW, NHALL]); spec.push({});

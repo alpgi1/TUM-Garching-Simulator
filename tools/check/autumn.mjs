@@ -442,6 +442,10 @@ try {
     const { morning } = await import('./morning.mjs');
     await morning(page);
   }
+  if (process.argv.includes('--pgdp')) {
+    const { checkExam } = await import('./pgdp.mjs');
+    await checkExam(page);
+  }
   await page.evaluate(() => sim.app.ui.credits.open());
   await page.waitForFunction(() => document.getElementById('creditspanel').textContent.includes('MW autumn prototype'));
   assert.deepEqual(errors, []);

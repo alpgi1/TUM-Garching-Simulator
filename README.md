@@ -18,7 +18,7 @@ This is a fan project. It is not made or endorsed by the Technical University of
 
 ## The 08:00 demo
 
-Select **Story** or press **L** for [three chapters, basketball and a campus calendar](docs/ACTIVITIES.md).
+Select **Story** or press **L** for [three chapters, a Java exercise, basketball and a campus calendar](docs/ACTIVITIES.md).
 Run from U6, take the lift and sit in the front row of **MW 2001** before the bell. Align the projector mirrors and take three architecture photographs in MI.
 Each chapter also works on its own. Personal bests stay in this browser.
 
@@ -28,6 +28,8 @@ For an untimed visit, choose **Explore MW 2001** or open `?visit=mw2001`. The [r
 At the outdoor court, hold **Z** and release in the gold band to shoot five baskets.
 
 ![A shot on the outdoor court](docs/shots/b36-01-court.jpg)
+
+Choose **PGdP · Java exam** or open `?visit=pgdp`. Walk through the doors under the abacus, turn right, then take the last aisle. Press **E** at laptop **1-6-1** to solve a short practice problem in a local Java subset. **Visit MI café** takes you to the coffee counter by wing 8 across from the computer room.
 
 Enter [FMI Bistro](docs/buildings/mi.md) in the MI hall, or cross [Faculty Street](docs/buildings/mw.md) to the western footway. At the U6, use **E** on a lower landing. You can board and leave through an open train door. The train returns you to the platform before departure.
 

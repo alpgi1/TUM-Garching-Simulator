@@ -327,7 +327,9 @@ async function main() {
   else if (at?.length >= 2) sim.play([at[0], at[1]], { yaw: at[2] ?? 0, pitch: at[3] });
   else if (shared && app.ui?.byId(shared)) app.ui.goPlace(shared, { card: false });
   else if (autumn) {
-    if (params.get('visit') === 'mw2001' && player.lecture) {
+    const visit = params.get('visit');
+    if (app.activities?.study && ['pgdp', 'coffee', 'rechnerhalle'].includes(visit)) app.activities.start(visit);
+    else if (visit === 'mw2001' && player.lecture) {
       sim.play([189.75, -273.05], { yaw: 180 });
       player.lecture.enter();
     } else if (!app.guide && params.get('visit') === 'platform' && player.station) player.station.arrive();

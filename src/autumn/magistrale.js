@@ -1,3 +1,8 @@
+import { computerRoom } from './rechnerRoom.js';
+import { rechnerDoors } from './rechnerDoors.js';
+import { computerBanks } from './rechnerDesks.js';
+import { coffee } from './miCoffee.js';
+import { RECHNER } from '../world/rechner.js';
 // See docs/buildings/mi.md for the two local frames and the photo key.
 import * as T from 'three/webgpu';
 import {
@@ -70,7 +75,13 @@ function galleries(kit, north) {
   for (const [floor, y] of [F, ...LEVELS].entries()) {
     const top = (LEVELS[floor] ?? 22.02) - 0.32;
     // Stop the original skirting at the two new jambs.
-    if (north || floor) box(steel, mid, y + 0.068, v(0.022), len, 0.136, 0.04);
+    if (north && !floor) {
+      for (const [a, b] of [
+        [end, RECHNER.west],
+        [RECHNER.east, start],
+      ])
+        box(steel, (a + b) / 2, y + 0.068, v(0.022), b - a, 0.136, 0.04);
+    } else if (floor) box(steel, mid, y + 0.068, v(0.022), len, 0.136, 0.04);
     else
       for (const [a, b] of [
         [start, BISTRO.west],
@@ -100,6 +111,7 @@ function galleries(kit, north) {
       const u = start - dir * (q + 0.55),
         w = u - dir * 3.25;
       if (north && !floor && (u > -38 || (u > -51.9 && w < -41.26) || Math.abs(w + 59.41) < 2)) continue;
+      if (!north && !floor && u > 14 && u < 34) continue; // espresso counter and wing 8
       if (!north && ((floor && u > -17 && u < 16) || (!floor && u > -21 && u < 11.6))) continue;
       // Match the exact openings emitted by the model bake. The inset glass
       // remains visible around the pinboard and across the transom.
@@ -120,7 +132,7 @@ function galleries(kit, north) {
       if (!floor && i % 4 === 0) sign('exit', u, y + 2.51, v(0.025), 0.72, 0.35, face);
     }
     for (const [u, id] of bays) {
-      if (north && !floor && id !== 11) continue;
+      if (!floor && ((north && id !== 11) || id === 8)) continue;
       const col = id % 3 === 0 ? 0xdfaa2b : 0x146e9c;
       // The room directory places the wing, the baked openings fix the
       // nearest door. Never draw a second door over a window.
@@ -449,7 +461,7 @@ function hallMap({ box, shadow, solid }) {
 }
 
 // A small Node test can construct the same layout without the texture sheet or actors.
-export function buildMagistrale(scene, world, atlas, person) {
+export function buildMagistrale(scene, world, atlas, person, fullCast = person) {
   const hall = new T.Group();
   hall.name = 'MI • Magistrale';
   scene.add(hall);
@@ -463,10 +475,16 @@ export function buildMagistrale(scene, world, atlas, person) {
   hallMap(n);
   information(s);
   cafeteria(s, person);
+  coffee(s, fullCast);
+  const doors = rechnerDoors(hall, world, atlas);
+  const computers = fittings(hall, world, 'MI • Rechnerhalle', NF, atlas);
+  computerRoom(computers);
+  computerBanks(computers, fullCast);
+  const lab = computers.finish();
   suspension(n);
   // Keep the entire walk north of the mats, both stairs and all three portals open.
   let index = 0;
-  for (const x of [-14, -11, -8, -5, -2, 3, 9, 12, 15, 20, 23, 26, 29, 32, 35]) desk(s, x, 2.58, index++, person);
+  for (const x of [-14, -11, -8, -5, -2, 3, 9, 12, 15, 20, 23, 36]) desk(s, x, 2.58, index++, person);
   for (const x of [-39, -36, -33, -30, -24, -21, -18, -15]) desk(n, x, -5.43, index++, person, northWood);
   for (const x of [40, 43, 46, 49, 52]) desk(s, x, -1.23, index++, person);
   // Two rows seen under the north gallery in the reverse slide view.
@@ -525,8 +543,12 @@ export function buildMagistrale(scene, world, atlas, person) {
   }
   n.finish();
   s.finish();
-  return camera => {
+  return (camera, dt = 0, player) => {
     const [u, v] = NF.l(camera.position.x, camera.position.z);
     hall.visible = Math.abs(u) < 154 && Math.abs(v) < 76 && camera.position.y < 68;
+    if (!hall.visible) return;
+    doors.group.visible = Math.abs(u - 28.7) < 75 && Math.abs(v + 12) < 55;
+    const open = doors.group.visible && doors.update(camera, dt, player);
+    lab.visible = Math.abs(u - 28.7) < 37 && (open || v < N_BACK + 0.2) && v > -62 && camera.position.y < 19;
   };
 }

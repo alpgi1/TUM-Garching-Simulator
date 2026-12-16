@@ -346,3 +346,48 @@ and bike tests remain in `tools/check/slide.mjs`.
 ### In-game view
 
 ![Meeting-room frontage beneath the gallery](../shots/b39-02-mi.jpg)
+
+## Batch 41 · From the coffee counter to the Rechnerhalle
+
+Three visitor photos supplied the visual references. One shows a walk-up
+coffee bar next to wing 8, with the glazed FMI Bistro farther down the hall.
+Another shows the pale double door beneath a wooden abacus, beside two
+glass noticeboards. The third looks along the rows of computers towards
+the courtyard windows. The simulator uses original shapes, lettering and
+fictional students. The photos and their subjects are absent from the build.
+
+![Coffee counter beside wing 8, looking along the gallery](../shots/b41-01-coffee.jpg)
+
+The counter front is at SF v 4.77, from u 27.27 to 32.58. These coordinates
+are estimates based on the wing number, columns and space for the queue.
+The coffee machine, oak top, cross bracing, menu, display, ficus and bin
+are separate from the Bistro. The menu and bulletin artwork are illustrative.
+
+![Main entrance with abacus and glazed bulletin boards](../shots/b41-02-door.jpg)
+
+The [TUM directory](https://nav.tum.de/api/locations/5605.EG.011) identifies
+00.05.011. The [mapped outline](https://www.openstreetmap.org/way/106374207)
+and [western](https://www.openstreetmap.org/node/4264507650) and
+[eastern](https://www.openstreetmap.org/node/4264507648) door nodes give
+a pair of 2.01 m openings with heights of 2.22 and 2.125 m. Map data
+© OpenStreetMap contributors, ODbL, as above. Both centres from batch 39
+are retained at NF v −12.35 to meet the existing hall. Attribution of
+the abacus to the eastern door is inferred from its relation to the café.
+
+The fitted envelope spans NF u 19.74 to 37.62 and reaches v −29.92. A
+cut in the old wing wall allows a continuous floor with two entrances and
+a view through the glazed rear wall into the actual courtyard. The doors
+swing automatically and stay open for the follow camera. They close the
+view from the hall once the player has passed. The rear glazing and service
+doors do not provide additional routes.
+
+![Desk rows, fluorescent strips, projector and courtyard windows](../shots/b41-03-room.jpg)
+
+The ceiling height, fixtures, seating plan, workstation numbers and cast
+are estimates from one interior view. Three double rows give 48 places.
+The paired monitors, rolling chairs, laptops, bags, jackets, cables, power
+strips, air ducts, suspended lights and projector use shared geometry.
+The open laptop at 1-6-1 starts the [PGdP exercise](../ACTIVITIES.md#pgdp--java-exam).
+
+Run `node tools/check/rechner.mjs`, `node tools/check/rechnerDoors.mjs --walk`
+and `node tools/check/interior.mjs` after baking the model and occlusion packs.
