@@ -14,15 +14,47 @@ const lane = 0.46;
 const clamp = T.MathUtils.clamp;
 const ease = T.MathUtils.smoothstep;
 
+// A Catmull-Rom span is cubic. Store its Newton differences once, with
+// four equally spaced parameter samples per span to preserve the original
+// curve. A metre table seeds the search in Three's original arc-length
+// samples for the front, rear and centre.
+function routeSampler(curve) {
+  const spans = curve.points.length - 1,
+    lengths = curve.getLengths();
+  const buckets = new Uint16Array(Math.ceil(lengths.at(-1)) + 1);
+  let lower = 0;
+  for (let m = 0; m < buckets.length; m++) {
+    while (lower < lengths.length - 2 && lengths[lower + 1] <= m) lower++;
+    buckets[m] = lower;
+  }
+  const axes = ['x', 'z'];
+  const curves = Array.from({ length: spans }, (_, i) => {
+    const pts = [0, 1, 2, 3].map(k => curve.getPoint((i + k / 3) / spans));
+    return axes.map(axis => {
+      const [a, b, c, d] = pts.map(p => p[axis]);
+      return [a, b - a, (c - 2 * b + a) / 2, (d - 3 * c + 3 * b - a) / 6];
+    });
+  });
+  const value = (c, t) => c[0] + t * (c[1] + (t - 1) * (c[2] + (t - 2) * c[3]));
+  return (s, p) => {
+    let k = buckets[Math.floor(s)];
+    while (k < lengths.length - 2 && lengths[k + 1] <= s) k++;
+    const t = ((k + (s - lengths[k]) / (lengths[k + 1] - lengths[k])) / curve.arcLengthDivisions) * spans;
+    const i = Math.min(Math.floor(t), spans - 1),
+      local = 3 * (t - i);
+    p.x = value(curves[i][0], local);
+    p.z = value(curves[i][1], local);
+  };
+}
+
 export function cycleRoute({ way, pts, from, to }) {
   const curve = new T.CatmullRomCurve3(pts.map(([x, z]) => point(x, 0, z)));
   curve.arcLengthDivisions = 1200;
-  const metres = curve.getLength(),
-    len = to - from;
+  const len = to - from;
   const a = point(),
     b = point(),
     mid = point();
-  const at = (s, p) => curve.getPointAt(s / metres, p);
+  const at = routeSampler(curve);
   function sample(s, dir, p) {
     const t = from + s;
     at(t - dir * 1.1, a);
@@ -60,8 +92,11 @@ export function cycleFlow(roads, { seconds, weekday }) {
         riders.push(r.sample(s, dir, w));
       }
   }
+  // Routes and directions are immutable. Only test actual lane mates.
+  const mates = riders.map(w => riders.filter(q => q !== w && q.route === w.route && q.dir === w.dir));
   function advance(dt, player) {
-    for (const w of riders) {
+    for (let i = 0; i < riders.length; i++) {
+      const w = riders[i];
       const { route: r, dir } = w;
       let free = Infinity;
       function consider(p) {
@@ -71,7 +106,7 @@ export function cycleFlow(roads, { seconds, weekday }) {
         if (ahead > 0 && ahead < 9 && Math.abs(x * w.dz - z * w.dx) < 0.86) free = Math.min(free, ahead);
       }
       if (player) consider(player);
-      for (const other of riders) if (other !== w && other.route === r && other.dir === dir) consider(other);
+      for (const other of mates[i]) consider(other);
       const target = w.speed * ease(free, 2.5, 7.1);
       w.pace += clamp(target - w.pace, -dt * 4.5, dt * 1.2);
       const travel = Math.min(w.pace * dt, Math.max(0, free - 2.2));

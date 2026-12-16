@@ -1,4 +1,4 @@
-The autumn model adds timber waves, upper windows, roof fields and coping. See [batch 36 coverage and open questions](city-details.md).
+The autumn model follows Frank Elsinga’s east elevation (NavigaTUM 5620, CC0). See [coverage and references](city-details.md).
 
 # Interim Audimax (Interimshörsäle I)
 
@@ -20,7 +20,7 @@ Not in LoD2: the raised roofs of the two halls and the plant on the roof, a smal
 | DOP20 aerial photo 2025 (same) | roof coverings, surroundings | CC BY 4.0 |
 | Baunetz Wissen, "Interims Audimax der TU München in Garching"; world-architects, "Interims-Audimax TU München"; Bavarian building ministry leaflet "Holzbau Interimshörsäle TU München" | facts below | reference only |
 | OpenStreetMap (way 104255082 and entrances, toilets, paths) | name, address, material, colour, main entrance | ODbL |
-| Commons "TUM-FMI.jpg" (CC0, already in the scratch folder `photos/5b/interim-audimax/`) | the only photo that shows the facade (its north-east corner, at the right edge, at dusk) | CC0 |
+| Commons "TUM-FMI.jpg" (CC0, already in the scratch folder `photos/5b/interim-audimax/`) | the corner at dusk | CC0 |
 
 ## Facts (from the sources)
 
@@ -59,21 +59,21 @@ World metres: x east, z south, y above 470 m. Frame centre (86.1, -22.65), 8 deg
 
 | Photo | Where from | Shows |
 |---|---|---|
+| [5620_0](https://nav.tum.de/cdn/lg/5620_0.webp), Frank Elsinga (CC0) | from the southeast | horizontal black boards, one long upper band with eleven large panes, central glazed entrance bank |
 | "TUM-FMI.jpg" (CC0, a 2 December, year not given) | from the MI forecourt, the building at the right edge, close | black board facade with a slight vertical wave, a band of large windows with thin dark mullions on the upper storey reflecting the sunset, flat top with a thin edge |
 
 The Panoramax sequence of 2021-09-29 (collection 8f5263ba..., photos 9c3de5eb to 1deb4f32) passes 46-54 m east of the
 building at x 116-140, z -21 to 13, but every photo faces north-east (azimuth 18-46) and the building lies at a bearing
-of 270-320: it is not in the frame. No other facade photo was found; ArchDaily ("Interims Audimax / Deubzer König +
-Rimmel Architekten", 2012) and world-architects have the architects' photos, which should be looked at before modelling.
+of 270-320: it is not in the frame. NavigaTUM 5620 provides the east elevation. ArchDaily ("Interims Audimax / Deubzer König +
+Rimmel Architekten", 2012) and world-architects have additional photographs of the building.
 
 ## Modelling plan
 
 One model `interim-audimax` replacing `52738490`.
 
 - Walls: a `block` 30.7 x 28.4 m to 15.1 with a new surface `audTimber`: near-black (about #1b1a18), slightly warm, matte,
-  a `rib` pattern of vertical boards about 0.12 m wide; the wave can be a slow sine in the colour or a normal tilt with a
-  period of a few metres. Windows: large panes in `glassDark` with thin dark frames on the upper storey (positions to
-  be taken from the architects' photos), a glazed entrance in `glassDoor` on the east side.
+  a `rib` pattern of horizontal boards on a 0.12 m course; the wave can be a slow sine in the colour or a normal tilt with a
+  period of a few metres. Windows: large panes in `glassDark` with thin dark frames on the upper storey (mapped from 5620_0), a glazed entrance in `glassDoor` on the east side.
 - Roof: the main roof `slab` at 13.55 in `bitumen` or `gravel`, the rim at 15.1 in `whiteSteel`, the inner ring, the two
   raised hall roofs as `block`s to 16.4-17.0 in `ribLight` with dark bands, the plant as `box`es.
 - Ground: the technical box north, the bench row and the paths (`m.ground`).
@@ -85,6 +85,6 @@ New surfaces: `audTimber`. No texture needed; a timber texture would help but is
 
 ## Left out or unsure
 
-- The window layout on each side and the doors except the main entrance: only one dusk photo of one corner.
+- The window pattern on the north and west walls remains uncertain.
 - Whether the two raised roof fields are the hall roofs and which hall is which.
 - The building is temporary; its future (and that of the paths round it) is not known.

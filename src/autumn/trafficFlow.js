@@ -336,9 +336,29 @@ export function streetFlow(clock) {
       bus.dwell = 0;
     }
   }
+  // Every yield query already rejects offsets beyond 46 metres. Rebuild
+  // that broad phase once per traffic tick from the current pedestrian and
+  // cyclist positions. The nine neighbouring cells cover the exact square,
+  // including crosswalks on either side of a cell boundary.
+  const cell = 48,
+    stride = 4096,
+    bins = new Map(),
+    occupied = [];
+  function gather(agents, kind) {
+    for (const a of agents) {
+      const key = Math.floor(a.x / cell) + stride * Math.floor(a.z / cell);
+      let bin = bins.get(key);
+      if (!bin) {
+        bin = { walkers: [], riders: [] };
+        bins.set(key, bin);
+      }
+      if (!bin.walkers.length && !bin.riders.length) occupied.push(bin);
+      bin[kind].push(a);
+    }
+  }
   // Walking and cycling trajectories are shared with the existing flow
   // simulation. Expand the yielding envelope at mapped zebra crossings.
-  function drive(v, dt, player, walkers, riders) {
+  function drive(v, dt, player) {
     let gap = Infinity,
       lead = 0,
       goal = v.pace;
@@ -401,8 +421,16 @@ export function streetFlow(clock) {
       }
     }
     if (player) yieldTo(player, 0.78, 1);
-    for (const w of walkers) yieldTo(w, 0.43, w.pace);
-    for (const q of riders) yieldTo(q, 0.77, q.pace);
+    if (occupied.length) {
+      const middle = Math.floor(v.x / cell) + stride * Math.floor(v.z / cell);
+      for (let z = middle - stride; z <= middle + stride; z += stride)
+        for (let k = z - 1; k <= z + 1; k++) {
+          const bin = bins.get(k);
+          if (!bin) continue;
+          for (const w of bin.walkers) yieldTo(w, 0.43, w.pace);
+          for (const q of bin.riders) yieldTo(q, 0.77, q.pace);
+        }
+    }
     v.blocked = gap < 9;
     let speed = clamp(v.speed + dt * acceleration(v.speed, goal, gap, lead), 0, goal + 4);
     let remaining = Infinity;
@@ -417,7 +445,11 @@ export function streetFlow(clock) {
     now += dt;
     dispatch();
     dwell(dt);
-    for (const v of cars) if (v.active !== false) drive(v, dt, player, walkers, riders);
+    for (const bin of occupied) bin.walkers.length = bin.riders.length = 0;
+    occupied.length = 0;
+    gather(walkers, 'walkers');
+    gather(riders, 'riders');
+    for (const v of cars) if (v.active !== false) drive(v, dt, player);
     for (const v of cars) {
       if (v.active === false) continue;
       v.speed = v.next;

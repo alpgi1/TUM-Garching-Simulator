@@ -6,6 +6,7 @@ const symbols = {
   K: 'M8 3Q12 10 16 3l6 3-2 6-3-1v10H7V11l-3 1-2-6z',
   C: 'M2 9a2 2 0 012-2h3l2-3h6l2 3h3a2 2 0 012 2v9a2 2 0 01-2 2H4a2 2 0 01-2-2zm14 4a4 4 0 11-8 0 4 4 0 018 0',
   H: 'M3 6h18M3 12h18M3 18h18',
+  L: 'M4 5h16v13H4zM9 9l6 3-6 3zM2 5h20M6 21l3-3m9 3-3-3',
   J: 'M5 3h14v18H5Q3 21 3 19V5q0-2 2-2Zm2 0v18m6-8a3 3 0 1 1 0-6 3 3 0 1 1 0 6Zm-2 3h4',
 };
 const mark = key =>
@@ -80,7 +81,8 @@ export function shelf(app, hint) {
       destinations[1].disabled = player.state !== 'walk' || !!player.slide?.active || player.free;
     },
   });
-  desk.prepend(guide);
+  const story = el('button', { 'aria-keyshortcuts': 'L', onclick: () => app.activities.open() }, 'Story');
+  desk.prepend(guide, story);
   desk.insertBefore(camera, desk.lastElementChild);
   for (const button of desk.children) {
     const key = button.getAttribute('aria-keyshortcuts');

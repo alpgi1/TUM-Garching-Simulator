@@ -80,11 +80,13 @@ let trim,
   tower,
   triangles = 0,
   stacks = 0;
-const counts = { buildings: 0, pipes: 0, lamps: 0, plant: 0 };
+const counts = { buildings: 0, pipes: 0, lamps: 0, plant: 0, collectors: 0, surveyedVertices: 0 };
+const fronts = new Map();
 for (const name of manifest.buildings.chunks) {
   const block = pack(name);
   const a = block.arrays,
-    copy = a.pos.slice();
+    copy = a.pos.slice(),
+    facCopy = a.fac.slice();
   const mesh = chunkMesh(block, city.material);
   const result = detailCity(mesh, buildings, terrain, entrances);
   for (const key of Object.keys(counts)) counts[key] += result.stats[key];
@@ -94,6 +96,26 @@ for (const name of manifest.buildings.chunks) {
     stacks += vapor.geometry.getAttribute('position').count / 28;
   }
   assert.deepEqual(copy, a.pos);
+  assert.deepEqual(facCopy, a.fac);
+  const fac = mesh.geometry.getAttribute('aFac');
+  // Keep the flag on complete triangles, including where the original survey
+  // split a photographed wall across two or more CityGML faces.
+  let marked = 0;
+  for (let i = 0; i < fac.count; i++) {
+    if (fac.getZ(i) >= 0) continue;
+    const id = buildings[a.bid[i]].gml;
+    if (!fronts.has(id)) fronts.set(id, new Set());
+    fronts.get(id).add(-fac.getZ(i) / manifest.buildings.facScale);
+    assert.ok(fac.getX(i) >= 0 && fac.getX(i) <= -fac.getZ(i));
+    assert.equal(fac.getW(i) % 4, 1);
+    marked++;
+  }
+  assert.equal(marked, result.stats.surveyedVertices);
+  for (let k = 0; k < a.idx.length; k += 3) {
+    const n = [0, 1, 2].filter(j => fac.getZ(a.idx[k + j]) < 0).length;
+    assert.ok(n === 0 || n === 3);
+  }
+
   mesh.updateMatrixWorld(true);
   for (const m of mesh.children.flatMap(c => (c.isLOD ? [c.levels[0].object] : [c]))) {
     assert.ok(m.geometry.getAttribute('position').array.every(Number.isFinite));
@@ -112,6 +134,18 @@ for (const name of manifest.buildings.chunks) {
 }
 console.log('LoD2 trim', counts, { stacks, triangles });
 assert.ok(tower && trim && vapor);
+assert.ok(counts.collectors > 20 && counts.plant > 200);
+assert.ok(counts.lamps > 50 && counts.pipes > 1200);
+assert.ok(triangles < 50000);
+for (const [id, width] of [
+  [52738490, 28.24],
+  [108858948, 71.73],
+  [108698296, 60.6],
+]) {
+  const widths = fronts.get('DEBY_LOD2_' + id);
+  assert.ok(widths && [...widths].every(n => Math.abs(n - width) < 0.12));
+}
+assert.ok(fronts.has('DEBY_LOD2_5284430'));
 assert.ok(touched > 0 && touched < total);
 console.log('LoD2 sky masks', touched, 'occluded of', total, 'vertices');
 const sun = new T.DirectionalLight();

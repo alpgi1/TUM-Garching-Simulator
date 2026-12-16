@@ -94,12 +94,61 @@ tree trunks and selected square furniture. The 15 new links start with 24% of th
 an artistic choice for the quieter periphery. At 11 a.m. on a teaching Thursday 167 ordinary pedestrians
 share the network. Students already sitting or talking in the squares count separately.
 
-The [operator's timetable](https://www.studierendenwerk-muenchen-oberbayern.de/gastronomie/standorte-und-oeffnungszeiten/garching/)
-lists food service at the Mensa from 10:45 to 14:00 on weekdays and the StuBistro counter until 15:00
-Monday to Thursday during term, 14:00 Friday. These bounds gate the combined lunch flow. The simulation
-assumes a teaching week, with no exception calendar for holidays or semester breaks. Class turnover every
-half hour, the U6 pulse of 16 people after a 16-second ascent and all headcounts are approximations.
-The active population rebalances beyond the player's view as the clock advances.
+### Teaching days, meals and passenger flow
+
+The timetable uses the civil date in Munich. The [TUM dates page](https://www.tum.de/studium/bewerbung/infoportal-bewerbung/termine-und-fristen),
+[calendar file](https://www.tum.de/fileadmin/w00bfo/www/Studium/Im_Studium/Termine_Fristen/TUM_Dates_and_Deadlines.ics)
+and official circulars for [2026/27](https://www.tum.de/fileadmin/w00bfo/www/Studium/Im_Studium/Termine_Fristen/251118__Rundschreiben__Termine_und_Feiertage_2026-2027_final.pdf)
+and [2027/28](https://www.tum.de/fileadmin/w00bfo/www/Studium/Im_Studium/Termine_Fristen/Rundschreiben_Termine_und_Feiertage_2027-2028.pdf)
+supply the teaching periods, [Bavarian public holidays](https://www.gesetze-bayern.de/Content/Document/BayFTG-1),
+Christmas and Pentecost breaks and special events from January 2026 through September 2028.
+A date outside this range or an undated test clock uses an ordinary teaching week.
+The holiday list follows the dates published by TUM for its Bavarian campuses.
+
+- Changes of class are modelled on a half-hour rhythm. This is a demand estimate. Individual class
+  timetables are unavailable. Garching student assemblies interrupt this pattern from 10:00 to 11:30,
+  Dies Academicus from 10:00 to 13:00 and Sustainability Day from noon. Welcome@TUM affects
+  first-year students, so the model only reduces the afternoon peak. Staff and exam visitors
+  still use the paths between terms.
+- The [operator's timetable](https://www.studierendenwerk-muenchen-oberbayern.de/gastronomie/standorte-und-oeffnungszeiten/garching/)
+  lists food service at the Mensa from 10:45 to 14:00 on weekdays and the StuBistro counter until
+  15:00 Monday to Thursday during term, 14:00 Friday. Between terms the combined lunch flow ends
+  at 14:00 every weekday. Both counters close from 24 December 2026 through 6 January 2027 and
+  from 24 December 2027 through 7 January 2028. The last closure extends one day beyond TUM's break.
+- Walking speeds use three overlapping synthetic adult age bands. The target means of 1.36, 1.39
+  and 1.29 m/s for 20–39, 40–59 and 60–79 fall inside the range of comfortable group means in
+  [Bohannon, 1997](https://doi.org/10.1093/ageing/26.1.15). These speeds and the age mix are
+  illustrative. They do not describe the TUM population.
+
+The [MVG schedule feed](https://www.mvg.de/verbindungen/Fahrplandaten.html), archive dated
+14 December 2026, was checked for U6 arrivals on 16–20 and 25 December. The check applied
+`calendar_dates.txt` exceptions to `calendar.txt`, selected route `de:mvg:6|U6|U:` and counted
+inbound trips at `de:09184:460:11:51` and `de:09184:460:11:52`, excluding trips starting there.
+Wednesday daytime service ran every ten minutes with alternating four- and six-minute gaps
+around 07:00–09:20 and 16:50–19:10. The Saturday and Sunday daytime samples ran every
+twenty minutes.
+
+The game keeps the same train clock for the sound, the platform and the pedestrians. The sampled
+service frequency influences estimated crowd size only. A regular teaching-day pulse sends 16 people
+to the exits after a 16-second ascent, rising to 22 in peak windows and falling to five on weekend
+daytimes. This does not reproduce exact departure minutes, disruption notices or overnight service.
+Walking demand updates during play, with departures away from the camera. Fixed groups, including the
+lunch scene, are selected at load time and remain stable during that visit.
+
+`node tools/check/calendarFlow.mjs` checks the schedule and counts actual actor placements for
+Thursday 15 October 2026 at 11:00. It counts 467 slots across the campus. Distance culling and
+the separate underground scene determine which are visible. The count excludes the player,
+drivers and cyclists.
+
+| Group | Slots |
+| --- | ---: |
+| Footway network | 167 |
+| MW court and Faculty Street | 12 + 36 |
+| MI interior and square | 51 + 15 |
+| Galileo | 37 |
+| Mensa | 107 |
+| Station approaches | 17 |
+| Underground platform and train | 25 |
 
 Run `node tools/check/footways.mjs` to verify connectivity, sampled route clearance, time changes,
 crossing priority and the three pedestrian detail levels. `node tools/check/vehicles.mjs` checks separation

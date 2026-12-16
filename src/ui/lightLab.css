@@ -1,0 +1,206 @@
+/* The projection booth. All optical hardware and text scale with the
+   bench. The ivory instruction card folds below it on narrow displays. */
+#light-lab {
+  --ll-amber:#ffc05b;
+  --ll-paper:#fff2d6;
+  --ll-ink:#123143;
+  --ll-text:var(--body, "DM Sans", sans-serif);
+  --ll-type:var(--title, Fraunces, Georgia, serif);
+  background:rgba(3,19,30,.76);
+  backdrop-filter:blur(11px) saturate(.8);
+  -webkit-backdrop-filter:blur(11px) saturate(.8);
+  z-index:12;
+  padding:16px;
+  grid-template: minmax(0,1fr)/minmax(0,1fr);
+}
+#light-lab *,#light-lab *::before,#light-lab *::after {box-sizing:border-box}
+#light-lab .light-workshop {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) clamp(224px,27%,265px);
+  grid-template-rows:auto auto;
+  width:min(940px,100%,calc(162dvh - 160px));
+  min-width:min(100%,675px);
+  max-height:100%;
+  height:auto;
+  overflow:auto;
+  overscroll-behavior:contain;
+  border-radius:24px;
+  background:linear-gradient(125deg,#183d50 0,#102d3e 55%,#0d2838);
+  color:var(--ll-paper);
+  font:500 15px/1.45 var(--ll-text);
+  border:1px solid #ffedc630;
+  box-shadow:0 32px 120px #020f1eb0,0 6px 14px #03172759,inset 0 1px 0 #f4fdff17;
+  outline:none;
+  text-align:left;
+  font-variant-numeric:tabular-nums;
+  user-select:none;
+  -webkit-user-select:none;
+}
+#light-lab button {margin:0;touch-action:manipulation;transition:background .15s,transform .15s; -webkit-tap-highlight-color:transparent}
+#light-lab button:focus-visible {outline:3px solid #e79223;outline-offset:3px}
+#light-lab button:active:not(:disabled) {transform:scale(.94)}
+#light-lab button[hidden] {display:none}
+#light-lab header {display:flex;align-items:center;gap:15px;grid-column:1/-1;padding:22px 26px}
+#light-lab .ll-sun {display:flex;color:var(--ll-amber);width:50px}
+#light-lab .ll-sun svg {width:100%;height:auto}
+#light-lab header small {display:block;font:800 10.5px/1.45 var(--ll-text);color:var(--ll-amber);letter-spacing:.14em}
+#light-lab h2 {font:575 39px/1 var(--ll-type);letter-spacing:-.036em;margin:2px 0 0}
+#light-lab .ll-score {display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:60px}
+#light-lab .ll-sun + div {margin-right:auto}
+#light-lab .ll-score span {font:650 12px/1.4 var(--ll-text);color:#b4cbd0}
+#light-lab .ll-score strong {font:550 26px/1.08 var(--ll-text);letter-spacing:-.035em;color:var(--ll-paper)}
+#light-lab .ll-score + .ll-score strong {color:#ffd184}
+#light-lab button.ll-close {position:static;display:grid;place-items:center;flex:none;width:40px;height:40px;background:#d3dfe610;border:1px solid #dfefef33;color:#d4e6e8;border-radius:50%;padding:0}
+#light-lab button.ll-close:hover {background:#d3dfe62b}
+#light-lab .ll-work {padding:0 20px 0 24px;min-width:0}
+#light-lab .ll-board {
+  width:100%;
+  aspect-ratio:7/5;
+  border-radius:14px;
+  position:relative;
+  overflow:hidden;
+  outline:1px solid #6b949f73;
+  box-shadow:inset 0 8px 26px #01131f8f,0 2px 2px #c4f6ff1a;
+  background:radial-gradient(ellipse at 42% 40%,#194252,#0c2838 62%,#091d2d);
+}
+#light-lab .ll-board > div {position:absolute;inset:0}
+#light-lab .ll-board svg {display:block;width:100%;height:100%;pointer-events:none}
+#light-lab .ll-ray {pointer-events:none;mix-blend-mode:screen}
+#light-lab .ll-flow {animation:ll-travel 1.15s linear infinite}
+#light-lab .ll-glow {filter:blur(7px)}
+#light-lab .ll-ray > svg {animation:ll-ignite .32s ease-out}
+#light-lab .ll-lens {filter:drop-shadow(0 0 11px #37ceff95)}
+#light-lab .ll-halo {transform-box:fill-box;transform-origin:center;animation:ll-pulse 2.4s ease-out infinite}
+#light-lab .ll-solved .ll-lens {fill:#d7ffec;filter:drop-shadow(0 0 23px #91ffcf)}
+#light-lab .ll-solved .ll-halo {stroke:#d9ffdb;animation-duration:1s}
+#light-lab button.ll-mirror {
+  display:block;
+  position:absolute;
+  width:calc(100% / 7);
+  height:20%;
+  padding:0;
+  background:transparent;
+  border:0;
+  border-radius:50%;
+  cursor:pointer;
+}
+#light-lab button.ll-mirror:disabled {cursor:default}
+#light-lab button.ll-mirror:hover:not(:disabled) {transform:scale(1.075)}
+#light-lab button.ll-mirror:active:not(:disabled) {transform:scale(.91)}
+#light-lab button.ll-mirror:focus-visible {outline:2.5px dashed var(--ll-amber);outline-offset:-2px}
+#light-lab .ll-rotor {transform-origin:50px 50px;transform:rotate(var(--tilt));transition:transform .28s cubic-bezier(.16,.88,.36,1.22)}
+#light-lab .ll-hit .ll-rim {stroke:#ebb666}
+#light-lab .ll-mirror:hover .ll-rim {stroke:#ffdd93}
+#light-lab footer {display:flex;align-items:center;min-height:53px;gap:15px;color:#acc8d1;font:550 12px/1.35 var(--ll-text);padding:0 2px}
+#light-lab .ll-source,#light-lab .ll-detector {display:flex;align-items:center;gap:7px}
+#light-lab .ll-source::before,#light-lab .ll-detector::before {content:"";height:8px;width:8px;display:inline-block;background:var(--ll-amber);border-radius:1px;box-shadow:0 0 9px #f4ad5355}
+#light-lab .ll-detector::before {background:#68e0ff;box-shadow:0 0 9px #36cdef77;border-radius:50%}
+#light-lab .ll-keys {margin-left:auto}
+#light-lab aside {
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+  background:linear-gradient(120deg,#fff5de,#ffedc9);
+  color:var(--ll-ink);
+  padding:23px 20px 20px;
+  border-radius:14px;
+  margin:0 24px 24px 0;
+  box-shadow:0 3px 6px #091c2860;
+}
+#light-lab .ll-strip {display:flex;align-items:center;gap:4px;color:#8b4822;font:800 10.5px/1.3 var(--ll-text);letter-spacing:.1em}
+#light-lab .ll-strip span {margin-right:auto}
+#light-lab .ll-strip i {display:block;height:5px;width:15px;border-radius:4px;background:#d9c9ad}
+#light-lab .ll-strip i.on {background:#bc5522}
+#light-lab .ll-print {display:block;width:100%;margin:auto 0;max-height:125px;min-height:55px;overflow:visible}
+#light-lab .ll-print .ll-slide {opacity:0;transition:opacity .4s}
+#light-lab .ll-print .ll-cone {opacity:.33;transition:opacity .35s}
+#light-lab .ll-solved .ll-print .ll-slide {opacity:1}
+#light-lab .ll-solved .ll-print .ll-cone {opacity:1}
+#light-lab .ll-solved .ll-print use {animation:ll-reel 3.8s linear infinite;transform-origin:0 0}
+#light-lab .ll-copy {margin-bottom:auto;min-height:115px}
+#light-lab h3 {font:575 clamp(25px,2.4vw,31px)/1.07 var(--ll-type);letter-spacing:-.043em;margin:0 0 9px}
+#light-lab aside p {font:500 14px/1.48 var(--ll-text);color:#344d54;margin:0;text-wrap:pretty}
+#light-lab .ll-row {display:flex;align-items:center;gap:7px}
+#light-lab .ll-row button {display:flex;flex:1;align-items:center;justify-content:center;gap:5px;padding:0 6px;border-radius:10px;height:44px;background:#e8d8ba;color:var(--ll-ink);font:700 13px/1.1 var(--ll-text)}
+#light-lab .ll-row button[hidden] {display:none}
+#light-lab .ll-row button:disabled {opacity:.56;cursor:default}
+#light-lab .ll-row button:hover:not(:disabled) {background:#e2c89b}
+#light-lab .ll-row button.ll-next {background:#12384b;color:#fff4d8;justify-content:space-between;padding:0 12px}
+#light-lab .ll-row button.ll-next:hover {background:#24526a}
+#light-lab .ll-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#light-lab:not(.open) * {animation-play-state:paused!important}
+@keyframes ll-reel {to{transform:rotate(-360deg)}}
+@keyframes ll-ignite {from{opacity:.42}to{opacity:1}}
+@keyframes ll-travel {to{stroke-dashoffset:-134}}
+@keyframes ll-pulse {0%{opacity:.85;transform:scale(.99)}78%,100%{opacity:0;transform:scale(1.32)}}
+@media (max-width:740px) {
+  #light-lab {padding:10px}
+  #light-lab .light-workshop {width:min(100%,490px);min-width:0;display:block;border-radius:19px}
+  #light-lab header {padding:17px 15px;gap:10px}
+  #light-lab .ll-sun {width:32px}
+  #light-lab h2 {font-size:29px}
+  #light-lab header small {font-size:8px;letter-spacing:.07em}
+  #light-lab .ll-score {min-width:35px}
+  #light-lab .ll-score span {font-size:11px}
+  #light-lab .ll-score strong {font-size:21px}
+  #light-lab button.ll-close {width:34px;height:34px}
+  #light-lab .ll-work {padding:0 13px}
+  #light-lab footer {min-height:36px;font-size:11px;gap:13px}
+  #light-lab .ll-keys {display:none}
+  #light-lab aside {position:relative;margin:0 13px 13px;padding:16px;gap:11px}
+  #light-lab .ll-strip {width:min(180px,62%)}
+  #light-lab .ll-strip i {width:12px}
+  #light-lab .ll-print {position:absolute;right:13px;top:24px;width:26%;min-height:0}
+  #light-lab .ll-copy {min-height:90px}
+  #light-lab h3 {font-size:27px;margin-bottom:9px}
+  #light-lab aside p {font-size:14px;line-height:1.35;max-width:95%}
+  #light-lab .ll-row {gap:10px}
+  #light-lab .ll-row button {height:43px}
+}
+@media(max-width:365px) {
+  #light-lab .ll-sun {display:none}
+  #light-lab .ll-work{padding:0 7px}
+  #light-lab .ll-print {display:none}
+  #light-lab .ll-copy {min-height:0}
+}
+@media(min-width:741px) and (max-height:580px) {
+  #light-lab header{padding:10px 20px}
+  #light-lab h2 {font-size:30px}
+  #light-lab footer{min-height:36px}
+  #light-lab aside{padding:15px;gap:10px}
+  #light-lab .ll-print{max-height:80px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #light-lab *,#light-lab *::before,#light-lab *::after {animation:none!important;transition:none!important}
+}
+@media(min-width:520px) and (max-height:475px) and (orientation:landscape) {
+  #light-lab {padding:6px}
+  #light-lab .light-workshop {
+    width:min(100%,calc(140dvh + 110px));
+    min-width:0;
+    display:grid;
+    grid-template-columns:minmax(0,1fr) clamp(178px,33%,210px);
+    border-radius:15px;
+  }
+  #light-lab header {padding:7px 12px;gap:12px}
+  #light-lab .ll-sun {width:33px}
+  #light-lab h2 {font-size:24px}
+  #light-lab header small {font-size:8px}
+  #light-lab .ll-score {min-width:40px}
+  #light-lab .ll-score span {font-size:10px}
+  #light-lab .ll-score strong {font-size:20px}
+  #light-lab .ll-work {padding:0 10px 10px}
+  #light-lab footer {display:none}
+  #light-lab aside {position:static;padding:13px;margin:0 10px 10px 0;gap:8px}
+  #light-lab .ll-strip {width:100%;font-size:9px}
+  #light-lab .ll-print {position:static;width:85%;max-height:65px;margin:auto}
+  #light-lab h3 {font-size:22px;margin-bottom:5px}
+  #light-lab .ll-copy {min-height:0}
+  #light-lab aside p {font-size:12px;max-width:none;line-height:1.32}
+  #light-lab .ll-row {gap:5px}
+  #light-lab .ll-row button {font-size:12px;height:38px;gap:3px}
+  #light-lab .ll-row button.ll-next {padding:0 9px}
+}
+@media(min-width:520px) and (max-height:359px) and (orientation:landscape) {
+  #light-lab .ll-print {display:none}
+}

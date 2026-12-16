@@ -1,5 +1,5 @@
-// procedural.js: the sounds made in code (docs/plans/4b.md 5.2-5.4): noise for the wind, the tyres and the air in the
-// ears, rustling leaves, the bike's clicks and ticks, a thump, a mudguard rattle, a brake squeal and the impulse
+// procedural.js: the sounds made in code (docs/plans/4b.md 5.2-5.4): noise for the slide tube, the tyres and the air in the
+// ears, the bike's clicks and ticks, a thump, a mudguard rattle, a brake squeal and the impulse
 // response of the short reverb. Plain sample arrays (no Web Audio), so Node can render and measure them; engine.js turns
 // them into AudioBuffers once.
 
@@ -61,20 +61,6 @@ export function loop(x, sr, fade = 0.5) {
 /** Noise loops for the beds, at an RMS of about -18 dBFS (the beds' gains are set against that). */
 export function noiseLoop(sr, seconds, color, seed) {
   return rmsTo(loop(noise(Math.floor((seconds + 0.5) * sr), color, rng(seed)), sr, 0.5), 0.125);
-}
-
-/** Rustling leaves: high noise in bursts that come and go (a slow random envelope), a 7 s loop. */
-export function rustle(sr, seconds = 7, seed = 11) {
-  const rand = rng(seed), n = Math.floor((seconds + 0.5) * sr), x = filter(noise(n, 'white', rand), 'highpass', 1800, 0.7, sr);
-  filter(x, 'lowpass', 7000, 0.7, sr);
-  // the envelope: smoothed random steps every 60-250 ms, squared so that quiet gaps stay quiet
-  let e = 0, target = 0, next = 0;
-  for (let i = 0; i < n; i++) {
-    if (i >= next) { target = rand() ** 2; next = i + Math.floor((0.06 + 0.19 * rand()) * sr); }
-    e += (target - e) * 0.0015;
-    x[i] *= 0.15 + e;
-  }
-  return rmsTo(loop(x, sr, 0.5), 0.125);
 }
 
 /** A freewheel pawl's click: 2 ms of noise, band-passed at freq, falling off fast. */
@@ -159,7 +145,6 @@ export const SHOTS = {
 /** The beds made in code: a noise loop each and the filters the engine puts after it. */
 export const LOOPS = {
   wind: { make: sr => noiseLoop(sr, 6, 'brown', 31), filters: [['lowpass', 'cutoff', 800, 0.6]] },
-  leaves: { make: sr => rustle(sr), filters: [] },
   tyre: { make: sr => noiseLoop(sr, 4, 'pink', 41), filters: [['bandpass', 'freq', 600, 'q']], am: true },
   swish: { make: sr => noiseLoop(sr, 4, 'white', 43), filters: [['highpass', null, 3000, 0.7], ['lowpass', null, 9000, 0.7]] },
   airflow: { make: sr => noiseLoop(sr, 5, 'white', 47), filters: [['lowpass', 'cutoff', 1000, 0.5]] },

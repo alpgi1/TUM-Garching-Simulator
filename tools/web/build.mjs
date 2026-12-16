@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
 import { brotliCompressSync, constants } from 'node:zlib';
+import { uiStyle } from '../ui-style.mjs';
 import { build } from 'esbuild';
 import sharp from 'sharp';
 import { stops } from '../../src/world/stops.js';
@@ -117,7 +118,7 @@ const script = await build({
 });
 const openingURL = save('cover.js', opening.outputFiles[0].contents);
 const scriptURL = save('campus.js', script.outputFiles[0].contents);
-const css = read('src/ui/ui.css').replace(/\.\.\/\.\.\/(assets\/autumn\/fonts\/\w+\.woff2)/g, (_, name) => files[name].slice(4));
+const css = uiStyle().replace(/\.\.\/\.\.\/(assets\/autumn\/fonts\/\w+\.woff2)/g, (_, name) => files[name].slice(4));
 const cssURL = save('campus.css', css);
 const html = read('index.html')
   .replace('./src/ui/ui.css', cssURL)

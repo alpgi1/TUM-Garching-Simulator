@@ -206,7 +206,12 @@ export class Avatar {
     this.#mix(clips.run, clips.run.lands - 0.07, air * leap);                    // both feet off the ground, one knee up
     const { bones, rot, pos } = this;
     for (let b = 0; b < bones.length; b++) {
-      bones[b].quaternion.set(rot[b * 4], rot[b * 4 + 1], rot[b * 4 + 2], rot[b * 4 + 3]).normalize();
+      if (this.crowdPose) {
+        // Most finger and root tracks are static. Normalise in a scratch
+        // quaternion to avoid rebuilding a bone's Euler angles twice.
+        _q0.fromArray(rot, b * 4).normalize();
+        if (!bones[b].quaternion.equals(_q0)) bones[b].quaternion.copy(_q0);
+      } else bones[b].quaternion.set(rot[b * 4], rot[b * 4 + 1], rot[b * 4 + 2], rot[b * 4 + 3]).normalize();
       bones[b].position.set(pos[b * 3], pos[b * 3 + 1], pos[b * 3 + 2]);
     }
 
@@ -235,10 +240,13 @@ export class Avatar {
     for (let t = dt; t > 0; t -= 1 / 120) { const h = Math.min(t, 1 / 120); this.dipSpeed += (-190 * this.dip - 22 * this.dipSpeed) * h; this.dip += this.dipSpeed * h; }
 
     // --- feet on the ground they are over, the hips low enough for both legs to reach
-    group.updateMatrixWorld(true);
+    // Foot queries update their own ancestors. The crowd needs no hand
+    // targets here, so leave the upper body to the normal scene traversal.
+    if (!this.crowdPose) group.updateMatrixWorld(true);
     let low = 0;
     for (const leg of this.legs) {
       leg.foot.getWorldPosition(_a);
+      if (this.crowdPose) leg.to.copy(_a);
       const want = body.grounded ? Math.max(-0.3, Math.min(0.3, world.support(_a.x, _a.z, body.pos.y + 0.35) - body.shown.y)) : 0;
       leg.lift = dt ? leg.lift + (want - leg.lift) * ease(16, dt) : want;
       low = Math.min(low, leg.lift);
@@ -248,7 +256,7 @@ export class Avatar {
     if (this.gait) {
       // Pin the supporting foot through the stance and let it roll out before toe-off.
       for (const [i, leg] of this.legs.entries()) {
-        const shift = this.gait.contact(leg, i, dt, body.grounded, this.phase, going, run);
+        const shift = this.gait.contact(leg, i, dt, body.grounded, this.phase, going, run, this.crowdPose ? leg.to : null);
         this.#shift(leg.foot, leg.lift, shift.x, shift.z);
       }
     } else if (!web && Math.abs(down) < 0.002 && this.legs.every(l => Math.abs(l.lift) < 0.002)) return;
@@ -467,8 +475,10 @@ export class Avatar {
 
   /** Move a bone up by dy metres in the world. */
   #shift(bone, dy, dx = 0, dz = 0) {
+    if (this.crowdPose && !dy && !dx && !dz) return;
     _a.set(dx, dy, dz).divideScalar(this.group.scale.y).applyQuaternion(bone.parent.getWorldQuaternion(_pq).invert());
     bone.position.add(_a);
-    bone.updateWorldMatrix(false, true);
+    // The leg solver refreshes each ankle / knee chain below changed hips.
+    if (!this.crowdPose) bone.updateWorldMatrix(false, true);
   }
 }

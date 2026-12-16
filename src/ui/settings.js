@@ -1,6 +1,8 @@
 // settings.js: what the player chose, kept in one localStorage key. The sound fields are here for batch 4b.3.
+import { WIND_VOLUME } from '../audio/breeze.js';
+
 const KEY = 'tgs-settings';
-const DEFAULTS = { minimap: true, north: false, volume: { master: 0.8, effects: 1, ambience: 0.7 }, muted: false };
+const DEFAULTS = { minimap: true, north: false, volume: { master: 0.8, effects: 1, ambience: 0.7, wind: WIND_VOLUME }, muted: false };
 
 export class Settings {
   constructor() {

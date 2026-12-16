@@ -1,3 +1,8 @@
+import { computerRoom } from './rechnerRoom.js';
+import { rechnerDoors } from './rechnerDoors.js';
+import { computerBanks } from './rechnerDesks.js';
+import { coffee } from './miCoffee.js';
+import { RECHNER } from '../world/rechner.js';
 // See docs/buildings/mi.md for the two local frames and the photo key.
 import * as T from 'three/webgpu';
 import {
@@ -18,6 +23,9 @@ import {
 } from '../world/magistrale.js';
 import { point as p, random } from './shapes.js';
 import { BISTRO, SOUTH_BAY } from '../world/miBistro.js';
+import { foyer } from './miFoyer.js';
+import { hallEnvelope } from './miEnvelope.js';
+import { exhibition } from './ixQuadrat.js';
 import { fittings } from './fittings.js';
 import { positionWorld, vec2, vec3, dot } from 'three/tsl';
 import { tnoise } from '../look/noise.js';
@@ -67,7 +75,13 @@ function galleries(kit, north) {
   for (const [floor, y] of [F, ...LEVELS].entries()) {
     const top = (LEVELS[floor] ?? 22.02) - 0.32;
     // Stop the original skirting at the two new jambs.
-    if (north || floor) box(steel, mid, y + 0.068, v(0.022), len, 0.136, 0.04);
+    if (north && !floor) {
+      for (const [a, b] of [
+        [end, RECHNER.west],
+        [RECHNER.east, start],
+      ])
+        box(steel, (a + b) / 2, y + 0.068, v(0.022), b - a, 0.136, 0.04);
+    } else if (floor) box(steel, mid, y + 0.068, v(0.022), len, 0.136, 0.04);
     else
       for (const [a, b] of [
         [start, BISTRO.west],
@@ -86,7 +100,7 @@ function galleries(kit, north) {
         box(0xd0d6d5, x, y + 1.08, w - 0.056, 1.048, 2.16, 0.037);
         box(ink, x + 0.38, y + 1.13, w - 0.106, 0.179, 0.033, 0.081);
       }
-      for (const x of [-11.68, -4.5, 2.58, 9.78]) {
+      for (const x of [floor === 3 ? -11.68 : -10.86, -4.5, 2.58, 9.78]) {
         box(steel, x, y + 1.64, w - 0.046, 1.71, 1.21, 0.09);
         sign('news' + (floor % 3), x, y + 1.64, w - 0.096, 1.62, 1.1, face);
         lamp(0xffefcd, x, top - 0.128, w - 0.37, 1.28, 0.074, 0.29);
@@ -96,6 +110,8 @@ function galleries(kit, north) {
     for (let i = 0, q = 1.5; q + 6 < len; q += 7.2, i++) {
       const u = start - dir * (q + 0.55),
         w = u - dir * 3.25;
+      if (north && !floor && (u > -38 || (u > -51.9 && w < -41.26) || Math.abs(w + 59.41) < 2)) continue;
+      if (!north && !floor && u > 14 && u < 34) continue; // espresso counter and wing 8
       if (!north && ((floor && u > -17 && u < 16) || (!floor && u > -21 && u < 11.6))) continue;
       // Match the exact openings emitted by the model bake. The inset glass
       // remains visible around the pinboard and across the transom.
@@ -116,13 +132,18 @@ function galleries(kit, north) {
       if (!floor && i % 4 === 0) sign('exit', u, y + 2.51, v(0.025), 0.72, 0.35, face);
     }
     for (const [u, id] of bays) {
+      if (!floor && ((north && id !== 11) || id === 8)) continue;
       const col = id % 3 === 0 ? 0xdfaa2b : 0x146e9c;
       // The room directory places the wing, the baked openings fix the
       // nearest door. Never draw a second door over a window.
       const bay = Math.round(((start - u) * dir - 2.05) / 7.2);
-      const door = start - dir * (2.05 + bay * 7.2);
-      box(col, door, y + 2.55, v(0.01), 1.34, 0.64, 0.025);
-      for (const s of [-1, 1]) box(col, door + 0.63 * s, y + 1.12, v(0.027), 0.08, 2.24, 0.066);
+      // Wing 10 has a mapped double leaf below and narrower gallery doors
+      // above. Its trim must sit on the new face, clear of the old wall.
+      const door = id === 10 ? (floor ? -6.96 : -6.88) : start - dir * (2.05 + bay * 7.2);
+      const panel = d => (id === 10 ? (floor ? SOUTH_BAY.wall - 0.05 : 6.43) - d : v(d));
+      const half = id === 10 && !floor ? 0.93 : 0.63;
+      box(col, door, y + 2.55, panel(0.01), 2 * half + 0.08, 0.64, 0.025);
+      for (const s of [-1, 1]) box(col, door + half * s, y + 1.12, panel(0.027), 0.08, 2.24, 0.066);
       if (floor) {
         const flag = !north && u > SOUTH_BAY.west && u < SOUTH_BAY.east ? SOUTH_BAY.rail + 0.04 : v(1.95);
         // A numbered flag viewed along the gallery in either direction.
@@ -378,44 +399,97 @@ function palms(kit) {
   }
 }
 
-// Suspended struts in the west bay. The photograph establishes the envelope,
-// the pattern of the tension cables is a simplified interpretation.
+// OSM 13692205035 locates the hanging sphere in plan. Silver struts
+// are skewed along the 30 edges of an icosahedron, joined by fine cables.
+// The photograph gives the outline, not the exact tension network.
 function suspension({ pole }) {
-  const centre = p(-54.1, 17.4, -5.14);
-  const nodes = [];
-  for (let i = 0; i < 42; i++) {
-    const h = 1 - (i + 0.5) / 21,
-      r = Math.sqrt(1 - h * h);
-    nodes.push(
-      p(Math.cos(i * 2.4) * r, h, Math.sin(i * 2.4) * r)
-        .multiplyScalar(2.46)
-        .add(centre),
-    );
+  const centre = p(-51, 17.4, -5.4);
+  const sphere = new T.IcosahedronGeometry(1),
+    edges = new T.EdgesGeometry(sphere);
+  const positions = edges.attributes.position,
+    nodes = [];
+  for (let i = 0; i < positions.count; i += 2) {
+    const a = p(0, 0, 0).fromBufferAttribute(positions, i);
+    const b = p(0, 0, 0).fromBufferAttribute(positions, i + 1);
+    const radial = a.clone().add(b).normalize();
+    const tangent = b
+      .sub(a)
+      .normalize()
+      .applyAxisAngle(radial, Math.PI / 6);
+    const middle = centre.clone().addScaledVector(radial, 2.09);
+    const ends = [-1, 1].map(side => middle.clone().addScaledVector(tangent, side * 1.29));
+    nodes.push(...ends);
+    pole(i % 4 === 0 ? 0xbfcbd0 : 0x8799a6, ends[0], ends[1], 0.039);
   }
+  edges.dispose();
+  sphere.dispose();
+  const links = new Set();
   nodes.forEach((v, i) => {
-    if (i < 3) pole(steel, v, p(v.x, 22.94, v.z), 0.012);
-    pole(ink, v, nodes[(i + 7) % nodes.length], 0.031);
-    for (let j = 0; j < i; j++) if (v.distanceTo(nodes[j]) < 1.6) pole(steel, v, nodes[j], 0.009);
+    const near = nodes.map((w, j) => ({ j, d: v.distanceToSquared(w) })).sort((a, b) => a.d - b.d);
+    for (const { j } of near.slice(1, 4)) {
+      const key = Math.min(i, j) * nodes.length + Math.max(i, j);
+      if (links.has(key)) continue;
+      pole(ink, v, nodes[j], 0.009);
+      links.add(key);
+    }
   });
+  // Carry the top nodes to the two neighbouring roof girders.
+  for (const [x, z] of [
+    [-54.1, -5.4],
+    [-48.9, -6.9],
+    [-48.9, -3.9],
+  ]) {
+    const top = p(x, 22.75 + 0.142 * (z + 10) - 0.75, z);
+    const nearest = nodes.reduce((a, b) => (top.distanceToSquared(a) < top.distanceToSquared(b) ? a : b));
+    pole(steel, nearest, top, 0.013);
+  }
+}
+
+// Site map between the western bays. Schematic of MI's two five-finger wings.
+function hallMap({ box, shadow, solid }) {
+  const u = -59.41;
+  box(ink, u, F + 1.56, -12.28, 1.66, 1.24, 0.14);
+  box(ivory, u, F + 1.56, -12.196, 1.59, 1.17, 0.03);
+  box(0x155f8f, u, F + 2.044, -12.172, 1.59, 0.188, 0.021);
+  for (const side of [-1, 1]) {
+    box(steel, u, F + 1.47 + 0.108 * side, -12.17, 1.28, 0.074, 0.022);
+    for (let i = -2; i <= 2; i++) box(steel, u + 0.292 * i, F + 1.47 + 0.253 * side, -12.17, 0.112, 0.234, 0.022);
+  }
+  box(0xd44421, u - 0.517, F + 1.47, -12.148, 0.057, 0.057, 0.022);
+  shadow(u, F, -12.166, 2.01, 0.7);
+  solid(u, -12.249, 1.66, 0.196, F + 0.94, 1.24);
 }
 
 // A small Node test can construct the same layout without the texture sheet or actors.
-export function buildMagistrale(scene, world, atlas, person) {
+export function buildMagistrale(scene, world, atlas, person, fullCast = person) {
   const hall = new T.Group();
   hall.name = 'MI • Magistrale';
   scene.add(hall);
   const n = fittings(hall, world, 'MI • north', NF, atlas),
     s = fittings(hall, world, 'MI • south', SF, atlas);
+  hallEnvelope(n, s);
+  foyer(n, s);
   galleries(n, true);
   galleries(s, false);
+  exhibition(n);
+  hallMap(n);
   information(s);
   cafeteria(s, person);
+  coffee(s, fullCast);
+  const doors = rechnerDoors(hall, world, atlas);
+  const computers = fittings(hall, world, 'MI • Rechnerhalle', NF, atlas);
+  computerRoom(computers);
+  computerBanks(computers, fullCast);
+  const lab = computers.finish();
   suspension(n);
   // Keep the entire walk north of the mats, both stairs and all three portals open.
   let index = 0;
-  for (const x of [-14, -11, -8, -5, -2, 3, 9, 12, 15, 20, 23, 26, 29, 32, 35]) desk(s, x, 2.58, index++, person);
+  for (const x of [-14, -11, -8, -5, -2, 3, 9, 12, 15, 20, 23, 36]) desk(s, x, 2.58, index++, person);
   for (const x of [-39, -36, -33, -30, -24, -21, -18, -15]) desk(n, x, -5.43, index++, person, northWood);
   for (const x of [40, 43, 46, 49, 52]) desk(s, x, -1.23, index++, person);
+  // Two rows seen under the north gallery in the reverse slide view.
+  // Stop short of the through aisle at NF v = -10.6.
+  for (const x of [-24, -21, -18, -15]) desk(n, x, -8.18, index++, person, northWood);
   tree(n, -27, -5.35, 94);
   tree(s, 18, 3.06, 22);
   tree(s, -20.1, 4.9, 14);
@@ -439,10 +513,19 @@ export function buildMagistrale(scene, world, atlas, person) {
     const x = (s, d) => u + s * Math.cos(a) - d * Math.sin(a),
       z = (s, d) => v + s * Math.sin(a) + d * Math.cos(a);
     for (const d of [-0.54, 0.54]) n.box(0xdcd2af, x(2.1, d), F + 0.008, z(2.1, d), 4.19, 0.006, 0.026, -a);
+    // A cross line and smaller divisions alongside the two run-out rails.
+    // These are visual markings. They do not change landing or scoring.
+    n.box(0xdcd2af, x(0.028, 0.014), F + 0.009, z(0.028, 0.014), 0.023, 0.007, 1.076, -a);
+    for (let j = 1; j <= 16; j++) {
+      const d = i ? 0.54 : -0.54;
+      const len = j % 4 === 0 ? 0.164 : j % 2 === 0 ? 0.097 : 0.056;
+      const off = d + (Math.sign(d) * len) / 2;
+      n.box(0xdcd2af, x(j * 0.25, off), F + 0.009, z(j * 0.25, off), 0.016, 0.006, len, -a);
+    }
     n.shadow(x(-2.6, 0), F, z(-2.6, 0), 10.6, 1.84, -a);
   }
-  n.sign('exit', 57.8, F + 3.26, -12.24, 1.02, 0.49);
-  n.sign('exit', -75.68, F + 3.02, -6.65, 1.05, 0.51, Math.PI / 2);
+  n.sign('exit', 57.8, 9.655, -12.039, 0.815, 0.396);
+  n.sign('exit', -75.648, 9.49, -6.65, 1.05, 0.51, Math.PI / 2);
   n.sign('hs1', 69.32, F + 1.83, -5.98, 2.18, 1.06, -Math.PI / 2);
   for (const [id, x, z, a] of [
     [7, 54, 1.52, 0.25],
@@ -460,8 +543,12 @@ export function buildMagistrale(scene, world, atlas, person) {
   }
   n.finish();
   s.finish();
-  return camera => {
+  return (camera, dt = 0, player) => {
     const [u, v] = NF.l(camera.position.x, camera.position.z);
     hall.visible = Math.abs(u) < 154 && Math.abs(v) < 76 && camera.position.y < 68;
+    if (!hall.visible) return;
+    doors.group.visible = Math.abs(u - 28.7) < 75 && Math.abs(v + 12) < 55;
+    const open = doors.group.visible && doors.update(camera, dt, player);
+    lab.visible = Math.abs(u - 28.7) < 37 && (open || v < N_BACK + 0.2) && v > -62 && camera.position.y < 19;
   };
 }

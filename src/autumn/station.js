@@ -283,7 +283,7 @@ function busStop(scene, world, atlas) {
 
 export function station(scene, world, person, printed = true) {
   const atlas = printed ? prints() : null;
-  const updateStreet = streetPieces(scene, world);
+  const updateStreet = streetPieces(scene, world, printed);
   const groups = [busStop(scene, world, atlas)];
   for (const stop of stops) {
     const kit = fittings(scene, world, 'U6 • entrance ' + stop.id, null, atlas);

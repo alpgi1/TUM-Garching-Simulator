@@ -6,7 +6,12 @@
     "MI.SF": "src/world/magistrale.js SF",
     "U6": "world",
     "Galileo": "src/autumn/galileo.js galFrame",
-    "Mensa": "src/world/mensa.js W"
+    "Mensa": "src/world/mensa.js W",
+    "COS": "world",
+    "Entrepreneurship": "world",
+    "Chemistry": "world",
+    "MLL": "world",
+    "Physics": "world"
   },
   "rows": "MSDF rows are text, font, centre from bottom, em height as fraction of panel height",
   "signs": [
@@ -1040,6 +1045,125 @@
       "text": "SmartFoodie",
       "style": "white label, illustrative cabinet",
       "source": "https://www.openstreetmap.org/node/14358210514"
+    },
+    {
+      "site": "COS",
+      "key": "cos5132",
+      "at": [
+        347.0521,
+        5.3,
+        -488.2354
+      ],
+      "size": [
+        0.844,
+        2.392
+      ],
+      "turnDegrees": -98.13,
+      "text": "5132 · Boltzmannstraße 12 · Center for Organoid Systems and · Tissue Engineering",
+      "style": "Deep blue west face, white address and name in two lines",
+      "source": "https://nav.tum.de/cdn/lg/5132_0.webp"
+    },
+    {
+      "site": "Entrepreneurship",
+      "key": "delivery6",
+      "at": [
+        -140.95,
+        6.614,
+        -467.2
+      ],
+      "size": [
+        1.1,
+        2.994
+      ],
+      "turnDegrees": 90,
+      "text": "Entrepreneurship · Center · Lichtenbergstraße 6 · Anlieferung / Parkplätze · TUM · UnternehmerTUM · MakerSpace",
+      "style": "White wayfinding stele and right arrow by Lichtenbergstraße",
+      "source": "https://commons.wikimedia.org/wiki/File:Garching_Lichtenbergstrasse_6.jpg"
+    },
+    {
+      "site": "Chemistry",
+      "key": "chem5400",
+      "at": [
+        68.5943,
+        7.657,
+        -552.341
+      ],
+      "size": [
+        0.565,
+        0.73
+      ],
+      "turnDegrees": -8.118,
+      "text": "Department Chemie · 5400 · Lichtenbergstraße 4",
+      "style": "Door sidelight, TUM blue, white lettering",
+      "source": "https://commons.wikimedia.org/wiki/File:Kopffüßler_(Horst_Antes)_Garching_5.jpg"
+    },
+    {
+      "site": "MLL",
+      "key": "labCanopy",
+      "at": [
+        706.0531,
+        6.675,
+        -617.9174
+      ],
+      "size": [
+        3.142,
+        0.246
+      ],
+      "turnDegrees": -98.1,
+      "text": "BESCHLEUNIGERLABORATORIUM",
+      "style": "White capitals across aluminium fascia",
+      "source": "https://commons.wikimedia.org/wiki/File:Maier-Leibnitz-Laboratorium_01.jpg"
+    },
+    {
+      "site": "MLL",
+      "key": "labPlate",
+      "at": [
+        708.5872,
+        7.071,
+        -620.2789
+      ],
+      "size": [
+        0.636,
+        0.258
+      ],
+      "turnDegrees": -98.1,
+      "text": "BMZ",
+      "style": "Dark capitals in red border",
+      "source": "https://commons.wikimedia.org/wiki/File:Maier-Leibnitz-Laboratorium_01.jpg"
+    },
+    {
+      "site": "Physics",
+      "key": "physicsI",
+      "at": [
+        539.5889,
+        10.1,
+        -431.2545
+      ],
+      "size": [
+        2.294,
+        0.844
+      ],
+      "turnDegrees": -8.0817,
+      "text": "Fakultät für Physik · Technische Universität München",
+      "style": "White board over glass doors, blue department heading",
+      "source": "https://www.ph.nat.tum.de/fileadmin/w00bya/ph/News/Broschuere_50_Jahre_Physik-Department.pdf#page=9"
+    },
+    {
+      "site": "MI.NF",
+      "key": "roofMark",
+      "at": [
+        46.269,
+        22.95,
+        -24.4
+      ],
+      "size": [
+        1.486,
+        0.79
+      ],
+      "turnDegrees": 90,
+      "text": "TUM",
+      "style": "Blue initials on existing fifth-wing mount",
+      "source": "https://commons.wikimedia.org/wiki/File:TUM-Mathe-Informatik_2016-08-15_1.jpg"
     }
   ]
 }
