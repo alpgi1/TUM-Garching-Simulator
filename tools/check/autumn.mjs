@@ -239,24 +239,68 @@ try {
   const posed = await photoState();
   assert.ok(posed[0] < original[0] && !posed.at(-2));
   assert.ok(await page.locator('#photo .finder.grid').count());
-  if (process.argv.includes('--photo')) {
+  if (process.argv.includes('--photo') || process.argv.includes('--postcard')) {
+    const expose = () =>
+      page.evaluate(() => {
+        const { renderer: r, photo, post } = sim.app;
+        for (let j = 0; j < (post.nodes.traa ? 8 : 1); j++) {
+          r.info.reset();
+          r._nodes.nodeFrame.update();
+          r.info.frame = r._nodes.nodeFrame.frameId;
+          photo.frame();
+        }
+      });
     const download = page.waitForEvent('download');
     await page.locator('#photo .take').click();
-    await page.evaluate(() => {
-      const { renderer: r, photo, post } = sim.app;
-      for (let j = 0; j < (post.nodes.traa ? 8 : 1); j++) {
-        r.info.reset();
-        r._nodes.nodeFrame.update();
-        r.info.frame = r._nodes.nodeFrame.frameId;
-        photo.frame();
-      }
-    });
+    await expose();
     const file = await download;
     const { readFileSync } = await import('node:fs');
     const png = readFileSync(await file.path());
     assert.equal(png.subarray(1, 4).toString(), 'PNG');
     assert.ok(png.length > 16000);
     console.log('Camera export', png.readUInt32BE(16), png.readUInt32BE(20), png.length, 'bytes');
+    if (process.argv.includes('--postcard')) {
+      await page.locator('#photo .card-action').click();
+      await expose();
+      const ready = '#postcard.open .apply:enabled';
+      await page.waitForSelector(ready, { timeout: 60000 });
+      const stamps = page.locator('#postcard .inks button');
+      assert.deepEqual(await stamps.evaluateAll(els => els.map(el => el.getAttribute('aria-label'))), ['GARCHING', 'MW', 'U6']);
+      const proof = () => page.locator('#postcard canvas').evaluate(card => card.toDataURL());
+      await stamps.first().click();
+      await page.waitForSelector(ready, { timeout: 10000 });
+      const mountain = await proof();
+      await stamps.last().click();
+      await page.waitForSelector(ready, { timeout: 10000 });
+      const railway = await proof();
+      assert.notEqual(railway, mountain);
+      const caption = page.locator('#postcard input');
+      assert.equal(await caption.getAttribute('placeholder'), 'U6 platform');
+      await caption.fill('Garching’de bir gün');
+      assert.ok((await proof()) !== railway);
+      await caption.fill('');
+      assert.ok((await proof()) === railway);
+      const printing = page.waitForEvent('download', { timeout: 30000 });
+      await page.locator(ready).click();
+      const print = await printing;
+      assert.equal(print.suggestedFilename(), 'Garching-Postcard.png');
+      const bytes = readFileSync(await print.path());
+      assert.equal(bytes.subarray(1, 4).toString(), 'PNG');
+      assert.ok(bytes.readUInt32BE(16) > png.readUInt32BE(16) && bytes.readUInt32BE(20) > png.readUInt32BE(20));
+      console.log('Postcard with U6 stamp', bytes.readUInt32BE(16), bytes.readUInt32BE(20), bytes.length, 'bytes');
+      if (process.env.GARCHING_SHOTS) {
+        await print.saveAs(process.env.GARCHING_SHOTS + '/Garching-Kartpostal.png');
+        await page.setViewportSize({ width: 1140, height: 710 });
+        await page.waitForTimeout(600);
+        await page.screenshot({ path: process.env.GARCHING_SHOTS + '/postcard.jpg', quality: 94 });
+        await page.setViewportSize({ width: 800, height: 500 });
+      }
+      await page.keyboard.press('Escape');
+      assert.ok(
+        await page.evaluate(() => sim.app.ui.panels.top === sim.app.photo.panel && document.activeElement.matches('#photo .finder')),
+      );
+      assert.deepEqual(await photoState(), posed);
+    }
   }
   await page.keyboard.press('Escape');
   assert.deepEqual(await photoState(), original);

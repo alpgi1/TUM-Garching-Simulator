@@ -1,6 +1,7 @@
 // Freeze the game at the current camera. The frame contains only the renderer
 // canvas. Composition marks and controls are DOM elements above it.
 import { Euler, MathUtils } from 'three/webgpu';
+import { postcard } from './postcard.js';
 import { el } from '../ui/panel.js';
 
 export function photoMode(app) {
@@ -14,9 +15,10 @@ export function photoMode(app) {
   const grid = el('button', { onclick: toggleGrid, 'aria-pressed': 'false' }, 'Grid');
   const person = el('button', { onclick: toggleBody, 'aria-pressed': 'true' }, 'Student');
   const reset = el('button', { onclick: restore }, 'Reset');
-  const save = el('button.take', { onclick: shoot }, 'Save PNG');
+  const print = el('button.card-action', { onclick: () => shoot(true) }, 'Postcard');
+  const save = el('button.take', { onclick: () => shoot() }, 'Save PNG');
   const exit = el('button', { onclick: () => panel.close(), 'aria-label': 'Leave photo mode' }, '×');
-  const toolbar = el('div.photo-tools', {}, el('div.lens', {}, out, lens, closer), grid, person, reset, save, exit);
+  const toolbar = el('div.photo-tools', {}, el('div.lens', {}, out, lens, closer), grid, person, reset, print, save, exit);
   const heading = el('header', {}, el('strong', {}, 'Photo mode'), info);
   const pose = new Euler(0, 0, 0, 'YXZ');
   let original,
@@ -44,10 +46,11 @@ export function photoMode(app) {
       panel.root.inert = true;
       drag = null;
       pending = false;
-      save.disabled = false;
+      save.disabled = print.disabled = false;
       frames = 0;
     },
   });
+  const shop = postcard(app);
   panel.root.setAttribute('aria-label', 'Photo mode');
   panel.root.inert = true;
   function resetCamera() {
@@ -117,6 +120,7 @@ export function photoMode(app) {
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input,textarea,[contenteditable]')) return;
     if (e.code === 'KeyC' && !e.repeat) {
+      if (shop.panel.isOpen) return shop.panel.close();
       if (panel.isOpen) return panel.close();
       open();
       return;
@@ -124,7 +128,7 @@ export function photoMode(app) {
     if (panels.top !== panel) return;
     if (e.code === 'Tab') {
       e.preventDefault();
-      const options = [view, out, closer, grid, person, reset, save, exit].filter(o => !o.disabled && !o.hidden);
+      const options = [view, out, closer, grid, person, reset, print, save, exit].filter(o => !o.disabled && !o.hidden);
       const i = options.indexOf(document.activeElement);
       options[(i + options.length + (e.shiftKey ? -1 : 1)) % options.length].focus();
       return;
@@ -148,32 +152,47 @@ export function photoMode(app) {
   addEventListener('resize', () => {
     if (panel.isOpen) refresh();
   });
-  function shoot() {
+  function shoot(asCard = false) {
     if (save.disabled) return;
-    pending = true;
-    save.disabled = true;
-    info.textContent = 'Preparing PNG…';
+    pending = asCard ? 'card' : 'photo';
+    save.disabled = print.disabled = true;
+    info.textContent = asCard ? 'Preparing print…' : 'Preparing PNG…';
     frames = Math.max(frames, 1);
   }
-  function exportFrame() {
+  function exportFrame(mode) {
     const mark = session;
     const canvas = renderer.domElement;
     const fail = () => {
       if (mark !== session) return;
       info.textContent = 'Could not capture this frame. Try again.';
-      save.disabled = false;
+      save.disabled = print.disabled = false;
     };
     // Read in the same task as the draw, including on a WebGPU canvas.
     try {
-      canvas.toBlob(blob => {
+      canvas.toBlob(async blob => {
         if (mark !== session) return;
         if (!blob) return fail();
+        if (mode === 'card') {
+          try {
+            const bitmap = await createImageBitmap(blob);
+            if (mark !== session) {
+              bitmap.close();
+              return;
+            }
+            shop.show(bitmap);
+            save.disabled = print.disabled = false;
+            info.textContent = 'Drag to frame · Scroll to zoom · Esc to return';
+          } catch {
+            fail();
+          }
+          return;
+        }
         const url = URL.createObjectURL(blob);
         const a = el('a', { download: 'Garching-' + new Date().toISOString().replace(/[:.]/g, '-') + '.png', href: url });
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 30000);
         info.textContent = 'PNG ready · ' + canvas.width + ' × ' + canvas.height;
-        save.disabled = false;
+        save.disabled = print.disabled = false;
       }, 'image/png');
     } catch {
       fail();
@@ -181,12 +200,14 @@ export function photoMode(app) {
   }
   return {
     open,
+    panel,
     frame() {
       if (panels.top !== panel || !frames) return;
       app.render();
       if (--frames === 0 && pending) {
+        const mode = pending;
         pending = false;
-        exportFrame();
+        exportFrame(mode);
       }
     },
   };

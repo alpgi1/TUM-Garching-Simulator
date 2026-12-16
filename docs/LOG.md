@@ -1165,3 +1165,18 @@ and owner confirmation of uncertain locations remain separate checks.
 - `node tools/check/journal.mjs`, outfits and season checks, the offline
   build and Chromium checks. The passport can run in memory when the
   browser blocks local storage. Progress belongs to this browser and origin.
+
+## Batch 25 · Print shop
+
+- The camera opens a [postcard proof](shots/b25-01-postcard.jpg) from the
+  same rendered photograph. Keep the nearest stop or replace it with a
+  short caption. Stamp the print with the Alpine emblem or a collected
+  illustration. The paper, type and postmark are drawn at export size.
+- Captures, edits and PNG downloads run locally. Esc returns to the
+  camera with its pose, visibility and grid preserved. Closing an unfinished
+  proof invalidates pending work and releases its bitmap.
+- Checked previews at 1200 × 740, 800 × 500 and 390 × 820. The standalone
+  Chromium test with external resources blocked exported an 800 × 500
+  camera frame and a 960 × 754 print on the U6 platform. The test
+  switches the stamp, types a Turkish caption, clears it and checks the
+  original design returns. Run with `--standalone --postcard --passport`.
