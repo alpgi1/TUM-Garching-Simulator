@@ -4,14 +4,14 @@
 // and an arcade to the south, all three open to walk through. Sizes and sources: docs/buildings/mensa.md.
 // Heights are world metres (470 m above sea level = 0).
 import { Model, clockwise } from './kit.mjs';
+import { O, C, S, W, bay, ROUND, LONG } from '../../src/world/mensa.js';
+import { diningHall } from './diningHall.mjs';
 
 const m = new Model('mensa', { replaces: ['DEBY_LOD2_108180799'] });
 export default m;
 
 // The building's own frame: u east along the north facade, v south along the west facade, metres from the north-west
 // corner of the roof (laser). It is turned 8 degrees clockwise from the map grid.
-const O = [242.522, -603.863], A = 8 * Math.PI / 180, C = Math.cos(A), S = Math.sin(A);
-const W = (u, v) => [O[0] + u * C - v * S, O[1] + u * S + v * C];
 const P = (u, y, v) => { const [x, z] = W(u, v); return [x, y, z]; };
 const rect = (u0, v0, u1, v1) => [W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)];
 // Flat parts take their uvs in this frame (u, v; or v, u while `across` is set, for slats that run along u).
@@ -28,7 +28,7 @@ let across = false;
   };
 }
 
-const SIZE = 75.6, B = SIZE / 29;                    // the facade grid: 29 bays of 2.607 m, timber panels half as wide
+const SIZE = 75.6, B = bay;                    // the facade grid: 29 bays of 2.607 m, timber panels half as wide
 const FOOT = 0.8;                                    // walls start below the ground (4.3-4.7)
 const GF = 7.4, SILL = 8.15, TRANSOM = 9.68, HEAD = 13.6, ROOF = 15.85, TOP = 16.4;
 const LOW = 4.45;                                    // sill of the ground-floor glass
@@ -45,7 +45,7 @@ const panel = (f, s0, s1, y0, y1, mat, d = 0) => m.face([at(f, s1, y0, d), at(f,
 const wall = (f, y0, y1, mat, openings = []) => {
   m.wall([W(...f.a), W(...f.b)], y0, y1, mat, { openings, v0: 4.3 });
 };
-const glass = (s0, s1, y0, y1, mat = 'mensaGlass', depth = 0.15) => ({ s0, s1, y0, y1, mat, depth, side: 'mensaAlu' });
+const glass = (s0, s1, y0, y1, mat = 'railGlass', depth = 0.15) => ({ s0, s1, y0, y1, mat, depth, side: 'mensaAlu' });
 const open = (s0, s1) => ({ s0, s1, y0: FOOT, y1: GF, mat: 'none', depth: 0 });
 /** The upper band of glass: a low pane under the transom and a tall one, or a fabric screen let down over the tall one. */
 const band = (s0, s1, screen = 0) => screen
@@ -53,23 +53,34 @@ const band = (s0, s1, screen = 0) => screen
   : [glass(s0, s1, SILL, TRANSOM), glass(s0, s1, TRANSOM, HEAD)];
 const bands = [];                                    // [face, s0, s1, y0, y1]: for the rails and boxes
 
+// Full-height glazed fronts with open pairs of doors.
+function doors(a, b, centres) {
+  const result = [];
+  for (const centre of centres) {
+    result.push(glass(a, centre - 1.25, LOW, GF), open(centre - 1.25, centre + 1.25));
+    a = centre + 1.25;
+  }
+  result.push(glass(a, b, LOW, GF));
+  return result;
+}
+
 // ---------------------------------------------------------------- the four outer facades
 const N = side([0, 0], [SIZE, 0]), E = side([SIZE, 0], [SIZE, SIZE]), Sd = side([SIZE, SIZE], [0, SIZE]), Wd = side([0, SIZE], [0, 0]);
 // north: the passage, a glazed service door, a lower band of glass in front of the servery
-wall(N, FOOT, TOP, 'mensaTimber', [open(5 * B, PASS), glass(7.5 * B, 10.5 * B, 4.4, 7.0, 'glassDoor', 0.25), glass(5 * B, 21 * B, SILL, 11.6)]);
+wall(N, FOOT, TOP, 'mensaTimber', [open(5 * B, PASS), glass(7.5 * B, 10.5 * B, 4.4, 7.0, 'glassDoor', 0.25), glass(5 * B, 21 * B, SILL, 11.6, 'mensaGlass')]);
 bands.push([N, 5 * B, 21 * B, SILL, 11.6]);
 // east: a window in the closed north part, the loading bay down at the ramp, the entrance in its porch, a dark band of
 // glass on the ground floor, and the dining hall above with its screens let down (as in the photo of March 2020)
 wall(E, FOOT, TOP, 'mensaTimber', [
-  glass(0.5 * B, 3 * B, 9.6, 12.6), { s0: 6.4, s1: 16.4, y0: 3.3, y1: GF, mat: 'ribLight', depth: 0.35, side: 'mensaTimber', sill: 'concrete' },
-  { s0: HALL, s1: 11 * B, y0: 4.42, y1: GF, mat: 'glassDoor', depth: 1.8, side: 'mensaTimber', sill: 'concrete' },
+  glass(0.5 * B, 3 * B, 9.6, 12.6, 'mensaGlass'), { s0: 6.4, s1: 16.4, y0: 3.3, y1: GF, mat: 'ribLight', depth: 0.35, side: 'mensaTimber', sill: 'concrete' },
+  open(HALL, 11 * B),
   glass(44.7, 61.8, 4.7, GF, 'glassDark', 0.1), ...band(HALL, SIZE, 10.0)]);
 bands.push([E, HALL, SIZE, SILL, HEAD]);
 // south: closed corners, the glass lobby, the arcade; the dining hall's glass runs the whole length
-wall(Sd, FOOT, TOP, 'mensaTimber', [glass(9 * B, 13 * B, LOW, GF, 'mensaGlassLow'), open(13 * B, 24 * B), ...band(0, SIZE)]);
+wall(Sd, FOOT, TOP, 'mensaTimber', [...doors(9*B, 13*B, [11*B]), open(13 * B, 24 * B), ...band(0, SIZE)]);
 bands.push([Sd, 0, SIZE, SILL, HEAD]);
 // west: the cafeteria's glass on the ground floor; above, small windows in the north block, then the dining hall
-wall(Wd, FOOT, TOP, 'mensaTimber', [glass(5 * B, 26 * B, LOW, GF, 'mensaGlassLow'), glass(25 * B, 28 * B, 8.3, 11.5, 'mensaGlassLow'), ...band(0, 20 * B)]);
+wall(Wd, FOOT, TOP, 'mensaTimber', [glass(5 * B, 20 * B, LOW, GF, 'railGlass'), glass(20 * B, 26 * B, LOW, GF, 'mensaGlassLow'), glass(25 * B, 28 * B, 8.3, 11.5, 'mensaGlassLow'), ...band(0, 20 * B)]);
 bands.push([Wd, 0, 20 * B, SILL, HEAD], [Wd, 25 * B, 28 * B, 8.3, 11.5]);
 
 // a light concrete plinth where the timber meets the ground
@@ -91,10 +102,10 @@ for (const f of [CN, CW, CS, CE]) { wall(f, GF, TOP, 'mensaTimber', band(0, f.L)
 // north-west), then the cafeteria's glass towards the hall and the courtyard, the south block along the arcade.
 const GW = side([COURT.u0, HALL], [COURT.u0, SIZE]);
 wall(side([COURT.u0, 0], [COURT.u0, HALL]), FOOT, GF, 'concrete');
-wall(GW, FOOT, GF, 'mensaTimber', [glass(0, 15 * B, LOW, GF, 'mensaGlassLow')]);
+wall(GW, FOOT, GF, 'mensaTimber', doors(0, 15 * B, [B, 8 * B, 14 * B]));
 // east line (u = 16 bays): glass all along, the lobby by the arcade and the foyer with the grand stair
 const GE = side([COURT.u1, SIZE], [COURT.u1, HALL]);
-wall(GE, FOOT, GF, 'mensaTimber', [glass(0, GE.L, LOW, GF, 'mensaGlassLow')]);
+wall(GE, FOOT, GF, 'mensaTimber', doors(0, GE.L, [2.5 * B, 6.5 * B, 16.5 * B, 19 * B]));
 // the kitchen: its dark back wall along the hall, its concrete side along the passage
 const KS = side([COURT.u1, HALL], [PASS, HALL]), KW = side([PASS, HALL], [PASS, 0]);
 wall(KS, FOOT, GF, 'darkSteel');
@@ -238,13 +249,10 @@ function longTable(u0, u1, v, g) {
     bar([uf, top - 0.09, v - 0.36], [uf, top - 0.09, v + 0.36], 0.05, 0.05);
   }
 }
-const ROUND = [[22.7, 54.0, 4.52], [24.9, 49.9, 4.48], [23.7, 44.2, 4.51], [28.2, 51.6, 4.5], [32.4, 49.6, 4.51], [34.8, 44.3, 4.59],
-  [36.7, 37.0, 4.66], [36.2, 53.7, 4.63], [29.4, 41.4, 4.55], [28.6, 55.4, 4.5], [32.4, 54.6, 4.5], [36.6, 47.8, 4.61], [25.4, 57.6, 4.53]];
 ROUND.forEach(([u, v, g], i) => roundTable(u, v, g, ((i * 47) % 120) * DEG));
 // long tables 2.0 m apart (no way between them), 2.4-2.5 m where one can walk between; 1.2 m clear of the glass for the
 // cafeteria's doors
-for (const [v, g] of [[55.1, 4.69], [53.1, 4.7], [51.1, 4.7], [48.6, 4.7], [46.6, 4.71], [44.2, 4.73], [42.2, 4.74], [39.8, 4.73], [37.8, 4.71],
-  [35.4, 4.74]]) longTable(14.25, 18.25, v, g);
+for (const [v, g] of LONG) longTable(14.25, 18.25, v, g);
 
 // The sculpture north-east of the pines: two heads in profile, cut from thick weathering steel, one behind the other
 // (the real one is a single block with a figure cut through it).
@@ -287,3 +295,6 @@ m.thin(() => {
     }
   }
 });
+
+// The public rooms are continuous with the existing exterior and courtyard.
+diningHall(m);

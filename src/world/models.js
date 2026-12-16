@@ -44,7 +44,11 @@ export function buildModels(pack, facadeSet, groundSet, occlusion = null) {
     body.castShadow = !m.noShadow;                     // noShadow: the MI hall's glass, which lets the sun into the hall
     body.receiveShadow = true;
     group.add(body);
-    if (through.length) { const pane = mesh(through, clear); pane.name += '_glass'; pane.receiveShadow = true; group.add(pane); }
+    if (through.length) {
+      const panes = m.id === 'mensa' ? clearGlassMaterial() : clear;
+      if (m.id === 'mensa') panes.side = THREE.DoubleSide;
+      const pane = mesh(through, panes); pane.name += '_glass'; pane.receiveShadow = true; group.add(pane);
+    }
     if (barred.length) { const b = mesh(barred, bars ??= barsMaterial()); b.name += '_bars'; b.receiveShadow = true; group.add(b); }
     if (m.solid) solids.push(mesh(idx.subarray(0, m.solid), null));
     holes.push(...m.holes);

@@ -83,7 +83,7 @@ Magistrale, MI entrance, U6, Mensa, Galileo and the routes between them. Keep ma
 
 | id | | item |
 |---|---|---|
-| P1 | [~] (10) | **8.** The MI hall has 51 instanced students.  Static life first: people sitting and standing at the U6 exits, the Mensa and the MI entrance. **MW trial.** At MW there are eight gesturing students and four walkers. **9.** Four people sit by the grove and eleven stand in the MI square. **10.** Seventeen waiting at the three U6 entrances. Mensa is next. |
+| P1 | [x] (11) | **8.** The MI hall has 51 instanced students.  Static life first: people sitting and standing at the U6 exits, the Mensa and the MI entrance. **MW trial.** At MW there are eight gesturing students and four walkers. **9.** Four people sit by the grove and eleven stand in the MI square. **10.** Seventeen waiting at the three U6 entrances. **11.** There are 107 people at the Mensa, including cafe, court, tables and counter queues. |
 | P2 | [~] (7) | People at real proportions: Quaternius Universal Animation Library 1 and 2 with the Universal Base Characters (CC0), reduced to 1.5-3k triangles, or bodies made with MPFB2 in Blender (CC0 assets); 10-20 base people, clothing palettes, height 0.9-1.1, body width, backpacks and bags. **7.** The MW cast uses one existing rig with new skinned garment cuts, head details, height, colour and accessory variations. Separate base bodies and crowd LODs remain open. |
 | P3 | [ ] | Crowd animation from a baked bone texture: one instanced draw, three levels of detail (near: full skin with foot IK, at most ~30; middle: baked, ~1.5k triangles, capsule shadow; far: rigid parts or impostor); the previous pose for motion vectors. |
 | P4 | [ ] | Where people walk: a graph from the OSM footways plus building entrances, U-Bahn entrances, the bus stop, the Mensa, car parks and bike racks; A*, keep right, separation; a navigation mesh (recast) for open squares if the graph is not enough. People make way for the player. **Research after 7.** Compare Recast JS and navcat at the U6–MW approach. Include the MW planters and parked bikes. |
@@ -196,13 +196,13 @@ Street furniture and dressing:
 | M11 | [~] (8) | Dress the Magistrale. Lights, furniture, posters, notice boards and an information counter are in. Confirm the shops and café. |
 | M12 | [~] (8) | Reviewed both previously missing Commons views, "050322-tumuenchen-parabeln.jpg" and "Tum-fmi-parabel.jpg". The mat table and opposing open ends are visible. Check lane order, exact start and end points, platform, bar, gallery depth and columns, lower west floor and top slope. |
 | M13 | [ ] | Slide sounds in the `?sounds` listening page; a shared leaderboard would need a server (later, if wanted). |
-| M3 | [~] MW trial | More detail on the main buildings: signs and lettering, see-through railings, entrance halls (now mostly covered by section 4 and per building in `docs/buildings/next-steps.md`). **MW trial.** The MW glazing has a shallow room behind it. The doors remain closed and the layout is illustrative. |
+| M3 | [~] (11) | More detail on the main buildings: signs and lettering, see-through railings, entrance halls (now mostly covered by section 4 and per building in `docs/buildings/next-steps.md`). **MW trial.** The MW glazing has a shallow room behind it. The doors remain closed and the layout is illustrative. **8–11.** MI interior, MI square, U6 fittings and public Mensa rooms with operable routes are in. Galileo and the MW rooms remain open. |
 | M4 | [ ] | Web swinging: port `prototype-swing` to the current line, resolve the clash of the E key with the bike. |
 | M5 | [ ] | Wave 5d.3: the reactor site's auxiliary buildings (UYA..., the cyclotron, IAZ). |
 | M6 | [ ] | Wave 5d.4: the centre (MSB, Interim Audimax, test hall 17, Rechenzentrum). |
 | M7 | [ ] | Wave 5d.5: the IPP site (about 60 buildings; research first). |
 | M8 | [ ] | Wave 5d.6: the west (EI, Siemens, SAP, the OvM tower, the storage library, Newton and the unnamed). |
-| M9 | [ ] | Passages under buildings that are open in reality are still closed (Galileo, Mensa, StudiTUM). |
+| M9 | [~] (11) | Passages under buildings that are open in reality are still closed (Galileo, Mensa, StudiTUM). **11.** Walkable Mensa east and south entrances, foyer, upper circuit and cafe. See the building notes for closed areas. |
 | M10 | [ ] | The campus calendar (GLÜHNIX, GARNIX, hackaTUM, Campus Run, Open House), basketball, stamps, the 8 am lecture dash, the U6 arrival scene, photo mode, the title screen, publishing (`DESIGN.md` section 9). |
 
 ## 7. For the owner
