@@ -1123,3 +1123,24 @@ and owner confirmation of uncertain locations remain separate checks.
 - Ran the outfits and season checks, the standalone build and Chromium
   WebGL 2 tests for previews, rotation, cancel, apply and reopen at 1200 ×
   750, with additional layout checks at 780 × 510 and 390 × 840.
+
+## Batch 23 · Between lectures
+
+- [Arrival](shots/b23-01-cover.jpg) is an original four-plane SVG poster of
+  the MW courtyard. The sky, student and canopy follow the pointer, leaves
+  drift and the scarf flutters. Reduced motion keeps the print still.
+  The loading bar now advances through world building and map preparation.
+  The first 3D view is drawn under the print before the entry button appears.
+  Direct arrivals skip the button.
+- The [walk](shots/b23-02-walk.jpg) has one strip for the primary actions.
+  **H** opens the remaining controls. The [guide](shots/b23-03-guide.jpg),
+  photo controls, [map](shots/b23-04-map.jpg) and help use the same print
+  palette. The narrow map stacks the search and map vertically.
+- Checked the standalone HTML in Chromium with WebGL 2 and a network
+  guard. Enter, guide, camera, menu, map, performance toggles and guided
+  walk worked. Checked the menu and map at 390 × 844. Additional cover
+  layouts included 800 × 420, 1024 × 768 and 1360 × 850.
+  The renderer here uses CPU emulation. Startup time on a real GPU is unmeasured.
+- The extended browser run with `--standalone --cover --photo` also
+  verified outfit changes, timings at three simulation rates, all eight
+  guide landings, all three U6 transfers and an 800 × 500 PNG download.

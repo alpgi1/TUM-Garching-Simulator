@@ -31,9 +31,11 @@ try {
     });
   });
   const local = process.argv.includes('--file');
+  const cover = process.argv.includes('--cover');
+  const query = '?' + (cover ? '' : 'debug&') + 'quality=fixed&webgl';
   if (local || process.argv.includes('--standalone')) {
     const path = 'dist/Garching-Campus.html';
-    const url = (local ? pathToFileURL(path).href : 'http://localhost:5391/Garching-Campus.html') + '?debug&quality=fixed&webgl';
+    const url = (local ? pathToFileURL(path).href : 'http://localhost:5391/Garching-Campus.html') + query;
     await page.route(/^https?:/, route => {
       if (!local && route.request().url() === url) return route.fulfill({ path, contentType: 'text/html' });
       errors.push('Unexpected request in the single-file build: ' + route.request().url());
@@ -41,7 +43,7 @@ try {
     });
     await page.goto(url);
   } else {
-    await page.goto('http://localhost:5391/?debug&quality=fixed&webgl');
+    await page.goto('http://localhost:5391/' + query);
   }
   await page
     .waitForFunction(() => window.sim || document.querySelector('#loading.error'), null, { polling: 200 })
@@ -49,6 +51,28 @@ try {
       throw new Error(errors.join('\n') || err.message);
     });
   assert.deepEqual(errors, []);
+  if (cover) {
+    await page.waitForSelector('#loading.ready');
+    assert.ok(await page.evaluate(() => sim.app.paused && document.fonts.check('575 34px Fraunces')));
+    await page.keyboard.press('Enter');
+    assert.equal(await page.evaluate(() => sim.app.paused), false);
+  }
+  await page.keyboard.press('h');
+  await page.locator('#campus-menu nav button').first().click();
+  assert.ok(await page.evaluate(() => sim.app.ui.fullmap.isOpen));
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('k');
+  await page.waitForSelector('#studio .stand p[hidden]', { state: 'attached' });
+  await page.locator('#studio .looks button').nth(1).click();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.evaluate(() => sim.app.studio.style.coat), 0);
+  await page.keyboard.press('k');
+  await page.locator('#studio .looks button').nth(1).click();
+  await page.locator('#studio .apply').click();
+  assert.equal(await page.evaluate(() => sim.app.avatar.palette[0]), 0xa93d28);
+  assert.equal(await page.evaluate(() => sim.app.paused), false);
+  console.log('Campus menu, map, studio preview, cancel and apply passed');
   const start = await page.evaluate(() => {
     const { app } = sim;
     app.renderer.setAnimationLoop(null);

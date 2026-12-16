@@ -31,6 +31,7 @@ import { installDebug } from './debug.js';
 import { MapData } from './ui/map/vectors.js';
 import { createPainter } from './ui/map/paint.js';
 import { BaseTiles } from './ui/map/tiles.js';
+import { arrive } from './ui/arrival.js';
 import { createUI } from './ui/index.js';
 import { createAudio } from './audio/index.js';
 import { MAKET, MAKET_OPT, maketScene, maketUniforms, paintRamp, RAMPS } from './look/maket.js';
@@ -85,7 +86,7 @@ async function main() {
   const manifest = await loadJson(DATA + 'manifest.json');
   const total = manifest.files.reduce((a, f) => a + f.bytes, 0);
   let got = 0;
-  const onBytes = n => { got += n; progress(Math.min(got / total, 1), `Loading the campus · ${(got / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`); };
+  const onBytes = n => { got += n; progress(Math.min(got / total, 1) * 0.63, `Loading the campus · ${(got / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB`); };
   const autumnModule = autumn ? import('./autumn/index.js').then(m => m.loadAutumn()) : null;
   const aoPack = (MAKET && MAKET_OPT.bakedAO) || autumn ? fetchOcclusion(DATA + 'ao.bin.gz') : null;   // baked occlusion
   // batch 6, the small ground detail (decals, fallen leaves, worn grass): ?detail=0 turns all of it off, ?decals=0 the
@@ -111,7 +112,7 @@ async function main() {
     withDetail ? loadDecalAtlas(TEXTURES) : null,
     ...manifest.buildings.chunks.map(c => loadPack(DATA + c, onBytes)),
   ]);
-  progress(1, 'Building the world');
+  progress(0.65, 'Building the world');
   await new Promise(r => setTimeout(r, 0));
 
   // --- world
@@ -141,17 +142,17 @@ async function main() {
   for (const c of chunks) buildings.add(chunkMesh(c, bmat));
   scene.add(buildings);
 
-  progress(1, 'Growing the trees');
+  progress(0.75, 'Growing the trees');
   const forest = await Forest.create(renderer, treeModels, treePack);
   scene.add(forest.group);
 
   // --- the map: its base painted once at 1 px/m from the ground raster and the trees, the rest drawn live (src/ui/map)
   let mapData = null, tiles = null;
   if (mapJson) {
-    progress(0, 'Painting the map');
+    progress(0.8, 'Painting the map');
     mapData = new MapData({ manifest, buildings: info.buildings, map: { ...mapJson, bikes: mapStations(mapJson.bikes) } });
     tiles = new BaseTiles(createPainter(ground, treePack), mapJson.box);
-    await tiles.prepare(f => progress(f));
+    await tiles.prepare(f => progress(0.8 + f * 0.14));
   } else console.warn('no map in this pack: run npm run bake');
 
   // --- light: a clear October morning, the sun in the south-east
@@ -320,6 +321,7 @@ async function main() {
   app.quality = quality;
 
   const performanceFrame = courtyard && courtyard.performancePanel(app, preset);
+  if (app.ui && courtyard) app.shelf = courtyard.shelf(app, ui.hint);
   let last = performance.now(), frames = 0, acc = 0;
   renderer.setAnimationLoop(now => {
     const real = (now - last) / 1000, dt = Math.min(Math.max(real, 0), 0.1);   // the first frame's time can come before `last`
@@ -340,9 +342,8 @@ async function main() {
     }
   });
   requestAnimationFrame(() => requestAnimationFrame(() => fitShadows()));   // the cascades exist after the first frame
-  ui.loading.classList.add('done');
-  setTimeout(() => ui.loading.remove(), 800);
-  app.ui?.start();
+  progress(0.97, 'Lighting the campus');
+  arrive(app, ui.loading, params, autumn);
   const walked = () => {                                                 // the controls are explained until they are used
     const { x, y } = player.input.move;
     if (!x && !y) return;
