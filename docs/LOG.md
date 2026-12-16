@@ -1226,3 +1226,13 @@ entrance backdrop. Updated the model pack and baked 15,251,280 occlusion rays ac
 `node tools/check/avenue.mjs` covered 485 m round trip with 2.44 m minimum clearance, and 36 m to
 the desks and back with 2.39 m clearance.
 See the [entrance view](shots/b28-01-street.jpg) from the software renderer before the final display adjustment.
+
+## Batch 29 · Public routes and MI
+
+Restored the missing cut in the Mensa north passage. With the new kitchen return, a walker crosses
+the threshold both ways along 100 m of the passage and covered hall. Eleven outdoor round trips
+include that route, the south arcade, the StudiTUM terrace and eight Galileo approaches. Tested
+the Mensa stairs and floor circuit over 374 m separately. Added a reconstructed counter at 00.10.021,
+a pointer to MPIC in wing 6 and a continuous rim up to the exact tip of each slide. The floor
+marks follow the simulated run-outs. Checks in `avenue.mjs`, `dining.mjs`, `interior.mjs` and
+`slide.mjs routes ride edges bike --furnished`. See [MI](buildings/mi.md) for what the photos establish.

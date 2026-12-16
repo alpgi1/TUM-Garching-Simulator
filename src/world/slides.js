@@ -141,8 +141,10 @@ export function createSlides() {
     const g = [], q = {};
     for (const p of paths) for (const side of [-1, 1]) {
       const pts = [];
-      for (let s = p.mouth; s <= p.end + 1e-6; s += 0.25) {
-        sampleAt(p, Math.min(s, p.end), q);
+      // Include the tip even when the length is not a multiple of 25 cm.
+      const count = Math.ceil((p.end - p.mouth) / .25);
+      for (let i=0; i<=count; i++) {
+        sampleAt(p, p.mouth + (p.end - p.mouth) * i / count, q);
         const t = new THREE.Vector3(q.tx, q.ty, q.tz), up = new THREE.Vector3(q.ux, q.uy, q.uz), sd = new THREE.Vector3().crossVectors(t, up).normalize();
         pts.push(new THREE.Vector3(q.x + q.ux * TUBE_R, q.y + q.uy * TUBE_R, q.z + q.uz * TUBE_R).addScaledVector(sd, side * (R + 0.012)));
       }

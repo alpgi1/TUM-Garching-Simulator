@@ -193,8 +193,8 @@ Street furniture and dressing:
 |---|---|---|
 | M1 | [x] 500c3c8 | The slide ride (Parabelrutschen): pick up a mat, climb to the 3rd floor, ride one of the two tubes, a timed run, a personal best, a local leaderboard, mat physics and speed feel (`DESIGN.md` signature mechanic; `docs/buildings/mi.md`, "The Magistrale inside"). |
 | M2 | [x] (8) | The MI interior. Floors, galleries, bridges, stairs, the slides and inside roof in 500c3c8. Lamps, wing labels, fittings and seating in autumn. See M11 and M12 for outstanding details. |
-| M11 | [~] (8) | Dress the Magistrale. Lights, furniture, posters, notice boards and an information counter are in. Confirm the shops and café. |
-| M12 | [~] (8) | Reviewed both previously missing Commons views, "050322-tumuenchen-parabeln.jpg" and "Tum-fmi-parabel.jpg". The mat table and opposing open ends are visible. Check lane order, exact start and end points, platform, bar, gallery depth and columns, lower west floor and top slope. |
+| M11 | [~] (29) | Located the cafeteria and MPIC desk. Modelled a public-facing counter and wing sign. Current tenancy and room openings remain uncertain. |
+| M12 | [~] (29) | Checked reverse views, fixed trough rims and aligned the safety marks. See [measurements and remaining questions](buildings/mi.md). |
 | M13 | [x] (15) | Slide sounds in the `?sounds` listening page; a shared leaderboard would need a server (later, if wanted). **15.** The listening page has both real ride simulations. Records remain local. An online leaderboard is optional and deferred. |
 | M3 | [~] (28) | MW ground-floor street is walkable with study areas and bridges overhead. See [measurements](buildings/mw.md). Check the rear against current images. Upper public access is unresolved. |
 | M4 | [x] (27) | Web swinging from `prototype-swing` is on X or the secondary mouse button. E stays available for local interactions. |
@@ -202,7 +202,7 @@ Street furniture and dressing:
 | M6 | [ ] | Wave 5d.4: the centre (MSB, Interim Audimax, test hall 17, Rechenzentrum). |
 | M7 | [ ] | Wave 5d.5: the IPP site (about 60 buildings; research first). |
 | M8 | [ ] | Wave 5d.6: the west (EI, Siemens, SAP, the OvM tower, the storage library, Newton and the unnamed). |
-| M9 | [~] (12) | Passages under buildings that are open in reality are still closed (Galileo, Mensa, StudiTUM). **11.** Walkable Mensa east and south entrances, foyer, upper circuit and cafe. See the building notes for closed areas. **12.** Verified the existing Galileo arcade and stairs with the new furniture. Interior lobbies are still closed. |
+| M9 | [~] (29) | Fixed the Mensa north wall. Eleven round trips pass. The hotel lobby remains closed on photo evidence. See [Galileo](buildings/galileo.md). |
 | M10 | [~] (26) | The campus calendar (GLÜHNIX, GARNIX, hackaTUM, Campus Run, Open House), basketball, stamps, the 8 am lecture dash, the U6 arrival scene, photo mode, the title screen, publishing (`DESIGN.md` section 9). **18.** The arrival is visible on the platform in the regular U6 cycle. **20.** C pauses for a photograph with camera, zoom, composition grid and local PNG export. **22.** Student studio with a locally saved outfit and a rotatable preview. **23.** Illustrated title, keyboard entry and a shared navigation strip. **24.** Six stamps and a wearable reward. **25.** Local postcard printing with the collected stamps. **26.** Personalised cover art and wallpaper exports. |
 
 ## 7. For the owner

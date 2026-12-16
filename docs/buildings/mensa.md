@@ -156,3 +156,9 @@ Run `node tools/check/dining.mjs` to exercise the openings, stairs and upstairs 
 - The real panels' horizontal joints are staggered from column to column; the model's are in level rows.
 - The lightning rods on the roof and the lights on the walls are left out.
 - Whether the screens are up or down changes by the hour; the model shows the east ones down.
+
+### North passage, batch 29
+
+The ground plan and the photograph from the north-west put the public passage between bays 5 and 7.
+A second piece of the kitchen wall in `diningHall.mjs` ran across it. Begin that return at bay 7.
+The test crosses from outside through the passage, turns along the hall and reverses the route.

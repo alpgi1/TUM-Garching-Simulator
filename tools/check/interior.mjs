@@ -6,7 +6,7 @@ import * as T from 'three/webgpu';
 import { decodePack } from '../../src/data/pack.js';
 import { extras } from '../../src/autumn/extras.js';
 import { buildMagistrale } from '../../src/autumn/magistrale.js';
-import { FLOOR, NF, SF } from '../../src/world/magistrale.js';
+import { FLOOR, NF, SF, LEVELS, sampleAt, slidePath } from '../../src/world/magistrale.js';
 
 const pack = decodePack(Uint8Array.from(gunzipSync(readFileSync('assets/character/student.bin.gz'))).buffer);
 const spawn = extras(pack);
@@ -58,3 +58,22 @@ hall.traverse(o => {
 console.log({ sitting, standing, poses: poses.size, calls, triangles, solids: boxes.length });
 assert.equal(poses.size, 12);
 assert.ok(sitting >= 30 && standing >= 10 && calls < 40);
+
+// The south counter is solid, the service aisle stays open and the two
+// run-outs travel in opposite directions beneath their respective bridges.
+assert.ok(hit(...SF.w(5.35, 6.31)).length);
+assert.equal(hit(...SF.w(5.35, 4.65)).length, 0);
+for (const [i, side] of [[0, 1], [1, -1]]) {
+  const path = slidePath(i, 0.05);
+  const a = sampleAt(path, 0);
+  const b = sampleAt(path, path.mouth);
+  const c = sampleAt(path, path.end);
+  assert.ok(Math.abs(a.y - LEVELS[2] - 0.45) < .001);
+  assert.ok(Math.abs(c.y - FLOOR - .04) < .001);
+  const [u,v] = NF.l(b.x,b.z);
+  const [end] = NF.l(c.x,c.z);
+  assert.ok(Math.abs(v - (-6.75 + i * 1.6)) < .01);
+  assert.ok((end-u)*side > 5.1);
+  assert.ok(Math.abs(a.ty) < .03 && Math.abs(c.ty) < .01);
+}
+console.log('MI cafeteria aisle and both slide lips passed');
