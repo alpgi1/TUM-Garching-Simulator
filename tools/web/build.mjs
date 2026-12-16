@@ -59,6 +59,7 @@ let credits = read('CREDITS.md');
 for (const file of [
   'LICENSE',
   'node_modules/three/LICENSE',
+  'node_modules/meshoptimizer/LICENSE.md',
   'node_modules/three-mesh-bvh/LICENSE',
   ...readdirSync('assets/autumn/fonts')
     .filter(f => f.endsWith('.txt'))
@@ -96,9 +97,10 @@ const script = await build({
     contents: `
  import { DefaultLoadingManager } from 'three/webgpu';
  import { webPath,previews } from './tools/web/files.js';
+ import { expandTile } from './tools/web/expand.js';
  import { startDelivery } from './src/data/stream.js';
  DefaultLoadingManager.setURLModifier(webPath);
- startDelivery(previews);
+ startDelivery(previews, expandTile);
  import('./src/main.js');
 `,
   },

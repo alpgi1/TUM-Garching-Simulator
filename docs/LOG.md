@@ -1303,3 +1303,27 @@ mouse swinging, the tour at 30, 60 and 144 steps per second, eight guide
 positions, three U6 transfers and returns, camera restoration and six stamps.
 Its checks account for the guide remembering MW after the swing reset and
 for the different particle counts on low and high.
+
+## Batch 34 · Geometry and material delivery
+
+On the exact batch-33 assets, the [mesh analysis](measurements/geometry-codec.json)
+measured 4,017,527 bytes of per-building gzip data and 1,525,397 with Meshopt
+before the small layout descriptor and AO. The static build includes the decoder
+and its licence. It went from 39.21 MB to 36.73 MB, with the first seven tiles
+down from 656,944 to 352,721 bytes. All reconstructed array bytes matched. The
+Mensa simplification trial kept 17,958 of 21,158 triangles with 0.035 m reported
+error. Across the whole campus, border-preserving simplification saved only
+1.48 percent, so keep the full geometry and the collision prefix.
+
+[Texture experiment](measurements/texture-formats.json) for all 81 images.
+ETC1S for colour and UASTC for normals and ORM, including mipmaps, took
+65.30 MB versus 18.76 MB of JPEG inputs. Assuming 8-byte colour and 16-byte
+data blocks, the projected device footprint is 94.37 MB instead of 324.36 MB
+at native dimensions. These are format estimates. Mean RMS errors on a scale
+of 255 after Basis RGBA decoding were 5.83 for colour, 3.03 for normals and 1.44
+for ORM, measured on the channels used by the shaders. Keep the existing web
+textures given the 40 MB transfer budget.
+
+Run `node tools/check/mesh-codec.mjs`, `node tools/check/texture-formats.mjs`,
+`npm run build:web` and `node tools/check/stream.mjs` to repeat. The sound
+check passed for 68 clips from 19 sources. All original Freesound links stay.

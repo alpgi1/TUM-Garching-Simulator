@@ -52,6 +52,8 @@ the computed lighting data.
 
 ### Textures (CC0)
 
+[Powered by Poly Haven](https://polyhaven.com/). The texture bake uses the Poly Haven API to fetch the source maps listed below.
+
 | Used as | Source | Licence |
 |---|---|---|
 | Ground: lawn | [ambientCG Grass004](https://ambientcg.com/view?id=Grass004) | CC0 1.0 |
@@ -126,6 +128,9 @@ CC0 barks above replace them.
 The prints (`assets/character/hoodie.png`) are drawn in code by `tools/character/prints.mjs`.
 
 ### Sounds
+
+The original Freesound recording links are retained alongside the edited collections.
+They identify the original artists, recordings and licences in both online and offline editions.
 
 Every sound in `assets/sounds/` is cut, folded to mono, set to a loudness and encoded by `npm run sounds`
 (`tools/sounds.mjs`, recipes in `tools/sounds/recipes.mjs`), which writes each sound's source, cut and measured loudness

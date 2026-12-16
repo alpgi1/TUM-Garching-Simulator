@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { decodePack } from '../../src/data/pack.js';
+import { encodeGeometry } from './mesh.mjs';
 import { encodePack } from '../bake/pack.mjs';
 
 export const pack = name => {
@@ -37,7 +38,8 @@ export function split(manifest, save) {
     if (shade) buf['shade'] = ao.arrays[m.id];
     const id = 'site-' + m.id,
       name = id + '.bin.gz';
-    put(id, buf, { ...meta, models: [m], shade });
+    const encoded = encodeGeometry(buf, m.id);
+    put(id, encoded.arrays, { ...meta, models: [m], shade, meshopt: encoded.layout });
     tiles.push({ name, model: true, bounds: bounds(buf[m.id + '.pos'], m.origin, 1 / meta.posQ) });
   }
   for (const name of manifest.buildings.chunks) {

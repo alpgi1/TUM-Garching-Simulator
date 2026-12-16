@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { expandTile } from '../web/expand.js';
 import { Delivery, distance } from '../../src/data/stream.js';
 import { pack } from '../web/split.mjs';
 import { groundTexture } from '../../src/world/terrain.js';
@@ -37,7 +38,7 @@ try {
     ground = pack(manifest.ground),
     ao = pack('ao.bin.gz');
   const checkAO = (a, m) => assert.deepEqual(matchOcclusion(a, m).stale, []);
-  const all = new Delivery(small, false);
+  const all = new Delivery(small, false, expandTile);
   const complete = await all.prepare(manifest, () => {});
   compare(complete.models.arrays, world.arrays);
   compare(complete.ao.arrays, ao.arrays);
@@ -45,7 +46,7 @@ try {
   compare((await all.grove()).arrays, trees.arrays);
   compare((await all.surface()).arrays, ground.arrays);
   assert.equal(complete.chunks.length, manifest.buildings.chunks.length);
-  const web = new Delivery(small, true);
+  const web = new Delivery(small, true, expandTile);
   const boot = await web.prepare(manifest, () => {});
   const initial = boot.models.meta.models.map(m => m.id);
   assert.ok(initial.includes('mw') && initial.includes('u6-a') && !initial.includes('mi'));

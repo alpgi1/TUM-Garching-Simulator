@@ -146,10 +146,10 @@ Street furniture and dressing:
 | T1 | [~] (6) | The official Blender 5.3.1 installed in `/opt/blender` (owner, 2026-12-15); scripts in `tools/blender/`, with a licence note (scripts using its API count as GPL; baked output does not). The container is rebuilt now and then: reinstall from download.blender.org and check the SHA-256. **7.** This cloud instance uses Blender 4.3.2. The download host for 5.3.1 was blocked. The MW bake ran successfully with 4.3.2. |
 | T2 | [~] (7) | A Blender bake-and-props stage: vertex AO, optional light maps, a scripted props library (cars, bikes, lamps, benches, bins, signs, bollards) with 2-3 levels of detail, procedural textures baked to 512-1024 px. **7.** The first Blender stage reads the packed MW mesh and bakes a compressed light volume. Prop generation and LODs remain open. |
 | T3 | [ ] | Remove unused material slots before glTF export (or the mesh splits into more draws). |
-| T4 | [ ] | Compression in Node: gltf-transform with ktx2-encoder (ETC1S for colour, UASTC for normals), meshopt rather than Draco. **Research after 7.** Initial simplification test in the batch 7 log. Try distant Mensa first. Compression remains untested. |
-| T5 | [ ] | KTX2 for the three texture arrays (ground, facade, shell). **Research after 7.** The three runtime sets currently use ground, facade and bark. The first memory estimate is in the batch 7 log. |
+| T4 | [x] (34) | Compression in Node: gltf-transform with ktx2-encoder (ETC1S for colour, UASTC for normals), meshopt rather than Draco. **Research after 7.** Initial simplification test in the batch 7 log. Try distant Mensa first. Compression remains untested. **34.** Lossless Meshopt encoding ships in the progressive build. Tested all 53 buildings and measured constrained Mensa simplification. Retained exact indices and geometry. |
+| T5 | [x] (34) | KTX2 for the three texture arrays (ground, facade, shell). **Research after 7.** The three runtime sets currently use ground, facade and bark. The first memory estimate is in the batch 7 log. **34.** Measured all 81 maps with Basis encoding and RGBA transcoding. The KTX2 set is too large for the web budget. See the [measurements](measurements/texture-formats.json). |
 | T6 | [ ] | AI textures: StableMaterials (allowed) or SD-Turbo where they beat the CC0 scans (posters, graphic panels, stylized materials); 8-16 seeds, choose by eye; licences in `CREDITS.md`. |
-| T7 | [ ] | "Powered by Poly Haven" in `CREDITS.md` if its API is used at build time. |
+| T7 | [x] (34) | "Powered by Poly Haven" in `CREDITS.md` if its API is used at build time. **34.** Added attribution to the shared credit source used on all builds. |
 | T8 | [x] (33) | [Progressive web build](WEB.md) with hashed URLs and immutable caching. Initial buildings, first-pass images, ground classes and coarse tree meshes ~1.7 MB. First interactive frame ~4.08 MB. Complete distribution ~39.21 MB with Brotli. 82 additional tiles load by distance. |
 | T9 | [~] (32) | Report draw submissions by pass, triangles, frame times and tracked textures. Compare against ~150 main draws, ~150 shadow draws, 2–3 M triangles and 300–500 MiB of textures. Hardware measurements remain open. See [procedure](PERFORMANCE.md). |
 | T10 | [ ] | Test a round trip of kit geometry through Blender (UV sets, surface ids, int16 texture coordinates). |
@@ -180,9 +180,9 @@ Street furniture and dressing:
 | O1 | [x] (30) | Ranked photo gaps, reference links and views to take in the [audit](buildings/photo-audit.md). |
 | O2 | [ ] | Choose look A or B from the screenshots (B4). |
 | O3 | [~] (32) | Hardware test pending. The [device test](PERFORMANCE.md) defaults to autumn. Historical A and B comparisons are optional. |
-| O4 | [ ] | Listen to the sounds on `?sounds` before `batch-4b` goes to `main`. |
-| O5 | [ ] | Open the PRs in order: `batch-4b` → `main`, then `batch-5c`, `batch-5d`, `batch-6`. |
-| O6 | [ ] | Decide whether the Freesound credit links stay. |
+| O4 | [~] (34) | Listen to the sounds on `?sounds` before `batch-4b` goes to `main`. **34.** 68 clips passed the technical checks including loudness, voices and looping. Subjective listening remains open. |
+| O5 | [x] (34) | Open the PRs in order: `batch-4b` → `main`, then `batch-5c`, `batch-5d`, `batch-6`. **34.** Merged through batch 26 on main at 1caa4de. Later branches are separate by request. |
+| O6 | [x] (34) | Decide whether the Freesound credit links stay. **34.** Kept the original recording links next to the edited recordings and preserved attribution. |
 
 ## 8. Facts still to check
 
