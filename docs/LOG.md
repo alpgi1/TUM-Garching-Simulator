@@ -1274,3 +1274,32 @@ memory and physical Mac and entry-level GPU runs remain outstanding.
 The real run exposed a counter reset during queue wait. The reported counts
 now come from the submission itself. The benchmark regression simulates
 that reset and covers cancellation, errors, unavailable timers and restoration.
+
+## Batch 33 · Walk the first block while the rest arrives
+
+The [web build](WEB.md) has content-addressed resources, one-year immutable
+caching and an uncached HTML entry. Chromium WebGL 2 at 720 × 450 on low
+settings received 4.08 MB through the first playable frame. With the queue held,
+the test attached a web from the MW spawn and lifted the player off the ground.
+Six hand-modelled sites and one city tile accounted for 656,944 bytes.
+The initial world data including terrain, roads, map and ground detail totalled
+2.90 MB before code, textures and character data.
+
+A jump to MI reprioritised 82 remaining tiles. All 53 hand models and 36 city
+tiles were present at the end. The player was supported by the floor. Measured
+transfer for that path was 35.79 MB. Including optional audio, guide images and
+licences, the release uses 39.21 MB of encoded response bodies. HTTP headers
+and old cached revisions are excluded. Node checks matched all model arrays,
+vertex shading, ground texels and branch meshes to their full bakes, checked
+fingerprints and exercised retry of a single missing building.
+
+The [fully streamed MI view](shots/b33-01-streamed-mi.jpg) shows the arrival floor and slide exits.
+The final campus geometry passed the same 1,132 swing cases with seed 27.
+There were 753 attachments and 132 finishes on higher ground. The change in
+attachment counts relative to batch 27 follows changes to the solid buildings.
+All six furnished slide routes, 379 railing trials and 12 stair/bridge bike
+trials passed. The single-file Chromium test on low passed keyboard and
+mouse swinging, the tour at 30, 60 and 144 steps per second, eight guide
+positions, three U6 transfers and returns, camera restoration and six stamps.
+Its checks account for the guide remembering MW after the swing reset and
+for the different particle counts on low and high.

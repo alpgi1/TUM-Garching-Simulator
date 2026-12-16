@@ -10,10 +10,10 @@ import { barsMaterial } from '../look/bars.js';
  * @returns {{ group: THREE.Group, solids: THREE.Mesh[], holes: { poly: number[][], floor: number }[] }}
  *   solids: not for drawing, only for CollisionWorld; holes: where the ground is open (the stairs to the U6)
  */
-export function buildModels(pack, facadeSet, groundSet, occlusion = null) {
+export function buildModels(pack, facadeSet, groundSet, occlusion = null, materials = {}) {
   const { models, posQ, uvQ } = pack.meta, A = pack.arrays, group = new THREE.Group(), solids = [], holes = [];
   group.name = 'models';
-  const mat = kitMaterial(facadeSet, groundSet), clear = clearGlassMaterial(), CLEAR = KIT_INDEX.railGlass;
+  const mat = materials.mat ??= kitMaterial(facadeSet, groundSet), clear = materials.clear ??= clearGlassMaterial(), CLEAR = KIT_INDEX.railGlass;
   // batch 6 (the Magistrale): railings' bars get a material of their own; hidden parts only stop the player
   const BARS = KIT_INDEX.magiBars, HIDDEN = KIT_INDEX.magiHidden;
   let bars = null;
@@ -53,5 +53,5 @@ export function buildModels(pack, facadeSet, groundSet, occlusion = null) {
     if (m.solid) solids.push(mesh(idx.subarray(0, m.solid), null));
     holes.push(...m.holes);
   }
-  return { group, solids, holes };
+  return { group, solids, holes, materials };
 }

@@ -150,7 +150,7 @@ Street furniture and dressing:
 | T5 | [ ] | KTX2 for the three texture arrays (ground, facade, shell). **Research after 7.** The three runtime sets currently use ground, facade and bark. The first memory estimate is in the batch 7 log. |
 | T6 | [ ] | AI textures: StableMaterials (allowed) or SD-Turbo where they beat the CC0 scans (posters, graphic panels, stylized materials); 8-16 seeds, choose by eye; licences in `CREDITS.md`. |
 | T7 | [ ] | "Powered by Poly Haven" in `CREDITS.md` if its API is used at build time. |
-| T8 | [ ] | Loading: a boot pack of 1-2 MB (the spawn area, low-resolution textures), first playable within 5 MB, the rest streamed by distance in the `bld_x_y` tiles, whole campus within 30-40 MB; fingerprinted file names, long cache life, `index.html` not cached; optional service worker. |
+| T8 | [x] (33) | [Progressive web build](WEB.md) with hashed URLs and immutable caching. Initial buildings, first-pass images, ground classes and coarse tree meshes ~1.7 MB. First interactive frame ~4.08 MB. Complete distribution ~39.21 MB with Brotli. 82 additional tiles load by distance. |
 | T9 | [~] (32) | Report draw submissions by pass, triangles, frame times and tracked textures. Compare against ~150 main draws, ~150 shadow draws, 2–3 M triangles and 300–500 MiB of textures. Hardware measurements remain open. See [procedure](PERFORMANCE.md). |
 | T10 | [ ] | Test a round trip of kit geometry through Blender (UV sets, surface ids, int16 texture coordinates). |
 

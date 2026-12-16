@@ -56,6 +56,8 @@ export function performancePanel(app, preset) {
     ),
     el('small', {}, 'Changing quality restarts the scene.'),
   );
+  const device = panel.querySelector('.device-run');
+  const caption = device.textContent;
   const button = el(
     'button#mw-perf',
     { type: 'button', title: 'Performance (P)', onclick: toggle, 'aria-expanded': 'false' },
@@ -81,6 +83,13 @@ export function performancePanel(app, preset) {
     times.length = 0;
   });
   return dt => {
+    if (app.delivery?.fast && !panel.hidden) {
+      const waiting = !app.delivery.done || app.delivery.pending.length > 0;
+      if (device.disabled !== waiting) {
+        device.disabled = waiting;
+        device.textContent = waiting ? 'Loading the full campus…' : caption;
+      }
+    }
     if (app.paused || document.hidden) {
       skip = true;
       return;

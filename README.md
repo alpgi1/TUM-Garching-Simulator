@@ -102,13 +102,17 @@ Run `node tools/check/interior.mjs` to check the instanced poses and furniture l
   Keep the place name or type a caption of up to 28 characters. Choose the Alpine stamp or
   one of your passport stamps. **Save postcard** downloads a PNG. **Esc** returns to the camera.
   The map, slide ride, guided walk and free camera have their own controls.
-- Press **P** to see frame time, fps, p95, resolution, draw calls and triangles. The four quality presets
+- Press **P** to see frame pacing, draws, triangles and tracked textures. **Test this device** runs a
+  [1920 × 1200 comparison](docs/PERFORMANCE.md) with campus activity enabled and disabled.
+  Choose **Save measurements** to keep the results as JSON. The four quality presets
   change resolution limits, shadow size, antialiasing, effects and foliage density. Changing a preset reloads
   the scene. The default is **high**. Use `&preset=low` or `&preset=medium` on slower hardware.
 - Use `?walks=0` to keep the groups at the stops without foot traffic. Add `&sway=0` for a steady camera, `&crowd=0` to remove pedestrians or `&leaves=0` to hide leaf litter
   and falling leaves. Reduced motion also disables camera sway.
 - The curved window reflection and the rear of the study space are illustrated. The flat doors add moving
-  silhouettes on medium and above. The doors stay closed. The students, furniture and signs are a staging study.
+  silhouettes on medium and above. The open bay leads to the [MW faculty street](docs/buildings/mw.md)
+  and its study tables. The upper galleries and rear doors remain inaccessible. See the [photo audit](docs/buildings/photo-audit.md)
+  for sources and locations still needing confirmation.
   The courtyard has a baked first diffuse bounce for the chosen sun angle. Use `&gi=0` for comparison.
   An explicit time or date such as `&t=11:00` or `&d=2026-10-15` restores the calculated sun angle and skips the bake.
 
@@ -116,11 +120,16 @@ Try [MW after sunset](http://localhost:5391/?t=19:30) and [MI square at dusk](ht
 The sky, office lights and outdoor lighting use Munich local time at load. Travel and station sounds continue
 from that time. The lunch crowd appears on weekdays from 10 am to 3 pm. These hours are staging choices.
 
+Run `npm run build:web` then `npm run serve:web` for the [progressive web edition](docs/WEB.md).
+Open [port 5394](http://127.0.0.1:5394/) to start at MW. The first view already supports web swinging.
+Distant buildings follow in order of distance. Use `?stream=0` for a fully preloaded view.
+
 Run `node tools/standalone/autumn.mjs` to build `dist/Garching-Campus.html` with art, campus data, sound and licences
 embedded. Run `node tools/check/season.mjs` for light, clothing, motion, leaf and frame statistics checks.
 With Playwright and Chromium installed, run `node tools/check/autumn.mjs` against the dev server or add
 `--standalone` to serve the single file in memory and reject other network requests. Use `--file` for a direct
-local navigation check on browsers that permit it. Add `--passport` for all six stamps, `--cover` for the
+local navigation check on browsers that permit it. Add `--swing` for keyboard and mouse controls,
+`--low` for the low preset, `--passport` for all six stamps, `--cover` for the
 illustrated entry, `--photo` for a PNG download check or `--postcard` for both exports.
 Use `--print` to verify the three studio downloads and `node tools/check/poster.mjs` to
 check the artwork independently. Set `CHROMIUM_PATH` to use a system Chromium.

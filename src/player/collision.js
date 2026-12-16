@@ -39,15 +39,21 @@ export class CollisionWorld {
     this.campus = campus;
     const g = ground.userData;
     this.ground = { data: ground.image.data, ...g, water: g.classes.indexOf('water'), building: g.classes.indexOf('building') };
-    this.chunks = chunks.map(mesh => {
-      const bvh = new MeshBVH(mesh.geometry);     // sorts the index in place, so before the mesh is first drawn
-      const b = mesh.geometry.boundingBox, s = mesh.scale.x, o = mesh.position;
-      return { bvh, s, o, min: b.min.clone().multiplyScalar(s).add(o), max: b.max.clone().multiplyScalar(s).add(o) };
-    });
+    this.chunks = [];
+    this.addMeshes(chunks);
     this.grid = new Map();
     this.count = 0;
     this.#props(props);
     forest.eachTrunk((x, y, z, r, h) => this.#add({ x, z, r, y0: y, y1: y + h * 0.5 }));
+  }
+
+  addMeshes(chunks) {
+    const ready = chunks.map(mesh => {
+      const bvh = new MeshBVH(mesh.geometry);     // sorts the index in place, so before the mesh is first drawn
+      const b = mesh.geometry.boundingBox, s = mesh.scale.x, o = mesh.position;
+      return { bvh, s, o, min: b.min.clone().multiplyScalar(s).add(o), max: b.max.clone().multiplyScalar(s).add(o) };
+    });
+    this.chunks.push(...ready);
   }
 
   // -------------------------------------------------------------- small things
