@@ -193,6 +193,7 @@ body.guided #guide-button, body:has(#slideclock.on) #guide-button { visibility:h
 #guide .guide-list button { display:flex; align-items:center; text-align:left; font-weight:600; gap:16px; flex:1; font-size:clamp(14px,1.42vw,17px);
   letter-spacing:-.02em; background:none; padding:7px 14px; min-height:41px; border-radius:12px; }
 #guide .guide-list button span { font:500 13px ui-monospace,monospace; color:#637480; }
+#guide .guide-list button:hover { background:#e5e8e4; }
 #guide .guide-list button[aria-pressed=true] { color:white; background:#193344; }
 #guide .guide-list button[aria-pressed=true] span { color:#ffce7e; }
 #guide .guide-list button[aria-pressed=true]::after { content:'●'; margin-left:auto; color:#ffce7e; font-size:10px; }
@@ -204,7 +205,7 @@ body.guided #guide-button, body:has(#slideclock.on) #guide-button { visibility:h
   #guide h3 { margin:13px 0 12px; }
   #guide .close { top:12px; right:14px; }
   #guide .guide-list { margin-bottom:13px; }
-  #guide .guide-list button { gap:8px; padding:5px 10px; }
+  #guide .guide-list button { gap:8px; padding:5px 10px; min-height:35px; }
 }
 @media (max-width:680px) and (orientation:portrait) {
   #guide { padding:10px; }
@@ -222,3 +223,22 @@ body.guided #guide-button, body:has(#slideclock.on) #guide-button { visibility:h
   z-index:5; background:#102335ee; color:#fff9eb; pointer-events:none; font-weight:550; }
 #platform-note kbd { background:#ffcd73; color:#182b36; display:inline-block; padding:3px 6px; border-radius:5px; margin-right:5px; }
 body:has(.overlay.open) #platform-note { display:none; }
+
+#guide .moments { display:flex; gap:3px; flex:none; padding:4px; background:#e5e8e4; border-radius:14px; margin:0 0 12px; }
+#guide .moments button { flex:1; background:none; color:#354957; border-radius:10px; font-weight:650; font-size:14px;
+  letter-spacing:-.02em; padding:6px 1px; line-height:1.3; }
+#guide .moments small { display:block; font-size:11px; font-weight:500; opacity:.85; font-variant-numeric:tabular-nums; }
+#guide .moments button:hover { background:#f6f4ec; }
+#guide .moments button[aria-pressed=true] { color:#112738; background:#ffd48f; box-shadow:0 1px 4px #17233215; }
+#guide .moments button:focus-visible { outline-color:#234561; }
+#guide .arrive strong { font-weight:inherit; }
+@media (max-height:590px), (max-width:680px) {
+  #guide .moments { margin-bottom:7px; }
+  #guide .moments small { display:none; }
+}
+@media (max-height:425px) {
+  #guide .guide-caption > span, #guide header { display:none; }
+  #guide section { justify-content:flex-end; padding:16px; }
+  #guide p { margin:7px 0 12px; font-size:13px; }
+  #guide .arrive { padding:8px 16px; }
+}

@@ -1,6 +1,7 @@
 // A photographic index of playable views. The stills are from the game itself.
 import { DefaultLoadingManager } from 'three/webgpu';
 import { el } from '../ui/panel.js';
+import { moments, momentIndex, atMoment, stillFor } from './lighting.js';
 import { stops } from '../world/stops.js';
 
 export function campusGuide(app) {
@@ -12,7 +13,38 @@ export function campusGuide(app) {
     tip = el('p'),
     count = el('span.page-count');
   const cover = el('div.guide-cover');
-  const jump = el('button.arrive', { onclick: () => visit(selected) }, 'Start here', el('span', { 'aria-hidden': 'true' }));
+  const initialMoment = momentIndex(new URLSearchParams(location.search));
+  let moment = initialMoment;
+  const action = el('strong', {}, 'Start here');
+  const toggleTime = moments.map(([label, time], i) =>
+    el(
+      'button',
+      {
+        type: 'button',
+        'aria-label': label + ' at ' + time + ' on 15 October',
+        onclick: () => chooseTime(i),
+      },
+      label,
+      el('small', {}, time),
+    ),
+  );
+  const times = el('div.moments', { role: 'group', 'aria-label': 'Light on 15 October' }, toggleTime);
+  function chooseTime(i) {
+    moment = i;
+    for (const { s, photo } of pages) {
+      const path = stillFor(s, i);
+      if (photo.dataset.still === path) continue;
+      photo.dataset.still = path;
+      photo.src = DefaultLoadingManager.resolveURL('./' + path);
+    }
+    toggleTime.forEach((b, n) => b.setAttribute('aria-pressed', String(i === n)));
+    action.textContent = moment === initialMoment ? 'Start here' : 'Reload at ' + moments[moment][1];
+  }
+  function start() {
+    if (moment !== initialMoment) location.assign(atMoment(location.href, selected.id, moment));
+    else visit(selected);
+  }
+  const jump = el('button.arrive', { onclick: start }, action, el('span', { 'aria-hidden': 'true' }));
   const close = el('button.close', { onclick: () => panel.close(), 'aria-label': 'Close guide' }, '×');
   const trigger = el(
     'button#guide-button',
@@ -28,9 +60,6 @@ export function campusGuide(app) {
         'data-visit': s.id,
         onclick: () => select(s),
         onfocus: () => select(s),
-        onpointerenter: e => {
-          if (e.pointerType === 'mouse') select(s, true);
-        },
       },
       el('span', {}, String(i + 1).padStart(2, '0')),
       s.title,
@@ -62,13 +91,14 @@ export function campusGuide(app) {
         { 'aria-label': 'Campus stops' },
         el('h3', {}, 'Campus guide'),
         close,
+        times,
         list,
         el('footer', {}, '↑ ↓  Browse', el('span', {}, 'Enter  Start'), 'Esc  Close'),
       ),
     ),
     onOpen() {
       panel.root.inert = false;
-      for (const { s, photo } of pages) if (!photo.hasAttribute('src')) photo.src = DefaultLoadingManager.resolveURL('./' + s.image);
+      chooseTime(initialMoment);
       select(selected, true);
     },
     onClose() {
@@ -114,9 +144,17 @@ export function campusGuide(app) {
     if (e.code === 'KeyG' && !e.repeat) return toggle();
     if (panels.top !== panel) return;
     const i = destinations.indexOf(selected);
-    if (e.code === 'Enter' && e.target !== close) {
+    const timeKey = toggleTime.indexOf(e.target);
+    if (timeKey >= 0 && ['ArrowLeft', 'ArrowRight'].includes(e.code)) {
       e.preventDefault();
-      if (!e.repeat) visit(selected);
+      const button = toggleTime[(timeKey + (e.code === 'ArrowLeft' ? -1 : 1) + moments.length) % moments.length];
+      button.focus();
+      button.click();
+      return;
+    }
+    if (e.code === 'Enter' && e.target !== close && timeKey < 0) {
+      e.preventDefault();
+      if (!e.repeat) start();
     }
     if (['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.code)) {
       e.preventDefault();
@@ -126,8 +164,8 @@ export function campusGuide(app) {
     }
     if (e.code === 'Tab') {
       e.preventDefault();
-      const order = [pages[i].row, jump, close];
-      order[(order.indexOf(document.activeElement) + (e.shiftKey ? 2 : 1)) % 3].focus();
+      const order = [pages[i].row, ...toggleTime, jump, close];
+      order[(order.indexOf(document.activeElement) + (e.shiftKey ? order.length - 1 : 1)) % order.length].focus();
     }
   });
   return { panel, visit: id => visit(destinations.find(s => s.id === id)) };

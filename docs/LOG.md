@@ -1029,3 +1029,17 @@ a separate review.
   Three E-key round trips, the interrupted MW walk, map, credits, sound and
   furnished MI slide tests passed. Added a regression for hard-floor footsteps
   under the street.
+
+## Batch 19 · Light in the campus guide
+
+- G now selects the day, dusk or night lighting. Fourteen new WebP stills
+  show the same game viewpoints at 18:30 and 19:30. The enclosed island
+  keeps one view. `tools/check/guideViews.mjs` reproduces the captures with
+  the development server running. Changing time reloads the world, including
+  the initial car density and lunch crowd. Visiting at the current time stays
+  in the same session. An explicit choice returns custom dates to 15 October.
+- [Day](shots/b19-01-guide.jpg) and [night](shots/b19-02-night.jpg).
+  Checked desktop and narrow layouts, mouse, keyboard, cancellation and the
+  reload destination in Chromium. `node tools/check/lighting.mjs` checks the
+  image paths and 48 location and time combinations for web and file URLs.
+  A selected stop stays selected when the pointer crosses other rows.
