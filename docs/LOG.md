@@ -1441,3 +1441,19 @@ checks passed. The standalone Chromium check covered the swing, passport, three 
 round trips and after-class activities. The progressive build opened at 3,973,757
 encoded bytes and resolved all 82 late tiles. All 397 files in the web resource
 table matched the independently served ZIP and all 70 embedded MP3s matched their sources.
+
+## Batch 39 · Interior walls, MW Faculty Street and the MI hall
+
+Compared the MI and MW photographs and room plans linked in the building notes
+against views from inside the scene. The repeated landings and display cases
+are interpretations. Only the public ground-floor route has walking collisions.
+At MI the sill, projecting volumes and taper by the lecture drum have additional
+geometry. Clear glass, open doors and skylights still show the campus.
+
+The [interior checks](INTERIOR_SHELLS.md) found 25 opaque rear-face failures in
+12,000 rays. All 25 are covered. The same 1,186 glass contacts and 766 real
+apertures survive. The camera check includes 720 tight views and near-plane
+recovery. Interior, MW street and activities tests passed. Built a 54.1 MB
+offline file from the staged tree. Chromium WebGL on software graphics passed
+the low preset with swing, the campus guide, three U6 round trips, camera
+restoration and MW tour. No physical GPU performance claim.
