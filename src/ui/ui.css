@@ -341,7 +341,7 @@ body.photograph > :is(#hud,#hint,#guide-button,#mw-walk,#mw-perf,#mw-stats,#mini
 #loading.done { opacity:0; transform:scale(1.09); pointer-events:none; }
 #loading::after { content:''; position:absolute; inset:0; background-image:var(--grain); pointer-events:none; }
 #loading .print { position:absolute; width:100%; height:100%; left:0; bottom:0; --px:0px; --py:0px; }
-#loading .print svg { overflow:visible; }
+#loading .print svg { display:block; width:100%; height:100%; overflow:visible; }
 #loading .print svg>g { transition:transform .65s cubic-bezier(.15,.55,.13,1); }
 #loading .distance { transform:translate(calc(-1 * var(--px)),calc(-1 * var(--py))); }
 #loading .traveller { transform:translate(var(--px),var(--py)); }
@@ -579,4 +579,23 @@ body:has(#postcard.open) #photo .photo-stage { visibility:hidden; }
   #postcard .write header small,#postcard .write>h3 { display:none; }
   #postcard .write label { display:grid; grid-template-columns:auto 1fr; align-items:center; gap:9px; }
   #postcard footer button { padding:9px 13px; }
+}
+
+/* The studio can print the same composition as the arrival screen. */
+#studio .poster { margin-left:auto; border:1px solid #20364538; border-radius:24px; padding:11px 16px; }
+body:has(#artprint.open) #studio { visibility:hidden; }
+#artprint .panel { display:grid; grid-template-rows:minmax(0,1fr) auto; max-width:1100px; max-height:800px; }
+#artprint .sheet { display:grid; grid-template:minmax(0,1fr)/minmax(0,1fr); place-items:center; background:#1b3947; position:relative; padding:18px 24px 43px; }
+#artprint canvas { max-width:100%; max-height:100%; box-shadow:0 10px 24px #08192383; }
+#artprint .sheet span { position:absolute; bottom:12px; color:var(--paper); font-size:12px; letter-spacing:.09em; }
+#artprint footer { display:flex; padding:16px 24px; align-items:center; justify-content:space-between; }
+#artprint .sizes { display:flex; border-radius:25px; padding:4px; background:#eee5d3; }
+#artprint button:not(.apply) { border-radius:25px; padding:9px 16px; background:none; }
+#artprint button[aria-pressed=true]:not(.apply) { color:var(--paper); background:var(--navy); }
+#artprint .apply:disabled { opacity:.62; }
+@media(max-width:680px) {
+  #artprint footer { display:grid; grid-template-columns:1fr 1fr; gap:11px; padding:12px; }
+  #artprint .sizes { grid-column:1/-1; grid-row:1; justify-self:center; }
+  #artprint .sheet { padding-inline:10px; }
+  #artprint button,#artprint button:not(.apply),#studio footer button { font-size:13px; padding:9px 11px; }
 }

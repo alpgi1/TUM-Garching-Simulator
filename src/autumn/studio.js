@@ -1,3 +1,4 @@
+import { printRoom } from './artprint.js';
 import { tasks } from './journal.js';
 import { alpinePrint } from './alps.js';
 import { el } from '../ui/panel.js';
@@ -129,6 +130,7 @@ export function studio(app, pack, initial) {
     },
     'Wear outfit',
   );
+  const poster = el('button.poster', { onclick: () => showPrint(draft) }, 'Art print ↗');
   const content = el(
     'div.panel',
     {},
@@ -149,7 +151,7 @@ export function studio(app, pack, initial) {
       el('div.looks', {}, looks),
       el('div.tabs', {}, tabs),
       ...pages,
-      el('footer', {}, el('button', { onclick: () => panel.close() }, 'Cancel'), wear),
+      el('footer', {}, el('button', { onclick: () => panel.close() }, 'Cancel'), poster, wear),
     ),
   );
   const { panel, trigger } = deskPanel(app, {
@@ -170,6 +172,7 @@ export function studio(app, pack, initial) {
       }
     },
   });
+  const showPrint = printRoom(app, panel, poster);
   return {
     panel,
     get style() {

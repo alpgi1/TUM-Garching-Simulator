@@ -37,3 +37,22 @@ The illustrations can compress distances and bring the Alps nearer.
 Verify keyboard access, motion preferences, a narrow portrait layout,
 short laptop screens and the single-file build. Keep the original route
 and mechanics accessible by their existing keys.
+
+## The finished sequence
+
+The student is the connecting thread. The player chooses a look in the
+[studio](../shots/b22-01-studio.jpg), collects small illustrations in a
+[passport](../shots/b24-01-passport.jpg) and uses them on a
+[photograph](../shots/b25-01-postcard.jpg). The final outfit also appears
+in the [opening art](../shots/b26-02-summit-cover.jpg) on a return visit.
+
+The signature objects are specific to Garching. They include the MW entrance,
+the star-shaped lamps at the terminus and the crossing MI slides. The cover
+uses the same landscape for all five looks. Its shading and silhouettes are
+drawn in two dimensions. The camera captures the rendered
+walk exactly where the player stands.
+
+An independent first-visit study and performance measurements on real
+devices are still open. One useful test is to ask new players to send
+themselves home with a photograph and see whether they find the camera,
+the stamp book and the export button without prompting.

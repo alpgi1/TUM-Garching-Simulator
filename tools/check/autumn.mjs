@@ -53,9 +53,17 @@ try {
   assert.deepEqual(errors, []);
   if (cover) {
     await page.waitForSelector('#loading.ready');
+    assert.equal(await page.locator('#loading .print .traveller').count(), 1);
+    if (process.env.GARCHING_SHOTS) {
+      await page.screenshot({ path: process.env.GARCHING_SHOTS + '/title-screen.jpg', quality: 94 });
+    }
     assert.ok(await page.evaluate(() => sim.app.paused && document.fonts.check('575 34px Fraunces')));
     await page.keyboard.press('Enter');
     assert.equal(await page.evaluate(() => sim.app.paused), false);
+  }
+  if (cover && process.env.GARCHING_SHOTS) {
+    await page.waitForTimeout(1000);
+    await page.screenshot({ path: process.env.GARCHING_SHOTS + '/walk-screen.jpg', quality: 94 });
   }
   await page.keyboard.press('h');
   await page.locator('#campus-menu nav button').first().click();
@@ -342,6 +350,30 @@ try {
     await page.locator('#studio .apply').click();
     assert.equal(await page.evaluate(() => sim.app.studio.style.trim), 1);
     console.log('Six campus stamps and the Summit pack passed');
+  }
+  if (process.argv.includes('--print')) {
+    const { readFileSync } = await import('node:fs');
+    await page.keyboard.press('k');
+    await page.locator('#studio .poster').click();
+    await page.waitForSelector('#artprint .apply:enabled', { timeout: 60000 });
+    const mode = page.locator('#artprint .sizes button');
+    for (const [i, title] of ['Poster', 'Desktop', 'Phone'].entries()) {
+      await mode.nth(i).click();
+      const printing = page.waitForEvent('download', { timeout: 60000 });
+      await page.locator('#artprint .apply').click();
+      const file = await printing;
+      assert.equal(file.suggestedFilename(), 'Garching-' + title + '.png');
+      const data = readFileSync(await file.path());
+      assert.equal(data.subarray(1, 4).toString(), 'PNG');
+      assert.deepEqual([data.readUInt32BE(16), data.readUInt32BE(20)], i === 2 ? [1440, 2560] : [3200, 2000]);
+      assert.ok(data.length > 1000000);
+      if (process.env.GARCHING_SHOTS) await file.saveAs(process.env.GARCHING_SHOTS + '/' + file.suggestedFilename());
+    }
+    await page.keyboard.press('Escape');
+    assert.ok(await page.evaluate(() => sim.app.ui.panels.top.id === 'studio' && document.activeElement.matches('#studio .poster')));
+    await page.keyboard.press('Escape');
+    assert.ok(await page.evaluate(() => !sim.app.paused));
+    console.log('Poster, desktop and phone PNGs passed');
   }
   await page.evaluate(() => sim.app.ui.credits.open());
   await page.waitForFunction(() => document.getElementById('creditspanel').textContent.includes('MW autumn prototype'));

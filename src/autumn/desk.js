@@ -34,7 +34,7 @@ export function deskPanel(app, { id, title, key, label, content, onOpen, onClose
   panel.root.inert = true;
   panel.root.classList.add('notebook');
   function toggle() {
-    if (panel.isOpen) return panel.close();
+    if (panel.isOpen) return panels.top.close();
     if (player.input.blocked || player.slide?.active || player.free) return;
     trigger.blur();
     panel.open();

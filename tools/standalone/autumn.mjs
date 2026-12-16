@@ -25,6 +25,15 @@ for (const [title, path] of [
 }
 files['CREDITS.md'] = Buffer.from(credits).toString('base64');
 
+// The illustration can render while the browser is still parsing the
+// embedded models, before the main script is ready.
+const cover = await build({
+  entryPoints: ['src/ui/opening.js'],
+  bundle: true,
+  minify: true,
+  write: false,
+  format: 'iife',
+});
 const bundle = await build({
   stdin: {
     resolveDir: process.cwd(),
@@ -51,7 +60,7 @@ const bundle = await build({
 const css = read('src/ui/ui.css').replace(/\.\.\/\.\.\/(assets\/autumn\/fonts\/\w+\.woff2)/g,
   (_, path) => 'data:font/woff2;base64,' + readFileSync(path).toString('base64'));
 const html = read('index.html')
-  .replace('<script src="./src/ui/cover.js"></script>', () => `<script>${read('src/ui/cover.js')}</script>`)
+  .replace('<script type="module" src="./src/ui/opening.js"></script>', () => `<script>${cover.outputFiles[0].text}</script>`)
   .replace('<link rel="stylesheet" href="./src/ui/ui.css">', () => `<style>${css}</style>`)
   .replace(/<script type="importmap">[\s\S]*?<\/script>/, '')
   .replace(

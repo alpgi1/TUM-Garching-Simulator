@@ -4,7 +4,11 @@ export function arrive(app, loading, params, autumn) {
   function go() {
     loading.classList.add('done');
     loading.inert = true;
-    setTimeout(() => loading.remove(), 800);
+    setTimeout(() => {
+      loading.onpointermove = null;
+      loading.remove();
+      loading.replaceChildren();
+    }, 800);
     app.ui?.start();
   }
   if (!autumn || ['debug', 'visit', 'p', 'at', 'perf', 't', 'd', 'skip'].some(key => params.has(key))) return go();

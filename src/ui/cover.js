@@ -1,7 +1,8 @@
-// A four-plane travel poster. Run before the 3D bundle so the cover can
-// appear even while models are still loading. All coordinates in print units.
-(() => {
-  const root = document.querySelector('#loading .print');
+import { traveller } from './traveller.js';
+
+// All coordinates in print units. Use the same deterministic composition
+// for the title screen, the art print and the desktop background.
+export function artwork(style, scaleFactor = 1) {
   let seed = 29;
   const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const repeat = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join('');
@@ -46,44 +47,7 @@
  `,
     );
   }
-  const student = `
- <path fill="#0d283b" d="M825 1064L800 810 773 1035l-93-17 53-343q9-76 85-105l96-39 95 18q113 18 123 70l45 226-12 189-68-5 11 35Z"/>
- <path fill="#23506b" d="M794 592q-54 21-56 99l-22 174 47 12 42-177 29-121zM1069 571l22 212 43 40 28-11-36-183q-8-42-57-58Z"/>
- <path fill="#377690" d="M791 595l-32 82-6 62-29 19 11-95q9-47 56-68Z"/>
- <path fill="#0e2b40" d="M720 790l49 26-48-10zM736 699l32 21-38-7zM1120 681l20-13 6 5zM1112 757l40-19 4 9z"/>
- <path fill="#183c55" d="M715 866l49 11-2 79-74 29zm393-15 61-28-15 166-45 16z"/>
- <path fill="#295774" d="M1127 819l33-6-4 60-27 11zM709 883l46 17-44-35z"/>
- <path fill="#c7784d" d="M917 503l-6-83 110-18-1 35 14 29-16 5-6 35-30 3-9 32Z"/>
- <path fill="#3c2226" d="M880 451q-31-30-7-43-9-33 12-38-4-23 23-20 21-34 46-13 27-25 40 4 37-6 33 20 31 16 6 36l-11 38-17-18-5 32-26 17-11 34-71 2Z"/>
- <g fill="#221e27">${repeat(27, i => '<circle cx="' + (889 + (i % 7) * 17) + '" cy="' + (386 + Math.floor(i / 7) * 28 + rnd() * 17) + '" r="' + (18 + 10 * rnd()) + '"/>')}</g>
- <path fill="#1d2731" d="M866 442q-2-93 65-101 72-11 74 81l-11 5q-5-83-60-77-50 13-54 88Z"/>
- <path fill="none" stroke="#fdac49" stroke-width="4" d="M868 410q22-88 88-65"/>
- <ellipse fill="#101d2b" cx="991" cy="434" rx="33" ry="43"/>
- <ellipse fill="#52606a" cx="999" cy="434" rx="26" ry="38"/>
- <ellipse fill="#f3a133" cx="1003" cy="434" rx="21" ry="30"/>
- <ellipse fill="#723724" cx="1010" cy="434" rx="10" ry="21"/>
- <g class="scarf-tail"><path fill="#ac301f" d="M857 513q-173 27-205 9-60-42-126-5 44-1 78 30 30 31 90 23 84-10 150 6z"/>
- <path fill="#eb5222" d="M863 519q-104 18-174 18-41 0-73-20 35 56 124 35l121 5z"/>
- </g><path fill="#aa2c1b" d="M827 568l25-48 18-25c8-6 53-18 77-11l66 10 19 46-5 38-125 24z"/>
- <path fill="#f25723" d="M842 531l22-41q68-19 110 0l44 9-88 11-28 17 111 2-59 20z"/>
- <path fill="#ffb332" d="M784 617q24-60 61-56l192 13 16 50-28 8-12-36-155-4-33 41Z"/>
- <path fill="none" stroke="#41252b" stroke-width="17" d="M891 608q21-80 69 1"/>
- <path fill="#9c481c" d="M812 642q2-52 62-51l148 6q57 5 56 59l-6 265-37 53-235-20z"/>
- <path fill="#ea8c20" d="M774 628q9-43 68-40l146 7q40 2 44 38l4 274q0 48-40 50l-211-6q-42 0-32-66z"/>
- <path fill="#ffbf3e" d="M777 621q4-34 64-34l149 7q38 5 39 48l-4 82-239-4-21-19Z"/>
- <path fill="#ffd974" d="M773 630q1-45 75-42l76 6-108 10-35 42-15 58z"/>
- <path fill="#68321e" d="M804 590l25-3-7 157-22-1zm162 3 24 2-1 154-20-1zM867 646l68 2v38l-70-2z"/>
- <path fill="#ffda86" d="M879 657h44v13h-44zM794 692l32 1v18l-32-1zM966 694h28v18h-28z"/>
- <path fill="#90441d" d="M797 699h22v6h-22zM969 700h22v6h-22zM771 789q0-30 35-30l168 6q35 3 36 34v91q0 32-28 32H796q-40 0-34-43Z"/>
- <path fill="#ffaf2b" d="M765 796q3-31 31-31l166 5q27 1 32 25l2 91q0 27-25 27l-182-2q-35-1-32-39Z"/>
- <path fill="#492627" d="M776 789l202 6 1 7-203-6zM951 797h11v31h-11z"/>
- <circle cx="850" cy="853" r="44" fill="#ffe59a"/><circle cx="850" cy="853" r="37" fill="#1a4958"/>
- <path fill="#ffe59a" d="M821 866l20-38 11 22 13-16 16 32Z"/>
- <path fill="#ac431e" d="M753 927l283 3-5 42-26 11-232-10z"/>
- <path fill="#803517" d="M1036 744l44-3v146l-48 13z"/>
- <path fill="#f15129" d="M1080 778l24-4-2 64-21 3z"/>
-`;
-
+  const student = traveller(style, repeat, rnd);
   const facade = `
  <path fill="#f1c292" d="M985 470l159-36 252-66 254-150v480l-665 14Z"/>
  <path fill="#305566" d="M1023 495l528-145 86 322-614 27Z"/>
@@ -184,7 +148,7 @@
  ${leaves(3, 963, 210, 82, 107, ['#0d2639', '#174457', '#af391d'])}
  ${leaves(1568, 986, 210, 81, 90, ['#0d2639', '#174457', '#c34f22'])}
 `;
-  root.innerHTML = `<svg viewBox="0 0 1600 1000" preserveAspectRatio="none" width="100%" height="100%">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="none" width="${1600 * scaleFactor}" height="${1000 * scaleFactor}">
  <defs>
  <path id="print-leaf" d="M-14 0L-8-3-12-9-2-6 4-17 7-9 14-13 10-1 17 2 6 6 7 11 1 8-7 15-6 5-13 7-9 2-23 5Z"/>
  <path id="print-bird" d="M-20-6Q-8-7 0 3Q9-6 23-4Q8-2 0 10Q-6-2-20-6"/>
@@ -193,8 +157,12 @@
  <g>${facade}${road}${foliage}</g>
  <g class="traveller">${student}</g>
  <g class="branches">${frame}</g>
- <g class="wind">${leaf(688, 230, 1.13, 0, '#e96522')}${leaf(1188, 480, 1.4, 0, '#e99e24')}${leaf(441, 474, 0.75, 0, '#d33e1a')}${leaf(1452, 178, 1.6, 0, '#ce4724')}</g>
+ <g class="wind">${leaf(739, 269, 1.13, 0, '#e96522')}${leaf(1188, 480, 1.4, 0, '#e99e24')}${leaf(441, 474, 0.75, 0, '#d33e1a')}${leaf(1452, 178, 1.6, 0, '#ce4724')}</g>
  </svg>`;
+}
+export function paperNoise() {
+  let seed = 127;
+  const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const grain = document.createElement('canvas');
   grain.width = grain.height = 164;
   const ctx = grain.getContext('2d');
@@ -204,12 +172,5 @@
     pixel.data.set([v, v, v, rnd() * 19], i);
   }
   ctx.putImageData(pixel, 0, 0);
-  root.parentElement.style.setProperty('--grain', 'url(' + grain.toDataURL() + ')');
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    root.parentElement.onpointermove = e => {
-      if (e.pointerType !== 'mouse') return;
-      root.style.setProperty('--px', (e.clientX / innerWidth - 0.5) * 18 + 'px');
-      root.style.setProperty('--py', (e.clientY / innerHeight - 0.5) * 11 + 'px');
-    };
-  }
-})();
+  return grain;
+}
