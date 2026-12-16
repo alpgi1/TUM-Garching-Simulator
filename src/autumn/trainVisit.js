@@ -14,7 +14,12 @@ export function trainVisit(player) {
   function place(u, v, yaw) {
     const [x, z] = stationFrame.w(u, v);
     player.safe.clear();
-    player.put({ x, y: floorY, z }, yaw, -0.05);
+    if (player.free) {
+      // Debug flight must release the visitor on the island without taking
+      // the camera back from the person operating it.
+      trip = null;
+      body.place(x, floorY, z, yaw);
+    } else player.put({ x, y: floorY, z }, yaw, -0.05);
   }
   function leave() {
     const [, v] = stationFrame.l(body.pos.x, body.pos.z);
@@ -36,13 +41,14 @@ export function trainVisit(player) {
   }
   function update() {
     const train = player.world.lower?.train;
-    if (player.free) trip = null;
-    if (trip && (!train?.boarding || train.id !== trip.id)) leave();
+    if (trip && (player.free || !train?.boarding || train.id !== trip.id)) leave();
     if (!trip) return allowed() && door() ? 'Board U6 · visit until departure' : '';
     // Keep the eye between the door faces and the line of vertical grab
     // poles. Use the existing walking physics and look controller.
     const [u, v] = stationFrame.l(body.pos.x, body.pos.z);
     const [x, z] = stationFrame.w(Math.min(4.88, Math.max(4.32, u)), trip.centre + Math.max(-7.3, Math.min(7.3, v - trip.centre)));
+    // Recovery must never replay a position on the far side of the barrier.
+    player.safe.clear();
     body.pos.set(x, floorY, z);
     body.prev.copy(body.pos);
     body.shown.copy(body.pos);

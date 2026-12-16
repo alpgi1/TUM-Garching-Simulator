@@ -1,4 +1,4 @@
-import { below, gates, destination, passage } from '../world/platform.js';
+import { below, gates, destination, lowerLanding, passage } from '../world/platform.js';
 import { trainVisit } from './trainVisit.js';
 import { el } from '../ui/panel.js';
 
@@ -23,7 +23,7 @@ export function transfers(player) {
     if (coach.interact()) return 'station';
     const go = nearby();
     if (go) {
-      enter(destination(go, !underground()));
+      enter(underground() ? destination(go, false) : lowerLanding(go));
       player.station?.onTransfer?.();
       return 'station';
     }

@@ -16,6 +16,7 @@ import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { smaa } from 'three/addons/tsl/display/SMAANode.js';
 import { bloom } from 'three/addons/tsl/display/BloomNode.js';
 import { STYLE } from './style.js';
+import { amberLut, sampleGrade } from './amber.js';
 import { inkOutput, inkPass } from './ink.js';
 
 export const gradeUniforms = {
@@ -25,12 +26,16 @@ export const gradeUniforms = {
   gain: uniform(new THREE.Vector3(1.0, 0.995, 0.985)),    // and warmth in the whites
 };
 
-/** Light grade on a display-space colour: lift/gain, saturation, vignette. */
-function grade(c) {
+/** Display-space grade, then the same vignette on either path. */
+function grade(c, lut) {
   const g = gradeUniforms;
-  let col = c.rgb.mul(g.gain).add(g.lift.mul(vec3(1).sub(c.rgb)));
-  const luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
-  col = mix(vec3(luma), col, g.saturation);
+  let col;
+  if (lut) col = sampleGrade(c.rgb, lut);
+  else {
+    col = c.rgb.mul(g.gain).add(g.lift.mul(vec3(1).sub(c.rgb)));
+    const luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    col = mix(vec3(luma), col, g.saturation);
+  }
   const d = length(screenUV.sub(0.5).mul(vec3(1.25, 1, 0).xy));
   col = col.mul(float(1).sub(g.vignette.mul(pow(smoothstep(0.25, 0.95, d), float(1.6)))));
   return vec4(max(col, vec3(0)), c.a);
@@ -76,7 +81,8 @@ export function createPipeline(renderer, scene, camera, q = {}) {
   if (useBloom) { const b = bloom(hdr, 0.16, 0.55, 1.6); lit = hdr.add(b); nodes.bloom = b; }
 
   pipeline.outputColorTransform = false;   // tone map here, then grade in display space
-  let out = grade(renderOutput(lit));
+  if (new URLSearchParams(globalThis.location?.search).get('lut') === 'amber') nodes.lut = amberLut();
+  let out = grade(renderOutput(lit), nodes.lut);
   if (aa === 'smaa') out = smaa(out);
   pipeline.outputNode = out;
   return { pipeline, nodes, prePass, scenePass };

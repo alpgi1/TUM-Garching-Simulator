@@ -15,6 +15,20 @@ export const gates = [
   { id: 'B', x: 243.23, z: -170.47, dir: 1, point: [-1.85, 57.49] },
   { id: 'C', x: 220.64, z: -89.6, dir: -1, point: [-0.26, 129.31] },
 ];
+// The final visible runs at A and C share an estimated riser height
+// (7.02 m total drop / 45 OSM steps). The intermediate link is an E
+// transfer. The top pad keeps an upright visitor and camera under the roof.
+export const lowerFlight = {
+  steps: 11,
+  rise: (5.08 - floorY) / 45,
+  tread: 0.331,
+  foot: 6.126,
+  width: 3.84,
+};
+export function fromEnd(dir, distance) {
+  return dir === 1 ? distance : 138 - distance;
+}
+
 export function below(x, y, z) {
   if (y >= 2.07 || x < 209 || x > 279 || z < -255 || z > -88) return false;
   const [u, v] = stationFrame.l(x, z);
@@ -39,6 +53,15 @@ export function destination(gate, inward) {
     return { x, z, y: floorY, yaw: (gate.dir === 1 ? -Math.PI : 0) + theta, pitch: 0.02 };
   }
   return { x: gate.x, y: 2.344, z: gate.z, yaw: gate.dir === 1 ? 0 : Math.PI, pitch: 0.06 };
+}
+
+// Surface visitors enter on the lower stair landing. Guide visits and the
+// middle lift transfer still use the flat island destinations above.
+export function lowerLanding(gate) {
+  if (gate.id === 'B') return destination(gate, true);
+  const { dir } = gate;
+  const [x, z] = stationFrame.w(-dir * 0.68, fromEnd(dir, 1.7));
+  return { x, z, y: floorY + lowerFlight.steps * lowerFlight.rise, yaw: theta + (dir === 1 ? -Math.PI : 0), pitch: -0.21 };
 }
 
 // A terminal working, tied to the same service slot as the audio. An

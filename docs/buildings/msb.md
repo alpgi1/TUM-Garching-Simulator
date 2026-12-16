@@ -1,4 +1,4 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+The three storey bands, lower windows and raised screens are in the autumn model. See [batch 36 coverage and open questions](city-details.md).
 
 # Munich School of BioEngineering (MIBE, building 5701)
 

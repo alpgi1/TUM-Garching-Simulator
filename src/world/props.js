@@ -27,6 +27,7 @@ import { tnoise, tnoise4 } from '../look/noise.js';
 import { skyUniforms } from '../look/sky.js';
 
 const KINDS = ['lamp', 'bench', 'bin', 'bike', 'picnic', 'block', 'benchBack', 'benchBlock'];
+export { KINDS as propKinds };
 const LOD_NEAR = 38;                              // metres: full detail inside, the simple shapes outside
 
 // ---------------------------------------------------------------- finishes

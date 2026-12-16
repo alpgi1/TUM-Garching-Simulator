@@ -11,7 +11,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 export function startDelivery(previews, expandTile) {
   const params = new URLSearchParams(location.search);
   const fast =
-    !['p', 'at', 'visit', 'debug', 'benchmark', 'perf'].some(key => params.has(key)) &&
+    !['p', 'at', 'visit', 'debug', 'suite', 'warehouse', 'benchmark', 'perf'].some(key => params.has(key)) &&
     !params.has('look') &&
     params.get('stream') !== '0';
   delivery = new Delivery(previews, fast, expandTile);

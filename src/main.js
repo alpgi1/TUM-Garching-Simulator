@@ -6,6 +6,7 @@ import * as THREE from 'three/webgpu';
 import { STYLE, graphics, preset } from './look/style.js';
 import { loadJson, loadPack } from './data/pack.js';
 import { Terrain, groundTexture, outerRing } from './world/terrain.js';
+import { detailCity } from './autumn/cityDetails.js';
 import { chunkMesh } from './world/buildings.js';
 import { Forest } from './world/trees.js';
 import { buildingInfoTexture, buildingMaterial } from './look/materials.js';
@@ -63,6 +64,11 @@ const ui = {
 const progress = (f, text) => { ui.bar.style.width = `${(100 * f).toFixed(1)}%`; if (text) ui.status.textContent = text; };
 
 async function main() {
+  if (autumn && params.has('suite') && !params.has('suiteStep')) {
+    const { suiteURL } = await import('./autumn/suite.js');
+    const href = suiteURL(location.href, 0, params.get('suite') === 'quick');
+    if (href !== location.href) return location.replace(href);
+  }
   // --- ?sounds: the audition page (every sound with its loudness and licence) instead of the campus
   if (params.has('sounds')) return (await import('./audio/audition.js')).audition(ui);
 
@@ -145,7 +151,12 @@ async function main() {
   const buildings = new THREE.Group();
   buildings.name = 'buildings';
   if (sites) chunks.push(...(await sites).chunks);
-  for (const c of chunks) buildings.add(chunkMesh(c, bmat));
+  const cityMesh = pack => {
+    const mesh = chunkMesh(pack, bmat);
+    if (autumn) detailCity(mesh, info.buildings, terrain, propsPack.arrays.entrances);
+    return mesh;
+  };
+  for (const c of chunks) buildings.add(cityMesh(c));
   scene.add(buildings);
 
   progress(0.75, 'Growing the trees');
@@ -278,6 +289,7 @@ async function main() {
       tracks.update(dt);
       app.ui?.update(dt);
       app.passport?.update(dt);
+      app.activities?.update(dt);
     },
     render() {
       sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); leaves?.update(camera);
@@ -304,11 +316,14 @@ async function main() {
     app.photo = courtyard.photoMode(app);
     app.studio = courtyard.studio(app);
     app.passport = courtyard.passport(app);
+    app.activities = courtyard.afterClass(app);
   }
+  if (params.has('warehouse')) app.warehouse = (await import('./autumn/warehouse.js')).warehouse(app, params, facadeSet);
   const sim = installDebug(app);
   // where to start: ?at=x,z,yaw,pitch (a shared spot), ?p=<place> (a shared place: its door), or the spawn
   const at = params.get('at')?.split(',').map(Number), shared = params.get('p');
-  if (at?.length > 4) sim.go([at[0], at[1]], { yaw: at[2], pitch: at[3], h: at[4] });        // a height: the free camera
+  if (app.warehouse && !at && !shared) app.warehouse.show();
+  else if (at?.length > 4) sim.go([at[0], at[1]], { yaw: at[2], pitch: at[3], h: at[4] });        // a height: the free camera
   else if (at?.length >= 2) sim.play([at[0], at[1]], { yaw: at[2] ?? 0, pitch: at[3] });
   else if (shared && app.ui?.byId(shared)) app.ui.goPlace(shared, { card: false });
   else if (autumn) {
@@ -366,7 +381,7 @@ async function main() {
       where: () => player.body.pos, groundTex, forest,
       install(tile, pack) {
         if (!tile.model) {
-          const mesh = chunkMesh(pack, bmat);
+          const mesh = cityMesh(pack);
           world.addMeshes([mesh]);
           buildings.add(mesh);
           return;
@@ -380,7 +395,10 @@ async function main() {
       },
     })));
   }
-  if (params.has('benchmark') && courtyard) {
+  if (params.has('suite') && courtyard) {
+    const { showSuite } = await import('./autumn/suite.js');
+    await showSuite(app, preset);
+  } else if (params.has('benchmark') && courtyard) {
     const { showBenchmark } = await import('./autumn/benchmark.js');
     await showBenchmark(app, preset, params.get('benchmark') === 'quick');
   }

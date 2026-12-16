@@ -65,6 +65,7 @@ if (args.includes('--autumn')) {
   const { miSquare } = await import('../../src/autumn/miSquare.js');
   const { parkedCars } = await import('../../src/autumn/parked.js');
   const { parkedBikes } = await import('../../src/autumn/parking.js');
+  const { planting } = await import('../../src/autumn/planting.js');
   const { galileo } = await import('../../src/autumn/galileo.js');
   const { dining } = await import('../../src/autumn/dining.js');
   const { station } = await import('../../src/autumn/station.js');
@@ -77,6 +78,7 @@ if (args.includes('--autumn')) {
   parkedBikes(layout, world, load(manifest.props), models);
   const lots = JSON.parse(readFileSync(new URL('../../assets/autumn/parking-rows.json', import.meta.url)));
   parkedCars(layout, world, lots, { weekday: 4, seconds: 39600 });
+  planting(layout, world, JSON.parse(readFileSync(new URL('../../assets/autumn/planting.json', import.meta.url))));
 }
 
 // ------------------------------------------------------------------ checks

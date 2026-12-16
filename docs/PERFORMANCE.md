@@ -45,3 +45,16 @@ backends without timestamp support. A negative signed delta is inconclusive.
 Run `node tools/check/benchmark.mjs` to test accounting, pairing, missing
 timestamps, cancellation and renderer restoration, including the case where
 the next animation frame resets counters while the GPU is busy.
+
+## Compare four profiles
+
+Choose **Compare all four presets** in P or open `?suite` on the same origin. Each
+profile loads in a fresh page in the same tab, with the same warm-up and camera.
+Leave this tab visible. Use `?suite=quick` to test the process with one pair per
+profile. Add `&visit=platform` to compare the station or `&webgl` for WebGL 2.
+Progress lives in session storage until completion or cancellation. The report
+can be saved as JSON. It contains system information and stays on this device.
+The quick reports from [batch 35](measurements/mw-b35-1920.json) and
+[batch 36](measurements/mw-b36-1920.json) use a Linux software graphics adapter.
+Their draw and triangle counts are reproducible scene measurements. Wall
+time, GPU time and relative preset performance still need real hardware runs.

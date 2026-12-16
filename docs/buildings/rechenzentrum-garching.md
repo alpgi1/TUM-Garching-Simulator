@@ -1,4 +1,4 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+The autumn model adds four roof lights on the south side. See [batch 36 coverage and open questions](city-details.md).
 
 # Rechenzentrum Garching (MPCDF, building D2B)
 

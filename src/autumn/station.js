@@ -2,6 +2,7 @@
 // heights and closed grilles from tools/models/u6.mjs.
 import { fittings, printShop } from './fittings.js';
 import { terminalFurniture, terminalPrints } from './transitFurniture.js';
+import { streetPieces } from './streetPieces.js';
 import { point as p } from './shapes.js';
 
 const steel = 0x9ca5a5,
@@ -282,6 +283,7 @@ function busStop(scene, world, atlas) {
 
 export function station(scene, world, person, printed = true) {
   const atlas = printed ? prints() : null;
+  const updateStreet = streetPieces(scene, world);
   const groups = [busStop(scene, world, atlas)];
   for (const stop of stops) {
     const kit = fittings(scene, world, 'U6 • entrance ' + stop.id, null, atlas);
@@ -317,6 +319,7 @@ export function station(scene, world, person, printed = true) {
     groups.push([kit.finish(), stop]);
   }
   return camera => {
+    updateStreet(camera);
     for (const [o, a] of groups)
       o.visible = camera.position.y < 65 && Math.hypot(camera.position.x - a.x, camera.position.z - a.z) < 95;
   };

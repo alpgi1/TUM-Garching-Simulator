@@ -9,8 +9,8 @@ const { smoothstep, clamp } = T.MathUtils;
 const tau = Math.PI * 2;
 const liveries = [0xf1eddd, 0x243849, 0x9e4439, 0xc0c5c6, 0x3e5548, 0x82858a, 0x314555, 0x545e68];
 const luminous = 0xffddb4,
-  blue = 0x1870a3,
-  green = 0x74a83f,
+  blue = 0x003057,
+  green = 0xc4d600,
   white = 0xe6eae6,
   windowBlue = 0x263e50,
   black = 0x18202b;
@@ -53,58 +53,68 @@ export function line230(parent, person) {
   const displayText = display(root),
     body = batch(),
     { box, rod } = body;
-  const l = busSize.length * 0.5,
-    w = busSize.width * 0.5;
+  // Follow the 12 m design in MVV's 2026 tender, Anlage A 05, pp. 1–2.
+  // Local +X is the windscreen, +Z is the kerb. Doorways interrupt the
+  // belt on the kerb side only. Keep the whole shell in a single batch.
+  const l = busSize.length * 0.5;
   box(black, 0, 0.54, 0, 11.98, 0.49, 2.25);
-  box(white, 0, 2.74, 0, 12.12, 0.24, 2.51);
-  box(blue, 0, 2.643, 0, 12.16, 0.098, 2.546);
-  box(white, -0.44, 2.918, 0, 6.37, 0.282, 1.8);
-  box(blue, -0.44, 2.94, 0, 6.39, 0.088, 1.819);
-  for (let i = 0; i < 9; i++) box(black, -3.42 + i * 0.151, 2.933, 0.917, 0.056, 0.139, 0.032);
-  // Separate doorway openings keep the lower step and the interior visible.
-  for (const [a, b] of [
-    [-6.055, -1.24],
-    [0.04, 4.01],
-    [5.29, 6.055],
-  ]) {
-    const x = (a + b) * 0.5;
-    box(white, x, 0.834, 0, b - a, 1.04, 2.501);
-    box(green, x, 0.461, 0, b - a, 0.31, 2.546);
-    box(blue, x, 0.67, 0, b - a, 0.123, 2.541);
-    box(windowBlue, x, 1.887, 0, b - a, 1.423, 2.51);
-    box(black, x, 1.19, 0, b - a, 0.081, 2.543);
+  box(black, 0, 2.624, 0, 12.12, 0.23, 2.51);
+  box(green, 0, 2.773, 0, 12.16, 0.174, 2.546, 0, 0.063);
+  box(green, 0.38, 2.918, 0, 2.54, 0.282, 1.82, 0, 0.117);
+  box(blue, -4.95, 2.901, 0, 2.01, 0.258, 2.22, 0, 0.103);
+  for (const d of [-1, 1]) {
+    for (let i = 0; i < 9; i++) box(black, -5.56 + i * 0.151, 2.918, d * 1.11, 0.056, 0.111, 0.032);
   }
+
+  function panel(a, b, z, width) {
+    const x = (a + b) * 0.5;
+    box(blue, x, 0.567, z, b - a, 0.524, width);
+    box(green, x, 0.932, z, b - a, 0.213, width);
+    box(black, x, 1.17, z, b - a, 0.27, width - 0.004);
+    box(windowBlue, x, 1.902, z, b - a, 1.328, width - 0.023);
+  }
+  panel(-6.055, -1.24, 0, 2.54);
+  panel(0.04, 4.01, 0, 2.54);
+  panel(5.29, 6.055, 0, 2.54);
   for (const x of [-0.6, 4.65]) {
-    box(black, x, 1.46, -0.076, 1.285, 2.22, 2.36);
+    panel(x - 0.64, x + 0.64, -1.21, 0.12);
+    box(black, x, 1.46, -0.02, 1.28, 2.22, 2.2);
     box(white, x, 0.352, -0.01, 1.27, 0.125, 2.52);
     box(luminous, x, 2.471, 1.122, 1.14, 0.033, 0.052);
-    box(blue, x, 2.48, 1.252, 1.28, 0.222, 0.052);
-    box(white, x, 0.34, -1.229, 1.29, 0.49, 0.068);
+    box(black, x, 2.48, 1.252, 1.28, 0.222, 0.052);
     for (const a of [-0.592, 0.592]) box(0xe4b84b, x + a, 1.35, 1.146, 0.035, 1.9, 0.03);
   }
   for (const d of [-1, 1]) {
     const z = d * 1.261;
-    for (const x of [-5.98, -4.58, -2.95, -1.25, 0.04, 1.49, 2.95, 4, 5.3, 6.012]) box(black, x, 1.888, z, 0.079, 1.426, 0.032);
-    for (const x of [-5.24, -3.83, -2.18, 0.755, 2.22, 3.47]) box(0x567487, x, 2.439, z, 1.04, 0.106, 0.019);
-    box(0xe7eeed, 5.29, 2.54, d * 1.375, 0.09, 0.08, 0.51);
-    box(black, 5.25, 2.31, d * 1.56, 0.122, 0.456, 0.15);
+    for (const x of [-4.58, -2.95, -1.25, 0.04, 1.49, 2.95, 4, 5.3]) box(black, x, 1.922, z, 0.079, 1.458, 0.032);
+    for (const x of [-3.83, -2.18, 0.755, 2.22, 3.47]) box(0x567487, x, 2.439, z, 1.04, 0.106, 0.019);
+    for (const x of [-5.98, 5.995]) box(green, x, 1.872, z, 0.121, 1.73, 0.028);
+    for (const x of [-5.74, -3.86, -2.25, 0.42, 2.1, 3.78, 5.73]) box(0xffaf3f, x, 0.491, z, 0.111, 0.041, 0.031);
+    box(black, -5.297, 1.873, z, 1.278, 1.633, 0.026);
+    for (let i = 0; i < 12; i++) box(0x36434a, -5.319, 1.418 + i * 0.079, d * 1.275, 0.799, 0.033, 0.011);
+    box(black, 5.69, 2.583, d * 1.375, 0.09, 0.08, 0.51);
+    box(black, 5.68, 2.339, d * 1.56, 0.122, 0.456, 0.15);
     for (const x of [-3.02, 2.98]) {
       const disc = (r, shift, h, c, n) => rod(c, point(x, 0.476, d * shift), point(x, 0.476, d * (shift + h)), r, r, n);
       disc(0.48, 0.942, 0.337, 0x21242a, 16);
       disc(0.306, 1.275, 0.035, 0x9eaab0, 14);
       disc(0.131, 1.306, 0.035, 0x545d67, 10);
     }
-    for (const end of [-1, 1]) {
-      box(black, end * (l - 0.04), 0.493, d * 0.55, 0.079, 0.218, 1.1);
-      box(end > 0 ? luminous : 0xbc3324, end * (l - 0.04), 0.734, d * 0.919, 0.085, 0.134, 0.457);
-    }
+    box(green, l - 0.024, 1.804, d * 1.218, 0.059, 1.781, 0.1);
+    box(black, l - 0.021, 0.666, d * 0.985, 0.067, 0.248, 0.48);
+    box(luminous, l - 0.018, 0.681, d * 0.998, 0.069, 0.083, 0.405);
+    box(0xbc3324, -l + 0.013, 1.302, d * 1.125, 0.048, 0.51, 0.168);
+    box(0xbc3324, -l + 0.015, 2.462, d * 1.12, 0.05, 0.145, 0.103);
   }
-  box(windowBlue, l - 0.021, 1.72, 0, 0.045, 1.661, 2.449);
-  box(black, l - 0.021, 2.478, 0, 0.06, 0.346, 2.46);
-  box(blue, l - 0.02, 0.794, 0, 0.05, 0.22, 1.2);
-  box(white, l - 0.02, 0.504, 0, 0.064, 0.125, 0.51);
-  box(blue, -l + 0.02, 1.51, 0, 0.042, 0.28, 2.3);
-  for (let i = 0; i < 7; i++) box(black, -l + 0.02, 1.34 - 0.066 * i, 0, 0.045, 0.033, 1.61);
+  box(blue, l - 0.023, 0.588, 0, 0.052, 0.54, 2.541);
+  box(green, l - 0.022, 0.891, 0, 0.048, 0.097, 2.518);
+  box(windowBlue, l - 0.021, 1.709, 0, 0.045, 1.55, 2.368);
+  box(black, l - 0.021, 2.478, 0, 0.06, 0.401, 2.384);
+  box(white, l - 0.02, 0.408, 0, 0.064, 0.125, 0.51);
+  box(blue, -l + 0.02, 1.515, 0, 0.046, 2.416, 2.546);
+  box(black, -l + 0.016, 2.174, 0, 0.048, 1.07, 2.261);
+  box(windowBlue, -l + 0.012, 2.169, 0, 0.048, 0.807, 1.54);
+  box(white, -l + 0.01, 0.496, 0, 0.038, 0.125, 0.51);
   body.mesh('230 • coachwork', root).castShadow = false;
 
   const leaves = [];

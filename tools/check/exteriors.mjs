@@ -1,6 +1,8 @@
 // Compile both Three.js shader dialects in Node. No window or GPU is required.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { MeshBVH } from 'three-mesh-bvh';
 import * as T from 'three/webgpu';
 import { lights, positionWorld } from 'three/tsl';
 import { pack } from '../web/split.mjs';
@@ -51,8 +53,11 @@ const cl = groundTexture(pack(manifest.ground));
 const land = new T.Mesh(new T.PlaneGeometry(), groundMaterial(cl, ground, { detail: groundDetail(mask, r, atlas) }));
 const models = buildModels(pack(manifest.models), facade, ground, null, { terrain });
 const hall = models.group.getObjectByName('model_mw');
+const { detailCity } = await import('../../src/autumn/cityDetails.js');
+const { buildings } = JSON.parse(gunzipSync(readFileSync('data/pack/buildings.json.gz')));
+const entrances = pack(manifest.props).arrays.entrances;
 const tile = pack(manifest.buildings.chunks[0]);
-const city = chunkMesh(tile, buildingMaterial(buildingInfoTexture([]), manifest.buildings.facScale, facade));
+const city = chunkMesh(tile, buildingMaterial(buildingInfoTexture(buildings), manifest.buildings.facScale, facade));
 const leaves = createLeaves(terrain, cl, mask, r, atlas),
   grass = createGrass(terrain, cl);
 const branch = foliage(new T.Texture());
@@ -70,12 +75,43 @@ const edges = attr.array.filter((_, k) => k % 4 === 0);
 assert.ok(edges.some(x => x < 64) && edges.some(x => x > 192));
 let touched = 0,
   total = 0;
+let trim,
+  vapor,
+  tower,
+  triangles = 0,
+  stacks = 0;
+const counts = { buildings: 0, pipes: 0, lamps: 0, plant: 0 };
 for (const name of manifest.buildings.chunks) {
-  const a = pack(name).arrays;
+  const block = pack(name);
+  const a = block.arrays,
+    copy = a.pos.slice();
+  const mesh = chunkMesh(block, city.material);
+  const result = detailCity(mesh, buildings, terrain, entrances);
+  for (const key of Object.keys(counts)) counts[key] += result.stats[key];
+  if (result.trim) trim = result.trim;
+  if (result.steam) {
+    vapor = result.steam;
+    stacks += vapor.geometry.getAttribute('position').count / 28;
+  }
+  assert.deepEqual(copy, a.pos);
+  mesh.updateMatrixWorld(true);
+  for (const m of mesh.children.flatMap(c => (c.isLOD ? [c.levels[0].object] : [c]))) {
+    assert.ok(m.geometry.getAttribute('position').array.every(Number.isFinite));
+    triangles += m.geometry.index.count / 3;
+  }
+  if (mesh.getObjectByName('city-weather-tower')) {
+    tower = mesh.getObjectByName('city-weather-tower');
+    const bvh = new MeshBVH(mesh.geometry.clone());
+    const origin = new T.Vector3(-288.8, 100, 223.8).sub(mesh.position).divideScalar(mesh.scale.x);
+    const hit = bvh.raycastFirst(new T.Ray(origin, new T.Vector3(0, -1, 0)), T.DoubleSide);
+    assert.ok(hit && 100 - hit.distance * mesh.scale.x > 51);
+  }
   assert.equal(a.sky.length, a.pos.length / 3);
   touched += a.sky.filter(x => x < 255).length;
   total += a.sky.length;
 }
+console.log('LoD2 trim', counts, { stacks, triangles });
+assert.ok(tower && trim && vapor);
 assert.ok(touched > 0 && touched < total);
 console.log('LoD2 sky masks', touched, 'occluded of', total, 'vertices');
 const sun = new T.DirectionalLight();
@@ -88,7 +124,7 @@ for (const webgl of [true, false]) {
   renderer.hasCompatibility = () => true;
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera();
-  for (const [name, obj] of Object.entries({ sky, land, city, hall, leaves, crown, grass: grass.children[0] })) {
+  for (const [name, obj] of Object.entries({ sky, land, city, hall, trim, vapor, leaves, crown, grass: grass.children[0] })) {
     console.log(webgl ? 'GLSL' : 'WGSL', name);
     const b = renderer.backend.createNodeBuilder(obj, renderer);
     b.camera = camera;

@@ -54,7 +54,19 @@ export function performancePanel(app, preset) {
       },
       'Test this device  ·  1920 × 1200',
     ),
-    el('small', {}, 'Changing quality restarts the scene.'),
+    el(
+      'button.device-run',
+      {
+        type: 'button',
+        onclick: async () => {
+          if (app.paused || document.querySelector('#device-test')) return;
+          const { suiteURL } = await import('./suite.js');
+          location.assign(suiteURL(location.href, 0, false));
+        },
+      },
+      'Compare all four presets',
+    ),
+    el('small', {}, 'Comparison reloads the scene for each preset. Keep this tab visible. Results stay on this device.'),
   );
   const device = panel.querySelector('.device-run');
   const caption = device.textContent;
