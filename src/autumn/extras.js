@@ -6,6 +6,7 @@ import { student } from './students.js';
 import { point } from './shapes.js';
 
 const fabric = new T.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.88 });
+fabric.userData.seatedOrStanding = true;
 const floor = { support: () => 0 };
 
 function pose(pack, id) {

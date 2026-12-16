@@ -1254,3 +1254,23 @@ inner band disappeared with the new MW interior. Leaf textures retain edge colou
 transparent texels before mip generation. The [bike rack view at 20.7 seconds](shots/b31-01-glass.jpg)
 and a repeat eight steps later show continuous lines in Chromium WebGL 2 at 960 × 600.
 The season and outdoor checks passed. Temporal stability on a physical display remains open.
+
+## Batch 32 · Measuring the cost of the crowd
+
+P now offers an on-device [paired test](PERFORMANCE.md) and JSON export.
+A Linux Chromium [smoke sample](measurements/mw-software-1920.json) used WebGPU
+on SwiftShader at 1920 × 1200, low preset. The camera faced the MW entrance.
+
+| Population | Main draws | Shadow draws | Other | All triangles | Textures |
+|---|---:|---:|---:|---:|---:|
+| On | 247 | 760 | 1 | 9,903,871 | 518.44 MiB |
+| Off | 166 | 388 | 1 | 5,469,149 | 518.44 MiB |
+
+Of the 453 additional draw calls, 372 came from shadows. The numbers exceed
+the graphics budgets. The software renderer shared CPU cores with other
+checks and ran one pair only. Its elapsed times cannot establish hardware
+frame pacing or the 1.5 ms CPU and 2 ms GPU activity targets. Actual driver
+memory and physical Mac and entry-level GPU runs remain outstanding.
+The real run exposed a counter reset during queue wait. The reported counts
+now come from the submission itself. The benchmark regression simulates
+that reset and covers cancellation, errors, unavailable timers and restoration.

@@ -32,7 +32,7 @@ try {
   });
   const local = process.argv.includes('--file');
   const cover = process.argv.includes('--cover');
-  const query = '?' + (cover ? '' : 'debug&') + 'quality=fixed&webgl';
+  const query = '?' + (cover ? '' : 'debug&') + 'quality=fixed&webgl' + (process.argv.includes('--low') ? '&preset=low' : '');
   if (local || process.argv.includes('--standalone')) {
     const path = 'dist/Garching-Campus.html';
     const url = (local ? pathToFileURL(path).href : 'http://localhost:5391/Garching-Campus.html') + query;
@@ -92,9 +92,10 @@ try {
     assert.ok(await page.evaluate(() => { sim.step(22); return sim.app.player.body.flying; }));
     await start();
     await page.mouse.down({ button: 'right' });
+    await page.evaluate(() => sim.step(8));
     await page.keyboard.press('e');
     assert.ok(await page.evaluate(() => {
-      sim.step(8);
+      sim.step(2);
       const { player } = sim.app;
       return player.web.on && player.state === 'walk' && !player.calling;
     }));
@@ -182,6 +183,11 @@ try {
   assert.ok(away);
   await page.keyboard.press('g');
   assert.ok(await page.evaluate(() => sim.app.paused && sim.app.guide.panel.isOpen));
+  if (process.argv.includes('--swing')) {
+    // The swing reset visited MW. Confirm the guide remembered it, then choose MI.
+    assert.equal(await page.locator('#guide [data-visit][aria-pressed=true]').getAttribute('data-visit'), 'mw');
+    await page.keyboard.press('ArrowDown');
+  }
   for (const mode of ['dusk', 'night']) {
     await page
       .locator('#guide .moments button')

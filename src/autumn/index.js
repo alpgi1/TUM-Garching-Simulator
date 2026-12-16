@@ -112,7 +112,37 @@ export async function loadAutumn() {
       const shade = contacts(scene, people, world, player),
         moveBag = packMotion(avatar, bag);
       let elapsed = 0;
+      // The A/B test masks only campus actors. Store the original visibility,
+      // including distance-culling state, so cancelling a run is reversible.
+      const hidden = new Map();
+      const activity = {
+        set(on) {
+          if (on) {
+            for (const [object, was] of hidden) object.visible = was;
+            hidden.clear();
+          } else if (!hidden.size) {
+            const actors = new Set(people.slice(1).map(a => a.group));
+            scene.traverse(o => {
+              if (actors.has(o) || o.material?.userData?.seatedOrStanding ||
+                ['Campus • cyclists', 'Campus • footways', 'Campus • open lots'].includes(o.name) ||
+                o.name.startsWith('Campus • parked bikes ')) {
+                hidden.set(o, o.visible);
+                o.visible = false;
+              }
+            });
+          }
+        },
+        step(dt) {
+          if (hidden.size) return;
+          traffic?.update(dt);
+          riders?.update(dt, camera);
+          bikes?.update(camera);
+          cars?.update(camera);
+          if (group.visible) animate?.(dt);
+        },
+      };
       return {
+        activity,
         passport,
         performancePanel,
         shelf,
@@ -134,19 +164,15 @@ export async function loadAutumn() {
           road?.(camera);
           square?.(camera);
           terrace?.(camera);
-          traffic?.update(dt);
-          riders?.update(dt, camera);
           lunch?.(camera);
           entrances?.(camera);
           flock?.(dt, camera);
-          bikes?.update(camera);
-          cars?.update(camera);
           falling?.(camera, dt, player.body);
           const near = Math.hypot(camera.position.x - 217, camera.position.z + 272) < 110;
           group.visible = near;
+          activity.step(dt);
           swap(near);
           if (near) {
-            animate?.(dt);
             drift?.(dt, player.body);
             elapsed += dt;
           }
