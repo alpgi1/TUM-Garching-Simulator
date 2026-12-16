@@ -16,11 +16,20 @@ This is a fan project. It is not made or endorsed by the Technical University of
 
 ![MI and the campus from 230 m](docs/shots/b2-03-mi-aerial.jpg)
 
-## After class
+## The 08:00 demo
 
-Press **L** for [two games and a campus calendar](docs/ACTIVITIES.md). Race from U6 to MW before the bell, or hold **Z** and release in the gold band to shoot five baskets. Personal bests stay in this browser.
+Select **Story** or press **L** for [three chapters, a Java exercise, basketball and a campus calendar](docs/ACTIVITIES.md).
+Run from U6, take the lift and sit in the front row of **MW 2001** before the bell. Align the projector mirrors and take three architecture photographs in MI.
+Each chapter also works on its own. Personal bests stay in this browser.
+
+![Inside the Rudolf-Diesel-Hörsaal](docs/shots/b40-01-mw2001.jpg)
+
+For an untimed visit, choose **Explore MW 2001** or open `?visit=mw2001`. The [room notes](docs/buildings/mw2001.md) document the photographs, floor plan and approximate parts.
+At the outdoor court, hold **Z** and release in the gold band to shoot five baskets.
 
 ![A shot on the outdoor court](docs/shots/b36-01-court.jpg)
+
+Choose **PGdP · Java exam** or open `?visit=pgdp`. Walk through the doors under the abacus, turn right, then take the last aisle. Press **E** at laptop **1-6-1** to solve a short practice problem in a local Java subset. **Visit MI café** takes you to the coffee counter by wing 8 across from the computer room.
 
 Enter [FMI Bistro](docs/buildings/mi.md) in the MI hall, or cross [Faculty Street](docs/buildings/mw.md) to the western footway. At the U6, use **E** on a lower landing. You can board and leave through an open train door. The train returns you to the platform before departure.
 
@@ -171,9 +180,10 @@ Then open http://localhost:5391. The keys:
 | on the bike | W pedals (Shift harder, out of the saddle when slow), S brakes and then rolls back, A and D steer, Space hops |
 | Q | the bike's bell (on the bike) |
 
-Sound starts with the first click or key press (browsers allow nothing before). The volumes (all, effects, ambience)
-and a mute switch are at the bottom of the full map (M); `?sound=0` turns sound off, and `?sounds` opens a page that
-lists and plays every sound with its loudness, licence and author.
+Sound starts with the first click or key press. Open the full map with **M** for volume, effects, ambience, wind
+and mute. **Wind** controls the outdoor breeze and tree rustle together. Set it to zero to keep the birds,
+trains, dining hall and movement sounds. Settings persist on this device. `?sound=0` disables audio and
+`?sounds` opens the [listening desk](docs/AUDIO.md) with previews, loudness, licences and artists.
 
 Add `?debug` to the URL for a frame counter and a free camera: F lets go of the player and flies (Space and C go up and
 down), F again puts the player down there. A shared link starts somewhere else: `?at=x,z,yaw,pitch` at a spot, `?p=mensa`

@@ -75,10 +75,37 @@ The simulation approximates those proportions within the project’s
 calls this an example. The exact vehicle and paint on a given 230 trip
 remain unconfirmed. No source artwork or photos ship with the model.
 
+## Destination and access details
+
+The front and kerb-side signs share a 192 × 32 LED matrix. The A 06
+vehicle requirements table in the same folder (header dated 2025)
+specifies at least 24 rows for a matrix sign.
+A 05 p. 17 illustrates one- and two-line destinations and specifies
+“MVV-Betriebsfahrt” for empty moves. The two-line layout here is a
+reconstruction using the MVV feed's `stop_headsign` at each origin.
+The operator’s actual display export was unavailable.
+
+| Phase | Display |
+| --- | --- |
+| Arrival via Boltzmannstraße, through unloading at stand 4 | 230 Garching, Forschungszentrum (U) |
+| Layover after the doors close, empty transfer or final empty run | MVV-Betriebsfahrt |
+| Boarding at stand 3, then departure via Lichtenbergstraße | 230 Haar (S) über Ismaning |
+
+All 57 line 230 trip records departing stand 3 in the feed call at
+Ismaning (`de:09184:2040:1:3`). These are schedule variants across
+service days. The added via line and the moment the signs change are
+simulation choices.
+
+A 05 pp. 13–15 inform the full green front entrance floor, the 60 mm
+green strip at the second door, contrasting grab rails, hairpin handle
+and warm pools of light on the pavement when the doors open. The
+vestibules are shallow models for observing the passenger exchange.
+
 ## Check
 
 View `?at=233,-143,-90,0&t=11:16` and wait 35 seconds for boarding at stand 3, or
 `?at=213,-33,-90,0&t=11:03` for the arrival. Use `&traffic=0` to
 remove moving vehicles independently. Run `node tools/check/traffic.mjs`
 for lane support, crossing decisions, timetable, passenger animation,
-paint placement, culling and rectangle separation over a 21-minute drive.
+paint placement, display changes, entrance floors, kerb lighting, culling
+and rectangle separation over a 21-minute drive.

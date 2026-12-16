@@ -1,6 +1,7 @@
 // models.js: the hand-made models (tools/models, packed by tools/bake/models.mjs) -> meshes, and a collision mesh of the
 // parts that stop the player.
 import * as THREE from 'three/webgpu';
+import { addInteriorShell } from './interiorShell.js';
 import { wallMasks } from '../look/architecture.js';
 import { STYLE } from '../look/style.js';
 import { KIT_INDEX } from '../look/kitmaterials.js';
@@ -49,6 +50,7 @@ export function buildModels(pack, facadeSet, groundSet, occlusion = null, materi
     const body = mesh(seen, mat);
     body.castShadow = !m.noShadow;                     // noShadow: the MI hall's glass, which lets the sun into the hall
     body.receiveShadow = true;
+    if (STYLE.autumn) addInteriorShell(body, m.id, materials);
     group.add(body);
     if (through.length) {
       const panes = m.id === 'mensa' ? clearGlassMaterial() : clear;

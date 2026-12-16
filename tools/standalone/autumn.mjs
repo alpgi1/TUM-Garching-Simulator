@@ -1,5 +1,6 @@
 // From the repository root run node tools/standalone/autumn.mjs to make a local, single-file demo.
 import { stops } from '../../src/world/stops.js';
+import { uiStyle } from '../ui-style.mjs';
 import { build } from 'esbuild';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -59,7 +60,7 @@ const bundle = await build({
     },
   ],
 });
-const css = read('src/ui/ui.css').replace(/\.\.\/\.\.\/(assets\/autumn\/fonts\/\w+\.woff2)/g,
+const css = uiStyle().replace(/\.\.\/\.\.\/(assets\/autumn\/fonts\/\w+\.woff2)/g,
   (_, path) => 'data:font/woff2;base64,' + readFileSync(path).toString('base64'));
 const html = read('index.html')
   .replace('<script type="module" src="./src/ui/opening.js"></script>', () => `<script>${cover.outputFiles[0].text}</script>`)

@@ -1,0 +1,65 @@
+/* A bound print and three chapters. The panel, type and focus rings come from .notebook. */
+#after-class .lecture-hero,#after-class .done-head {
+  display:grid; grid-template-columns:1.55fr 1fr; overflow:hidden; align-items:center;
+  background:#0c3446; color:var(--paper); border-radius:17px; margin:15px 0 7px;
+}
+#after-class .lecture-hero > div,#after-class .done-head > div { padding:21px 0 21px 22px; }
+#after-class .lecture-print svg { display:block; width:100%; height:auto; }
+#after-class .lecture-hero small,#after-class .done-head small { color:#ffd58b; }
+#after-class .lecture-hero h2,#after-class .done-head h2 { font-size:clamp(28px,3.8vw,39px); margin:7px 0 8px; }
+#after-class .brief,#after-class .done-head p { font:500 14px/1.35 var(--body); color:#f8eedd; opacity:1; }
+#after-class .chapter,#after-class .free-play {
+  display:grid; width:100%; grid-template-columns: 39px minmax(0,1fr) max-content; align-items:center;
+  gap:12px; text-align:left; background:none; padding:13px 10px; border-radius:10px;
+}
+#after-class .chapter + .chapter { border-top:1px solid #163b4526; }
+#after-class .chapter:hover,#after-class .chapter:focus-visible { background:#e9dfc9; }
+#after-class .chapter .no { font:italic 565 27px/1 var(--title); text-align:center; color:var(--fire); }
+#after-class .chapter.finished :is(.no,em) { color:#13776d; }
+#after-class .chapter-copy,#after-class .free-play > span + span { display:grid; gap:4px; font:500 13px/1.3 var(--body); }
+#after-class .chapter b,#after-class .free-play b { font:580 21px/1.05 var(--title); letter-spacing:-.02em; }
+#after-class .chapter em { font:750 13px var(--body); color:var(--fire); }
+#after-class .morning-actions { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+#after-class .morning-actions button { padding:11px 16px; background:#0c344610; border-radius:40px; }
+#after-class .morning-actions .next,#after-class .free-play { background:#0c4953; color:var(--paper); }
+#after-class .morning-actions button:hover { background:#ffcb78; color:#0c3446; }
+#after-class .prints { display:flex; gap:10px; padding:10px 0; }
+#after-class .prints a { flex:1; text-decoration:none; font:750 12px var(--body); color:var(--navy); }
+#after-class .prints img { display:block; width:100%; border-radius:7px; margin-bottom:5px; }
+#after-class .free-play { grid-template-columns: 68px minmax(0,1fr) max-content; padding:16px; }
+#after-class .free-play small,#after-class .game-icon { color:#ffcb78; }
+#after-class .game-icon svg { width:68px; height:auto; display:block; }
+#lecture-hint {
+  position:fixed; z-index:9; bottom:90px; left:50%; transform:translateX(-50%); width:max-content;
+  max-width:90vw; background:#103340f5; color:var(--paper); pointer-events:none; padding:9px 18px 9px 10px;
+  font:650 14px/1.3 var(--body); border-radius:30px; box-shadow:0 6px 24px #0e201f38;
+}
+#lecture-hint kbd { display:inline-block; text-align:center; margin-right:5px; width:26px; border-radius:50%; font:700 14px/26px var(--body); background:#ffcb78; color:#0c3446; }
+body.in-lecture :is(#mw-walk,#minimap,#hint,#slidehint,#swing-hud),body:has(#lecture-hint:not([hidden])) #hint,
+body:has(.overlay.open) #lecture-hint,body.photograph #lecture-hint { display:none; }
+@media (max-width:560px) {
+  #after-class .lecture-hero,#after-class .done-head { grid-template-columns:1fr; position:relative; }
+  #after-class :is(.lecture-hero,.done-head) > div { padding:15px; position:relative; z-index:1; }
+  #after-class .lecture-print { position:absolute; width:60%; opacity:.17; right:-8%; bottom:-3%; }
+  #after-class .chapter,#after-class .free-play { grid-template-columns:29px 1fr; position:relative; gap:9px; padding:14px 6px; }
+  #after-class .free-play { padding:14px 9px; }
+  #after-class .game-icon svg { width:29px; }
+  #after-class .chapter b,#after-class .free-play b { font-size:18px; }
+  #after-class .chapter-copy,#after-class .free-play > span + span { font-size:12px; }
+  #after-class .chapter em,#after-class .free-play small { grid-column:2; font-size:11px; }
+  #after-class .chapter .no { font-size:21px; align-self:start; }
+  #after-class .morning-actions button { font-size:13px; }
+}
+/* Avoid overlapping the building label, compass and photo viewfinder. */
+body:is(.in-match,.in-lecture,.field-study) :is(#placecard,#new-stamp,#hint),
+body.in-match #lecture-hint,body.field-study #minimap { display:none !important; }
+@media(max-width:940px) { #desk button[aria-keyshortcuts="L"] kbd { display:none; } }
+@media(max-width:900px) { body.autumn #desk kbd { display:none; } }
+@media(max-width:755px) { body.autumn #desk button { padding:7px; gap:4px; } }
+@media(max-width:405px) {
+  body.autumn #desk button,body.autumn #desk #guide-button { min-width:0; padding:6px 5px; font-size:10px; }
+}
+@media(max-width:600px) {
+  body.in-match #minimap { display:none; }
+  body.in-match #match { top:16px; max-width:94vw; white-space:normal; box-sizing:border-box; }
+}

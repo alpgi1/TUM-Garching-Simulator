@@ -1,9 +1,10 @@
-// sound.js: the sound settings in the full map's footer (batch 4b.3): master, effects and ambience volumes and mute,
+// sound.js: the sound settings in the full map's footer (batch 4b.3): master, effects, ambience and wind volumes and mute,
 // kept in the settings (tgs-settings). The sliders are form fields, which the player's Input ignores, so M and N are
 // handled here too, and a slider lets go of the keyboard focus once the mouse is up: the panel's keys keep working.
 import { el } from './panel.js';
 
-const SLIDERS = [['master', 'Volume', 'All sounds'], ['effects', 'Effects', 'Footsteps, the bike, the map'], ['ambience', 'Ambience', 'Wind, birds, traffic, the U-Bahn, the Mensa']];
+const SLIDERS = [['master', 'Volume', 'All sounds'], ['effects', 'Effects', 'Footsteps, the bike, the map'], ['ambience', 'Ambience', 'Wind, birds, traffic, the U-Bahn, the Mensa'],
+  ['wind', 'Wind', 'Outdoor breeze and rustling leaves']];
 
 /**
  * The controls as one element for the footer.

@@ -1400,3 +1400,125 @@ journal and the single-file browser test including `--swing --passport
 --activities --low` passed. The progressive Chromium run reached the first
 playable frame at 3,865,210 encoded bytes. The local ZIP was unpacked and
 served independently. All 395 downloaded resources matched the build.
+
+## Batch 37 · Outdoor air
+
+Two overlapping stereo excerpts replace the short brown-noise and filtered-noise loops outdoors.
+The wind follows the grass field. A separate overhead probe fades it under high roofs. Wind is a
+saved control on the full map, under ambience. The train, dining hall, bike and slide assets and
+their gains are unchanged. The original tube generator still serves the slides.
+
+The sound check passes 70 files from 20 sources at 2.60 MB. Chromium played the five audition
+scenes and retained a zero wind setting alongside existing levels. The [matched walk](AUDIO.md)
+compares both mixes and their isolated wind layers. The first nine seconds dropped 17.5 LU
+on the wind layers. Speaker and headphone impressions are still open.
+
+## Batch 38 · A teaching day
+
+The simulated campus now follows the Munich civil date and the
+[teaching and meal calendar](buildings/public-routes.md). The default 11:00 fixture
+places 467 people across groups, including the underground scene. The full browser
+count covers [437 bikes on regular stands](buildings/bike-parking.md), 43 of 84
+near MW and 16 of 32 near MI. The train clock and Mensa sound levels stay as before.
+
+The [MI exhibition front](buildings/mi.md), [wayfinding](buildings/photo-audit.md)
+and [six building fronts](buildings/city-details.md) use additional photographs,
+plans and site records. The exhibition door stays closed. Line 230 now distinguishes
+arrival, layover, boarding and the empty trip on the destination display.
+The real bus allocation, unphotographed elevations and many dimensions remain uncertain.
+
+The [crowd tests](ACTIVITY_CPU.md) matched 1,170 poses exactly. Median CPU cost fell
+at all three stops. MW p95 increased in the calendar comparison. The
+[1920 × 1200 low preset](measurements/mw-b38-1920.json) used 445 calls, 4,072,250
+triangles and 319.9 MiB of tracked textures. The isolated activity CPU median
+was 1.4 ms over 75 samples. The single SwiftShader pair took 18.98 s for the
+populated frame. The GPU difference changed sign across quick checks. It is
+unsuitable for a physical device claim.
+
+Calendar, bike parking, animation parity, boards, actors, season, footways, cycling,
+traffic, swing, benchmark, suite, platform, signs, outside, exteriors and interior
+checks passed. The standalone Chromium check covered the swing, passport, three U6
+round trips and after-class activities. The progressive build opened at 3,973,757
+encoded bytes and resolved all 82 late tiles. All 397 files in the web resource
+table matched the independently served ZIP and all 70 embedded MP3s matched their sources.
+
+## Batch 39 · Interior walls, MW Faculty Street and the MI hall
+
+Compared the MI and MW photographs and room plans linked in the building notes
+against views from inside the scene. The repeated landings and display cases
+are interpretations. Only the public ground-floor route has walking collisions.
+At MI the sill, projecting volumes and taper by the lecture drum have additional
+geometry. Clear glass, open doors and skylights still show the campus.
+
+The [interior checks](INTERIOR_SHELLS.md) found 25 opaque rear-face failures in
+12,000 rays. All 25 are covered. The same 1,186 glass contacts and 766 real
+apertures survive. The camera check includes 720 tight views and near-plane
+recovery. Interior, MW street and activities tests passed. Built a 54.1 MB
+offline file from the staged tree. Chromium WebGL on software graphics passed
+the low preset with swing, the campus guide, three U6 round trips, camera
+restoration and MW tour. No physical GPU performance claim.
+
+## Batch 40 · The 08:00 demo
+
+The [room notes](buildings/mw2001.md) separate measured and inferred details.
+The auditorium has its own walking floor and camera layer. Enter through the
+blue lift sign on Faculty Street, choose Explore MW 2001 or use `?visit=mw2001`.
+The gallery is scenery. The [story](ACTIVITIES.md) uses three independent scores.
+Existing basketball results survive. Photographs stay in memory until the result
+is replaced or the page closes. Scores can survive a reload.
+
+- Walked both aisles in both directions. The three timed U6 runs through the
+  entrance and down the right aisle took 23.17, 23.13 and 23.11 seconds at
+  30, 60 and 120 Hz with immediate interaction. The game allows 45 seconds.
+- Verified all 784 optical states and the 2, 4 and 6 turn minimum solutions.
+  Checked both MI walks and four view shapes. In a Chromium playthrough the
+  race took 23.72 seconds and three pictures scored 99/100.
+- The standalone Chromium check covered the free visit, upper exit, unstuck,
+  time limit, retry, sitting, projector, three different JPEG downloads and
+  map reset. Tested the swing, passport, basketball, sound director, stepping,
+  doors and U6. The mouse swing test now aims at a verified canvas pixel
+  after leaving the studio.
+- Checked the [rear landing](shots/b40-01-mw2001.jpg), both projected states
+  and a look back at the audience via direct WebGPU canvas captures. Also
+  tested WebGL. Both used Chromium software rendering. A 1280 × 800 WebGPU
+  check took 1.44 and 1.64 seconds per seated frame including JPEG readback.
+  These numbers describe the cloud renderer and capture cost only.
+- The final streaming build reached its first playable view at 4,006,305
+  encoded bytes, then restored all 82 late tiles. Verified all 397 web
+  resources from the extracted archive and the 70 embedded MP3s. The offline
+  file is 54,120,984 bytes.
+
+## Batch 41 · MI coffee counter, Rechnerhalle and PGdP
+
+- Rebuilt the [wing 8 coffee counter](shots/b41-01-coffee.jpg) and
+  [abacus entrance](shots/b41-02-door.jpg) from three visitor photographs.
+  The [computer room](shots/b41-03-room.jpg) has two automatic doors in
+  the continuous Magistrale wall. See [measurements and estimates](buildings/mi.md).
+  The kiosk is separate from the glazed FMI Bistro. The original north and
+  south fittings together use 37 instanced batches. Including both entrances
+  and the room brings the structural test to 57. The room is culled from
+  the main aisle when the doors close.
+- Added the [PGdP practice laptop](shots/b41-04-pgdp.jpg). The player can
+  start from Story, ask for directions at the counter or walk in. The
+  camera moves to the seat for the close-up while the walker remains in
+  the aisle. Passes are stored locally. Drafts live only in page memory.
+  A typed, bounded evaluator runs ten cases without network access.
+- Tested 10 accepted Java solutions across 6,561 input pairs each and 47
+  malformed bodies. Checked 286 m of walking with a populated room, 72
+  door crossings and six slide routes with furniture. The camera, opaque
+  wall, MW 2001, activities, field photography and exterior checks passed.
+  The opening and closing sequence now releases keyboard focus immediately
+  so a second E press after Escape can reopen the draft in the same frame.
+- Played through the route, cancellation, draft recovery, diagnostics, 10/10
+  submission and replay in both the offline WebGL and web WebGPU builds.
+  Also checked 48 bike approaches each to the MI wing and the Magistrale,
+  150 dismounts, 150 bike calls and frame-rate determinism.
+- Captured both the entrance and the desk rows in Chromium software rendering.
+  A second 1152 × 768 WebGPU render inside the room took 14.79 s to complete
+  while other CPU and browser checks were running. No hardware frame rate
+  was measured. The 54,191,561-byte HTML contains 248 verified resources,
+  including the combined credits. All 397 files in the web resource table
+  matched the independently served ZIP. The stream check reconstructed all
+  82 deferred tiles.
+  The first playable web view transferred 4,032,825 encoded bytes. The browser
+  restored every model and made its first swing before the deferred load ended.

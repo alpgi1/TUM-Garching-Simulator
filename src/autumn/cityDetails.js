@@ -3,7 +3,7 @@
 import * as T from 'three/webgpu';
 import { attribute, cameraWorldMatrix, fract, positionLocal, sin, smoothstep, time, uv, vec3 } from 'three/tsl';
 import { windUniforms } from '../look/wind.js';
-import { siteID } from './citySites.js';
+import { siteID, frontages, joinElevations } from './citySites.js';
 
 const zinc = 0x918e87,
   slate = 0x474e51,
@@ -266,6 +266,310 @@ function skyline(out, id) {
   }
 }
 
+// Short, monoline lettering. Paths on a 6 x 8 grid, traced directly onto
+// either a planar elevation or the cylindrical fascia. No font or texture load.
+const letters = {
+  X: '0068 0860',
+  K: '0008 0368 2360',
+  Y: '083468 3430',
+  '&': '605318072848572500105665',
+  A: '003860 1353',
+  B: '00084867655404 5463615000',
+  C: '671807011060',
+  D: '00084866624000',
+  E: '68080060 0454',
+  F: '000868 0454',
+  G: '671807011050616434',
+  H: '0008 6068 0464',
+  I: '3038',
+  L: '080060',
+  M: '0008336860',
+  N: '00086068',
+  O: '071858676150100107',
+  P: '00085867655404',
+  R: '00085867655404 3460',
+  S: '675818070514546361501001',
+  T: '0868 3830',
+  U: '080110506168',
+};
+function inscription(batch, p, word, center, y, w, h, depth, t, paint) {
+  const pitch = w / word.length;
+  for (let i = 0; i < word.length; i++) {
+    if (word[i] === ' ') continue;
+    const origin = center - w / 2 + (i + 0.5) * pitch;
+    for (const path of letters[word[i]].split(' ')) {
+      for (let j = 2; j < path.length; j += 2) {
+        const x = origin + (Number(path[j - 2]) - 3) * pitch * 0.117,
+          a = y + (Number(path[j - 1]) * h) / 8,
+          u = origin + (Number(path[j]) - 3) * pitch * 0.117,
+          b = y + (Number(path[j + 1]) * h) / 8;
+        const d = (t * 0.5) / Math.hypot(u - x, b - a);
+        const dx = (u - x) * d,
+          dy = (b - a) * d;
+        // A small overrun closes the joins where two strokes meet.
+        const end = (x, y, k, l) => p(x + dx * k - dy * l, y + dy * k + dx * l, depth);
+        batch.quad(end(x, a, -0.55, -1), end(u, b, 0.55, -1), end(u, b, 0.55, 1), end(x, a, -0.55, 1), paint);
+      }
+    }
+  }
+}
+
+// Photo 5701_0. Circle fitted to the eleven LoD2 terrace chords. Leave the
+// existing collision roof at 10.22 m and wrap its outward edge in masonry.
+function terrace(out) {
+  const cx = 162.45,
+    cz = -88.94,
+    r = 8.85;
+  const p = (u, y, d) => [cx + (r + d) * Math.cos(u / r), y, cz - (r + d) * Math.sin(u / r)];
+  const strip = (a, b, y, h, d, color) => out.quad(p(a, y, d), p(b, y, d), p(b, y + h, d), p(a, y + h, d), color);
+  const half = 14.1,
+    count = 64,
+    pitch = (half * 2) / count;
+  for (let i = 0; i < count; i++) {
+    const a = -half + pitch * i,
+      b = a + pitch;
+    const ledge = (y, d, e, color) => out.quad(p(a, y, d), p(b, y, d), p(b, y, e), p(a, y, e), color);
+    strip(a, b, 10.1, 1.58, 0.035, 0xab9f90);
+    strip(b, a, 10.1, 1.58, -0.22, 0x897e73);
+    ledge(11.68, 0.08, -0.24, zinc);
+    strip(a, b, 11.67, 0.059, 0.08, slate);
+    ledge(9.71, -0.18, 0.87, slate);
+    ledge(10.09, 0.87, -0.18, 0x7f8280);
+    strip(a, b, 9.71, 0.38, 0.87, 0x494647);
+    strip(a, b, 7.58, 0.08, 0.115, cap);
+    // Offset every other course. Edge joints disappear into the return.
+    for (let j = 0; j < 7; j++) {
+      const left = Math.max(-half, a - 0.5 * (j % 2) * pitch);
+      strip(left + 0.008, left + pitch - 0.008, 10.12 + j * 0.226, 0.213, 0.053, (i * 3 + j) % 7 === 0 ? 0x958879 : 0x9d8e80);
+    }
+  }
+  inscription(out, p, 'MUNICH INSTITUTE OF BIOMEDICAL ENGINEERING', 0, 9.79, 11.8, 0.207, 0.89, 0.029, white);
+  // The wired crown and climbers are provided by autumn/planting.js.
+  // Returns between the semicircle and the flat east wall.
+  for (const [u, x] of [
+    [-half, 158.5],
+    [half, 160.8],
+  ]) {
+    const [ex, , ez] = p(u, 10.1, 0);
+    out.frame(x, ez).box((ex - x) / 2, 10.1, ex - x, 1.58, -0.125, 0.125, 0x9d8e80);
+  }
+}
+
+function lectureFront(out, { w, x, z, tx, tz }) {
+  const { box } = out.frame(x, z, tx, tz);
+  // Eleven upper panes, the continuous shadow line and the dark entry bank.
+  const graphite = 0x2a292b;
+  for (let i = 0; i <= 11; i++) box((w * i) / 11, 9.51, i === 0 || i === 11 ? 0.38 : 0.31, 2.57, -0.026, 0.108, graphite);
+  box(w / 2, 9.44, w, 0.105, -0.027, 0.16, graphite);
+  box(w / 2, 12.03, w, 0.105, -0.027, 0.16, graphite);
+  for (let i = 0; i <= 5; i++) box(8.58 + i * 2.412, 5.4, 0.109, 2.88, -0.03, 0.105, graphite);
+  box(14.61, 8.22, 12.26, 0.121, -0.03, 0.17, graphite);
+}
+
+function technologyFront(out, { x, z, w, tx, tz }) {
+  const { p, box } = out.frame(x, z, tx, tz);
+  for (let i = 1; i < 54; i++) box((i * w) / 54, 21.52, 0.022, 1.44, 0.02, 0.055, 0x888b8d);
+  inscription(out, p, 'TUM', 59.38, 21.86, 2.07, 0.75, 0.112, 0.156, 0x005987);
+  inscription(out, p, 'SIEMENS', 66.1, 21.82, 6.45, 0.84, 0.132, 0.179, 0x007e80);
+  // The actual canopy is in LoD2. Its slim white edge and the footings below
+  // are visible in 5932_0, with dark, recessed glazing between them.
+  box(54.42, 9.36, 38.2, 0.25, 2.21, 2.55, white);
+  for (const u of [36.23, 71.25]) box(u, 4.42, 0.25, 4.95, 2.15, 2.4, cap);
+  for (let i = 1; i < 12; i++) box(i * 2.89, 4.57, 0.055, 5.47, 0.018, 0.1, cap);
+}
+
+function labsFront(out, { x, z, w, tx, tz }, side) {
+  const { p, box } = out.frame(x, z, tx, tz);
+  const band = (y, h, d, color) => box(w / 2, y, w, h, -0.093, d, color);
+  const fin = (u, y, h, d, t) => {
+    const a = u - t / 2,
+      b = u + t / 2,
+      r = -0.076;
+    out.quad(p(a, y, d), p(b, y, d), p(b, y + h, d), p(a, y + h, d), white);
+    out.quad(p(a, y, r), p(a, y, d), p(a, y + h, d), p(a, y + h, r), 0xcacdd2);
+    out.quad(p(b, y, d), p(b, y, r), p(b, y + h, r), p(b, y + h, d), 0xd2d4d8);
+  };
+  const exposed = u => side === 0 || side === 3 || (side === 1 && u < 23.3) || (side === 2 && u > 53);
+  for (let i = 0; i <= 7; i++) {
+    const u = (w * (i + 0.25)) / 7.5;
+    if (exposed(u)) box(u, 5.77, 0.49, 4.63, -0.085, 0.46, white);
+  }
+  band(10.4, 1.7, 0.42, white);
+  for (const y of [15.14, 22.94]) band(y, 0.52, 0.094, 0x263344);
+  band(18.7, 1.2, 0.43, white);
+  band(26.7, 3.87, 0.12, white);
+  // Twenty-two bays of paired shades on the lower storeys, twice as many
+  // fins above. Folded crown panels catch the light even from across campus.
+  for (let i = 0; i < 44; i++) {
+    const a = (i * w) / 44,
+      b = ((i + 1) * w) / 44;
+    if (!(i % 2)) fin(a, 12.1, 6.6, 0.396, 0.114);
+    fin(a, 19.9, 6.8, 0.347, 0.097);
+    out.quad(p(a, 26.7, 0.27), p(b, 26.7, 0.127), p(b, 30.57, 0.127), p(a, 30.57, 0.27), white);
+    out.quad(p(a, 26.7, 0.127), p(a, 26.7, 0.27), p(a, 30.57, 0.27), p(a, 30.57, 0.127), cap);
+  }
+  band(30.57, 0.084, 0.307, white);
+  if (side !== 0) return;
+  // From the public forecourt this is the left end of the crown.
+  box(7.85, 27.47, 11.63, 2.47, 0.225, 0.34, 0x273b50);
+  out.quad(p(2.12, 27.57, 0.366), p(5.3, 27.57, 0.366), p(7.7, 29.84, 0.366), p(2.12, 29.84, 0.366), 0x157ab3);
+  inscription(out, p, 'SAP', 4.26, 27.99, 3.54, 1.37, 0.41, 0.226, white);
+  inscription(out, p, 'TUM', 10.91, 27.89, 4.48, 1.6, 0.421, 0.302, 0x1471a5);
+  // The white geometric window film is confined to the cafe end.
+  for (let j = 0; j < 5; j++)
+    for (let i = 0; i < 46; i++) {
+      const u = 0.47 + i * 0.468,
+        y = 6.9 + j * 0.35;
+      if ((i * 3 + j * 5) % 11 < 4 || Math.abs((u - 2.02) % 8.08) < 0.31) continue;
+      out.quad(p(u, y, 0.08), p(u + 0.39, y, 0.08), p(u + 0.14, y + 0.289, 0.08), p(u + 0.09, y + 0.289, 0.08), 0xd4dedf);
+    }
+}
+
+// The southern computing hall in the June 2022 Commons photograph has no
+// clerestory. A continuous aluminium skin wraps the warm brick base.
+function computingHall(out) {
+  const { p, box } = out.frame(358.7, 60.27, 0.9744, 0.2248);
+  const panel = (a, b, y, h, d, c) => out.quad(p(a, y, d), p(b, y, d), p(b, y + h, d), p(a, y + h, d), c);
+  panel(0.03, 26.61, 4.92, 7.53, 0.1, 0x939fa1);
+  for (let i = 0; i < 20; i++) {
+    const u = i * 1.33,
+      y = i < 9 ? 4.92 : 8.61;
+    panel(
+      u + 0.012,
+      u + 1.317,
+      y,
+      12.42 - y,
+      0.121,
+      i < 4 ? [0x638dad, 0x81b6c5, 0x4995bf, 0x60b5cb][i] : i % 3 ? 0xbcc5c6 : 0xb8c1c3,
+    );
+  }
+  panel(11.98, 26.61, 4.9, 3.55, 0.14, 0xd4a885);
+  for (let j = 0; j < 39; j++)
+    for (let i = 0; i < 52; i++) {
+      const seed = (i * 41 + j * 67 + i * j) % 97;
+      if (seed > 14) continue;
+      const a = 12.02 + i * 0.277 + (j % 2) * 0.134;
+      panel(a, a + 0.26, 4.92 + j * 0.09, 0.073, 0.15, seed % 2 ? 0xc38b60 : 0xe1b793);
+    }
+  box(13.3, 8.48, 26.6, 0.083, 0.05, 0.22, slate);
+  box(13.3, 12.37, 26.6, 0.12, 0.02, 0.23, cap);
+  const green = 0x007e68;
+  panel(20.7, 22.64, 10.26, 1.93, 0.155, green);
+  inscription(out, p, 'MPCDF', 21.67, 11.44, 1.69, 0.36, 0.19, 0.04, white);
+  inscription(out, p, 'MAX PLANCK', 23.19, 9.52, 5.75, 0.48, 0.184, 0.073, green);
+  inscription(out, p, 'COMPUTING & DATA FACILITY', 21.86, 8.86, 8.39, 0.38, 0.184, 0.041, green);
+  // Raised housing across the two halls from the laser survey.
+  const plant = out.frame(374.8, 50.1, 0.9744, 0.2248);
+  plant.box(0, 11.58, 12.25, 3.58, -2.14, 2.14, 0x536771);
+  for (let j = 0; j < 8; j++) plant.box(0, 12.7 + j * 0.32, 12.31, 0.064, -2.2, 2.2, 0x72858c);
+  plant.box(0, 15.16, 12.39, 0.13, -2.26, 2.26, cap);
+}
+
+// Pale concrete grid on the early halls, fine panel joints on the new ones.
+// Only the long elevations between the existing stepped corners are covered.
+function libraryWall(out, frame, w, y, early) {
+  const { p, box } = frame;
+  const panel = (a, b, h, t, d, c) => out.quad(p(a, h, d), p(b, h, d), p(b, h + t, d), p(a, h + t, d), c);
+  const base = y - 0.35,
+    eave = early ? 17.15 : 17.32;
+  panel(0, w, base, eave - base, 0.051, early ? 0x929698 : 0xc2c3c4);
+  const cols = early ? 3 : 6;
+  for (let i = 0; i <= cols; i++) {
+    const x = (i * w) / cols;
+    box(x, base, early ? 0.36 : 0.093, eave - base, 0.018, 0.14, early ? white : 0x9b9d9f);
+  }
+  for (let j = 1; j <= 3; j++)
+    box(w / 2, base + ((eave - base) * j) / 3 - 0.16, w, early ? 0.29 : 0.09, 0.013, 0.142, early ? white : 0x9b9d9f);
+  if (early) {
+    for (let i = 1; i < 3; i++) panel((w * i) / 3 + 0.26, (w * i) / 3 + 0.91, eave - 3.08, 2.82, 0.081, 0x454e56);
+  } else {
+    for (let i = 0; i < cols; i++) panel(((i + 0.61) * w) / cols, ((i + 0.98) * w) / cols, base, eave - base, 0.076, 0xa7a9ab);
+  }
+}
+
+// Surveyed PV zones on the two west roofs. Test an expanded rectangle on the
+// actual quantised roof triangles and reject occupied cells under taller plant.
+function collectors(out, mesh, bid, id) {
+  const sap = id === 108698296;
+  if (!sap && id !== 108858948) return 0;
+  const { aBid, position, normal, aFac } = mesh.geometry.attributes;
+  const { x, z, tx, tz } = frontages[id][0];
+  const s = mesh.scale.x,
+    o = mesh.position,
+    ix = mesh.geometry.index.array;
+  const level = sap ? 28.31 : 23.03;
+  const triangles = [],
+    obstacles = [];
+  const point = i => {
+    const a = position.getX(i) * s + o.x - x,
+      b = position.getZ(i) * s + o.z - z;
+    return [a * tx + b * tz, b * tx - a * tz];
+  };
+  for (let i = 0; i < ix.length; i += 3) {
+    const v = ix[i];
+    if (aBid.getX(v) !== bid) continue;
+    const h = position.getY(v) * s + o.y;
+    if (h > level + 0.46) {
+      obstacles.push(point(v));
+      continue;
+    }
+    if (Math.abs(h - level) > 0.15 || normal.getY(v) < 0.99 || aFac.getW(v) % 4 !== 0) continue;
+    const [u, a] = point(v),
+      [v1, b] = point(ix[i + 1]),
+      [v2, c] = point(ix[i + 2]);
+    const d = (b - c) * (u - v2) + (v2 - v1) * (a - c);
+    if (Math.abs(d) < 0.0001) continue;
+    triangles.push((x, z) => {
+      const r = ((b - c) * (x - v2) + (v2 - v1) * (z - c)) / d;
+      const t = ((c - a) * (x - v2) + (u - v2) * (z - c)) / d;
+      return r >= -1e-5 && t >= -1e-5 && r + t <= 1.00001;
+    });
+  }
+  const { p } = out.frame(x, z, tx, tz);
+  // Position v is negative toward the back from either front.
+  const zones = sap
+    ? [
+        [4.8, 55, -11, -4.1],
+        [5, 18, -54, -37],
+      ]
+    : [
+        [6, 18, -36, -6],
+        [60, 68, -39, -5],
+      ];
+  let count = 0;
+  for (const [a, b, c, d] of zones)
+    for (let u = a; u < b; u += 2.32)
+      for (let v = c; v < d; v += 2.26) {
+        if (obstacles.some(([x, z]) => Math.abs(u - x) < 3.54 && Math.abs(v - z) < 3.35)) continue;
+        let ok = true;
+        for (const x of [-3.34, 0, 3.34])
+          for (const z of [-3, 0, 3]) {
+            if (!triangles.some(inside => inside(u + x, v + z))) ok = false;
+          }
+        if (!ok) continue;
+        const plane = (w, h, dy, color) => {
+          const corner = (a, b) => p(u + a, level + 0.306 + b * (sap ? 0.18 : -0.18) + dy, v + b);
+          out.quad(corner(-w, h), corner(w, h), corner(w, -h), corner(-w, -h), color);
+        };
+        plane(1.13, 0.804, 0, cap);
+        plane(1.086, 0.764, 0.018, count % 4 ? 0x384c61 : 0x354558);
+        plane(0.015, 0.764, 0.031, zinc);
+        count++;
+      }
+  return count;
+}
+
+function frontage(out, id) {
+  if (id === 5284430) terrace(out);
+  if (id === 8486668) computingHall(out);
+  if (!frontages[id]) return;
+  frontages[id].forEach((face, i) => {
+    if (id === 52738490) lectureFront(out, face);
+    if (id === 108858948) technologyFront(out, face);
+    if (id === 108698296) labsFront(out, face, i);
+  });
+}
+
 function accent(id, frame, w, y, top) {
   const { box } = frame;
   const band = (at, h, r, color) => box(w / 2, at, w, h, -0.025, r, color);
@@ -280,19 +584,6 @@ function accent(id, frame, w, y, top) {
     for (const at of [10.83, 14.83, 18.83, 22.72]) if (top > at) band(at, 0.22, 0.21, tint);
     const bays = Math.round(w / 8.25);
     for (let j = 0; j <= bays; j++) box((w * j) / bays, y, 0.23, top - y, -0.035, 0.25, tint);
-  } else if (id === 108698296 && top > 27 && w > 7) {
-    const fins = (bay, at, h, depth, t) => {
-      const count = Math.round(w / bay);
-      for (let j = 0; j < count; j++) box(((j + 0.5) * w) / count, at, t, h, -0.04, depth, white);
-    };
-    fins(8.1, y, Math.max(0.5, 10.4 - y), 0.44, 0.45);
-    band(10.4, 1.7, 0.42, white);
-    fins(2.7, 12.1, 6.6, 0.4, 0.11);
-    band(18.7, 1.2, 0.43, white);
-    fins(1.35, 19.9, 6.8, 0.37, 0.11);
-    band(26.7, 3.8, 0.11, white);
-    fins(1.35, 26.7, 3.8, 0.24, 0.18);
-    band(30.5, 0.15, 0.32, white);
   } else if (id === 108858948 && top > 21) {
     for (let j = 0; j < 4; j++) band(10.2 + j * 3.95, 0.072, 0.054, cap);
     band(10.01, 0.22, 0.33, white);
@@ -322,14 +613,18 @@ export function detailCity(mesh, info, terrain, entrances = []) {
   const out = batch(),
     sources = [],
     vents = new Set();
-  const stats = { pipes: 0, lamps: 0, plant: 0, buildings: 0 };
+  const stats = { pipes: 0, lamps: 0, plant: 0, buildings: 0, collectors: 0 };
   const touched = new Set();
   const site = new Map();
   for (const bid of new Set(ids)) {
     const id = siteID(info[bid]);
     site.set(bid, id);
     if (id === 8486667) tower(mesh, bid);
-    else skyline(out, id);
+    else {
+      skyline(out, id);
+      frontage(out, id);
+      stats.collectors += collectors(out, mesh, bid, id);
+    }
   }
   const X = i => o.x + position.getX(i) * scale,
     Y = i => o.y + position.getY(i) * scale,
@@ -410,6 +705,9 @@ export function detailCity(mesh, info, terrain, entrances = []) {
     if (top < y + 2.6 || Math.abs(y - b.ground) > 4) continue;
     touched.add(bid);
     accent(id, frame, w, y, top);
+    const early = id === 5284375 && w > 21 && w < 23,
+      later = id === 5284502 && w > 35 && w < 37;
+    if (early || later) libraryWall(out, frame, w, y, early);
     const doors = [];
     for (let e = 0; e < entrances.length; e += 6) {
       const ex = entrances[e] - x,
@@ -426,7 +724,7 @@ export function detailCity(mesh, info, terrain, entrances = []) {
       box(at, foot + 2.2, 0.22, 0.06, 0.02, 0.2, slate);
       stats.lamps++;
     }
-    if ([108180750, 108698296, 108858948, 52738490].includes(id)) continue;
+    if (early || later || [8486668, 108180750, 108698296, 108858948, 52738490].includes(id)) continue;
     if (w < 7) continue;
     // Subdivide into spans around 15 m. A crimped zinc channel and dark shoe
     // instead of hundreds of separate cylinders. Keep mapped doors unobstructed.
@@ -458,6 +756,7 @@ export function detailCity(mesh, info, terrain, entrances = []) {
     }
   }
   stats.buildings = touched.size;
+  stats.surveyedVertices = joinElevations(mesh, site);
   const trim = out.finish(mesh, 'city-trim', 205);
   const steam = vapor(mesh, sources);
   return { trim, steam, stats };

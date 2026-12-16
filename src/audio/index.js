@@ -12,6 +12,8 @@
 //   app.audio.clock    { seconds, weekday }: the audio's clock (from ?d= and ?t=, running in real time)
 import * as THREE from 'three/webgpu';
 import { loadJson } from '../data/pack.js';
+import { STYLE } from '../look/style.js';
+import { windNow } from '../look/wind.js';
 import { noiseTexture } from '../look/noise.js';
 import { grassUniforms } from '../world/grass.js';
 import { Probe } from './probe.js';
@@ -22,11 +24,13 @@ import { SlideInput } from './slide.js';
 
 const EAR = 1.6;                                       // m above the feet
 
-/** Seconds since local midnight and the weekday, in Munich, of a Date. */
+/** Civil date, seconds since local midnight and weekday, in Munich, of a Date. */
 export function munichClock(date) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Berlin', hourCycle: 'h23', weekday: 'short',
+    year: 'numeric', month: '2-digit', day: '2-digit',
     hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(date).map(p => [p.type, p.value]));
-  return { seconds: +parts.hour * 3600 + +parts.minute * 60 + +parts.second, weekday: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday) };
+  return { date: [parts.year, parts.month, parts.day].join('-'),
+    seconds: +parts.hour * 3600 + +parts.minute * 60 + +parts.second, weekday: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(parts.weekday) };
 }
 
 export function createAudio(app, { trees, map, when = new Date(), base = 'assets/' }) {
@@ -67,6 +71,7 @@ export function createAudio(app, { trees, map, when = new Date(), base = 'assets
     camera.getWorldDirection(_f);
     _u.set(0, 1, 0).applyQuaternion(camera.quaternion);
     sys.engine.listen(_ear, _f, _u);
+    const wind = STYLE.autumn || STYLE.maket ? windNow() : null;
     const shaderTime = app.renderer?._nodes?.nodeFrame?.time ?? performance.now() / 1000;
     if (sys.bikeState && !sys.faking) sys.bike.update(sys.bikeState());   // the real bike, unless sim.fakeRide plays
     const state = {
@@ -76,8 +81,10 @@ export function createAudio(app, { trees, map, when = new Date(), base = 'assets
       steps: free ? [] : sys.steps.splice(0),
       landed: free ? 0 : landed,
       clock: sys.clock,
+      lecture: !!player.lecture?.inside,
       platform: !free && !!player.station?.underground(),
-      gust: gustAt(noiseTexture.image.data, _ear.x, _ear.z, shaderTime) * Math.min(1.5, grassUniforms.wind.value),
+      gust: gustAt(noiseTexture.image.data, _ear.x, _ear.z, shaderTime, wind),
+      windStrength: (wind?.strength ?? 1) * grassUniforms.wind.value,
       bike: { state: sys.bike.state, events: sys.bike.take() },
       slide: { state: sys.slide.state, events: sys.slide.take() },
     };

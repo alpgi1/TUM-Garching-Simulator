@@ -14,50 +14,145 @@ const luminous = 0xffddb4,
   white = 0xe6eae6,
   windowBlue = 0x263e50,
   black = 0x18202b;
+
+// MVV 2026 A 05, p. 17. Keep the arriving destination through unloading.
+// Empty repositioning trips and the last empty run have no route number.
+const inbound = ['230', 'Garching,', 'Forschungszentrum (U)'],
+  outbound = ['230', 'Haar (S)', 'über Ismaning'],
+  transfer = ['', 'MVV-Betriebsfahrt'];
+
+export function destination230(bus) {
+  if (bus.stop === 0 || (bus.stop === 1 && bus.dwell < 26)) return inbound;
+  if (bus.stop === 2 && bus.dwell > 0) return outbound;
+  if (bus.stop === 3 && bus.run?.depart != null) return outbound;
+  return transfer;
+}
+
+function boardCanvas(width, height) {
+  if (typeof OffscreenCanvas !== 'undefined') return new OffscreenCanvas(width, height);
+  return Object.assign(document.createElement('canvas'), { width, height });
+}
+
 function display(parent) {
-  if (typeof OffscreenCanvas === 'undefined') return () => {};
-  const canvas = new OffscreenCanvas(512, 80),
+  if (typeof OffscreenCanvas === 'undefined' && typeof document === 'undefined') return () => {};
+  // Draw at diode resolution and expand the lit cells only on a change of
+  // service. The front and kerb boards share one mipmapped texture.
+  const cols = 192,
+    rows = 32,
+    pitch = 4;
+  const mask = boardCanvas(cols, rows).getContext('2d', { willReadFrequently: true });
+  const canvas = boardCanvas(cols * pitch, rows * pitch),
     ctx = canvas.getContext('2d');
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   const mat = new T.MeshBasicNodeMaterial({ map });
   for (const [x, y, z, turn] of [
-    [6.104, 2.5, 0, Math.PI / 2],
-    [2.5, 2.39, 1.281, 0],
+    [6.119, 2.478, 0, Math.PI / 2],
+    [2.5, 2.39, 1.283, 0],
   ]) {
-    const o = new T.Mesh(new T.PlaneGeometry(2.11, 0.324), mat);
+    const o = new T.Mesh(new T.PlaneGeometry(2.11, 0.352), mat);
+    o.name = '230 • destination';
     o.position.set(x, y, z);
     o.rotation.y = turn;
     parent.add(o);
   }
   let last;
-  return text => {
-    if (last === text) return;
-    last = text;
-    ctx.fillStyle = '#17212b';
-    ctx.fillRect(0, 0, 512, 80);
-    ctx.font = 'bold 64px sans-serif';
-    ctx.fillStyle = '#ffc560';
-    ctx.fillText('230', 10, 63);
-    ctx.font = 'bold 41px sans-serif';
-    ctx.fillText(text, 156, 56, 341);
+  mask.textAlign = 'center';
+  return board => {
+    if (last === board) return;
+    last = board;
+    const [number, top, bottom] = board;
+    mask.clearRect(0, 0, cols, rows);
+    if (number) {
+      mask.font = 'bold 27px sans-serif';
+      mask.fillText(number, 27, 26, 48);
+      mask.font = 'bold 14px sans-serif';
+      mask.fillText(top, 122, 12, 134);
+      mask.fillText(bottom, 122, 27, 134);
+    } else {
+      mask.font = 'bold 19px sans-serif';
+      mask.fillText(top, cols / 2, 23, cols - 12);
+    }
+    const dots = mask.getImageData(0, 0, cols, rows).data;
+    ctx.fillStyle = '#0c1114';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#ffe260';
+    for (let i = 0; i < cols * rows; i++) {
+      const alpha = dots[i * 4 + 3];
+      if (alpha < 36) continue;
+      ctx.globalAlpha = Math.min(1, alpha / 154);
+      ctx.fillRect((i % cols) * pitch, Math.floor(i / cols) * pitch, 3.5, 3.5);
+    }
+    ctx.globalAlpha = 1;
     map.needsUpdate = true;
   };
 }
 
-export function line230(parent, person) {
+// Entry lighting (A 05, p. 15). Two soft pools in one draw, fitted to the
+// kerb once per opening. The bay at stand 3 slopes up across the rear door.
+function entryLights(root, terrain) {
+  const pos = [],
+    colors = [],
+    indices = [];
+  for (const x of [-0.6, 4.65]) {
+    const start = pos.length / 3;
+    for (let i = 0; i <= 6; i++)
+      for (let j = 0; j <= 6; j++) {
+        const u = (j - 3) / 3,
+          v = (i - 3) / 3;
+        const a = clamp(1 - u ** 4 - v ** 2, 0, 1) ** 2;
+        pos.push(x + u * 1.08, 0, 1.76 + v * 0.96);
+        colors.push(a, 0.82 * a, 0.56 * a);
+        const k = start + i * 7 + j;
+        if (i && j) indices.push(k - 8, k - 1, k, k - 8, k, k - 7);
+      }
+  }
+  const geometry = new T.BufferGeometry(),
+    positions = new T.Float32BufferAttribute(pos, 3);
+  geometry.setAttribute('position', positions);
+  geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  const material = new T.MeshBasicNodeMaterial({
+    vertexColors: true,
+    transparent: true,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+  });
+  const lamp = new T.Mesh(geometry, material),
+    p = point(),
+    fittedAt = point();
+  lamp.visible = false;
+  lamp.name = '230 • entrance lighting';
+  root.add(lamp);
+  return intensity => {
+    if (intensity > 0 && (!lamp.visible || fittedAt.distanceToSquared(root.position) > 0.01)) {
+      fittedAt.copy(root.position);
+      for (let i = 0; i < positions.count; i++) {
+        p.set(positions.getX(i), 0, positions.getZ(i)).applyQuaternion(root.quaternion).add(root.position);
+        positions.setY(i, terrain.surfaceAt(p.x, p.z) + 0.019 - p.y);
+      }
+      positions.needsUpdate = true;
+      geometry.computeBoundingSphere();
+    }
+    lamp.visible = intensity > 0;
+    material.opacity = 0.16 * intensity;
+  };
+}
+
+export function line230(parent, person, terrain) {
   const root = new T.Group();
   root.name = '230 • regional bus';
   root.visible = false;
   parent.add(root);
-  const displayText = display(root),
+  const illuminate = terrain && entryLights(root, terrain),
+    displayText = display(root),
     body = batch(),
     { box, rod } = body;
   // Follow the 12 m design in MVV's 2026 tender, Anlage A 05, pp. 1–2.
   // Local +X is the windscreen, +Z is the kerb. Doorways interrupt the
   // belt on the kerb side only. Keep the whole shell in a single batch.
   const l = busSize.length * 0.5;
-  box(black, 0, 0.54, 0, 11.98, 0.49, 2.25);
+  box(black, 0, 0.278, 0, 11.98, 0.088, 2.25);
   box(black, 0, 2.624, 0, 12.12, 0.23, 2.51);
   box(green, 0, 2.773, 0, 12.16, 0.174, 2.546, 0, 0.063);
   box(green, 0.38, 2.918, 0, 2.54, 0.282, 1.82, 0, 0.117);
@@ -78,11 +173,28 @@ export function line230(parent, person) {
   panel(5.29, 6.055, 0, 2.54);
   for (const x of [-0.6, 4.65]) {
     panel(x - 0.64, x + 0.64, -1.21, 0.12);
-    box(black, x, 1.46, -0.02, 1.28, 2.22, 2.2);
-    box(white, x, 0.352, -0.01, 1.27, 0.125, 2.52);
-    box(luminous, x, 2.471, 1.122, 1.14, 0.033, 0.052);
+    // Recesses leave room for the boarding actors to emerge. A 05, pp. 13–14
+    // calls for a full green front apron, a 60 mm edge at the second door,
+    // a contrasting first rail and a hairpin handle inside the first door.
+    const front = x > 0;
+    box(black, x, 1.46, -0.212, 1.28, 2.22, 0.28);
+    box(front ? green : 0x525457, x, 0.329, 0.578, 1.28, 0.062, 1.376);
+    if (!front) box(green, x, 0.361, 1.236, 1.28, 0.005, 0.06);
+    box(luminous, x, 2.395, 1.09, 1.14, 0.033, 0.052);
     box(black, x, 2.48, 1.252, 1.28, 0.222, 0.052);
-    for (const a of [-0.592, 0.592]) box(0xe4b84b, x + a, 1.35, 1.146, 0.035, 1.9, 0.03);
+    for (const side of [-1, 1]) {
+      const u = x + side * 0.571;
+      rod(green, point(u, 0.36, 1.116), point(u, 2.388, 1.116), 0.02);
+      rod(0xc0c6c3, point(u, 0.36, 0.295), point(u, 2.388, 0.295), 0.018);
+      box(0x41494b, u, 1.327, 1.136, 0.062, 0.108, 0.042);
+      rod(0xcd4336, point(u, 1.328, 1.15), point(u, 1.328, 1.164), 0.021);
+    }
+    if (front) {
+      const u = x - 0.548;
+      rod(green, point(u, 0.886, 1.115), point(u, 0.935, 0.857), 0.018);
+      rod(green, point(u, 1.482, 1.115), point(u, 1.433, 0.857), 0.018);
+      rod(green, point(u, 0.929, 0.857), point(u, 1.439, 0.857), 0.018);
+    }
   }
   for (const d of [-1, 1]) {
     const z = d * 1.261;
@@ -145,10 +257,11 @@ export function line230(parent, person) {
     }
   function animate(bus, near) {
     const alight = bus.stop === 1;
-    displayText(bus.stop === 0 ? 'Forschungszentrum' : alight ? 'Endstation' : 'Haar (S)');
+    displayText(destination230(bus));
     const open =
       smoothstep(bus.dwell, 0, 1.1) *
       (1 - smoothstep(bus.dwell, alight ? 24 : bus.stop === 0 ? 17 : 27, alight ? 26 : bus.stop === 0 ? 19 : 29));
+    illuminate?.(near ? open : 0);
     for (const { m, sign } of leaves) {
       m.position.x = sign * 0.642 * open;
       m.position.z = 0.087 * open;
@@ -205,7 +318,7 @@ export function roadTraffic(scene, world, player, walkers, riders, clock, person
     paint = vehicleMaterial();
   const count = flow.cars.length;
   const pads = contacts(rig, count);
-  const bus = line230(rig, person);
+  const bus = line230(rig, person, world.terrain);
   const transform = new T.Object3D();
   const pedestrian = {};
   const color = liveries.map(k => new T.Color(k));

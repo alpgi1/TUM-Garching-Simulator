@@ -26,6 +26,7 @@ import { ROOT, loadScene, Walker, hms, scriptedWalk, stairsOf } from './soundsca
 import { ubahnSlot, ARRIVE_AT, DEPART_AT } from '../../src/audio/director.js';
 import { fakeRide, FAKE_RIDE_EVENTS, BikeInput, WHEEL } from '../../src/audio/bike.js';
 import { AudioEngine } from '../../src/audio/engine.js';
+import { breeze, smoothGust, WIND_VOLUME } from '../../src/audio/breeze.js';
 import { MAX_VOICES } from '../../src/audio/voices.js';
 import { FakeAudioContext } from './fakeaudio.mjs';
 
@@ -56,14 +57,22 @@ if (want('assets')) {
     total += bytes.length;
     if (bytes.length !== s.bytes) report(id, `${bytes.length} bytes, the manifest says ${s.bytes}`);
     if (!manifest.sources[s.source]) report(id, `unknown source ${s.source}`);
-    let x, sr;
-    try { const d = await decode(bytes, id); x = mono(d.channels); sr = d.sampleRate; } catch (e) { report(id, `does not decode: ${e.message}`); continue; }
+    let x, sr, channels;
+    try { const d = await decode(bytes, id); channels = d.channels; x = mono(channels); sr = d.sampleRate; } catch (e) { report(id, `does not decode: ${e.message}`); continue; }
     if (Math.abs(x.length / sr - s.duration) > 0.05) report(id, `lasts ${f2(x.length / sr)} s, the manifest says ${s.duration}`);
+    if (s.channels && channels.length !== s.channels) { report(id, 'unexpected channel count'); continue; }
     let part = x;
     if (s.loop) {
       const s0 = Math.round(s.loop.start * sr), s1 = Math.round(s.loop.end * sr);
       if (!(s0 >= 0 && s1 > s0 + sr && s1 <= x.length)) { report(id, `bad loop ${s.loop.start}-${s.loop.end}`); continue; }
       const seam = D.seam(x, s0, s1, Math.round(0.05 * sr));
+      if (s.channels === 2) {
+        if (!channels[0].some((v, i) => Math.abs(v - channels[1][i]) > 1e-4)) report(id, 'identical stereo channels');
+        for (const c of channels) {
+          if (D.seam(c, s0, s1, Math.round(0.05 * sr)) > 0) report(id, 'seam on individual channel');
+          if (D.loudness(c, sr).truePeak > -1) report(id, 'true peak on individual channel');
+        }
+      }
       worst.seam = Math.max(worst.seam, seam);
       if (seam > 0) report(id, `the loop's seam jumps ${f1(seam)} dB over the steps around it`);
       part = x.subarray(s0, s1);
@@ -99,6 +108,13 @@ function walk(from, dir, seconds, { run = false, clock = DAY, director = scene.d
 
 if (want('steps')) {
   console.log('steps');
+  const ear = { x: 188.52, y: 15.73, z: -251.19 };
+  const lecture = scene.director().update(DT, {
+    ear, lecture: true, player: { ...ear, speed: 1.4 }, clock: DAY, gust: 1,
+    steps: [{ x: 7.55, y: 5.1, z: 9.6, side: 0 }], landed: 0,
+  });
+  if (Object.keys(lecture.beds).length || lecture.events[0]?.step !== 'hard' || !lecture.reverb)
+    report('MW 2001', 'expected a hard indoor step with room reverb and no outdoor beds');
   // the lawns and footways north of U6 exit A, walking north (the distance is the path walked, not the straight line)
   for (const [run, stride] of [[false, 1.816], [true, 2.39]]) {
     const frames = walk([262, -206], { x: 0, z: -1 }, run ? 14 : 20, { run });
@@ -235,6 +251,21 @@ if (want('wind')) {
   const calm = g(open, 0), gust = g(open, 1), lee = g(between, 1);
   console.log(`  open ground at ${open}: ${f2(calm)} calm, ${f2(gust)} in a gust (openness ${f2(scene.probe.openness(...open))}); between buildings at ${between} in a gust: ${f2(lee)} (openness ${f2(scene.probe.openness(...between))})`);
   if (!(gust > 3 * calm)) report('wind', 'does not follow the gust');
+  // Both halls have roofs well beyond the previous 6 m reverb probe.
+  for (const [x, y, z] of [[17.84, 6.55, 82.39], [80, 6.01, -272.45], [222.1, 5.98, -271.35]]) {
+    const ear = { x, y: y + 1.6, z };
+    const { beds } = scene.director().update(DT, { ear, clock: DAY, gust: 1 });
+    const covered = x < 200;
+    for (const key of ['wind', 'leaves']) {
+      if ((beds[key].gain === 0) !== covered || beds[key].bus !== 'wind') report(key, 'incorrect cover or bus at ' + x);
+    }
+  }
+  if (Object.values(breeze(1, { trees: 1 }, 0)).some(w => w.gain)) report('wind', 'still active in still air');
+  for (const hz of [30, 60, 144]) {
+    let v = 0;
+    for (let i = 0; i < hz; i++) v = smoothGust(v, 1, 1 / hz);
+    if (Math.abs(v - smoothGust(0, 1, 1)) > 1e-6) report('wind', 'frame-rate dependent gust');
+  }
   if (!(gust > lee)) report('wind', 'not louder over open ground');
 }
 
@@ -282,6 +313,12 @@ if (want('engine')) {
   await engine.load();
   console.log(`  ${engine.buffers.size} sounds decoded in ${((performance.now() - t0) / 1000).toFixed(1)} s; errors: ${engine.errors.length ? engine.errors.join('; ') : 'none'}`);
   if (engine.errors.length || engine.buffers.size !== Object.keys(manifest.sounds).length) report('engine', 'not every sound loaded');
+  engine.volumes({ wind: 0 });
+  if (engine.bus.wind.gain.value !== 0 || engine.ambience.gain.value !== 0.7 || engine.effects.gain.value !== 1)
+    report('wind', 'independent wind mute failed');
+  engine.volumes();
+  if (engine.bus.wind.gain.value !== WIND_VOLUME || !engine.bus.wind.outputs.includes(engine.bus.ambience))
+    report('wind', 'legacy settings or submix routing failed');
   // one-shots skip the encoder's delay
   const leads = Object.keys(manifest.sounds).filter(id => !manifest.sounds[id].loop).map(id => engine.leads.get(id));
   console.log(`  one-shot leads (the MP3 delay skipped): ${(Math.min(...leads) * 1000).toFixed(0)}-${(Math.max(...leads) * 1000).toFixed(0)} ms`);

@@ -2,6 +2,8 @@
 // No rendering dependencies in the simulation. Every route is reversible.
 import { ARRIVE_AT, mensaLevel, ubahnSlot } from '../audio/director.js';
 import { random } from './shapes.js';
+import { campusDay, gaitProfile, lectureActivity, lunchHour, waveSize } from './calendarFlow.js';
+export { servingLunch } from './calendarFlow.js';
 
 const clamp = (a, b, c) => Math.min(c, Math.max(b, a));
 const meters = ([x, z], [a, b]) => Math.hypot(x - a, z - b);
@@ -25,54 +27,77 @@ export function graph(routes) {
   return { neighbours, edges, length: routes.reduce((s, e) => s + length(e.pts), 0) };
 }
 
-export function sample(edge, distance, out) {
-  const { pts, offsets } = edge;
-  const d = clamp(distance, 0, edge.length);
-  let i = 1;
+// A walker's segment is also a good starting point for the two samples
+// either side of their shoulders, even through corners. Always pick the
+// segment ending at an exact vertex, just as at a route's first sample.
+function segment(edge, d, hint) {
+  const { offsets } = edge;
+  let i = Math.min(hint, offsets.length - 1);
+  while (i > 1 && offsets[i - 1] >= d) i--;
   while (i < offsets.length - 1 && offsets[i] < d) i++;
-  const [x, z] = pts[i - 1],
-    [a, b] = pts[i],
+  return i;
+}
+
+function pointOn(edge, d, i, out) {
+  const { pts, offsets } = edge;
+  const from = pts[i - 1],
+    to = pts[i],
     len = offsets[i] - offsets[i - 1];
   const t = (d - offsets[i - 1]) / len;
-  out.x = x + (a - x) * t;
-  out.z = z + (b - z) * t;
-  out.dx = (a - x) / len;
-  out.dz = (b - z) / len;
+  out.x = from[0] + (to[0] - from[0]) * t;
+  out.z = from[1] + (to[1] - from[1]) * t;
+}
+
+export function sample(edge, distance, out) {
+  const d = clamp(distance, 0, edge.length);
+  const i = segment(edge, d, 1);
+  pointOn(edge, d, i, out);
+  const from = edge.pts[i - 1],
+    to = edge.pts[i],
+    len = edge.offsets[i] - edge.offsets[i - 1];
+  out.dx = (to[0] - from[0]) / len;
+  out.dz = (to[1] - from[1]) / len;
   return out;
 }
 
-// The Garching Mensa and the food counter at StuBistro close at different
-// times. Term weekday hours from Studierendenwerk. No holiday calendar.
-export function servingLunch(seconds, weekday) {
-  const hour = (seconds / 3600) % 24;
-  return weekday >= 1 && weekday <= 5 && hour >= 10.75 && hour < (weekday === 5 ? 14 : 15);
+export function population(seconds, weekday, date) {
+  return dailyPopulation(seconds, campusDay(weekday, date, Math.floor(seconds / 86400)));
 }
 
-export function population(seconds, weekday) {
+function dailyPopulation(seconds, day) {
   const h = (seconds / 3600) % 24;
-  const workday = weekday >= 1 && weekday <= 5;
-  const lunch = servingLunch(seconds, weekday) ? mensaLevel(h, weekday) : 0;
+  const lunch = lunchHour(day, h) ? mensaLevel(h, day.weekday) * (day.term ? 1 : 0.65) : 0;
   const light = clamp(Math.min(h - 6.15, 21.5 - h) / 1.8, 0, 1);
-  const change = workday && h > 7.5 && h < 19 ? Math.max(0, 1 - Math.abs(((seconds + 450) % 1800) - 450) / 330) : 0;
-  return { lunch, change, walkers: Math.round(9 + (workday ? 122 : 45) * light + 32 * lunch + 22 * change) };
+  const change = h > 7.5 && h < 19 ? lectureActivity(day, h) * Math.max(0, 1 - Math.abs(((seconds + 450) % 1800) - 450) / 330) : 0;
+  const base = day.holiday || (day.closed && !day.term) ? 25 : !day.workday ? 45 : day.term ? 122 : 78;
+  return { lunch, change, walkers: Math.round(9 + base * light + 32 * lunch + 22 * change) };
 }
 
 const trainStops = ['north', 'mid', 'south'];
 const northward = new Set(['front', 'ias', 'mensa', 'court', 'tent', 'terrace']);
-const slots = 16;
 export function footTraffic(data, clock) {
   const { edges, neighbours } = graph(data.routes);
+  // Choices are properties of the incoming edge. Preserve their order and
+  // consume the same number of random draws on every change of direction.
+  const onward = edges.map(edge => {
+    const opts = neighbours.get(edge.b);
+    const next = opts.length > 1 ? opts.filter(e => e.b !== edge.a) : opts;
+    return { next, toLunch: next.filter(e => northward.has(e.b)) };
+  });
   const rng = random(129740);
   const people = [];
   let serial = 0;
   const choose = arr => arr[Math.min(arr.length - 1, Math.floor(rng() * arr.length))];
-  const initial = population(clock.seconds, clock.weekday);
+  let offset = Math.floor(clock.seconds / 86400);
+  let day = campusDay(clock.weekday, clock.date, offset);
+  const initial = dailyPopulation(clock.seconds, day);
   function newPerson(edge, distance, wave = false) {
     const scale = 0.9 + 0.124 * rng();
     const w = {
       edge,
       distance,
-      speed: 1.027 + 0.637 * rng(),
+      segment: 1,
+      ...gaitProfile(serial, rng()),
       pace: 1.27,
       scale,
       phase: rng() * 9,
@@ -115,25 +140,32 @@ export function footTraffic(data, clock) {
     end += weight;
   }
   let t = clock.seconds,
+    slots = 0,
     waveNo = -1,
     released = 0;
   const current = ubahnSlot(t);
   if (current) {
     waveNo = current.n;
+    slots = waveSize(day, current.n * current.period);
     released = clamp(Math.floor((current.phase - ARRIVE_AT - 16) * 0.69), 0, slots);
   }
   const prev = {},
     next = {},
     target = {};
+  const near = [];
   function advance(dt, eye, body, court = []) {
     t += dt;
-    const near = [];
-    const day = (clock.weekday + Math.floor(t / 86400)) % 7;
-    const { lunch, walkers } = population(t, day);
+    near.length = 0;
+    if (t >= (offset + 1) * 86400) {
+      offset = Math.floor(t / 86400);
+      day = campusDay(clock.weekday, clock.date, offset);
+    }
+    const { lunch, walkers } = dailyPopulation(t, day);
     const slot = ubahnSlot(t);
     if (slot) {
       if (slot.n !== waveNo) {
         waveNo = slot.n;
+        slots = waveSize(day, slot.n * slot.period);
         released = 0;
       }
       if (released < slots && slot.phase >= ARRIVE_AT + 16 + released / 0.69) {
@@ -166,14 +198,18 @@ export function footTraffic(data, clock) {
       w.phase += (dt * w.pace) / w.scale;
       while (w.distance >= w.edge.length) {
         w.distance -= w.edge.length;
-        const opts = neighbours.get(w.edge.b);
-        const next = opts.length > 1 ? opts.filter(e => e.b !== w.edge.a) : opts;
-        const toLunch = next.filter(e => northward.has(e.b));
+        const { next, toLunch } = onward[w.edge.id];
+        w.segment = 1;
         w.edge = choose(toLunch.length && rng() < 0.61 * lunch ? toLunch : next);
       }
-      sample(w.edge, w.distance, target);
-      sample(w.edge, w.distance - 0.715, prev);
-      sample(w.edge, w.distance + 0.737, next);
+      const edge = w.edge,
+        d = w.distance;
+      const cursor = (w.segment = segment(edge, d, w.segment));
+      pointOn(edge, d, cursor, target);
+      const back = Math.max(0, d - 0.715),
+        front = Math.min(edge.length, d + 0.737);
+      pointOn(edge, back, segment(edge, back, cursor), prev);
+      pointOn(edge, front, segment(edge, front, cursor), next);
       const head = Math.atan2(next.x - prev.x, prev.z - next.z);
       let err = head - w.yaw;
       err = Math.atan2(Math.sin(err), Math.cos(err));
@@ -189,6 +225,8 @@ export function footTraffic(data, clock) {
     }
     // Slow behind the person in front. Defer the lateral pass until both
     // centre positions are known, so iteration order has no steering bias.
+    const steer = 1 - Math.exp(-dt * 5.68),
+      hurry = 1 - Math.exp(-dt * 7);
     for (const w of near) {
       let side = 0,
         pace = w.speed;
@@ -233,8 +271,8 @@ export function footTraffic(data, clock) {
           side += dir * (1.12 - Math.abs(right)) * clamp(2.12 - ahead * 0.85, 0, 1);
         }
       }
-      w.side += (clamp(side, -0.81, 0.81) - w.side) * (1 - Math.exp(-dt * 5.68));
-      w.pace += (pace - w.pace) * (1 - Math.exp(-dt * 7));
+      w.side += (clamp(side, -0.81, 0.81) - w.side) * steer;
+      w.pace += (pace - w.pace) * hurry;
     }
     return near;
   }

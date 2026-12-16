@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three/webgpu';
 import { GROUND } from '../../src/look/palette.js';
 import { streetFlow, publicRoads, acceleration, busTimes } from '../../src/autumn/trafficFlow.js';
-import { roadTraffic, line230 } from '../../src/autumn/traffic.js';
+import { roadTraffic, line230, destination230 } from '../../src/autumn/traffic.js';
 import { loadWorld } from './world.mjs';
 import { extras } from '../../src/autumn/extras.js';
 import { readFileSync } from 'node:fs';
@@ -50,13 +50,18 @@ function separation(a, b) {
   );
 }
 const f = streetFlow(clock),
-  stops = new Map();
+  stops = new Map(),
+  signs = [];
 assert.ok(f.cars.length >= 11 && f.cars.length <= 26);
 let closest = Infinity,
   yields = 0,
   restarts = 0;
 for (let frame = 0; frame < (21 * 60) / dt; frame++) {
   f.advance(dt);
+  if (f.bus.active) {
+    const sign = destination230(f.bus);
+    if (signs.at(-1) !== sign) signs.push(sign);
+  }
   if (f.bus.dwell > 0) stops.set(f.bus.stop, f.bus.dwell);
   for (let i = 0; i < f.cars.length; i++) {
     const v = f.cars[i];
@@ -73,6 +78,17 @@ for (let frame = 0; frame < (21 * 60) / dt; frame++) {
 console.log('21 minutes, separation', closest, 'm, yield frames', yields, 'restarts', restarts, 'stops', stops);
 assert.ok(closest > 0.1 && yields > 0 && restarts > 0);
 assert.ok(stops.get(0) > 19.8 && stops.get(1) > 27 && stops.get(2) > 29.8);
+
+// Only services taking passengers advertise a destination. An inbound
+// vehicle keeps its GTFS headsign until the alighting doors close.
+const incoming = ['230', 'Garching,', 'Forschungszentrum (U)'],
+  empty = ['', 'MVV-Betriebsfahrt'],
+  leaving = ['230', 'Haar (S)', 'über Ismaning'];
+assert.deepEqual(signs, [incoming, empty, leaving, incoming]);
+const endOfService = streetFlow({ seconds: 217, weekday: 4 }).bus;
+assert.equal(endOfService.stop, 3);
+assert.equal(endOfService.run.depart, null);
+assert.deepEqual(destination230(endOfService), empty);
 
 // A car can wrap to the west entry just as the last inbound trip starts.
 const midnight = streetFlow({ seconds: 0, weekday: 4 });
@@ -118,6 +134,16 @@ assert.equal(paint([4.65, 0.93, -2], [0, 0, 1]), 0xc4d600);
 assert.equal(paint([-7, 1.16, 0], [1, 0, 0]), 0x003057);
 assert.equal(paint([7, 0.89, 0], [-1, 0, 0]), 0xc4d600);
 
+// Full front entrance and a 60 mm contrast strip at the second door.
+const floor = (x, z) => paint([x, 1, z], [0, -1, 0]);
+assert.equal(floor(4.65, 0.6), 0xc4d600);
+assert.equal(floor(-0.6, 1.21), 0xc4d600);
+assert.equal(floor(-0.6, 1.2), 0x525457);
+for (const x of [4.65, -0.6]) {
+  const centre = new T.Raycaster(new T.Vector3(x, 1.33, 2), new T.Vector3(0, 0, -1));
+  assert.ok(centre.intersectObject(shell)[0].distance > 1.4);
+}
+
 const scene = new T.Group(),
   camera = { position: new T.Vector3(225, 6, -144) },
   player = { body: { pos: new T.Vector3(225, 6, -160) } };
@@ -129,7 +155,20 @@ assert.ok(rig.bus.root.children.some(v => v.name === '230 • sliding doors' && 
 assert.ok(rig.bus.root.children.some(v => v.visible && v.material.userData.seatedOrStanding));
 rig.rig.updateMatrixWorld(true);
 rig.rig.traverse(o => assert.ok(o.matrixWorld.elements.every(Number.isFinite)));
+const lamps = rig.bus.root.getObjectByName('230 • entrance lighting');
+assert.ok(lamps.visible && lamps.material.opacity > 0);
+const vertex = lamps.geometry.attributes.position;
+for (let i = 0; i < vertex.count; i++) {
+  const corner = new T.Vector3().fromBufferAttribute(vertex, i).applyMatrix4(lamps.matrixWorld);
+  const height = corner.y - world.terrain.surfaceAt(corner.x, corner.z);
+  assert.ok(height > 0.01 && height < 0.03, 'Entrance lights should follow the sloping kerb');
+}
+const version = vertex.version;
+rig.update(0.05, camera);
+assert.equal(vertex.version, version);
+rig.bus.animate({ stop: 3, dwell: 0 }, true);
+assert.equal(lamps.visible, false);
 camera.position.set(-3000, 10, 2000);
 rig.update(0.05, camera);
 assert.equal(rig.rig.visible, false);
-console.log('Traffic, junction, crossing, bus stop, passenger and culling checks passed');
+console.log('Traffic, junction, crossing, bus stop, destination display, entrance, passenger and culling checks passed');

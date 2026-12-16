@@ -20,6 +20,7 @@
 //   reverb    the wet share of the short reverb on the steps (under a canopy, in a stair pit)
 //
 // Distances are worked out here (the engine's panners only give the direction), so the checks hear what a player would.
+import { breeze, smoothGust } from './breeze.js';
 import { toBox } from './probe.js';
 import { cover } from './covers.js';
 import { BikeLogic } from './bike.js';
@@ -64,13 +65,17 @@ export const ARRIVE_AT = 30, DEPART_AT = 300;
  * The grass's gust (src/world/grass.js) at x, z and shader time t, as 0..1: the same noise texture, channel and drift,
  * read on the CPU (data: the RGBA bytes of src/look/noise.js's noiseTexture, 256² with 32 cells).
  */
-export function gustAt(data, x, z, t) {
+export function gustAt(data, x, z, t, wind = null) {
   const SIZE = 256, CELLS = 32;
-  const u = (x * 0.05 + t * 0.21 + 7.31) / CELLS * SIZE - 0.5, v = (z * 0.05 + t * 0.13 + 3.17) / CELLS * SIZE - 0.5;
+  // Autumn and maket use look/wind.js. Only classic uses the original positive texture drift.
+  const du = wind ? -wind.x * wind.speed * 0.05 : 0.21;
+  const dv = wind ? -wind.z * wind.speed * 0.05 : 0.13;
+  const u = (x * 0.05 + t * du + 7.31) / CELLS * SIZE - 0.5, v = (z * 0.05 + t * dv + 3.17) / CELLS * SIZE - 0.5;
   const i = Math.floor(u), j = Math.floor(v), fu = u - i, fv = v - j;
   const px = (a, b) => data[((((b % SIZE) + SIZE) % SIZE) * SIZE + (((a % SIZE) + SIZE) % SIZE)) * 4 + 1] / 255;
   const n = (px(i, j) * (1 - fu) + px(i + 1, j) * fu) * (1 - fv) + (px(i, j + 1) * (1 - fu) + px(i + 1, j + 1) * fu) * fv;
-  return clamp01(((n - 0.45) * 1.1 + 0.2) / 0.5);
+  const ripple = wind ? 0.07 * Math.sin(t * 2.1 - (x * wind.x + z * wind.z) * 0.9) : 0;
+  return clamp01(((n - 0.45) * 1.1 + ripple + 0.2) / 0.5);
 }
 
 // -------------------------------------------------------------- the director
@@ -109,13 +114,14 @@ export class Director {
 
   /** What the surroundings are, asked of the probe every 0.25 s or after 3 m (the queries cost tens of microseconds). */
   surroundings(ear) {
-    const p = this.probe, moved = this.envPos ? Math.hypot(ear.x - this.envPos.x, ear.z - this.envPos.z) : Infinity;
+    const p = this.probe, moved = this.envPos ? Math.hypot(ear.x - this.envPos.x, ear.y - this.envPos.y, ear.z - this.envPos.z) : Infinity;
     if (this.env && this.time - this.envAt < 0.25 && moved < 3) return this.env;
-    this.envAt = this.time; this.envPos = { x: ear.x, z: ear.z };
+    this.envAt = this.time; this.envPos = { x: ear.x, y: ear.y, z: ear.z };
     let exit = null, dExit = Infinity;
     for (const e of p.exits) { const d = toBox(e.pit, ear.x, ear.z); if (d < dExit) { dExit = d; exit = e; } }
     return (this.env = {
       shelter: p.shelter(ear.x, ear.y - 1.6, ear.z),
+      roof: p.overhead(ear.x, ear.y, ear.z),
       openness: p.openness(ear.x, ear.z),
       trees: p.treeDensity(ear.x, ear.z),
       road: p.road(ear.x, ear.z),
@@ -136,14 +142,14 @@ export class Director {
     if (pl) {
       const loud = clamp01(0.55 + 0.45 * (pl.speed - 1.4) / 2.6);       // 0.55 walking (1.4 m/s) .. 1 running (4 m/s)
       for (const st of s.steps ?? []) {
-        const set = s.platform ? 'hard' : cover(this.probe.coverAt(st.x, st.y, st.z)).step;
+        const set = s.platform || s.lecture ? 'hard' : cover(this.probe.coverAt(st.x, st.y, st.z)).step;
         const id = this.pick(`step.${set}`);
         if (!id) continue;
         this.stats.steps++; this.stats.sets[set] = (this.stats.sets[set] ?? 0) + 1; this.stats.lastSet = set;
         out.events.push({ sound: id, bus: 'steps', gain: loud * (0.97 + 0.06 * rand()), rate: 0.96 + 0.08 * rand(), pan: st.side ? 0.1 : -0.1, step: set });
       }
       if (s.landed > 1.5) {
-        const set = s.platform ? 'hard' : cover(this.probe.coverAt(pl.x, pl.y, pl.z)).step, k = clamp01((s.landed - 1.5) / 4);
+        const set = s.platform || s.lecture ? 'hard' : cover(this.probe.coverAt(pl.x, pl.y, pl.z)).step, k = clamp01((s.landed - 1.5) / 4);
         for (const side of [0, 1]) {
           const id = this.pick(`step.${set}`);
           if (id) out.events.push({ sound: id, bus: 'steps', gain: 0.6 + 0.4 * k, rate: 0.94 + 0.06 * rand(), pan: side ? 0.1 : -0.1, when: side * 0.025 });
@@ -152,6 +158,10 @@ export class Director {
       }
     }
 
+    if (s.lecture) {
+      out.reverb = 0.28;
+      return out;
+    }
     if (s.platform) {
       out.reverb = 0.34;
       const slot = ubahnSlot(s.clock.seconds);
@@ -166,11 +176,8 @@ export class Director {
       return out;
     }
 
-    // --- wind: the grass's gust, louder over open ground, quieter in a pit or under a roof; leaves rustle in the trees
-    const shelterK = env.shelter ? 0.45 : 1;
-    const open = 0.71 + 0.70 * env.openness;           // -3 dB between buildings .. +3 dB over open fields
-    out.beds.wind = { synth: 'wind', bus: 'ambience', gain: 0.55 * (0.2 + 0.8 * s.gust) * open * shelterK, cutoff: 400 + 800 * s.gust };
-    out.beds.leaves = { synth: 'leaves', bus: 'ambience', gain: 0.35 * env.trees * (0.15 + 0.85 * s.gust) * shelterK };
+    this.gust = smoothGust(this.gust, s.gust ?? 0, dt);
+    Object.assign(out.beds, breeze(this.gust, env, s.windStrength));
 
     // --- birds: a bed by the trees and the hour, and phrases from crowns 15-60 m away
     const birds = birdLevel(hour);

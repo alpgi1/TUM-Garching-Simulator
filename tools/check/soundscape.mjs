@@ -13,6 +13,7 @@ import { Avatar } from '../../src/player/avatar.js';
 import { Probe } from '../../src/audio/probe.js';
 import { Director, gustAt } from '../../src/audio/director.js';
 import { rng } from '../../src/audio/procedural.js';
+import { windNow } from '../../src/look/wind.js';
 import { noiseTexture } from '../../src/look/noise.js';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -64,7 +65,7 @@ export class Walker {
     return {
       t, ear, clock, steps, landed, bike,
       player: { x: b.pos.x, y: b.pos.y, z: b.pos.z, speed: b.speed, grounded: b.grounded, running: false },
-      gust: gustAt(noiseTexture.image.data, ear.x, ear.z, t),
+      gust: gustAt(noiseTexture.image.data, ear.x, ear.z, t, windNow()),
     };
   }
 }

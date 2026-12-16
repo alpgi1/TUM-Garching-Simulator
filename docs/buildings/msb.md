@@ -1,4 +1,4 @@
-The three storey bands, lower windows and raised screens are in the autumn model. See [batch 36 coverage and open questions](city-details.md).
+The autumn model now follows David Bonello’s public eastern view of the annex (NavigaTUM 5701, CC0). See [coverage and references](city-details.md).
 
 # Munich School of BioEngineering (MIBE, building 5701)
 
@@ -14,7 +14,7 @@ roof terrace. Turned about 8.1 degrees clockwise from the grid.
 | East block | about 51 x 30 m, three storeys, a long plant housing on the roof | `5284430` |
 | Round annex | a one-storey half round at the east end with a roof terrace | part of `5284430` |
 
-LoD2 gives the whole of `5284430` one height (9.1 m), so the round annex comes out 4 m too tall.
+LoD2 gives the whole of `5284430` one height (9.1 m), according to the earlier inventory. The current pack has a separate terrace roof at 10.22 m.
 
 ## Sources
 
@@ -62,11 +62,12 @@ World metres: x east, z south, y above 470 m. Ground 4.9-5.0 all round.
 
 | Photo | Where from | Shows |
 |---|---|---|
+| [5701_0](https://nav.tum.de/cdn/lg/5701_0.webp), David Bonello (CC0) | east | warm masonry, pale window frames, dark projecting name band, masonry parapet and metal trellis |
 | Panoramax 6e0ba14b (2021-09-29) | (144, -33), heading 10 | the south facade of the east block from 47 m behind a row of trees: a ground floor of light grey concrete blocks with a few small square windows and doors, a white band, then two storeys of long window ribbons with white frames and light grey spandrels; parked cars along the facade; Galileo at the right edge |
 | Panoramax fb81b015 (same sequence) | (143, -31), heading 15 | the same view one step back |
 
-Commons title to fetch later (from `photos.md`): "Garching Boltzmannstrasse 11 MIBE.jpg" (CC BY-SA 4.0, 2022-06-23,
-4160 px). No photo of the north side, the west block or the round annex was found.
+See [planting](planting.md) for the corresponding June 2022 Commons photograph of the trellis in leaf.
+No verified view of the north side or west block was found.
 
 ## Modelling plan
 
@@ -79,8 +80,8 @@ One model `msb` replacing `5284429` and `5284430`. Walls from `FOOT`, everything
 - **Roof plant**: two long louvre housings (`louvre`, light blue-grey) as `box`es with ducts as `tube`s and a few fans.
   About 600.
 - **Link**: a `block` to 9.5 with a rounded `roof` in `white`, glass sides (`glassDark`). About 200.
-- **Round annex**: a `wall` with `round` (24 segments) to 10.0 in `msbBlock` with glazing (unknown), a `slab` terrace in
-  `plate`, the ring to 13.0 as a thin `wall` in `white` (or a railing if the photos show one). About 500.
+- **Round annex**: a `wall` with `round` (24 segments) to 10.0 in `msbBlock` with ribbon glazing, a `slab` terrace in
+  `plate`, a masonry parapet to about 11.7 and the trellis to 13.0. About 500.
 - **Ground** (`m.ground`): the turning circle and parking bays (`asphalt`), paths (`slabs`).
 
 Total about 2,700 triangles. Moderate; the open questions are the overhang and the round annex.
@@ -89,7 +90,7 @@ New surfaces: `msbBlock` (light grey concrete block). No new texture strictly ne
 
 ## Left out or unsure
 
-- The facades of the west block, the north sides and the round annex: no photo seen; fetch the Commons photo first.
+- The west block and north faces are still inferred. A circle fit to eleven annex chords gives centre (162.45, −88.94) and radius 8.85 m.
 - Whether the upper storeys overhang (laser roof edge outside the LoD2 lines).
-- What the 3 m ring round the terrace is.
+- The 3 m silhouette includes both parapet and trellis. Their relative heights are estimated from 5701_0.
 - Architect and year of construction.

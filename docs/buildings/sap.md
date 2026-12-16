@@ -1,4 +1,4 @@
-The autumn model adds two fin spacings, white bands and the upper crown. See [batch 36 coverage and open questions](city-details.md).
+The autumn model joins split elevations and adds glazed bands, folded crown panels, cafe film, lettering and solar zones. See [coverage and references](city-details.md).
 
 # SAP Labs Munich (TUM building 5933)
 

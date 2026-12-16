@@ -269,3 +269,125 @@ still need a survey.
 Run `node tools/check/interior.mjs` after baking to walk through the bistro and back, test the
 glazing, traverse all three central galleries and verify the slide order and runouts.
 Run `node tools/check/slide.mjs routes ride edges bike --furnished` for the approaches and rides.
+
+## Batch 38 · The western gallery and ix-quadrat
+
+[TUM Mathematics](https://www.math.cit.tum.de/math/department/outreach-activities/ix-quadrat/)
+places the 9 × 9 m exhibition across from the south entrance and names symmetry as a theme.
+Its photograph shows a yellow geometric frame and its reflections. The department describes
+objects behind glass alongside hands-on exhibits. The
+[room directory](https://nav.tum.de/api/locations/5609.EG.011) confirms 00.09.011.
+[OSM way 104405109](https://www.openstreetmap.org/way/104405109) puts the hall frontage
+at NF (−51.11, −12.04) to (−41.26, −11.13), with the
+[entrance](https://www.openstreetmap.org/node/2092245139) at (−47.36, −11.69).
+The [west bay view](https://commons.wikimedia.org/wiki/File:TUM_MI_Tensegrity.jpg)
+shows blue framing opposite the red porch and slender silver struts on the suspended sphere.
+
+The ground-floor model now follows that diagonal. The two yellow frames, four wireframe solids,
+illumination and sign are original interpretations of the exhibition's subject. The room remains
+closed. No particular window contents, opening dates or exact frame dimensions are implied.
+The [site map](https://www.openstreetmap.org/node/13692205033) near NF (−59.41, −12.61)
+moves forward to the existing wall and uses a schematic of MI's wings. The
+[suspended sculpture](https://www.openstreetmap.org/node/13692205035) moves to NF (−51, −5.4)
+with silver struts and fine tension lines. Its icosahedral arrangement, height, size and attachments
+to adjacent roof beams are approximate. The test in `tools/check/interior.mjs` walks the
+50 m return route past both the map and the exhibition. The mapped points use the same
+OpenStreetMap extract, projection and attribution as M11 above.
+
+## Batch 39 · Glass walls, the north frontage and the slide run-outs
+
+The hall's roof and glazed ends already had clear inner faces in `mi-hall`. From indoors
+the exterior kit's window pattern is invisible. The roof photographs and the views from
+the galleries show a steel grid within the glass. The new `src/autumn/miEnvelope.js`
+follows the surveyed NF and SF roof slopes, including the inclined walls. It adds
+mullions, transoms, perimeter caps and opaque returns above the drum and beside the
+library. The sill bridges the gap between the model floor at 6.55 and the north
+glazing at 6.60. The lecture drum meets the inclined glass near u 72.60 on
+the roof but recedes to u 73.22 at ground level. A slanted metal closure seals the
+resulting tapered opening. The east entrance is the middle 2.4 m of the bay between the
+drum and the south wing. All three original entrances keep their clear passage.
+The interior layer is visible in the furnished autumn hall and uses the existing
+instanced section meshes. The panes still transmit daylight.
+
+The [meeting room projection](https://www.openstreetmap.org/way/106374238)
+extends from NF u 12.17 to 18.51 on the north side of the hall, with a height tag
+of 4.18 m and its [door](https://www.openstreetmap.org/node/1224163326) at
+(15.43, −11.26). OSM calls it bits@work. The [TUM directory](https://nav.tum.de/api/locations/5607.EG.024)
+calls 00.07.024 a meeting room. The sign follows the directory. The green glazed
+bay and adjacent colour-coded waste cabinets draw on the
+[ground floor at right in this gallery photograph](https://commons.wikimedia.org/wiki/File:MI-Geb%C3%A4ude_der_TU_M%C3%BCnchen_Magistrale2.JPG).
+The visible work surfaces, screens and whiteboards give depth behind the glass.
+They are an interpretation of a closed room, not an inventory.
+
+The north ground-floor panels use the door positions along the
+[mapped corridor](https://www.openstreetmap.org/way/104405158), projected onto
+the simulator's existing wall. The two entrances to the
+[large computer room](https://nav.tum.de/api/locations/5605.EG.011) are at
+u 22.79 and 31.82. The two exercise rooms
+[00.07.014](https://nav.tum.de/api/locations/5607.EG.014) and
+[00.09.022](https://nav.tum.de/api/locations/5609.EG.022) have plaques at
+u −11.01 and −20.08. Widths, signage designs and notice contents are illustrative.
+
+The [reverse view](https://commons.wikimedia.org/wiki/File:MI-Geb%C3%A4ude_der_TU_M%C3%BCnchen_Magistrale1.JPG)
+shows the narrow gallery uprights continuing to the next soffit, metal lips below the
+railings, and short markings across the floor lines. The
+[view from the slides](https://commons.wikimedia.org/wiki/File:TUM_MI_slides.jpg)
+shows two rows of desks on the north side. The added short row leaves the west
+stair approach clear. Floor divisions are decorative, with no change to slide physics.
+The gauge of the steelwork, grille pattern, number of tables, exact spacing of the
+marks and positions of the cabinets are approximations. The plan sources use the
+same OSM extract and attribution as M11. No photos or notice text are packaged.
+
+`node tools/check/interior.mjs` casts sightlines through the actual instanced geometry
+at three heights across each portal and checks the north sill, upper returns, new
+frontage, room positions and meeting-room backing. The furnished route, railing
+and bike tests remain in `tools/check/slide.mjs`.
+
+### In-game view
+
+![Meeting-room frontage beneath the gallery](../shots/b39-02-mi.jpg)
+
+## Batch 41 · From the coffee counter to the Rechnerhalle
+
+Three visitor photos supplied the visual references. One shows a walk-up
+coffee bar next to wing 8, with the glazed FMI Bistro farther down the hall.
+Another shows the pale double door beneath a wooden abacus, beside two
+glass noticeboards. The third looks along the rows of computers towards
+the courtyard windows. The simulator uses original shapes, lettering and
+fictional students. The photos and their subjects are absent from the build.
+
+![Coffee counter beside wing 8, looking along the gallery](../shots/b41-01-coffee.jpg)
+
+The counter front is at SF v 4.77, from u 27.27 to 32.58. These coordinates
+are estimates based on the wing number, columns and space for the queue.
+The coffee machine, oak top, cross bracing, menu, display, ficus and bin
+are separate from the Bistro. The menu and bulletin artwork are illustrative.
+
+![Main entrance with abacus and glazed bulletin boards](../shots/b41-02-door.jpg)
+
+The [TUM directory](https://nav.tum.de/api/locations/5605.EG.011) identifies
+00.05.011. The [mapped outline](https://www.openstreetmap.org/way/106374207)
+and [western](https://www.openstreetmap.org/node/4264507650) and
+[eastern](https://www.openstreetmap.org/node/4264507648) door nodes give
+a pair of 2.01 m openings with heights of 2.22 and 2.125 m. Map data
+© OpenStreetMap contributors, ODbL, as above. Both centres from batch 39
+are retained at NF v −12.35 to meet the existing hall. Attribution of
+the abacus to the eastern door is inferred from its relation to the café.
+
+The fitted envelope spans NF u 19.74 to 37.62 and reaches v −29.92. A
+cut in the old wing wall allows a continuous floor with two entrances and
+a view through the glazed rear wall into the actual courtyard. The doors
+swing automatically and stay open for the follow camera. They close the
+view from the hall once the player has passed. The rear glazing and service
+doors do not provide additional routes.
+
+![Desk rows, fluorescent strips, projector and courtyard windows](../shots/b41-03-room.jpg)
+
+The ceiling height, fixtures, seating plan, workstation numbers and cast
+are estimates from one interior view. Three double rows give 48 places.
+The paired monitors, rolling chairs, laptops, bags, jackets, cables, power
+strips, air ducts, suspended lights and projector use shared geometry.
+The open laptop at 1-6-1 starts the [PGdP exercise](../ACTIVITIES.md#pgdp--java-exam).
+
+Run `node tools/check/rechner.mjs`, `node tools/check/rechnerDoors.mjs --walk`
+and `node tools/check/interior.mjs` after baking the model and occlusion packs.
