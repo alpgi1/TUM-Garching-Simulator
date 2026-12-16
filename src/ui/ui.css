@@ -271,3 +271,82 @@ body.photograph > :is(#hud,#hint,#guide-button,#mw-walk,#mw-perf,#mw-stats,#mini
   #photo button { padding:5px 9px; font-size:13px; }
   #photo header { top:10px; gap:4px; }
 }
+
+/* The studio and the printed campus guide. */
+@font-face { font-family:DM; font-weight:400 800; font-display:swap; src:url('../../assets/autumn/fonts/dmsans.woff2') format('woff2'); }
+@font-face { font-family:Fraunces; font-weight:575; font-display:swap; src:url('../../assets/autumn/fonts/fraunces.woff2') format('woff2'); }
+:root { --paper:#fff8e9; --navy:#123344; --fire:#ab3a21; --body:DM,system-ui,sans-serif; --title:Fraunces,Georgia,serif; }
+#desk { position:fixed; z-index:4; left:20px; top:200px; display:flex; flex-direction:column; gap:5px; align-items:start; }
+#desk button { cursor:pointer; padding:7px 14px 7px 8px; border:0; border-radius:28px; background:#153346ee; color:var(--paper); font:650 14px var(--body); }
+#desk kbd { display:inline-block; font:700 12px/22px var(--body); width:22px; background:#fff2; margin-right:8px; border-radius:50%; }
+#desk button:hover { color:#ffc773; }
+:is(.guided,.photograph,:has(#slideclock.on)) #desk { visibility:hidden; }
+.notebook.overlay { background:#041b29a8; font:500 15px/1.35 var(--body); grid-template: minmax(0,1fr) / minmax(0,1fr); }
+.notebook > .panel { position:relative; border-radius:22px; background:var(--paper); color:var(--navy); box-shadow:0 30px 110px #06141b75; }
+.notebook button { font:650 14px var(--body); transition:background .15s,transform .15s; }
+.notebook button:hover { transform:translateY(-2px); }
+.notebook button:active { transform:scale(.97); }
+.notebook button:focus-visible { outline:3px solid #337bac; outline-offset:2px; }
+.notebook h2 { font:575 clamp(30px,3.8vw,46px)/1.08 var(--title); letter-spacing:-.043em; }
+.notebook button.apply { color:var(--paper); background:var(--navy); border-radius:40px; padding:13px 26px; }
+.notebook button.apply:hover { background:#245368; }
+.notebook header small { color:var(--fire); font-size:11px; letter-spacing:.14em; font-weight:800; }
+#studio .panel { display:grid; grid-template-columns:45% 55%; max-width:978px; max-height:650px; }
+#studio .stand { position:relative; background:#eac67e; overflow:hidden; }
+#studio .alpine-print,#studio canvas { position:absolute; inset:0; height:100%; width:100%; }
+#studio canvas { cursor:grab; touch-action:none; }
+#studio canvas:active { cursor:grabbing; }
+#studio .stand p { position:absolute; text-align:center; background:var(--paper); inset:42% 10% auto; padding:15px; border-radius:12px; }
+#studio .shadow { position:absolute; left:50%; width:45%; height:5%; bottom:4.7%; transform:translateX(-50%);
+  background:radial-gradient(closest-side,#672f19a8,transparent); }
+#studio .zoom .shadow { display:none; }
+#studio .stand small { position:absolute; bottom:2%; text-align:center; font-weight:700; color:#452718; width:100%; pointer-events:none; }
+#studio .zoom small { display:none; }
+#studio .angles { position:absolute; top:4%; left:50%; transform:translateX(-50%); background:#fff7e2da; border-radius:30px; display:flex; padding:4px; }
+#studio .angles button { font-size:13px; border-radius:24px; background:transparent; }
+#studio :is(.angles,.cuts) button[aria-pressed=true] { color:var(--paper); background:var(--navy); }
+#studio .fitting { display:flex; flex-direction:column; min-height:0; overflow:auto; gap:20px; padding:clamp(20px,3vw,38px); }
+#studio header,#studio footer { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+#studio .shuffle { border:1px solid #20364538; border-radius:30px; background:none; padding:8px 14px; }
+#studio .looks,#studio .tabs,#studio .cuts { display:flex; gap:8px; }
+#studio .looks button { flex:1; padding:11px 3px 7px; background:transparent; border-radius:13px; border:1px solid #14263426; }
+#studio .looks button[aria-pressed=true] { border-color:var(--navy); box-shadow:inset 0 0 0 1px var(--navy); }
+#studio .looks i { display:flex; justify-content:center; padding-left:6px; margin-bottom:5px; }
+#studio .looks span { height:21px; width:21px; border-radius:50%; margin-left:-6px; border:1.5px solid var(--paper); }
+#studio .tabs { gap:22px; border-bottom:1px solid #14263426; }
+#studio .tabs button { background:none; border-radius:0; color:#52626e; font-size:16px; padding:6px 0 10px; }
+#studio .tabs button[aria-pressed=true] { color:var(--fire); box-shadow:0 3px var(--fire); }
+#studio .fabrics:not([hidden]) { display:flex; flex-direction:column; justify-content:space-evenly; gap:14px; flex:1; }
+#studio .fabric { display:flex; align-items:center; gap:8px; }
+#studio label { flex:0 0 21%; font:650 14px var(--body); }
+#studio .cuts { flex:1; flex-wrap:wrap; gap:4px; }
+#studio .cuts button { font-size:13px; border-radius:30px; padding:8px 10px; flex:auto; }
+#studio .swatches { display:flex; flex:1; align-items:center; justify-content:space-between; }
+#studio .swatches button { padding:0; width:min(10%,34px); aspect-ratio:1; border-radius:50%; box-shadow:inset 0 0 0 1px #0001; }
+#studio .swatches button[aria-pressed=true] { box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--navy); }
+#studio footer { border-top:1px solid #14263426; padding-top:18px; }
+#studio footer button:first-child { background:none; }
+@media(max-height:625px),(max-width:890px) {
+  #studio .panel { grid-template-columns:40% 60%; }
+  #studio .fitting { gap:12px; padding:18px; }
+  #studio .fabrics:not([hidden]) { gap:11px; }
+  #studio footer { padding-top:10px; }
+  #studio .looks button { padding:6px 1px; }
+  #studio .swatches button { max-width:26px; }
+  #studio .cuts button { padding:6px 8px; font-size:12px; }
+}
+@media(max-width:680px) and (orientation:portrait) {
+  .notebook.overlay { padding:8px; }
+  #studio .panel { grid-template-columns:1fr; grid-template-rows:37% 63%; max-height:100%; }
+  #studio .fitting { padding:14px; gap:9px; }
+  #studio .stand small { display:none; }
+  #studio .angles { left:3%; transform:none; flex-direction:column; }
+  #studio .angles button { font-size:11px; padding:6px; }
+  #studio header small { display:none; }
+  #studio .looks span { height:15px; width:15px; }
+  #studio .fabric label { font-size:12px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .notebook button { transition:none; }
+  .notebook button:hover { transform:none; }
+}

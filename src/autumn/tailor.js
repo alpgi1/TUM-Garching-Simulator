@@ -3,7 +3,7 @@
 import * as T from 'three/webgpu';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-export function tailor(avatar, id, parts) {
+export function tailor(avatar, id, parts, jacketCut) {
   const [coat, denim] = avatar.palette;
   const joints = avatar.mesh.skeleton.bones;
   const base = avatar.mesh.geometry;
@@ -23,8 +23,8 @@ export function tailor(avatar, id, parts) {
     part = [],
     tri = [];
   const shape = [1, 0.94, 1.1, 1.06, 0.92][id % 5];
-  const parka = [1, 4, 6, 9, 12].includes(id),
-    padded = [0, 3, 7, 10].includes(id);
+  const parka = jacketCut != null ? jacketCut === 1 : [1, 4, 6, 9, 12].includes(id),
+    padded = jacketCut != null ? jacketCut === 0 : [0, 3, 7, 10].includes(id);
   const count = id === 0 ? 32 : 20;
   const joint = name => joints.findIndex(b => b.name === name);
   function ringStack(rows, paint, track, kind) {
@@ -53,6 +53,33 @@ export function tailor(avatar, id, parts) {
           const x = begin + (j - 1) * count + i,
             z = begin + (j - 1) * count + ((i + 1) % count);
           tri.push(x, z, x + count, z, z + count, x + count);
+        }
+      }
+    }
+    if (id === 0 && kind === 'hoodie') {
+      // Bind the woven placket and zipper teeth to the same ring pair as
+      // the jacket seam. Keep them just proud of the padding on deep bends.
+      const seam = (j, offset, width, depth, paint) => {
+        const vertex = begin + j * count,
+          k = vertex * 3;
+        const [x, y, z] = pos.slice(k, k + 3);
+        const first = pos.length / 3;
+        for (const side of [-1, 1]) {
+          pos.push(x + offset + side * width, y, z + depth);
+          colour.push(paint.r, paint.g, paint.b);
+          part.push(index);
+          bone.push(...bone.slice(vertex * 4, vertex * 4 + 4));
+          weight.push(...weight.slice(vertex * 4, vertex * 4 + 4));
+        }
+        if (j > 0) tri.push(first - 2, first - 1, first, first - 1, first + 1, first);
+      };
+      for (const [offset, w, d] of [
+        [0, 0.013, 0.008],
+        [0, 0.002, 0.009],
+      ]) {
+        for (let j = 0; j < rows.length; j++) {
+          const tint = w > 0.01 ? new T.Color(coat).multiplyScalar(0.43) : new T.Color(j % 2 ? 0xa58055 : 0xd9bb81);
+          seam(j, offset, w, d, tint);
         }
       }
     }

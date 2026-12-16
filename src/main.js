@@ -287,6 +287,7 @@ async function main() {
   if (app.ui && courtyard) {
     app.guide = courtyard.campusGuide(app);
     app.photo = courtyard.photoMode(app);
+    app.studio = courtyard.studio(app);
   }
   const sim = installDebug(app);
   // where to start: ?at=x,z,yaw,pitch (a shared spot), ?p=<place> (a shared place: its door), or the spawn

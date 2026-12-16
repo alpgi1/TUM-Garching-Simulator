@@ -1106,3 +1106,20 @@ interior and building waves, through traffic, buses, calendar events and
 streaming are still open in [the backlog](BACKLOG.md). The early-load budget
 does not apply to this single-file packaging test. Real-device measurements
 and owner confirmation of uncertain locations remain separate checks.
+
+## Batch 22 · Student studio
+
+- **K** opens a rotatable portrait of the current student against an original
+  Alpine print. Four starting looks, three jacket cuts, four hairstyles and
+  hats, glasses, headphones and six independent palettes. The preview
+  draws on demand and has its own small WebGL 2 canvas. The main scene
+  stays paused. The choices still work if the second context is unavailable.
+- The jacket placket and zipper follow the spine weights. A catchlight,
+  freckles and a smile travel with the head joint. Applying a look updates
+  the existing meshes in place. Esc leaves both the model and storage alone.
+- [Design research](plans/print.md), [studio](shots/b22-01-studio.jpg)
+  and [portrait](shots/b22-02-portrait.jpg). The Latin subsets of Fraunces
+  and DM Sans and their licences are included in the offline build.
+- Ran the outfits and season checks, the standalone build and Chromium
+  WebGL 2 tests for previews, rotation, cancel, apply and reopen at 1200 ×
+  750, with additional layout checks at 780 × 510 and 390 × 840.

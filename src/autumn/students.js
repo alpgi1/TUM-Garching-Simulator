@@ -1,6 +1,7 @@
 // Reuse the student's rig and distance-driven walk. Tailor the clothes in bind space, so
 // the same outfit follows the player's running, cycling, foot placement and slide poses.
 import * as T from 'three/webgpu';
+import { palette } from './outfits.js';
 import { tailor } from './tailor.js';
 import { gait } from './motion.js';
 import { Avatar } from '../player/avatar.js';
@@ -81,20 +82,34 @@ function satchel(chest, color, hero) {
   return b.mesh('Canvas daypack', chest);
 }
 
-export function student(pack, id) {
+export function student(pack, id, style) {
   // Each student has their own tailored positions and pose but shares the indices, rig data and clips.
   const avatar = new Avatar(pack, null, cloth);
   avatar.mesh.geometry.setAttribute('position', avatar.mesh.geometry.attributes.position.clone());
-  avatar.palette = looks[id];
+  avatar.palette = style ? palette(style) : looks[id];
   avatar.chest = avatar.bones.find(b => b.name === 'Chest');
-  const bag = dress(avatar, pack.meta.parts, id);
-  tailor(avatar, id, pack.meta.parts);
+  const bag = dress(avatar, pack.meta.parts, id, style);
+  tailor(avatar, id, pack.meta.parts, style?.jacket);
   avatar.gait = gait(id);
   return { avatar, bag };
 }
 
-function dress(avatar, parts, id) {
-  const [coat, jeans, hair, scarf, bag, skin] = looks[id],
+// Retain the live joints, layer masks, shadow state and backpack spring. Only
+// the four geometries change, even if a different jacket has fewer rings.
+export function refit(avatar, pack, style) {
+  const { avatar: next } = student(pack, 0, style);
+  avatar.palette = next.palette;
+  next.group.traverse(o => {
+    if (!o.isMesh) return;
+    const live = avatar.group.getObjectByName(o.name);
+    live.geometry.dispose();
+    live.geometry = o.geometry;
+    if (o !== next.mesh) o.material.dispose();
+  });
+}
+
+function dress(avatar, parts, id, style) {
+  const [coat, jeans, hair, scarf, bag, skin] = avatar.palette,
     rng = random(33 + id);
   const colors = { skin, hair, hoodie: coat, hood: scarf, shorts: jeans, sole: 0xeee2cf, shoe: 0x373230, eyes: 0x201c1a, brows: hair };
   const g = avatar.mesh.geometry,
@@ -117,6 +132,8 @@ function dress(avatar, parts, id) {
       const ripple = Math.sin(y * 66 + z * 20 + x * 35) * 0.041;
       const sleeve = Math.abs(x) > 0.21;
       p.setXYZ(i, sleeve ? x : x * (1.07 + ripple), sleeve ? 1.435 + (y - 1.435) * 1.12 : y, 0.055 + (z - 0.055) * (1.12 + ripple));
+      // Keep the original sweatshirt pocket inside the zipped coat.
+      if (id === 0 && Math.abs(x) < 0.165 && y < 1.33) p.setZ(i, Math.min(0.167, p.getZ(i)));
       color.multiplyScalar(0.94 + ripple * 3.1);
     }
     if (part === 'skin' && y > 1.615) {
@@ -144,11 +161,50 @@ function dress(avatar, parts, id) {
   }
   b.mesh('Scarf', chest);
   const crown = batch();
-  if ([2, 4, 9].includes(id)) {
+  if (id === 0) {
+    // Brush strokes follow the head bone, including during turns on the slide.
+    const ink = new T.Color(skin).multiplyScalar(0.21).lerp(new T.Color(0x492329), 0.45);
+    const lip = new T.CatmullRomCurve3([
+      point(-0.023, 0.04, 0.108),
+      point(-0.012, 0.035, 0.111),
+      point(0, 0.034, 0.114),
+      point(0.012, 0.036, 0.111),
+      point(0.022, 0.042, 0.107),
+    ]);
+    crown.add(new T.TubeGeometry(lip, 12, 0.0026, 5), ink, 0, 0, 0);
+    for (const s of [-1, 1]) {
+      crown.add(new T.SphereGeometry(0.0036, 8, 6), 0xfde5be, s * 0.046 - 0.003, 0.109, 0.114);
+      for (const [x, y, z] of [
+        [0.031, 0.076, 0.108],
+        [0.042, 0.079, 0.105],
+        [0.037, 0.071, 0.106],
+      ]) {
+        crown.add(new T.SphereGeometry(0.0019, 6, 4), new T.Color(skin).multiplyScalar(0.52), x * s, y, z);
+      }
+    }
+  }
+  const knit = style ? style.head === 1 : [2, 4, 9].includes(id),
+    cap = style ? style.head === 2 : [3, 5, 8, 11].includes(id),
+    braid = style ? style.head === 3 : [1, 7, 10].includes(id);
+  if (knit) {
     // Keep the front of the cap above the brows (0.13 m in head bind space).
     crown.add(new T.SphereGeometry(1, 16, 10).scale(0.138, 0.11, 0.15), scarf, 0, 0.208, -0.009);
     crown.rod(scarf, point(0, 0.151, -0.005), point(0, 0.201, -0.005), 0.142, 0.145, 20);
-  } else {
+    if (style) {
+      for (let j = 0; j < 52; j++) {
+        const a = (j * Math.PI) / 26;
+        crown.rod(
+          new T.Color(scarf).multiplyScalar(j % 2 ? 0.86 : 1.04),
+          point(0.141 * Math.sin(a), 0.153, 0.141 * Math.cos(a) - 0.005),
+          point(0.145 * Math.sin(a), 0.199, 0.145 * Math.cos(a) - 0.005),
+          0.009,
+        );
+      }
+      crown.add(new T.SphereGeometry(0.036, 12, 8), scarf, 0, 0.319, -0.01);
+      crown.box(0xf6d9a1, 0, 0.176, 0.146, 0.04, 0.026, 0.006);
+      crown.box(0x653924, 0, 0.176, 0.15, 0.019, 0.008, 0.002);
+    }
+  } else if (!style || !cap) {
     for (let i = 0; i < 34; i++) {
       const a = i * 2.4,
         y = rng(),
@@ -162,28 +218,28 @@ function dress(avatar, parts, id) {
         0.114 * r * Math.cos(a) - 0.02,
       );
     }
-    if (id === 1 || id === 7) crown.add(new T.SphereGeometry(0.084), hair, 0, 0.16, -0.144);
+    if (braid && id !== 10) crown.add(new T.SphereGeometry(0.084), hair, 0, 0.16, -0.144);
   }
-  if ([3, 5, 8, 11].includes(id)) {
+  if (cap) {
     const peak = new T.SphereGeometry(1, 18, 8).scale(0.129, 0.019, 0.118);
     crown.add(peak, coat, 0, 0.165, 0.099);
     crown.add(new T.SphereGeometry(1, 20, 10).scale(0.148, 0.124, 0.165), coat, 0, 0.202, -0.003);
   }
-  if ([1, 4, 7, 10].includes(id)) {
+  if (style ? [1, 2].includes(style.gear) : [1, 4, 7, 10].includes(id)) {
     for (const s of [-1, 1]) {
       crown.add(new T.TorusGeometry(0.034, 0.004, 5, 16), 0x241d24, 0.046 * s, 0.105, 0.127);
       crown.rod(0x2d2331, point(0.079 * s, 0.111, 0.126), point(0.116 * s, 0.115, 0.013), 0.004);
     }
     crown.rod(0x2d2331, point(-0.016, 0.111, 0.128), point(0.016, 0.111, 0.128), 0.004);
   }
-  if (id === 0 || id === 6) {
+  if (style ? [0, 2].includes(style.gear) : id === 0 || id === 6) {
     for (const s of [-1, 1]) {
       crown.rod(0x263341, point(0.101 * s, 0.095, 0.006), point(0.144 * s, 0.095, 0.006), 0.052, 0.049, 16);
       crown.rod(0xd09343, point(0.144 * s, 0.095, 0.006), point(0.15 * s, 0.095, 0.006), 0.034, 0.034, 16);
     }
     crown.add(new T.TorusGeometry(0.138, 0.013, 6, 24, Math.PI).scale(1, 1.41, 1.35), 0x2f3641, 0, 0.106, 0.007);
   }
-  if ([1, 7, 10].includes(id)) {
+  if (braid) {
     for (let i = 0; i < 6; i++)
       crown.add(new T.SphereGeometry(0.055 - i * 0.003, 9, 7), hair, 0.039 * Math.sin(i * 0.65), 0.14 - i * 0.041, -0.134 - 0.013 * i);
   }
