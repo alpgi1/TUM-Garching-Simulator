@@ -7,6 +7,7 @@ import * as T from 'three/webgpu';
 import { loadWorld } from './world.mjs';
 import { decodePack } from '../../src/data/pack.js';
 import { miSquare } from '../../src/autumn/miSquare.js';
+import { galileo, galFrame } from '../../src/autumn/galileo.js';
 import { birds } from '../../src/autumn/birds.js';
 import { station, stops } from '../../src/autumn/station.js';
 import { parkedBikes } from '../../src/autumn/parking.js';
@@ -38,12 +39,24 @@ const waiting = [];
 const entrances = station(scene, world, (_, id, x, y, z) => waiting.push({ id, x, y, z }), false);
 assert.equal(waiting.length, 17);
 const fly = birds(scene, world);
+const terrace = galileo(
+  scene,
+  world,
+  (_, id, u, y, v) => {
+    if (id > 6) {
+      const [x, z] = galFrame.w(u, v);
+      waiting.push({ id, x, y, z });
+    }
+  },
+  false,
+);
 const parking = parkedBikes(scene, world, pack(manifest.props), models);
 const drift = autumnLeaves(scene, world, forest, new T.Texture());
 const checkAt = (x, z) => {
   camera.position.set(x, 8, z);
   tick(camera);
   entrances(camera);
+  terrace(camera);
   fly(1 / 60, camera);
   parking.update(camera);
   drift(camera, 1 / 60, { grounded: false });
@@ -113,3 +126,18 @@ checkAt(20000, 20000);
 assert.ok(!doves.parent.visible && !wings.visible && !high.visible);
 for (const stop of stops) assert.ok(!scene.getObjectByName('U6 • entrance ' + stop.id).visible);
 console.log('All three U6 machines, waiting groups, pigeon height and bird trajectories passed');
+
+// From the bottom landing into the sunken court, between both rows of tables.
+for (let v = 1.5; v < 14; v += 0.17) clear(...galFrame.w(203.08, v), 0.6);
+for (let u = 203.08; u < 212.8; u += 0.17) clear(...galFrame.w(u, 14), 0.6);
+for (let u = 74.3; u < 125.4; u += 0.19) clear(...galFrame.w(u, 2.1));
+for (const [u, v] of [
+  [210, 13],
+  [25, 3],
+  [94, 2],
+]) {
+  checkAt(...galFrame.w(u, v));
+  const court = scene.getObjectByName('Galileo • north terrace');
+  assert.equal(court.parent.visible, u === 210);
+}
+console.log('Galileo arcade and north terrace paths and culling passed');

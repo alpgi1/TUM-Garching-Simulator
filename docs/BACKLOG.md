@@ -140,7 +140,7 @@ Signs:
 |---|---|---|
 | D19 | [ ] | A sign list `tools/sites/signs.json` (position, size, text, style, source): building numbers, faculty and institute names, direction signs, door plates, posters, the MW and MI lettering. |
 | D20 | [ ] | Text rendering: an MSDF atlas per font (TeX Gyre Heros as the Helvetica-like face, D-DIN for technical plates), glyph quads baked as decals, a small TSL shader. (troika-three-text does not work with WebGPU.) |
-| D21 | [ ] | Big lettering on MW and MI as real geometry, so it casts shadows. |
+| D21 | [~] (12) | Big lettering on MW and MI as real geometry, so it casts shadows. **12.** The Galileo street front now uses raised metal strokes. MW and MI still use printed signs. |
 | D22 | [ ] | The TUM logo on signs and the MyRadl logo on bikes and stations (allowed by the owner, 2026-12-15). |
 | D23 | [ ] | Match the real sign typefaces and layouts from the owner's photos. |
 
@@ -148,7 +148,7 @@ Plants:
 
 | id | | item |
 |---|---|---|
-| D24 | [~] (7) | A small plant library: 4 shrubs, 2 hedge sections (brown autumn beech, green privet), 3 October bed fillings, 2 planters, 1 ivy patch; 300-1,500 triangles each, one instanced draw per species, full density to 40 m, none past 120 m. **7.** Maple and hornbeam leaf cutouts, branched crowns, shrubs and grasses are in the MW scene. The complete modular library remains open. |
+| D24 | [~] (12) | A small plant library: 4 shrubs, 2 hedge sections (brown autumn beech, green privet), 3 October bed fillings, 2 planters, 1 ivy patch; 300-1,500 triangles each, one instanced draw per species, full density to 40 m, none past 120 m. **7.** Maple and hornbeam leaf cutouts, branched crowns, shrubs and grasses are in the MW scene. **12.** Galileo has new planting beds, shrubs and wind-driven crowns. The full modular library remains open. |
 | D25 | [~] (7) | Planters at the U6 exits, in front of MW, at the MI entrances (from photos). **7.** The six MW planters now include ornamental grasses and denser planting. Other sites and survey work remain open. |
 | D26 | [ ] | Ivy only where it really grows (from photos). |
 
@@ -196,13 +196,13 @@ Street furniture and dressing:
 | M11 | [~] (8) | Dress the Magistrale. Lights, furniture, posters, notice boards and an information counter are in. Confirm the shops and café. |
 | M12 | [~] (8) | Reviewed both previously missing Commons views, "050322-tumuenchen-parabeln.jpg" and "Tum-fmi-parabel.jpg". The mat table and opposing open ends are visible. Check lane order, exact start and end points, platform, bar, gallery depth and columns, lower west floor and top slope. |
 | M13 | [ ] | Slide sounds in the `?sounds` listening page; a shared leaderboard would need a server (later, if wanted). |
-| M3 | [~] (11) | More detail on the main buildings: signs and lettering, see-through railings, entrance halls (now mostly covered by section 4 and per building in `docs/buildings/next-steps.md`). **MW trial.** The MW glazing has a shallow room behind it. The doors remain closed and the layout is illustrative. **8–11.** MI interior, MI square, U6 fittings and public Mensa rooms with operable routes are in. Galileo and the MW rooms remain open. |
+| M3 | [~] (12) | More detail on the main buildings: signs and lettering, see-through railings, entrance halls (now mostly covered by section 4 and per building in `docs/buildings/next-steps.md`). **MW trial.** The MW glazing has a shallow room behind it. The doors remain closed and the layout is illustrative. **8–11.** MI interior, MI square, U6 fittings and public Mensa rooms with operable routes are in. **12.** Galileo has metal letters, street signs and a furnished court. The MW rooms remain open. |
 | M4 | [ ] | Web swinging: port `prototype-swing` to the current line, resolve the clash of the E key with the bike. |
 | M5 | [ ] | Wave 5d.3: the reactor site's auxiliary buildings (UYA..., the cyclotron, IAZ). |
 | M6 | [ ] | Wave 5d.4: the centre (MSB, Interim Audimax, test hall 17, Rechenzentrum). |
 | M7 | [ ] | Wave 5d.5: the IPP site (about 60 buildings; research first). |
 | M8 | [ ] | Wave 5d.6: the west (EI, Siemens, SAP, the OvM tower, the storage library, Newton and the unnamed). |
-| M9 | [~] (11) | Passages under buildings that are open in reality are still closed (Galileo, Mensa, StudiTUM). **11.** Walkable Mensa east and south entrances, foyer, upper circuit and cafe. See the building notes for closed areas. |
+| M9 | [~] (12) | Passages under buildings that are open in reality are still closed (Galileo, Mensa, StudiTUM). **11.** Walkable Mensa east and south entrances, foyer, upper circuit and cafe. See the building notes for closed areas. **12.** Verified the existing Galileo arcade and stairs with the new furniture. Interior lobbies are still closed. |
 | M10 | [ ] | The campus calendar (GLÜHNIX, GARNIX, hackaTUM, Campus Run, Open House), basketball, stamps, the 8 am lecture dash, the U6 arrival scene, photo mode, the title screen, publishing (`DESIGN.md` section 9). |
 
 ## 7. For the owner

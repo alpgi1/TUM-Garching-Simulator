@@ -895,3 +895,19 @@ survey, room directory and photographic observations from estimates. No referenc
 - Chromium WebGL, medium with SMAA
   [upstairs](shots/b11-01-dining.jpg), [grand stair](shots/b11-02-stair.jpg)
   and [lunch in the court](shots/b11-03-court.jpg). The counter trim and register details were added after these views. The walking check passed again.
+
+## Batch 12 · Galileo at street level
+
+- Reviewed the street and Nordende photos linked in [Galileo](buildings/galileo.md).
+  Rebuilt the lettering as shallow metal strokes, fitted lights, doors, signs,
+  benches, tree pots and waiting groups along the street. Added coping, plants,
+  grating, timber chairs, tables, coffee cups, shades and seating groups below.
+  Hotel and conference interiors stay closed.
+- The exterior check covers both zones, the stair landing and the placement of
+  furniture. Walked the 16 tested stair flights down and up and ran 28 random
+  Galileo walks (26,880 updates) with the autumn layout enabled.
+- WebGL medium, SMAA, [at the tables](shots/b12-01-terrace.jpg),
+  [looking down](shots/b12-02-court.jpg) and [the west arcade](shots/b12-03-arcade.jpg).
+  The last view prompted two detail corrections. The lower signs now compensate
+  for the long print aspect and the soffit lights run across the arcade.
+- Revisited the [Mensa counters](shots/b12-04-counter.jpg) after the batch 11 register pass.
