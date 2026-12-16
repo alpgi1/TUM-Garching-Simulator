@@ -1,6 +1,8 @@
 // models.js: the hand-made models (tools/models, packed by tools/bake/models.mjs) -> meshes, and a collision mesh of the
 // parts that stop the player.
 import * as THREE from 'three/webgpu';
+import { wallMasks } from '../look/architecture.js';
+import { STYLE } from '../look/style.js';
 import { KIT_INDEX } from '../look/kitmaterials.js';
 import { clearGlassMaterial, kitMaterial } from '../look/kit.js';
 import { barsMaterial } from '../look/bars.js';
@@ -10,10 +12,10 @@ import { barsMaterial } from '../look/bars.js';
  * @returns {{ group: THREE.Group, solids: THREE.Mesh[], holes: { poly: number[][], floor: number }[] }}
  *   solids: not for drawing, only for CollisionWorld; holes: where the ground is open (the stairs to the U6)
  */
-export function buildModels(pack, facadeSet, groundSet, occlusion = null) {
+export function buildModels(pack, facadeSet, groundSet, occlusion = null, materials = {}) {
   const { models, posQ, uvQ } = pack.meta, A = pack.arrays, group = new THREE.Group(), solids = [], holes = [];
   group.name = 'models';
-  const mat = kitMaterial(facadeSet, groundSet), clear = clearGlassMaterial(), CLEAR = KIT_INDEX.railGlass;
+  const mat = materials.mat ??= kitMaterial(facadeSet, groundSet), clear = materials.clear ??= clearGlassMaterial(), CLEAR = KIT_INDEX.railGlass;
   // batch 6 (the Magistrale): railings' bars get a material of their own; hidden parts only stop the player
   const BARS = KIT_INDEX.magiBars, HIDDEN = KIT_INDEX.magiHidden;
   let bars = null;
@@ -28,9 +30,13 @@ export function buildModels(pack, facadeSet, groundSet, occlusion = null) {
       const s = q[idx[i] * 4 + 2];
       if (s !== HIDDEN) (s === CLEAR ? through : s === BARS ? barred : seen).push(idx[i], idx[i + 1], idx[i + 2]);
     }
+    const aging = STYLE.autumn && new THREE.BufferAttribute(
+      wallMasks(m, pos.array, nrm.array, q, idx, posQ, materials.terrain), 4, true,
+    );
     const mesh = (index, material) => {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', pos);
+      if (aging && material === mat) g.setAttribute('aWeather', aging);
       if (material) { g.setAttribute('normal', nrm); g.setAttribute('aKit', aKit); }
       g.setIndex(new THREE.BufferAttribute(new idx.constructor(index), 1));
       g.computeBoundingBox(); g.computeBoundingSphere();
@@ -53,5 +59,5 @@ export function buildModels(pack, facadeSet, groundSet, occlusion = null) {
     if (m.solid) solids.push(mesh(idx.subarray(0, m.solid), null));
     holes.push(...m.holes);
   }
-  return { group, solids, holes };
+  return { group, solids, holes, materials };
 }

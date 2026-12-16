@@ -1,6 +1,8 @@
+import { commuter } from './commuter.js';
 // Fill a repeatable subset of the surveyed Sheffield stands. The original
 // racks and rental stations keep their own geometry and collision.
 import * as T from 'three/webgpu';
+import { NF } from '../world/magistrale.js';
 import { parkedGeometry } from '../world/bike.js';
 import { random, point } from './shapes.js';
 
@@ -17,13 +19,12 @@ export function parkedBikes(parent, world, props, models) {
     rng = random(5919);
   const a = props.arrays.points,
     p = point();
-  for (let i = 0; i < a.length; i += 5) {
-    if (a[i + 4] !== 3 || rng() > 0.53) continue;
+  function place(i, rng) {
     const turn = a[i + 3] + (rng() < 0.5 ? Math.PI : 0);
     const x = a[i] + Math.sin(turn) * 0.23,
       z = a[i + 2] + Math.cos(turn) * 0.23;
     const y = world.terrain.surfaceAt(x, z);
-    if (Math.abs(y - a[i + 1]) > 0.16) continue;
+    if (Math.abs(y - a[i + 1]) > 0.16) return false;
     const direction = turn + (rng() - 0.5) * 0.084;
     const c = Math.cos(direction),
       s = Math.sin(direction);
@@ -35,45 +36,87 @@ export function parkedBikes(parent, world, props, models) {
         break;
       }
     }
-    if (!ok) continue;
+    if (!ok) return false;
     const id = Math.floor(rng() * groups.length);
-    if (entrances.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 2.45 ** 2)) continue;
+    if (entrances.some(([u, v]) => (x - u) ** 2 + (z - v) ** 2 < 2.45 ** 2)) return false;
     world.addBox({ x, z, yaw: Math.PI / 2 - direction, hx: 0.884, hz: 0.182, y0: y, y1: y + 1.04 });
     const m = new T.Matrix4().compose(point(x, y, z), new T.Quaternion().setFromAxisAngle(axis, direction), white);
     const bike = { x, y, z, m, id };
     rows.push(bike);
     groups[id].push(bike);
+    return true;
+  }
+
+  // The surveyed points are stands, not an occupancy count. Keep the
+  // seeded campus layout, then try the empty stands near the busiest doors
+  // in shuffled order to represent a roughly half-full teaching day.
+  const courts = [[211, -270], NF.w(83, -38)].map(([x, z]) => ({ x, z, empty: [], full: 0 }));
+  for (let i = 0; i < a.length; i += 5) {
+    if (a[i + 4] !== 3) continue;
+    const occupied = rng() <= 0.53 && place(i, rng);
+    const court = courts.find(c => (c.x - a[i]) ** 2 + (c.z - a[i + 2]) ** 2 < 105 ** 2);
+    if (!court) continue;
+    if (occupied) court.full++;
+    else court.empty.push(i);
+  }
+  const refill = random(860);
+  for (const court of courts) {
+    const target = Math.round((court.empty.length + court.full) * 0.51);
+    while (court.empty.length && court.full < target) {
+      const [i] = court.empty.splice(Math.floor(refill() * court.empty.length), 1);
+      if (place(i, refill)) court.full++;
+    }
   }
 
   const material = new T.MeshStandardNodeMaterial({ vertexColors: true, roughness: 0.49, metalness: 0.26 });
+  const colors = paints.map(c => new T.Color(c));
   const meshes = groups.map((items, id) => {
-    const g = parkedGeometry(true, { x: 0, y: 0, z: 0, yaw: Math.PI / 2, steer: (id - 3) * 0.06, crank: id * 1.52, lean: -0.08 });
-    const paint = new T.Color(paints[id]),
-      cols = g.attributes.color;
-    for (let i = 0; i < cols.count; i++) {
-      if (cols.getZ(i) > cols.getX(i) * 2 && cols.getZ(i) > 0.2) cols.setXYZ(i, paint.r, paint.g, paint.b);
-    }
+    let g;
+    if (id % 3 === 0) {
+      g = parkedGeometry(true, { x: 0, y: 0, z: 0, yaw: Math.PI / 2, steer: (id - 3) * 0.06, crank: id * 1.52, lean: -0.08 });
+      g.name = 'Rental step-through';
+      const paint = colors[id],
+        cols = g.attributes.color;
+      for (let i = 0; i < cols.count; i++) {
+        if (cols.getZ(i) > cols.getX(i) * 2 && cols.getZ(i) > 0.2) cols.setXYZ(i, paint.r, paint.g, paint.b);
+      }
+    } else g = commuter(paints[id], id % 3 === 2);
     const o = new T.InstancedMesh(g, material, items.length);
     o.name = 'Campus • parked bikes ' + id;
     o.count = 0;
-    o.frustumCulled = false;
     o.castShadow = o.receiveShadow = true;
     o.instanceMatrix.setUsage(T.DynamicDrawUsage);
     parent.add(o);
     return o;
   });
+  // Thin wheel spokes and the pannier trim fall below a pixel first.
+  // Keep the frame colour as the bike transitions to the distant batch.
+  const distant = new T.InstancedMesh(commuter(0xffffff, false, true), material, rows.length);
+  distant.name = 'Campus • parked bikes distant';
+  distant.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  distant.receiveShadow = true;
+  distant.count = 0;
+  parent.add(distant);
+  meshes.push(distant);
   const here = point(Infinity, 0, 0);
   function update(camera) {
     if (here.distanceToSquared(camera.position) < 0.49) return;
     here.copy(camera.position);
     for (const o of meshes) o.count = 0;
     for (const { x, y, z, id, m } of rows) {
-      const o = meshes[id];
-      if ((x - here.x) ** 2 + (y - here.y) ** 2 + (z - here.z) ** 2 < 78 ** 2) o.setMatrixAt(o.count++, m);
+      const d = (x - here.x) ** 2 + (y - here.y) ** 2 + (z - here.z) ** 2;
+      if (d >= 78 ** 2) continue;
+      const o = d < 32 ** 2 ? meshes[id] : distant;
+      if (o === distant) o.setColorAt(o.count, colors[id]);
+      o.setMatrixAt(o.count++, m);
     }
     for (const o of meshes) {
       o.visible = o.count > 0;
-      if (o.visible) o.instanceMatrix.needsUpdate = true;
+      if (o.visible) {
+        o.computeBoundingSphere();
+        o.instanceMatrix.needsUpdate = true;
+        if (o.instanceColor) o.instanceColor.needsUpdate = true;
+      }
     }
   }
   return { update, rows, meshes };

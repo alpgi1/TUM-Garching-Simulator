@@ -1,3 +1,4 @@
+import { paintedTexture } from '../data/stream.js';
 import { night } from './evening.js';
 import * as T from 'three/webgpu';
 import {
@@ -23,7 +24,7 @@ const enabled = new URLSearchParams(globalThis.location?.search ?? '').get('prob
 
 export async function prepareDrum(loader) {
   if (!enabled) return;
-  const map = await loader.loadAsync('./assets/autumn/mi-reflection.webp');
+  const map = await paintedTexture(loader, './assets/autumn/mi-reflection.webp');
   map.colorSpace = T.SRGBColorSpace;
   atlas.value = map;
 }

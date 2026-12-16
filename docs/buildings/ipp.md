@@ -1,5 +1,4 @@
-Status: MPP modelled by hand in batch 5c (`tools/models/mpp.mjs`, section "MPP as modelled"); IPP and MPCDF researched in
-batch 5b for a later wave, not modelled yet.
+The MPP model from batch 5c is retained. Several IPP halls have new ridge and seam details. See [batch 36 coverage and open questions](city-details.md).
 
 # Max Planck site east: IPP, MPCDF and the new MPI for Physics
 

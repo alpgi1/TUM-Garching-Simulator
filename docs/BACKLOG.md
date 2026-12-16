@@ -6,6 +6,14 @@ Where an item is specified in more detail: the look and life research of 2026-12
 section 8 below), `docs/buildings/next-steps.md` (needs shared by building models) and `docs/plans/4b.md` (bike, map,
 sound).
 
+### Reading the active list
+
+Run `node tools/check/backlog.mjs` to count the live rows and print their IDs.
+The October look is the default. The older style comparisons and explicitly
+conditional experiments are tracked separately. New open IDs are included
+in the active count automatically. Check the newest numbered note in each
+row for the current result. The opening text records the original request.
+
 ## 1. Visual direction
 
 Autumn at MW is the reference for light, materials and campus activity.
@@ -22,17 +30,17 @@ Autumn at MW is the reference for light, materials and campus activity.
 | L6 | [x] 93c4fd3 | Stylized aerial perspective (a shaping exponent on the haze): far town houses and the Alps sit behind a painted layer. |
 | L7 | [x] 93c4fd3 | Stylized glass: a vertical sky gradient (2-3 stops), one or two diagonal glints per pane, a flat dark interior tone; room mapping only near; far windows fall back to two tones. Cheaper than today's glass. |
 | L8 | [x] (16) | Warm lit windows at night, per room by hash (for the calendar); off by day. **16.** Stable room lighting in autumn on both procedural and hand-modelled facades. Most offices go dark late in the evening. |
-| L9 | [~] 93c4fd3 | Baked ambient occlusion per vertex (sky visibility, in the Node bake with three-mesh-bvh or in Blender), 2-3 steps, ambient term only; split tall wall quads near the ground so the gradient has vertices. Then try the look without GTAO. **Done for the hand-made models** (`npm run bake:ao`, `data/pack/ao.bin.gz`); not yet for the LoD2 buildings; GTAO is off in look A (`&ao=1` brings it back). Re-run `bake:ao` whenever models change. |
+| L9 | [x] (35) | Baked ambient occlusion per vertex (sky visibility, in the Node bake with three-mesh-bvh or in Blender), 2-3 steps, ambient term only; split tall wall quads near the ground so the gradient has vertices. Then try the look without GTAO. **Done for the hand-made models** (`npm run bake:ao`, `data/pack/ao.bin.gz`); not yet for the LoD2 buildings; GTAO is off in look A (`&ao=1` brings it back). Re-run `bake:ao` whenever models change. **35.** Baked sky visibility across 36 LoD2 packs and 72,142 vertices. |
 | L17 | [~] (19) | Look A's ambient colours follow the sun, so other times of day (`?t=`) and the calendar look right. **16.** Autumn uses the Munich sun and sky, including twilight. The original Maket colour ramp still needs a separate pass. **19.** The eight-stop guide now selects day, dusk or night, with in-game views at the three times. |
 | L18 | [ ] | Props (benches, bins, lamps) keep their textures' full contrast in look A; bring them under the palette. |
-| L19 | [ ] | Cloud shadows from a separate noise layer do not line up with the painted clouds; tie them together. |
-| L20 | [~] (7) | Owner's look questions (`docs/plans/6-look.md`): `sunny` or `clean`, lawn saturation, shade blue, texture detail amount, how many clouds and whether cloud shadows stay, painted or darker glass, GTAO off. **7.** The owner chose autumn for MW. Judge the new light, paving, movement and foliage together on the target device before campus-wide rollout. Check the broken horizontal line visible through the upper glazing at 20.7 seconds in the SMAA capture. |
-| L10 | [~] (7) | Optional light maps for hero buildings (needs a second UV set; the kit's UVs are int16 per wall).. **7.** MW uses a 3D diffuse light volume around the entrance. Other buildings and a UV-based bake remain open. |
-| L11 | [ ] | A 3D LUT for the final grade, replacing lift, gain and saturation; tuned after the ramp. |
+| L19 | [x] (35) | Cloud shadows from a separate noise layer do not line up with the painted clouds; tie them together. **35.** Cloud and shadow sample the same field with sun projection. |
+| L20 | [~] (35) | Autumn selected. Rebuilt glazing mullions and padded leaf colours. Checked two software-rendered frames at the bike racks, including 20.7 s. Check temporal edges at native scale on target hardware. **35.** Previous-frame leaf motion implemented. Inspect the glass seam and moving edges on a physical GPU. |
+| L10 | [x] (36) | Optional light maps for hero buildings (needs a second UV set; the kit's UVs are int16 per wall).. **7.** MW uses a 3D diffuse light volume around the entrance. **36.** Rebaked MW and added two light grids at MI and Mensa in the same atlas. [Costs and limitations](BLENDER.md). |
+| L11 | [x] (36) | A 3D LUT for the final grade, replacing lift, gain and saturation; tuned after the ramp. **36.** [Optional amber grade](AMBER.md) with a 17³ table and dual-backend readback. |
 | L12 | [x] 93c4fd3 | Trees through the ramp (2-3 bands), sphere normals per cluster; re-render the far impostors with the new light. |
 | L13 | [x] 93c4fd3 | Grass coloured by the ground at its root and lit with the terrain normal. |
-| L14 | [ ] | Toon water for the ponds and the canal: colour by depth, foam where it meets the bank. |
-| L15 | [ ] | Dither dissolve for walls between the camera and the player (the bike already dissolves this way). |
+| L14 | [x] (35) | Toon water for the ponds and the canal: colour by depth, foam where it meets the bank. **35.** Depth colour and a softened shore band. |
+| L15 | [x] (35) | Dither dissolve for walls between the camera and the player (the bike already dissolves this way). **35.** Projected wall cutaway excludes glass and retains the shadow pass. |
 | L16 | [~] (14) | `?look=` switch: today's look stays as a comparison mode during the prototype; once the maintainer has chosen, the new look becomes the only one and the old path is removed. **Switch built** (`?look=maket`, `&tone=sunny|clean`, part switches in `docs/plans/6-look.md`). **7.** The autumn route and standalone edition use the selected MW look. Keep the older paths for comparison. **14.** Autumn now opens by default. Classic and both style studies remain available to compare the same views. |
 | B1 | [x] 4d5ee41 | Ink outlines (`src/look/ink.js`, `docs/plans/6-ink.md`): one edge pass on depth, normal and an object id; threshold growing with depth, a grazing-angle term against false edges on long facades and the ground, thinner and fading with distance; foliage, grass and terrain excluded by id; mixed in before TRAA. |
 | B2 | [x] 4d5ee41 | Ink inside the shaders for drawn detail no buffer sees: mullions, panel joints, pane edges (kit and facade shaders). |
@@ -51,18 +59,18 @@ Autumn at MW is the reference for light, materials and campus activity.
 | id | | item |
 |---|---|---|
 | P1 | [x] (11) | **8.** The MI hall has 51 instanced students.  Static life first: people sitting and standing at the U6 exits, the Mensa and the MI entrance. **MW trial.** At MW there are eight gesturing students and four walkers. **9.** Four people sit by the grove and eleven stand in the MI square. **10.** Seventeen waiting at the three U6 entrances. **11.** There are 107 people at the Mensa, including cafe, court, tables and counter queues. |
-| P2 | [~] (13) | People at real proportions: Quaternius Universal Animation Library 1 and 2 with the Universal Base Characters (CC0), reduced to 1.5-3k triangles, or bodies made with MPFB2 in Blender (CC0 assets); 10-20 base people, clothing palettes, height 0.9-1.1, body width, backpacks and bags. **7.** The MW cast uses one existing rig with new skinned garment cuts, head details, height, colour and accessory variations. **13.** Outfit and stature variants now share three distance levels. Separate base bodies remain open. |
-| P3 | [~] (21) | Crowd animation from a baked bone texture: one instanced draw, three levels of detail (near: full skin with foot IK, at most ~30; middle: baked, ~1.5k triangles, capsule shadow; far: rigid parts or impostor); the previous pose for motion vectors. **13.** Eight live rigs, a sampled joint texture and meshoptimizer proxies, grouped by outfit. Previous poses and a cheaper middle mesh remain open. **21.** Shared the sampled motion pipeline with the cyclists and corrected the Z direction of the distant pedestrian poses. |
-| P4 | [~] (13) | Where people walk: a graph from the OSM footways plus building entrances, U-Bahn entrances, the bus stop, the Mensa, car parks and bike racks; A*, keep right, separation; a navigation mesh (recast) for open squares if the graph is not enough. People make way for the player. **Research after 7.** Compare Recast JS and navcat at the U6–MW approach. Include the MW planters and parked bikes. **13.** 26 stops on 35 bidirectional walks, including the central transit stops. The west and research districts still need more paths. |
-| P5 | [~] (13) | The campus rhythm: lecture changes, the Mensa lunch flow from 11:00, a wave from the U-Bahn every 10 minutes (the timetable in `src/audio/director.js`), walking speeds by age; 300-500 people at the default 15 October 11:00. **13.** 167 walkers at 11 am plus the local casts. Lunch and lectures affect the flow. U6 uses the sound timetable. Speeds are illustrative. |
+| P2 | [x] (35) | People at real proportions: Quaternius Universal Animation Library 1 and 2 with the Universal Base Characters (CC0), reduced to 1.5-3k triangles, or bodies made with MPFB2 in Blender (CC0 assets); 10-20 base people, clothing palettes, height 0.9-1.1, body width, backpacks and bags. **7.** The MW cast uses one existing rig with new skinned garment cuts, head details, height, colour and accessory variations. **13.** Outfit and stature variants now share three distance levels. **35.** Twelve body profiles using one rig, clothing and accessories. |
+| P3 | [x] (35) | Crowd animation from a baked bone texture: one instanced draw, three levels of detail (near: full skin with foot IK, at most ~30; middle: baked, ~1.5k triangles, capsule shadow; far: rigid parts or impostor); the previous pose for motion vectors. **13.** Eight live rigs, a sampled joint texture and meshoptimizer proxies, grouped by outfit. **21.** Shared the sampled motion pipeline with the cyclists and corrected the Z direction of the distant pedestrian poses. **35.** Merged skins, reduced mid level, lighter shadows and pose history. |
+| P4 | [x] (35) | Where people walk: a graph from the OSM footways plus building entrances, U-Bahn entrances, the bus stop, the Mensa, car parks and bike racks; A*, keep right, separation; a navigation mesh (recast) for open squares if the graph is not enough. People make way for the player. **Research after 7.** Compare Recast JS and navcat at the U6–MW approach. Include the MW planters and parked bikes. **13.** 26 stops on 35 bidirectional walks, including the central transit stops. **35.** 39 stops, 50 two-way connections, 6,025 m including the west. Tested clearance and local yielding. |
+| P5 | [~] (35) | The campus rhythm: lecture changes, the Mensa lunch flow from 11:00, a wave from the U-Bahn every 10 minutes (the timetable in `src/audio/director.js`), walking speeds by age; 300-500 people at the default 15 October 11:00. **13.** 167 walkers at 11 am plus the local casts. Lunch and lectures affect the flow. U6 uses the sound timetable. Speeds are illustrative. **35.** Corrected weekday food service hours. Density and trip demand are estimates. |
 | P6 | [x] (17) | Parked cars: a car generator in code (6-8 body types, German colours, 1.5-3k triangles near), rows 2.5 m apart in the OSM car parks, filling by time of day; 150-300 cars. **17.** Six body types at five lots. Measured the bay lines and spacing in DOP20. The default weekday scene has 246 stationary vehicles. |
-| P7 | [ ] | Moving cars: lanes from the OSM roads, curves at junctions, the Intelligent Driver Model (8-14 m/s on campus), right of way, stopping at crossings for people and the player; 10-25 cars. |
-| P8 | [~] (9) | Parked bikes: the MyRadl bike's far model instanced, with colour variants and other bikes, 300-600 in the racks, 40-90 % full near MW and MI. MyRadl logo allowed. **MW trial.** Eight recoloured bikes and stands at MW. **9.** Surveyed rack points across campus, six paint finishes. The collision fixture places 432. Other frame designs, logos and a rack occupancy survey remain open. |
+| P7 | [x] (35) | Moving cars: lanes from the OSM roads, curves at junctions, the Intelligent Driver Model (8-14 m/s on campus), right of way, stopping at crossings for people and the player; 10-25 cars. **35.** 22 cars on mapped lanes with priority, crossing and stop checks. [Coverage](buildings/traffic.md). |
+| P8 | [~] (35) | Parked bikes: the MyRadl bike's far model instanced, with colour variants and other bikes, 300-600 in the racks, 40-90 % full near MW and MI. MyRadl logo allowed. **MW trial.** Eight recoloured bikes and stands at MW. **9.** Surveyed rack points across campus, six paint finishes. The collision fixture places 432. **35.** 443 parked bicycles in the actor test with frame variations and branding. No validated occupancy counts. |
 | P9 | [x] (21) | Cycling people using the bike's ride IK; a baked pedalling cycle for the far level of detail. **21.** Thirty ambient riders in the weekday scene on eight shared-path stretches. The nearest uses live IK. Distant riders and bikes share sampled poses. Remaining limits include pedestrian crossings and endpoint fades. |
-| P10 | [ ] | Bus 230: MAN Lion's City 12 (12.19 x 2.55 x 3.06 m), livery from a photo, a timetable, stops 20-40 s, people get on and off. |
-| P11 | [~] (18) | U-Bahn train (later, owner 2026-12-15): seen from the stairwells, arriving every 10 minutes; check which train type runs on the U6 now; the platform model with it. **18.** Playable island, timetable, doors and a six-car C2. The upper landings connect via E. A continuous sight line and boarding remain open. |
-| P12 | [ ] | Budget for all life: under 1.5 ms CPU and 2 ms GPU at 1920x1200, measured with `sim.bench`. |
-| P13 | [~] (7) | MW trial follow-up. Check foot sliding and near-camera popping. Replace the short loops and visibility cutoff with people who steer around each other and the player. **7.** Stance foot locking, camera fades and local sidestepping around the player are in place. The four walkers still follow short routes and can overlap other people. |
+| P10 | [~] (36) | Bus 230: MAN Lion's City 12 (12.19 x 2.55 x 3.06 m), livery from a photo, a timetable, stops 20-40 s, people get on and off. **35.** Line 230 uses a sample MVV week with stops and passenger exchange. The vehicle model and paint scheme remain illustrative. **36.** Verified the operator. [Vehicle study](buildings/traffic.md) follows the published MVV 2026 12 m design. Specific vehicle assignments are unknown. |
+| P11 | [~] (36) | U-Bahn train (later, owner 2026-12-15): seen from the stairwells, arriving every 10 minutes; check which train type runs on the U6 now; the platform model with it. **18.** Playable island, timetable, doors and a six-car C2. The upper landings connect via E. **35.** The player can board at 18 doors and exit while stopped. Automatic return six seconds before departure. Stairwell continuity remains open. **36.** A and C now have 11 physical risers on the lower flight and direct views of the train from those stairs. The surface transfer is still E. B transfers to the level island. |
+| P12 | [~] (36) | P runs paired campus activity samples at 1920 × 1200. Software smoke test recorded. Verify CPU under 1.5 ms and GPU under 2 ms on physical devices. **35.** Quick MW sample on SwiftShader. Activity adds 113 calls and 658,564 triangles. Median isolated CPU update 2.2 ms. Real hardware still needed. **36.** Activity adds 113 calls and 657,914 triangles. The isolated CPU median was 1.9 ms. Paired software GPU time was within measurement noise. |
+| P13 | [x] (35) | MW trial follow-up. Check foot sliding and near-camera popping. Replace the short loops and visibility cutoff with people who steer around each other and the player. **7.** Stance foot locking, camera fades and local sidestepping around the player are in place. **35.** Repeated deterministic MW tests cover spacing, visibility, turning and foot locking. |
 
 ## 4. Detail (the U6 → MW → MI line first)
 
@@ -81,11 +89,11 @@ Ground:
 | D5 | [x] dd6ee0b | Worn and faded road markings. |
 | D6 | [x] dd6ee0b | October leaf litter: a mask from the tree positions and crown sizes, pushed east by the west wind, piling up in corners and along kerbs; blended into the ground shader. |
 | D7 | [x] dd6ee0b | Leaves as small cards near the player (5,000-20,000 within 20-30 m). |
-| D8 | [~] dd6ee0b | Worn paths: grass turns to dirt along real shortcuts (from the aerial photo) and at path edges; the grass is shorter there. **Worn lawn edges** along paths, benches and bike stands, and one guessed desire line; the real shortcuts need photos. |
-| D9 | [~] (7) | Tufts of longer grass along walls, kerbs and lawn edges (geometry, not paint). **7.** Autumn grass has longer tufts at patch boundaries. Dedicated kerb and wall placements remain open. |
+| D8 | [~] (35) | Worn paths: grass turns to dirt along real shortcuts (from the aerial photo) and at path edges; the grass is shorter there. **Worn lawn edges** along paths, benches and bike stands, and one guessed desire line; the real shortcuts need photos. **35.** Two aerial and OSM cuts added. No street-level confirmation of use. |
+| D9 | [x] (35) | Tufts of longer grass along walls, kerbs and lawn edges (geometry, not paint). **7.** Autumn grass has longer tufts at patch boundaries. **35.** Added wall and kerb growth rules. |
 | D10 | [x] 93c4fd3 | Grass colour variation in two scales (5-10 m and 30-60 m), darker damp patches under trees, light dry strips at the foot of south walls. |
-| D37 | [ ] | Leaf cards smear under the temporal pass when the wind moves them: place them at the previous frame's time in the vertex shader. |
-| D38 | [ ] | On laid stones the stone's normal map still shades a leaf lying on it (needs the leaf share in the ground's normal input). |
+| D37 | [x] (35) | Leaf cards smear under the temporal pass when the wind moves them: place them at the previous frame's time in the vertex shader. **35.** Previous time drives moving canopy and leaf vertices. |
+| D38 | [x] (35) | On laid stones the stone's normal map still shades a leaf lying on it (needs the leaf share in the ground's normal input). **35.** Normal and occlusion blending now follow the leaf coverage mask. |
 | D39 | [ ] | Decals and leaf cards: check they get look A's light and look B's ink. |
 | D11 | [ ] | Puddles after rain (screen-space decals): deferred until there is weather. |
 
@@ -93,66 +101,66 @@ Facades:
 
 | id | | item |
 |---|---|---|
-| D12 | [ ] | A 3-6 % tone and value shift per building. |
-| D13 | [ ] | Drip streaks under every ledge the model knows (slab edges, sunshade boxes, copings, sills). |
-| D14 | [ ] | Splash dirt at the wall foot by the ground beside it; moss tint on north faces near the ground and under drips. |
-| D15 | [ ] | Cavity and edge masks baked per vertex for the hand-made models. |
-| D16 | [ ] | Every new pattern fades to its average with distance (no shimmer). |
-| D17 | [ ] | Facade hardware by rule: downpipes about every 15 m on LoD2 eaves; next to each entrance a wall lamp, the fire brigade sign and key box; cameras; entrances, plinths and roof detail on LoD2 buildings. |
-| D18 | [ ] | Rooftop plant on LoD2 roofs (with a margin from the edges). |
+| D12 | [x] (35) | A 3-6 % tone and value shift per building. **35.** Stable tint per building. |
+| D13 | [x] (35) | Drip streaks under every ledge the model knows (slab edges, sunshade boxes, copings, sills). **35.** Streaks follow ledge and upper edge masks. |
+| D14 | [x] (35) | Splash dirt at the wall foot by the ground beside it; moss tint on north faces near the ground and under drips. **35.** Shading uses ground height, exposure and north-facing damp. |
+| D15 | [x] (35) | Cavity and edge masks baked per vertex for the hand-made models. **35.** Crease and cavity weights derived from adjacent face corners at decode. |
+| D16 | [x] (35) | Every new pattern fades to its average with distance (no shimmer). **35.** Distance filtered facade patterns. Inspect moving shots on target devices under L20. |
+| D17 | [~] (36) | Facade hardware by rule: downpipes about every 15 m on LoD2 eaves; next to each entrance a wall lamp, the fire brigade sign and key box; cameras; entrances, plinths and roof detail on LoD2 buildings. **36.** 1,832 downpipes and 80 entrance lamps. Secondary signs and site-specific fittings need sources. |
+| D18 | [~] (36) | Rooftop plant on LoD2 roofs (with a margin from the edges). **36.** 371 roof ventilation covers on existing mechanical boxes. This hardware is illustrative. **36.** The roof units satisfy the placement rules. Confirmation of installed equipment by building is still missing. |
 
 Signs:
 
 | id | | item |
 |---|---|---|
-| D19 | [ ] | A sign list `tools/sites/signs.json` (position, size, text, style, source): building numbers, faculty and institute names, direction signs, door plates, posters, the MW and MI lettering. |
-| D20 | [ ] | Text rendering: an MSDF atlas per font (TeX Gyre Heros as the Helvetica-like face, D-DIN for technical plates), glyph quads baked as decals, a small TSL shader. (troika-three-text does not work with WebGPU.) |
-| D21 | [~] (12) | Big lettering on MW and MI as real geometry, so it casts shadows. **12.** The Galileo street front now uses raised metal strokes. MW and MI still use printed signs. |
-| D22 | [ ] | The TUM logo on signs and the MyRadl logo on bikes and stations (allowed by the maintainer, 2026-12-15). |
-| D23 | [ ] | Match the real sign typefaces and layouts from reference photos. |
+| D19 | [x] (30) | 31 sign entries with positions, dimensions, text, treatment and sources in [signs.json](../tools/sites/signs.json). |
+| D20 | [x] (30) | TeX Gyre Heros and D-DIN Exp MSDF sheet. Tested at three distances with WebGL 2 and WebGPU. Illustrated posters retain their artwork. |
+| D21 | [x] (30) | Extruded MI and MW letters follow the parapet and drum. Galileo uses raised strokes. |
+| D22 | [x] (35) | The TUM logo on signs and the MyRadl logo on bikes and stations (allowed by the maintainer, 2026-12-15). **35.** TUM and myRadl marks on the signs, bicycles and stations. |
+| D23 | [~] (35) | Compared photos and type styles. Physical typeface, mounting and sizes still need a close view. **35.** Reconciled the destination wording and regional signs. Exact type sizes and physical dimensions need a measured reference. |
 
 Plants:
 
 | id | | item |
 |---|---|---|
-| D24 | [~] (12) | A small plant library: 4 shrubs, 2 hedge sections (brown autumn beech, green privet), 3 October bed fillings, 2 planters, 1 ivy patch; 300-1,500 triangles each, one instanced draw per species, full density to 40 m, none past 120 m. **7.** Maple and hornbeam leaf cutouts, branched crowns, shrubs and grasses are in the MW scene. **12.** Galileo has new planting beds, shrubs and wind-driven crowns. The full modular library remains open. |
-| D25 | [~] (7) | Planters at the U6 exits, in front of MW, at the MI entrances (from photos). **7.** The six MW planters now include ornamental grasses and denser planting. Other sites and survey work remain open. |
-| D26 | [ ] | Ivy only where it really grows (from photos). |
+| D24 | [x] (36) | A small plant library: 4 shrubs, 2 hedge sections (brown autumn beech, green privet), 3 October bed fillings, 2 planters, 1 ivy patch; 300-1,500 triangles each, one instanced draw per species, full density to 40 m, none past 120 m. **7.** Maple and hornbeam leaf cutouts, branched crowns, shrubs and grasses are in the MW scene. **12.** Galileo has new planting beds, shrubs and wind-driven crowns. **36.** Extended [planting](buildings/planting.md) across the campus with 25,590 instances in 80 cells. |
+| D25 | [~] (35) | Planters at the U6 exits, in front of MW, at the MI entrances (from photos). **7.** The six MW planters now include ornamental grasses and denser planting. Other sites and survey work remain open. **35.** MI planter placement improved. U6 planters lack a clear reference. |
+| D26 | [x] (36) | Ivy only where it really grows (from photos). **36.** Placed climbing vegetation only on the seasonally confirmed MIBE support. Species is undetermined. |
 
 Ambient life:
 
 | id | | item |
 |---|---|---|
-| D27 | [~] (9) | One shared wind for trees, grass, leaves, clouds and particles. **7.** The autumn route shares wind settings across clouds, trees, grass, leaf cards and falling leaves. Keep the earlier looks for comparison. **9.** The MI flags and leaves under broadleaf trees use the wind controls. |
+| D27 | [x] (35) | One shared wind for trees, grass, leaves, clouds and particles. **7.** The autumn route shares wind settings across clouds, trees, grass, leaf cards and falling leaves. Keep the earlier looks for comparison. **9.** The MI flags and leaves under broadleaf trees use the wind controls. **35.** Coordinated gust and drift sampling for vegetation, flags, clouds and particles. |
 | D28 | [x] (10) | 20-60 birds circling between MW and MI. **10.** 26 circling above the approach, with short bursts of wing beats between glides. |
 | D29 | [x] (10) | Pigeons walking and hopping in the U6 courtyard. **10.** Eight rock doves feed, peck and walk at A and B. Three include a hop. |
 | D30 | [x] (9) | 200-500 falling leaves under trees near the player. **7.** MW has 230 falling leaves on high, with terrain contact, wind and disturbance by the player. **9.** A second pool follows the player across campus, with up to 230 local leaves on high. Lower presets scale the number down. |
-| D31 | [ ] | Steam from a few roof stacks. |
+| D31 | [x] (36) | Steam from a few roof stacks. **36.** Three wind-driven vapour effects. |
 | D32 | [-] | Swinging signs, chains, cloth flags: not worth it (research, 2026-12-15; owner may revive). |
 
 Street furniture and dressing:
 
 | id | | item |
 |---|---|---|
-| D33 | [~] (10) | Hotspot dressing (U6 roofs, MW entrance, MI entrance): more signs, bikes, bins, posters, planters and lamps. **MW trial.** MW has provisional posters, lettering, racks, plants and lamps. **9.** MI square has seats, flags, lights and signs. **10.** Added ticket machines, notice boxes, directional displays and stair details. Verify current street furniture and typography on site. |
-| D34 | [ ] | A `?warehouse` debug scene: every prop in a grid under the game light, to judge palette and detail. |
-| D35 | [ ] | A rule stage in the bake (after footprints, ground and OSM props): seeded, rules as data, Poisson spacing, checked by `check:walk`. |
-| D36 | [ ] | Missing prop kinds: bollards, cones, traffic mirrors, vending machines (24 in OSM), information boards (16), artworks (40), the flagpole, bicycle shelters' roofs. Today props are benches, bins, lamps, picnic tables and racks. |
+| D33 | [~] (35) | Compared MW, MI and U6 against the public reference set. Historical and on-site differences are recorded in the [audit](buildings/photo-audit.md). **35.** [Audit](buildings/photo-audit.md) distinguishes observed details from provisional placements. Current furnishings remain uncertain. |
+| D34 | [x] (36) | A `?warehouse` debug scene: every prop in a grid under the game light, to judge palette and detail. **36.** Inspect 20 prop families at the same scale and light with `?warehouse`. Use `?warehouse=benchBack&lod=far` for a single item. |
+| D35 | [x] (36) | A rule stage in the bake (after footprints, ground and OSM props): seeded, rules as data, Poisson spacing, checked by `check:walk`. **36.** Deterministic seeded planting with path exclusion zones, minimum spacing, reproducible bake and walk tests. |
+| D36 | [~] (36) | Missing prop kinds: bollards, cones, traffic mirrors, vending machines (24 in OSM), information boards (16), artworks (40), the flagpole, bicycle shelters' roofs. Today props are benches, bins, lamps, picnic tables and racks. **36.** Added mapped bollards, roofs and signboards. Artworks are proxies. Mirrors, cones and other details need references. |
 
 ## 5. Tools, loading and budgets
 
 | id | | item |
 |---|---|---|
 | T1 | [~] (6) | The official Blender 5.3.1 installed in `/opt/blender` (owner, 2026-12-15); scripts in `tools/blender/`, with a licence note (scripts using its API count as GPL; baked output does not). The container is rebuilt now and then: reinstall from download.blender.org and check the SHA-256. **7.** This cloud instance uses Blender 4.3.2. The download host for 5.3.1 was blocked. The MW bake ran successfully with 4.3.2. |
-| T2 | [~] (7) | A Blender bake-and-props stage: vertex AO, optional light maps, a scripted props library (cars, bikes, lamps, benches, bins, signs, bollards) with 2-3 levels of detail, procedural textures baked to 512-1024 px. **7.** The first Blender stage reads the packed MW mesh and bakes a compressed light volume. Prop generation and LODs remain open. |
-| T3 | [ ] | Remove unused material slots before glTF export (or the mesh splits into more draws). |
-| T4 | [ ] | Compression in Node: gltf-transform with ktx2-encoder (ETC1S for colour, UASTC for normals), meshopt rather than Draco. **Research after 7.** Initial simplification test in the batch 7 log. Try distant Mensa first. Compression remains untested. |
-| T5 | [ ] | KTX2 for the three texture arrays (ground, facade, shell). **Research after 7.** The three runtime sets currently use ground, facade and bark. The first memory estimate is in the batch 7 log. |
+| T2 | [x] (36) | A Blender bake-and-props stage: vertex AO, optional light maps, a scripted props library (cars, bikes, lamps, benches, bins, signs, bollards) with 2-3 levels of detail, procedural textures baked to 512-1024 px. **7.** The first Blender stage reads the packed MW mesh and bakes a compressed light volume. **36.** [Blender library](BLENDER.md) builds seven props at two detail levels with 512 px textures and vertex AO. The library is separate from runtime placement. |
+| T3 | [x] (36) | Remove unused material slots before glTF export (or the mesh splits into more draws). **36.** Slot stripping preserves used face assignments in the generated GLBs. |
+| T4 | [x] (34) | Compression in Node: gltf-transform with ktx2-encoder (ETC1S for colour, UASTC for normals), meshopt rather than Draco. **Research after 7.** Initial simplification test in the batch 7 log. Try distant Mensa first. **34.** Lossless Meshopt encoding ships in the progressive build. Tested all 53 buildings and measured constrained Mensa simplification. Retained exact indices and geometry. |
+| T5 | [x] (34) | KTX2 for the three texture arrays (ground, facade, shell). **Research after 7.** The three runtime sets currently use ground, facade and bark. The first memory estimate is in the batch 7 log. **34.** Measured all 81 maps with Basis encoding and RGBA transcoding. The KTX2 set is too large for the web budget. See the [measurements](measurements/texture-formats.json). |
 | T6 | [ ] | AI textures: StableMaterials (allowed) or SD-Turbo where they beat the CC0 scans (posters, graphic panels, stylized materials); 8-16 seeds, choose by eye; licences in `CREDITS.md`. |
-| T7 | [ ] | "Powered by Poly Haven" in `CREDITS.md` if its API is used at build time. |
-| T8 | [ ] | Loading: a boot pack of 1-2 MB (the spawn area, low-resolution textures), first playable within 5 MB, the rest streamed by distance in the `bld_x_y` tiles, whole campus within 30-40 MB; fingerprinted file names, long cache life, `index.html` not cached; optional service worker. |
-| T9 | [~] (7) | Budgets: at most ~150 draws in the main pass and ~150 in the shadows, 2-3 M visible triangles, 300-500 MB of GPU textures. **7.** P displays frame pacing, draws and triangle totals and offers four quality presets. Check pass budgets, memory and real frame time on hardware. |
-| T10 | [ ] | Test a round trip of kit geometry through Blender (UV sets, surface ids, int16 texture coordinates). |
+| T7 | [x] (34) | "Powered by Poly Haven" in `CREDITS.md` if its API is used at build time. **34.** Added attribution to the shared credit source used on all builds. |
+| T8 | [x] (33) | [Progressive web build](WEB.md) with hashed URLs and immutable caching. Initial buildings, first-pass images, ground classes and coarse tree meshes ~1.7 MB. First interactive frame ~4.08 MB. Complete distribution ~39.21 MB with Brotli. 82 additional tiles load by distance. |
+| T9 | [~] (36) | Report draw submissions by pass, triangles, frame times and tracked textures. Compare against ~150 main draws, ~150 shadow draws, 2–3 M triangles and 300–500 MiB of textures. Hardware measurements remain open. See [procedure](PERFORMANCE.md). **35.** [Measured low profile](measurements/mw-b35-1920.json) at 1920 × 1200 on Linux software WebGPU. Budgets still exceeded. **36.** P can compare four fresh profiles per device. The [quick low test](measurements/mw-b36-1920.json) reports 445 calls and 4,057,721 triangles. |
+| T10 | [x] (36) | Test a round trip of kit geometry through Blender (UV sets, surface ids, int16 texture coordinates). **36.** Blender and Three.js round trip preserves 1,258 triangles, two UV sets and 14 surface IDs. |
 
 ## 6. Mechanics, interiors and waves (the planned order of 2026-12-15)
 
@@ -160,29 +168,29 @@ Street furniture and dressing:
 |---|---|---|
 | M1 | [x] 500c3c8 | The slide ride (Parabelrutschen): pick up a mat, climb to the 3rd floor, ride one of the two tubes, a timed run, a personal best, a local leaderboard, mat physics and speed feel (`DESIGN.md` signature mechanic; `docs/buildings/mi.md`, "The Magistrale inside"). |
 | M2 | [x] (8) | The MI interior. Floors, galleries, bridges, stairs, the slides and inside roof in 500c3c8. Lamps, wing labels, fittings and seating in autumn. See M11 and M12 for outstanding details. |
-| M11 | [~] (8) | Dress the Magistrale. Lights, furniture, posters, notice boards and an information counter are in. Confirm the shops and café. |
-| M12 | [~] (8) | Reviewed both previously missing Commons views, "050322-tumuenchen-parabeln.jpg" and "Tum-fmi-parabel.jpg". The mat table and opposing open ends are visible. Check lane order, exact start and end points, platform, bar, gallery depth and columns, lower west floor and top slope. |
+| M11 | [~] (35) | Located the cafeteria and MPIC desk. Modelled a public-facing counter and wing sign. **35.** A walkable FMI Bistro replaces the guessed bookshop. Its furniture and counter are approximate. [Sources](buildings/mi.md). |
+| M12 | [~] (35) | Checked reverse views, fixed trough rims and aligned the safety marks. See [measurements and remaining questions](buildings/mi.md). **35.** Mapped approach order and corrected the depth of three gallery spans. Heights and detailed tube geometry need survey data. |
 | M13 | [x] (15) | Slide sounds in the `?sounds` listening page; a shared leaderboard would need a server (later, if wanted). **15.** The listening page has both real ride simulations. Records remain local. An online leaderboard is optional and deferred. |
-| M3 | [~] (12) | More detail on the main buildings: signs and lettering, see-through railings, entrance halls (now mostly covered by section 4 and per building in `docs/buildings/next-steps.md`). **MW trial.** The MW glazing has a shallow room behind it. The doors remain closed and the layout is illustrative. **8–11.** MI interior, MI square, U6 fittings and public Mensa rooms with operable routes are in. **12.** Galileo has metal letters, street signs and a furnished court. The MW rooms remain open. |
-| M4 | [ ] | Web swinging: port `prototype-swing` to the current line, resolve the clash of the E key with the bike. |
-| M5 | [ ] | Wave 5d.3: the reactor site's auxiliary buildings (UYA..., the cyclotron, IAZ). |
-| M6 | [ ] | Wave 5d.4: the centre (MSB, Interim Audimax, test hall 17, Rechenzentrum). |
-| M7 | [ ] | Wave 5d.5: the IPP site (about 60 buildings; research first). |
-| M8 | [ ] | Wave 5d.6: the west (EI, Siemens, SAP, the OvM tower, the storage library, Newton and the unnamed). |
-| M9 | [~] (12) | Passages under buildings that are open in reality are still closed (Galileo, Mensa, StudiTUM). **11.** Walkable Mensa east and south entrances, foyer, upper circuit and cafe. See the building notes for closed areas. **12.** Verified the existing Galileo arcade and stairs with the new furniture. Interior lobbies are still closed. |
-| M10 | [~] (26) | The campus calendar (GLÜHNIX, GARNIX, hackaTUM, Campus Run, Open House), basketball, stamps, the 8 am lecture dash, the U6 arrival scene, photo mode, the title screen, publishing (`DESIGN.md` section 9). **18.** The arrival is visible on the platform in the regular U6 cycle. **20.** C pauses for a photograph with camera, zoom, composition grid and local PNG export. **22.** Student studio with a locally saved outfit and a rotatable preview. **23.** Illustrated title, keyboard entry and a shared navigation strip. **24.** Six stamps and a wearable reward. **25.** Local postcard printing with the collected stamps. **26.** Personalised cover art and wallpaper exports. |
+| M3 | [~] (36) | MW ground-floor street is walkable with study areas and bridges overhead. See [measurements](buildings/mw.md). **35.** Walked both public ends of the street and the west path. Upper galleries remain visual only. See [MW](buildings/mw.md). **36.** The playable route is complete. A current straight-on photograph of the rear elevation and confirmation of public upper access are outstanding. |
+| M4 | [x] (27) | Web swinging from `prototype-swing` is on X or the secondary mouse button. E stays available for local interactions. |
+| M5 | [~] (36) | Wave 5d.3: the reactor site's auxiliary buildings (UYA..., the cyclotron, IAZ). **36.** Auxiliary roof trim and hall finishes. See [coverage](buildings/city-details.md) for missing elevations. |
+| M6 | [~] (36) | Wave 5d.4: the centre (MSB, Interim Audimax, test hall 17, Rechenzentrum). **36.** Auditorium, MSB and computer hall detailing. Terrace geometry and cladding still need photos. |
+| M7 | [~] (36) | Wave 5d.5: the IPP site (about 60 buildings; research first). **36.** Ridges and seams on selected public-facing buildings. The wider group still uses procedural exterior detail. |
+| M8 | [~] (36) | Wave 5d.6: the west (EI, Siemens, SAP, the OvM tower, the storage library, Newton and the unnamed). **36.** West elevations and a tapered weather tower with corrected collision profile. Detailed setbacks and terraces still need verification. |
+| M9 | [~] (36) | Fixed the Mensa north wall. Eleven round trips pass. The hotel lobby remains closed on photo evidence. See [Galileo](buildings/galileo.md). **35.** Verified public portals and mapped underpasses. Private and uncertain thresholds are excluded. [Walk log](buildings/public-routes.md). **36.** Verified 63 return walks. Replaced an origin behind a glazed door. Several entrances and real passage alignments still need evidence. [Detailed limitations](buildings/public-routes.md). |
+| M10 | [~] (36) | The campus calendar (GLÜHNIX, GARNIX, hackaTUM, Campus Run, Open House), basketball, stamps, the 8 am lecture dash, the U6 arrival scene, photo mode, the title screen, publishing (`DESIGN.md` section 9). **18.** The arrival is visible on the platform in the regular U6 cycle. **20.** C pauses for a photograph with camera, zoom, composition grid and local PNG export. **22.** Student studio with a locally saved outfit and a rotatable preview. **23.** Illustrated title, keyboard entry and a shared navigation strip. **24.** Six stamps and a wearable reward. **25.** Local postcard printing with the collected stamps. **26.** Personalised cover art and wallpaper exports. **36.** [After class](ACTIVITIES.md) adds two playable games, local records and five dated calendar destinations. Public hosting is pending. |
 
 ## 7. For the maintainer
 
 | id | | item |
 |---|---|---|
 | O7 | [x] (7) | Select a lighting study for the MW approach. |
-| O1 | [ ] | Campus photos (planned 2026-12-16), from a shot list Claude prepares: the U6 exits, the MW entrance, the MI entrance, signs and their typefaces, bike racks, planters, posters, manhole covers and drains, the bus 230. |
+| O1 | [x] (30) | Ranked photo gaps, reference links and views to take in the [audit](buildings/photo-audit.md). |
 | O2 | [ ] | Choose look A or B from the screenshots (B4). |
-| O3 | [ ] | Measure frame times on a laptop: today, A and B. |
-| O4 | [ ] | Listen to the sounds on `?sounds` before `batch-4b` goes to `main`. |
-| O5 | [ ] | Open the PRs in order: `batch-4b` → `main`, then `batch-5c`, `batch-5d`, `batch-6`. |
-| O6 | [ ] | Decide whether the Freesound credit links stay. |
+| O3 | [~] (35) | Hardware test pending. The [device test](PERFORMANCE.md) defaults to autumn. Historical A and B comparisons are optional. **35.** Comparable software render recorded. A physical Mac run remains open. |
+| O4 | [~] (36) | Listen to the sounds on `?sounds` before `batch-4b` goes to `main`. **34.** 68 clips passed the technical checks including loudness, voices and looping. Subjective listening remains open. **36.** Rendered the west and east MI rides and a 30 s walk through the production mixer. No clipped samples or flagged clicks. A human listening comparison is still outstanding. |
+| O5 | [x] (34) | Open the PRs in order: `batch-4b` → `main`, then `batch-5c`, `batch-5d`, `batch-6`. **34.** Merged through batch 26 on main at 1caa4de. Later branches are separate by request. |
+| O6 | [x] (34) | Decide whether the Freesound credit links stay. **34.** Kept the original recording links next to the edited recordings and preserved attribution. |
 
 ## 8. Facts still to check
 

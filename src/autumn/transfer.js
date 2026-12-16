@@ -1,7 +1,9 @@
-import { below, gates, destination, passage } from '../world/platform.js';
+import { below, gates, destination, lowerLanding, passage } from '../world/platform.js';
+import { trainVisit } from './trainVisit.js';
 import { el } from '../ui/panel.js';
 
 export function transfers(player) {
+  const coach = trainVisit(player);
   const hint = el('div#platform-note.card', { role: 'status' });
   document.body.append(hint);
   hint.hidden = true;
@@ -18,9 +20,10 @@ export function transfers(player) {
     return below(x, y, z);
   }
   function interact() {
+    if (coach.interact()) return 'station';
     const go = nearby();
     if (go) {
-      enter(destination(go, !underground()));
+      enter(underground() ? destination(go, false) : lowerLanding(go));
       player.station?.onTransfer?.();
       return 'station';
     }
@@ -28,10 +31,11 @@ export function transfers(player) {
     return null;
   }
   function update() {
+    const trainHint = coach.update();
     const go = nearby();
-    hint.hidden = !go;
-    if (go) {
-      const label = underground() ? 'Up to exit ' + go.id : 'Down to the U6 platform';
+    hint.hidden = !go && !trainHint;
+    if (!hint.hidden) {
+      const label = trainHint || (underground() ? 'Up to exit ' + go.id : 'Down to the U6 platform');
       if (hint.dataset.label !== label) {
         hint.replaceChildren(el('kbd', {}, 'E'), ' ' + label);
         hint.dataset.label = label;

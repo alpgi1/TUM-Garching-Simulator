@@ -185,8 +185,7 @@ of light. The steepest rays blend to a gradient. Compare with `&probe=0`.
 
 ## Left out or unsure
 
-- The exact shop and café tenants and their floor plans are unverified. The glass stays one part
-  (`mi-hall`) with an inner face.
+- The hall glass stays one part (`mi-hall`) with an inner face. See M11 below for the bistro and Information.
 - The photo from the south-west fits the MI corners (rms 5.3 px) but not the LRZ beside it, and the camera height of
   13 m is odd; the reading that the library's west side is silver and not black rests on it.
 - Colours: the drum and the hall's glass are darker in the software render than in the photos; the facade's blue is
@@ -195,6 +194,78 @@ of light. The steepest rays blend to a gradient. Compare with `&probe=0`.
   eaves on the hall side.
 - Interior courts of the north wing (lawns, trees) and the grove keep the baked ground and trees.
 - The lettering's glyphs are simple strokes; the TUM logo is a blue box.
-- The north and east entrances to the Magistrale are open. Room doors remain closed.
+- The north and east entrances to the Magistrale are open. Room doors except the main bistro entrance remain closed.
   The passage west of the hall between the north wing and the library stays walkable.
 - Triangles: `mi` 8707, `mi-hall` 294.
+
+## Batch 29 · South frontage and the slide check (historical)
+
+The M11 and M12 pass below supersedes the frontage, central gallery depth and lane assignment.
+
+The [room directory](https://nav.tum.de/api/locations/5610.EG.021) identifies **Cafeteria,
+00.10.021** on the ground floor at Boltzmannstraße 3. Its point projects to SF (5.35, 9.10).
+The service window faces the hall directly in front of this location. The counter, lighting and
+closed side door are a reconstruction. The [operator's public list](https://www.studierendenwerk-muenchen-oberbayern.de/gastronomie/standorte-und-oeffnungszeiten/garching/)
+does not establish an active tenant at this address. No hours or service are implied.
+[MPIC course notes](https://nav.tum.de/api/locations/5606.EG.039) belong to 00.06.039,
+SF (53.54, 31.39). A direction panel at wing 6 points into the wing. There is no evidence for a
+public shop opening into the hall at that point. The book displays beside Information remain anonymous.
+
+The gallery and reverse gallery views cited above show opposed troughs, grey rolled edges and markings
+continuing along the floor. A fresh comparison against the 2005 and reverse gallery views supports that arrangement.
+The lane assignment remains provisional. Measured from the *simulation* at 5 cm intervals in NF:
+
+| Approach | Entry u,v | Mouth u,v | Last tip u,v |
+|---|---|---|---|
+| West bridge | -17.55, 1.95 | 0.64, -6.75 | 5.83, -6.39 |
+| East bridge | 19.23, 3.55 | 1.04, -5.15 | -4.15, -4.79 |
+
+Each floor line now starts at the end of its own rim. The top curves from about 1° to about 46°
+after 1.6 m of travel. The views cannot resolve this curve, the exact bar and platform clearances,
+the underside supports or the 2 m gallery depth. Kept the survey and the tested entry interaction.
+The lower part of the west floor remains unresolved.
+
+## M11 · FMI Bistro and Information
+
+[Wilhelm & Lehmann](https://www.wilhelm-gastronomie.de/Uni-Gastronomie/) lists **FMI Bistro** at
+Boltzmannstraße 3. Its hall photo (`tum_innen_big.jpg`) shows glazed units with dark vertical frames,
+doors, numbered wing signs, white columns and side seating. Temporary event layouts were excluded.
+The name agrees with [OpenStreetMap way 104405226](https://www.openstreetmap.org/way/104405226)
+and the room matches [00.10.021](https://nav.tum.de/api/locations/5610.EG.021).
+
+To reproduce the controls, project [the OSM extract](https://api.openstreetmap.org/api/0.6/map?bbox=11.6662,48.2616,11.6692,48.2629)
+through `latLonToWorld(lat, lon)`, then `SF.l(x, z)` for the south wall or `NF.l(x, z)` for the slides.
+All map controls are approximate, in metres. © OpenStreetMap contributors, [ODbL](https://www.openstreetmap.org/copyright).
+
+- The mapped bistro extends from u −0.93 to 11.63 and v 6.51 to 11.70. Rounded controls in
+  `src/world/miBistro.js` drive both the baked shell and the furnishings. The open hall entrance is at
+  (6.33, 6.55), node 13808227038. The side door at (11.60, 9.63), node 1224163373, stays shut.
+  The 1.86 m opening width, service counter, trays, lights and people are illustrative.
+  No claim is made about today's menu or hours.
+- [Information](https://nav.tum.de/api/locations/5610.EG.013) matches
+  [way 1510518051](https://www.openstreetmap.org/way/1510518051) at u −19.18 to −15.21.
+  [Node 13808227028](https://www.openstreetmap.org/node/13808227028) places the 1.01 × 2.125 m
+  door at (−18.48, 6.48). The adjacent directory entries 014–017 and 020 describe a lift, corridor,
+  washrooms and a utility room. The speculative book display is gone. Nodes 13918049002 and
+  14358210515 place two vending machines by wing 8, near (16.98, 6.72) and (16.36, 6.77).
+
+## M12 · Gallery depth and slide order
+
+The inner edges of the southern upper galleries run near v 3.67 on floors
+[1](https://www.openstreetmap.org/way/1510497764),
+[2](https://www.openstreetmap.org/way/1552546513) and
+[3](https://www.openstreetmap.org/way/1510484435) ([continuation](https://www.openstreetmap.org/way/1552546517)).
+Office faces near v 6.57 give a model depth of 2.90 m. The revised central span covers u −15 to 16.
+The cutoffs keep the old 2 m sections beside the stairs and bridges until their junctions are better
+documented. The north gallery is unchanged.
+
+At NF u = 0 the mapped [west slide](https://www.openstreetmap.org/way/380373189) interpolates to
+v ≈ −8.65 and the [east slide](https://www.openstreetmap.org/way/380373190) to v ≈ −8.00.
+This supports the west approach finishing in the northern lane. A 0.65 m separation is less than
+one tube diameter at equal height. The mapped ways extend well past the visible tips and supply
+no height profile. Keep the tested paths above. The exact bends, supports and entry clearances
+still need a survey.
+
+Run `node tools/check/interior.mjs` after baking to walk through the bistro and back, test the
+glazing, traverse all three central galleries and verify the slide order and runouts.
+Run `node tools/check/slide.mjs routes ride edges bike --furnished` for the approaches and rides.

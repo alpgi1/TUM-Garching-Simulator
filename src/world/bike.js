@@ -4,9 +4,9 @@
 // aluminium step-through frame with a flat oval down tube and a bridge strut, a black rigid fork, black mudguards,
 // 26 x 1.75 tyres with a reflective stripe on black rims, the black rear-wheel panels with their blue inserts, the lock
 // box on the seat tube, the basket on the fork with its blue front panel and the lamp under it, the wing-shaped
-// cockpit, a chain guard on the right and the kickstand on the left. No wordmark, logo or QR code (the brand is the
-// owner's decision, option A of the dossier): lettering has its own decal quads, which show a texture only where it is
-// opaque. The default is empty; bikeDecals(texture) swaps it in without touching the model.
+// cockpit, a chain guard on the right and the kickstand on the left.
+// White myRadl lettering shares a small decal texture on the basket, rear
+// panels and the station stele. Set ?marks=0 to use plain unbranded inserts.
 //
 // One skinned mesh with seven bones (root, fork, front wheel, rear wheel, crank, pedal L, pedal R), one material and one
 // draw call, in two levels of detail (6,278 and 471 triangles; the far one beyond 38 m). Each vertex carries a
@@ -370,10 +370,10 @@ function panels() {
   // the rear light on the rear edge: a red oval reflector in a bright rim
   parts.push(part(latheX([[0, -0.012], [0.03, -0.012], [0.034, -0.006], [0.034, 0]], 12), 'grey', B.root, M(-0.302, 0.6, 0).multiply(new THREE.Matrix4().makeScale(1, 1.4, 1))));
   parts.push(part(latheX([[0, -0.0125], [0.028, -0.0125]], 12), 'red', B.root, M(-0.3035, 0.6, 0).multiply(new THREE.Matrix4().makeScale(1, 1.4, 1))));
-  // decal quads for lettering on the inserts (empty unless bikeDecals() gives them a texture)
+  // decal quads for lettering on the inserts (one label on each side)
   for (const s of [-1, 1]) {
     const q = new THREE.PlaneGeometry(0.28, 0.08);
-    if (s < 0) { q.rotateY(Math.PI); const uv = q.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); }
+    if (s < 0) q.rotateY(Math.PI);   // rotating already reverses world X on the left panel
     const uv = q.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * 0.5);
     parts.push(part(q, 'white', B.root, M(-0.07, 0.575, s * (PANEL_Z + 0.0008)), { kind: KIND.decal }));
   }
@@ -636,6 +636,23 @@ export function bikeBones() {
 // ---------------------------------------------------------------- material
 
 let decalMap = null;
+// Draw the label typeset in the simulator. No downloaded logos or QR codes.
+function rentalMark() {
+  if (!globalThis.document || new URLSearchParams(location.search).get('marks') === '0') return emptyDecal();
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 288;
+  const c = canvas.getContext('2d');
+  c.fillStyle = '#fff';
+  c.font = 'bold 128px Arial, sans-serif';
+  c.textAlign = 'center';
+  // 0.28 m wide × 0.08 m tall rear decal, capitals approximately 50 mm.
+  for (const baseline of [106, 250]) c.fillText('myRadl', 256, baseline, 488);
+  const mark = new THREE.CanvasTexture(canvas);
+  mark.anisotropy = 4;
+  mark.colorSpace = THREE.SRGBColorSpace;
+  return mark;
+}
 const emptyDecal = () => { const t = new THREE.DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1); t.needsUpdate = true; return t; };
 
 /**
@@ -644,7 +661,7 @@ const emptyDecal = () => { const t = new THREE.DataTexture(new Uint8Array([0, 0,
  * u: { fade (1 shown .. 0 gone), spin (0 spokes .. 1 disc), stand (1 down .. 0 folded) } uniforms.
  */
 export function bikeMaterial(u) {
-  decalMap ??= texture(emptyDecal());
+  decalMap ??= texture(rentalMark());
   const m = new THREE.MeshStandardNodeMaterial();
   inkTag(m, INK.hero);                     // look B: drawn like the player (src/look/ink.js)
   const am = attribute('aM', 'vec4'), kind = am.z;
@@ -705,6 +722,9 @@ export function parkedGeometry(far, p) {
   const hidden = new Set([KIND.standUp, KIND.disc]);
   for (let t = 0; t < idx.length; t += 3) if (!hidden.has(Math.round(am.getZ(idx[t])))) keep.push(idx[t], idx[t + 1], idx[t + 2]);
   src.setIndex(keep);
+  // Posing above writes world coordinates into the attribute arrays. A
+  // standalone parked bike can no longer use the template's origin bounds.
+  src.boundingBox = src.boundingSphere = null;
   return src;
 }
 

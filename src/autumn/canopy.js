@@ -2,7 +2,7 @@
 // world-space gust. The leaf tips receive a faster, lower amplitude flutter.
 import { night } from '../look/evening.js';
 import * as T from 'three/webgpu';
-import { attribute, vec3, sin, time, positionLocal, cameraPosition, positionWorld, normalize, dot } from 'three/tsl';
+import { attribute, vec3, sin, time, deltaTime, positionLocal, positionPrevious, cameraPosition, positionWorld, normalize, dot } from 'three/tsl';
 import { windUniforms, gustAt, windNow } from '../look/wind.js';
 import { skyUniforms } from '../look/sky.js';
 import { graphics } from '../look/style.js';
@@ -11,7 +11,7 @@ import { random } from './shapes.js';
 function leafMap(lobed) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
-  const c = canvas.getContext('2d');
+  const c = canvas.getContext('2d', { willReadFrequently: true });
   c.translate(64, 64);
   const blade = new Path2D();
   blade.moveTo(0, 43);
@@ -68,16 +68,38 @@ function leafMap(lobed) {
       c.stroke();
     }
   c.restore();
-  const map = new T.CanvasTexture(canvas);
+  // Extend the leaf gradient through the clear texels before mip generation.
+  // Alpha alone cuts out the silhouette. Filtered edges keep their colour as
+  // the card tilts into the wind. A canvas would premultiply the padding away.
+  const mask = c.getImageData(0, 0, 128, 128).data;
+  c.globalCompositeOperation = 'destination-over';
+  c.fillStyle = grad;
+  c.fillRect(-64, -64, 128, 128);
+  const painted = c.getImageData(0, 0, 128, 128).data;
+  const pixels = new Uint8Array(painted.length);
+  for (let y = 0; y < 128; y++)
+    for (let x = 0; x < 128; x++) {
+      const src = (128 * y + x) * 4,
+        dst = (128 * (127 - y) + x) * 4;
+      pixels[dst] = painted[src];
+      pixels[dst + 1] = painted[src + 1];
+      pixels[dst + 2] = painted[src + 2];
+      pixels[dst + 3] = mask[src + 3];
+    }
+  const map = new T.DataTexture(pixels, 128, 128);
+  map.generateMipmaps = true;
+  map.minFilter = T.LinearMipmapLinearFilter;
+  map.magFilter = T.LinearFilter;
+  map.needsUpdate = true;
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
   return map;
 }
 
-export function bend(p, reach, flutter) {
+export function bend(p, reach, flutter, at = time) {
   const wind = windUniforms;
-  const sway = gustAt(p.xz).add(0.29).mul(0.17).mul(reach);
-  const ripple = sin(time.mul(5.3).add(p.x.mul(4.1)).add(p.y.mul(6.7))).mul(flutter);
+  const sway = gustAt(p.xz, at).add(0.29).mul(0.17).mul(reach);
+  const ripple = sin(at.mul(5.3).add(p.x.mul(4.1)).add(p.y.mul(6.7))).mul(flutter);
   const k = sway.add(ripple.mul(0.4));
   return p.add(vec3(k.mul(wind.dir.x), ripple, k.mul(wind.dir.y)).mul(wind.strength));
 }
@@ -123,14 +145,19 @@ export function foliage(map, ground = false) {
     g.computeVertexNormals();
     const m = new T.MeshStandardNodeMaterial({ map, vertexColors: true, side: T.DoubleSide, roughness: 0.84, alphaTest: 0.39 });
     const f = attribute('aFlex', 'vec2');
-    m.positionNode = bend(positionLocal, f.x, f.y);
+    m.setupPosition = builder => {
+      if (builder.needsPreviousData()) positionPrevious.assign(bend(positionLocal, f.x, f.y, time.sub(deltaTime.min(0.1))));
+      positionLocal.assign(bend(positionLocal, f.x, f.y));
+      return positionLocal;
+    };
     if (!ground) {
       const sun = dot(normalize(positionWorld.sub(cameraPosition)), skyUniforms.sunDir)
         .max(0)
         .pow(3);
       m.emissiveNode = attribute('color', 'vec3')
         .mul(vec3(1, 0.79, 0.51))
-        .mul(sun.mul(0.42).add(0.092)).mul(1 - night * .965);
+        .mul(sun.mul(0.42).add(0.092))
+        .mul(1 - night * 0.965);
     }
     const o = new T.Mesh(g, m);
     o.name = name;
@@ -142,9 +169,10 @@ export function foliage(map, ground = false) {
   return { leaf, finish };
 }
 
+let maple, hornbeam;
 export function leafLibrary() {
-  const maple = leafMap(true),
-    hornbeam = leafMap(false);
+  maple ??= leafMap(true);
+  hornbeam ??= leafMap(false);
   return { maple, crown: foliage(maple), shrub: foliage(hornbeam), fallen: foliage(maple, true) };
 }
 

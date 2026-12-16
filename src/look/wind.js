@@ -23,11 +23,11 @@ export const windUniforms = {
 };
 
 /** The distance the air has moved (metres) times scale, as a vec2 along the wind. */
-export const windDrift = (scale = 1, speed = windUniforms.speed) => windUniforms.dir.mul(time.mul(speed).mul(scale));
+export const windDrift = (scale = 1, speed = windUniforms.speed, at = time) => windUniforms.dir.mul(at.mul(speed).mul(scale));
 
 /** The gust field on the ground at p (world x, z): slow gusts travelling with the wind plus a quick ripple. */
-export const gustAt = p => tnoise(p.mul(0.05).sub(windDrift(0.05)), 1).sub(0.45).mul(1.1)
-  .add(sin(time.mul(2.1).sub(dot(p, windUniforms.dir).mul(0.9))).mul(0.07));
+export const gustAt = (p, at = time) => tnoise(p.mul(0.05).sub(windDrift(0.05, windUniforms.speed, at)), 1).sub(0.45).mul(1.1)
+  .add(sin(at.mul(2.1).sub(dot(p, windUniforms.dir).mul(0.9))).mul(0.07));
 
 /** Set the wind from a compass bearing the wind blows towards (degrees, 0 = north), a speed and a strength. */
 export function setWind({ towards, speed, strength } = {}) {

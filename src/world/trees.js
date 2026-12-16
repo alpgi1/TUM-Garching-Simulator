@@ -1,3 +1,4 @@
+import { paintedTexture } from '../data/stream.js';
 // trees.js: the campus trees, grown at bake time with EZ-Tree (see tools/bake/treemodels.mjs) and drawn in three
 // levels of detail:
 //
@@ -219,7 +220,7 @@ function billboardGeometry(width, crown) {
 // ---------------------------------------------------------------- materials
 
 async function loadTex(loader, url, srgb) {
-  const t = await loader.loadAsync(url);
+  const t = await paintedTexture(loader, url);
   t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 4;
@@ -408,7 +409,8 @@ export class Forest {
     this.group.name = 'trees';
     this.archetypes = models.meta.archetypes.map(a => {
       const l0 = a.lods[0];
-      const geo = [0, 1].map(lod => ({
+      const levels = models.arrays[a.id + '.0.bPos'] ? [0, 1] : [1, 1];
+      const geo = levels.map(lod => ({
         branches: branchGeometry(models.arrays, `${a.id}.${lod}`, q),
         leaves: leafGeometry(models.arrays, `${a.id}.${lod}`, q, a.lods[lod].crown),
       }));
@@ -425,6 +427,24 @@ export class Forest {
     this.ids = this.archetypes.map(a => a.id);
     this.#place();
     this.lastView = new Float32Array(16);
+    this.dirty = true;
+  }
+
+  // The compact first view shares LOD 1 branch data at both distances.
+  // Keep the instancing buffers and replace the close meshes together.
+  refine(models) {
+    const q = models.meta.quant;
+    for (const a of this.archetypes) {
+      const key = a.id + '.0';
+      const branches = branchGeometry(models.arrays, key, q);
+      const leaves = leafGeometry(models.arrays, key, q, a.lods[0].crown);
+      for (const mesh of a.meshes[0]) {
+        this.group.remove(mesh);
+        mesh.geometry.dispose();
+      }
+      a.geo[0] = { branches, leaves };
+      a.meshes[0] = [this.#mesh(a, 0, branches, a.barkMat), this.#mesh(a, 0, leaves, a.leafMat)];
+    }
     this.dirty = true;
   }
 

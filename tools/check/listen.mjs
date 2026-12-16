@@ -3,10 +3,14 @@
 //
 //   node tools/serve.mjs 5394 &   then   node tools/check/listen.mjs [--port 5394] [--out .snaps/b4b3-walk.wav]
 //
+//   CHROMIUM_PATH=/usr/bin/chromium node tools/check/listen.mjs --port 5391 --scene west
+//   --scene walk (default), west or east. The latter two use the MI slide desk previews.
+//
 // The director runs here in Node on the real CollisionWorld with the browser's Body and Avatar; its commands, frame by
 // frame, are played by src/audio/engine.js on an OfflineAudioContext in headless Chromium (suspended at every frame
 // to apply the next one), and the rendered stereo comes back as a 16-bit WAV. It also prints the loudness of each part
 // and any sample step that stands out like a click.
+import { slidePreview } from '../../src/audio/preview.js';
 import { createRequire } from 'node:module';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -17,23 +21,35 @@ import * as D from '../sounds/dsp.mjs';
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 const args = process.argv.slice(2), flag = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : args[i + 1]; };
-const port = flag('--port', '5394'), out = join(ROOT, flag('--out', '.snaps/b4b3-walk.wav'));
-const DT = 1 / 30, SECONDS = 30;
-
-// --- the commands, in Node
-const scene = loadScene(), frames = [];
-scriptedWalk(scene, { dt: DT, onFrame: (t, state, frame, w) => {
-  const yaw = w.body.yaw;
-  frames.push({ t, ear: state.ear, fwd: { x: Math.sin(yaw), y: 0, z: -Math.cos(yaw) }, frame });
-} });
+const mode = flag('--scene','walk');
+if (!['walk','west','east'].includes(mode)) throw new Error('Expected --scene walk, west or east');
+const port = flag('--port', '5394'), out = join(ROOT, flag('--out', '.snaps/b4b3-' + mode + '.wav'));
+const DT = 1 / 30;
+const frames = [];
+if (mode === 'walk') {
+  scriptedWalk(loadScene(), { dt: DT, onFrame: (t, state, frame, w) => {
+    const yaw = w.body.yaw;
+    frames.push({ t, ear: state.ear, fwd: { x: Math.sin(yaw), y: 0, z: -Math.cos(yaw) }, frame });
+  } });
+} else {
+  const east = mode === 'east', slide = slidePreview(east ? 1 : 0, east);
+  for (let i=0; i<30/DT; i++) {
+    const frame = slide.tick(DT);
+    if (!frame) break;
+    frames.push({ t: i*DT, ear: { x:0, y:1.6, z:0 }, fwd: { x:0, y:0, z:-1 }, frame });
+  }
+  if (!frames.length || frames.length >= 30/DT) throw new Error('Invalid slide duration');
+  frames.push({t: frames.length*DT, ear: frames[0].ear, fwd: frames[0].fwd, frame:{ events:[], beds:{}, reverb:0 }});
+}
+const SECONDS = frames.length * DT;
 console.log(`${frames.length} frames, ${frames.reduce((n, f) => n + f.frame.events.length, 0)} one-shots`);
 
 // --- the sound, in Chromium
-const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH, args: ['--autoplay-policy=no-user-gesture-required'] });
 const page = await browser.newPage();
 const errors = [];
 page.on('pageerror', e => errors.push(e.message));
-page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+page.on('console', m => { if (m.type() === 'error' && !m.location().url.endsWith('/favicon.ico')) errors.push(m.location().url + ' ' + m.text()); });
 await page.goto(`http://localhost:${port}/assets/sounds.json`);
 const t0 = Date.now();
 const wav = await page.evaluate(async ({ frames, seconds }) => {
@@ -59,6 +75,7 @@ const wav = await page.evaluate(async ({ frames, seconds }) => {
 }, { frames, seconds: SECONDS });
 await browser.close();
 if (errors.length || wav.errors.length) console.log('errors:\n' + [...errors, ...wav.errors].join('\n'));
+if (errors.length || wav.errors.length || wav.clipped) process.exitCode = 1;
 mkdirSync(dirname(out), { recursive: true });
 const bytes = Buffer.from(wav.b64, 'base64');
 writeFileSync(out, bytes);
@@ -67,7 +84,7 @@ console.log(`rendered in ${((Date.now() - t0) / 1000).toFixed(1)} s: ${out} (${(
 
 // --- how loud each part is
 const { sampleRate, channels } = await decode(bytes), x = mono(channels);
-for (const [name, a, b] of [['footway, then the lawn', 0, 9], ['the Mensa courtyard at lunch', 9, 17], ['exit A: the top, then down the stairs as a train comes in', 17, 23], ['exit A: on the landing', 23, 30]]) {
+for (const [name, a, b] of mode !== 'walk' ? [[mode + ' slide', 0, Math.ceil(SECONDS)]] : [['footway, then the lawn', 0, 9], ['the Mensa courtyard at lunch', 9, 17], ['exit A: the top, then down the stairs as a train comes in', 17, 23], ['exit A: on the landing', 23, 30]]) {
   const L = D.loudness(x.subarray(Math.round(a * sampleRate), Math.round(b * sampleRate)), sampleRate);
   console.log(`  ${String(a).padStart(2)}-${String(b).padEnd(2)} s  ${name.padEnd(58)} ${L.integrated.toFixed(1)} LUFS, peak ${L.truePeak.toFixed(1)} dBTP`);
 }

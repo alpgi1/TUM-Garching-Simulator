@@ -1,38 +1,22 @@
-// clouds.js: look A's sky (backlog L4, L5, L6): a painted gradient in soft bands, painted cumulus, soft moving cloud
-// shadows, and the stylized haze. The colours are the tone preset's (src/look/tones.js).
-//
-// The cumulus are drawn in the sky's own angles (skyClouds): two rings around the horizon, each cut into places that
-// hold a cloud or not; a cloud is a row of round bumps on a flat base line, with a shaded base and a bright top lit
-// from the sun's side, drifting slowly round. No noise, no layer, no marching: a few hashes and distances per pixel.
-//
-// The shadows come from a flat layer at cloudUniforms.height above the campus: two octaves of the tiling noise
-// texture (src/look/noise.js) stretched along the shared wind, met by the ray from a surface towards the sun; they
-// take away a quarter of the sun at most, so they read as soft drifting shade, not as weather.
-//
-// Cost: on sky pixels about thirty arithmetic operations per ring; on lit surfaces two noise reads for the shadow
-// (src/look/maket.js).
+// Painted sky and ground shadows share a world-space cloud field.
+// Tone presets control the light and haze (src/look/tones.js).
 import * as THREE from 'three/webgpu';
 import {
   Fn, uniform, vec2, vec3, vec4, float, max, min, mix, pow, smoothstep, dot, normalize, clamp, length, time,
-  positionWorld, cameraPosition, fog, fwidth, atan, asin, floor, mod, hash, step, cos, sin,
+  positionWorld, cameraPosition, fog, fwidth, atan, texture, sqrt, step,
 } from 'three/tsl';
-import { tnoise } from './noise.js';
-import { windUniforms } from './wind.js';
+import { paintClouds, elevationSpan } from './cloudField.js';
 import { skyUniforms, hazeFactor } from './sky.js';
+import { windUniforms } from './wind.js';
 import { TONE } from './tones.js';
 
 const lin = (r, g, b) => new THREE.Color(r, g, b);
 
 export const cloudUniforms = {
-  height: uniform(3800),            // metres above the campus ground (lenticular clouds sit high)
-  cover: uniform(0.22),             // 0 clear .. 1 overcast
-  scale: uniform(1 / 2300),         // noise cells per metre across the wind
-  stretch: uniform(3.2),            // clouds this many times longer along the wind
-  edge: uniform(0.018),              // how soft the outline is (in density)
+  height: uniform(3800),            // metres, radius of the cumulus shell
   lit: uniform(lin(...TONE.sky.cloudLit)),
   shade: uniform(lin(...TONE.sky.cloudShade)),
   shadow: uniform(0.25),            // share of the sun a thick cloud takes away (kept subtle)
-  south: uniform(0.05),             // extra density towards the Alps
   // the painted cumulus in the sky (cumulus below): how many of the places in each ring hold a cloud, and their drift
   lowCover: uniform(0.6),
   highCover: uniform(0.4),
@@ -50,27 +34,38 @@ export const skyPaint = {
   hazeGain: uniform(TONE.sky.hazeGain),
 };
 
-/** Cloud density (0..1) at world xz on the cloud layer, before the outline is cut. */
-const density = Fn(([p]) => {
-  const u = cloudUniforms, d = windUniforms.dir;
-  const along = dot(p, d), across = dot(p, vec2(d.y.negate(), d.x));
-  const q = vec2(along.sub(time.mul(windUniforms.cloudSpeed)).div(u.stretch), across).mul(u.scale);
-  // two octaves only: smooth, lens-like outlines (a third octave tears them into wisps)
-  const n = tnoise(q, 0).mul(0.72).add(tnoise(q.mul(2.03).add(vec2(3.1, 7.7)), 1).mul(0.28));
-  // a Föhn day: the sky over the campus is mostly clear, the clouds pile up towards the Alps in the south (+z)
-  return n.add(smoothstep(-3000, 9000, p.y).mul(cloudUniforms.south));
-});
-/** Where the outline sits: denser noise than this is cloud. */
-const threshold = () => mix(float(0.71), float(0.46), cloudUniforms.cover);
+let field;
+function sampleShell(origin, ray) {
+  const u = cloudUniforms;
+  // Positive solution of |origin + t*ray|² = radius². Clamp for a free
+  // camera beyond the shell. azimuth wraps exactly at the texture seam.
+  const along = dot(origin, ray);
+  const t = max(0, sqrt(max(0, along.mul(along).add(u.height.mul(u.height)).sub(dot(origin, origin)))).sub(along));
+  const radial = origin.add(ray.mul(t)).div(u.height);
+  const az = atan(radial.z, radial.x.add(1e-7)).div(TAU).add(time.mul(u.drift).mul(windUniforms.cloudSpeed.div(9)));
+  const texel = texture(field ??= paintClouds(), vec2(az,radial.y.div(elevationSpan))).level(0);
+  const upper = step(.5, texel.a);
+  const threshold = texel.a.sub(upper.mul(.51)).div(.48);
+  const cover = mix(u.lowCover, u.highCover, upper);
+  return { radial, texel, active: step(threshold,cover).mul(smoothstep(0,.035,radial.y)) };
+}
 
-/** How much sun reaches a surface at the current fragment through the clouds (1 clear .. 1 - shadow). */
 export const cloudShadow = Fn(() => {
-  const u = cloudUniforms, s = normalize(skyUniforms.sunDir), P = positionWorld;
-  const t = u.height.sub(P.y).div(max(s.y, 0.08));
-  const n = density(P.xz.add(s.xz.mul(t)));
-  const c = threshold();
-  return float(1).sub(smoothstep(c.sub(0.02), c.add(u.edge).add(0.1), n).mul(u.shadow));
+  const s = normalize(skyUniforms.sunDir);
+  const { texel, active } = sampleShell(positionWorld,s);
+  const penumbra = smoothstep(.08,.92,texel.r);
+  return float(1).sub(penumbra.mul(active).mul(cloudUniforms.shadow).mul(smoothstep(0,.06,s.y)));
 });
+
+// Modulate only direct light. The ordinary material response, cascades,
+// hemispheric light and night illumination retain their own intensities.
+export function linkSunClouds(sun) {
+  const q = new URLSearchParams(globalThis.location?.search ?? '');
+  if (q.get('clouds') === '0' || q.get('cshadow') === '0') return;
+  const energy = uniform(new THREE.Color()).onRenderUpdate(() => energy.value.copy(sun.color).multiplyScalar(sun.intensity));
+  sun.colorNode = energy.mul(cloudShadow());
+}
+
 
 /** The painted sky without clouds along a unit direction (linear HDR, like skyRadiance). */
 export const paintedSky = Fn(([dir]) => {
@@ -90,47 +85,16 @@ export const paintedSky = Fn(([dir]) => {
 });
 
 const TAU = Math.PI * 2;
-const BUMPS = [[-0.75, 0.32], [-0.38, 0.5], [0, 0.62], [0.4, 0.48], [0.78, 0.3]];    // [offset, radius] x the cloud's size
-
-/**
- * One ring of painted cumulus around the sky: vec4(colour, cover). The ring is cut into n places by azimuth; a place
- * holds a cloud or not (cover). A cloud is a row of five round bumps standing on a flat base line, so it has a flat,
- * shaded base and a bright, bumpy top lit from the sun's side; distant ones sink into the horizon haze. Drawn in the
- * sky's own angles (no layer, no noise reads): a handful of hashes and distances per sky pixel.
- */
-const cumulusRing = (dir, n, seed, base0, base1, size0, size1, cover) => {
-  const u = cloudUniforms, s = normalize(skyUniforms.sunDir);
-  const az = atan(dir.z, dir.x).div(TAU).add(time.mul(u.drift)).add(seed * 0.37), el = asin(clamp(dir.y, -1, 1));
-  const k = az.mul(n), cell = floor(k), id = mod(cell, n).add(seed * 101);
-  const h1 = hash(id), h2 = hash(id.add(17.3)), h3 = hash(id.add(41.9)), h4 = hash(id.add(63.1));
-  const size = mix(float(size0), float(size1), h2), base = mix(float(base0), float(base1), h3);
-  const X = k.sub(cell).sub(0.5).mul(TAU / n).mul(cos(el)), Y = el;
-  // the union of the bumps (signed distance), and the bump nearest the edge for the light
-  let d = float(1e3), nx = float(0), ny = float(1);
-  BUMPS.forEach(([o, r], i) => {
-    const j = hash(id.add(i * 7.7));
-    const R = size.mul(r).mul(j.mul(0.3).add(0.85)), cx = size.mul(o + 0.1).mul(h4.mul(0.3).add(0.85)), cy = base.add(R.mul(0.55));
-    const dx = X.sub(cx), dy = Y.sub(cy), di = length(vec2(dx, dy)).sub(R), nearer = di.lessThan(d);
-    nx = nearer.select(dx, nx); ny = nearer.select(dy, ny); d = min(d, di);
-  });
-  const sd = max(d, base.sub(Y)), aa = fwidth(sd).max(1e-5);
-  const inside = smoothstep(aa, aa.negate(), sd).mul(step(h1, cover));
-  // light: the bump's round side towards the sun bright, the flat base shaded
-  const sunAz = atan(s.z, s.x).div(TAU).add(time.mul(u.drift)).add(seed * 0.37);
-  const toSun = vec2(sin(sunAz.sub(cell.add(0.5).div(n)).mul(TAU)), s.y.add(0.25));
-  const lit = smoothstep(-0.35, 0.6, dot(normalize(vec2(nx, ny)), normalize(toSun)));
-  const above = smoothstep(0.0, 0.3, Y.sub(base).div(size));
-  const col = mix(u.shade, u.lit, lit.mul(above).mul(0.85).add(above.mul(0.15))).toVar();
-  col.assign(mix(skyPaint.haze, col, smoothstep(0.0, 0.1, el).mul(0.55).add(0.45)));
-  return vec4(col, inside.mul(smoothstep(-0.01, 0.02, el)));
-};
-
-/** Look A's clouds in the sky: a ring low on the horizon and a sparser one higher up. */
 export const skyClouds = Fn(([dir]) => {
-  const low = cumulusRing(dir, 10, 1, 0.05, 0.15, 0.07, 0.13, cloudUniforms.lowCover);
-  const high = cumulusRing(dir, 6, 2, 0.22, 0.4, 0.07, 0.11, cloudUniforms.highCover);
-  const a = low.a.add(high.a.mul(low.a.oneMinus()));
-  return vec4(mix(high.rgb, low.rgb, low.a.div(max(a, 1e-4))), a);
+  const { radial, texel, active } = sampleShell(cameraPosition,dir);
+  const side = normalize(vec2(radial.z.negate(), radial.x).add(1e-6));
+  const sunward = dot(side,normalize(skyUniforms.sunDir.xz.add(1e-6)));
+  const highlight = texel.g.sub(.5).mul(sunward).mul(.64).add(.68);
+  const above = smoothstep(0,1,texel.b);
+  const pigment = mix(cloudUniforms.shade,cloudUniforms.lit,above.mul(highlight));
+  const col = mix(skyPaint.haze,pigment,smoothstep(0,.15,radial.y).mul(.55).add(.45));
+  const w = fwidth(texel.r).clamp(.065,.48);
+  return vec4(col,smoothstep(float(.5).sub(w),float(.5).add(w),texel.r).mul(active));
 });
 
 /** The sun: a flat disc with a soft halo. */

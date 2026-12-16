@@ -9,6 +9,8 @@
     "node": ">=22.5"
   },
   "scripts": {
+    "build:web": "node tools/web/build.mjs",
+    "serve:web": "node tools/web/serve.mjs",
     "bake": "node --no-warnings tools/bake.mjs",
     "bake:detail": "node --no-warnings tools/bake-detail.mjs",
     "bake:models": "node --no-warnings tools/bake-models.mjs",
@@ -19,6 +21,7 @@
     "check:slide": "node --no-warnings tools/check/slide.mjs",
     "check:sounds": "node --no-warnings tools/check/sounds.mjs",
     "check:walk": "node --no-warnings tools/check/walk.mjs",
+    "check:swing": "node --no-warnings tools/check/swing.mjs",
     "data": "npm run fetch && npm run textures && npm run bake",
     "decals": "node tools/decals.mjs",
     "dev": "node tools/serve.mjs 5391",
@@ -33,7 +36,11 @@
     "esbuild": "^0.28.2",
     "fflate": "^0.8.4",
     "geotiff": "^3.0.5",
+    "ktx-parse": "2.0.0",
+    "ktx2-encoder": "0.6.0",
+    "meshoptimizer": "1.3.0",
     "mpg123-decoder": "^1.0.3",
+    "opentype.js": "^1.3.4",
     "polygon-clipping": "^0.15.7",
     "proj4": "^2.23.0",
     "sax": "^1.6.1",

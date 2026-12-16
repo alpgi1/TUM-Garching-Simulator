@@ -1,6 +1,8 @@
 // Furniture at the three surface entrances. Keep the stair widths, landing
 // heights and closed grilles from tools/models/u6.mjs.
 import { fittings, printShop } from './fittings.js';
+import { terminalFurniture, terminalPrints } from './transitFurniture.js';
+import { streetPieces } from './streetPieces.js';
 import { point as p } from './shapes.js';
 
 const steel = 0x9ca5a5,
@@ -8,12 +10,56 @@ const steel = 0x9ca5a5,
   black = 0x192331;
 export const stops = [
   { id: 'A', x: 259.2, end: 266.4, z: -256, dir: 1, machine: [267.14, -260.23], board: [262.67, -260.35], u: [254, -268.2] },
-  { id: 'B', x: 241, end: 249, z: -178.5, dir: 1, machine: [248.75, -186.35], board: [245, -188.74], u: [239.2, -208] },
+  { id: 'B', x: 241, end: 249, z: -178.5, dir: 1, machine: [237.36, -187.02], board: [245, -188.74], u: [239.2, -208] },
   { id: 'C', x: 218.3, end: 225.5, z: -81.8, dir: -1, machine: [226.31, -80.26], board: [223.68, -84.62], u: [235.4, -76] },
 ];
 
 function prints() {
   return printShop([
+    ...terminalPrints(),
+    [
+      'bolt',
+      '#fffced',
+      (c, t) => {
+        // Tall board, letter proportions compensated for the panel's aspect ratio.
+        c.save();
+        c.scale(1, 0.32);
+        c.fillStyle = '#ffda40';
+        c.beginPath();
+        c.arc(250, 128, 112, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#087053';
+        c.lineWidth = 15;
+        c.stroke();
+        t('H', 179, 134, 191, '#087053');
+        t('Boltzmann-', 42, 306, 81, '#087053');
+        t('straße', 123, 392, 82, '#087053');
+        c.fillStyle = '#135199';
+        c.fillRect(0, 464, 500, 335);
+        for (const [i, n] of [230, 292, 690].entries()) {
+          const y = 514 + 104 * i;
+          t(String(n), 16, y, 75);
+          t('Garching,', 191, y - 18, 30);
+          t('Forschungszentrum', 191, y + 18, 29);
+          c.fillStyle = '#f7f5eb';
+          c.fillRect(0, y + 48, 501, 3);
+        }
+        c.restore();
+      },
+    ],
+    [
+      'paper',
+      '#f4e3cd',
+      (c, t) => {
+        t('ZEITUNG', 19, 43, 82, '#273b50');
+        c.fillStyle = '#20344a';
+        c.fillRect(18, 96, 454, 6);
+        c.fillStyle = '#b14730';
+        c.fillRect(18, 119, 164, 101);
+        for (let j = 0; j < 7; j++) c.fillRect(203, 119 + j * 15, 251 - (j % 3) * 15, 7);
+      },
+    ],
+
     [
       'line',
       '#042b66',
@@ -199,12 +245,50 @@ function stairs(kit, world, a) {
   }
 }
 
+// The stop position in the carriageway is distinct from the passenger platform.
+// Use the latter and the recorded newspaper dispenser, see docs/buildings/photo-audit.md.
+function busStop(scene, world, atlas) {
+  const k = fittings(scene, world, 'Boltzmannstraße • 230', null, atlas);
+  const x = 45.57,
+    z = 232.08,
+    y = world.terrain.surfaceAt(x, z),
+    turn = Math.PI - 0.15;
+  const { box, sign, pole, solid, shadow } = k;
+  pole(0x69716f, p(x, y - 0.07, z), p(x, y + 2.69, z), 0.045);
+  box(0x007254, x, y + 2.17, z, 0.648, 1.14, 0.097, turn);
+  for (const d of [-1, 1])
+    sign(
+      'bolt',
+      x + d * Math.sin(turn) * 0.052,
+      y + 2.17,
+      z + d * Math.cos(turn) * 0.052,
+      0.602,
+      1.095,
+      d === 1 ? turn : turn + Math.PI,
+    );
+  solid(x, z, 0.108, 0.108, y, 2.64);
+  shadow(x, y, z, 0.72, 0.69);
+  const nx = 40.08,
+    nz = 233.46,
+    g = world.terrain.surfaceAt(nx, nz);
+  box(0x44484a, nx, g + 0.145, nz, 0.39, 0.29, 0.315, turn);
+  box(0xb5382d, nx, g + 0.742, nz, 0.57, 0.97, 0.427, turn);
+  box(0x632923, nx, g + 1.24, nz, 0.62, 0.055, 0.46, turn);
+  box(0x303438, nx + 0.034, g + 1.08, nz - 0.22, 0.39, 0.055, 0.063, turn);
+  sign('paper', nx + 0.034, g + 0.783, nz - 0.226, 0.472, 0.399, turn);
+  solid(nx, nz, 0.57, 0.44, g, 1.27, turn);
+  shadow(nx, g, nz, 1.04, 0.87);
+  return [k.finish(), { x, z }];
+}
+
 export function station(scene, world, person, printed = true) {
   const atlas = printed ? prints() : null;
-  const groups = [];
+  const updateStreet = streetPieces(scene, world);
+  const groups = [busStop(scene, world, atlas)];
   for (const stop of stops) {
     const kit = fittings(scene, world, 'U6 • entrance ' + stop.id, null, atlas);
     machine(kit, world, stop);
+    terminalFurniture(kit, world, stop.id);
     stairs(kit, world, stop);
     const students = {
       A: [
@@ -235,6 +319,7 @@ export function station(scene, world, person, printed = true) {
     groups.push([kit.finish(), stop]);
   }
   return camera => {
+    updateStreet(camera);
     for (const [o, a] of groups)
       o.visible = camera.position.y < 65 && Math.hypot(camera.position.x - a.x, camera.position.z - a.z) < 95;
   };

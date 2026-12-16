@@ -1202,3 +1202,199 @@ and owner confirmation of uncertain locations remain separate checks.
   external resources. The single HTML document was served in memory.
   This environment's browser policy blocks direct file navigation.
   Physical device performance remains unmeasured.
+
+## Batch 27 · Above the court
+
+Held X or secondary mouse casts to a real surface. B shows anchors. Shift shortens the line, Space
+launches and release carries momentum into the next cast. The camera, hand target, airborne pose and
+line respond to the same physics. E is reserved for interactions. A wall correction at a thin ledge
+could leave the player grounded beyond its edge. We now check support after that correction.
+
+- `npm run check:swing -- places chains random --runs 300 --seed 27` passed 1,132 trials, including
+  the former ledge case. 755 attachments and 132 finishes on higher ground.
+- Chromium WebGL2 on software, 1024 × 640. Key and mouse casts, midair release, jump, E exclusion and
+  guide reset exercised from the court. Browser regression available in `tools/check/autumn.mjs --swing`.
+  [Ascent](shots/b27-01-swing.jpg). No hardware timing inferred from the software renderer.
+
+## Batch 28 · Through the glass
+
+Opened one full entrance bay to MW. New stone, wall returns, galleries, bridges, hanging frames,
+student workspaces and a display follow the [source notes](buildings/mw.md). Removed the flat
+entrance backdrop. Updated the model pack and baked 15,251,280 occlusion rays across 53 models.
+`node tools/check/avenue.mjs` covered 485 m round trip with 2.44 m minimum clearance, and 36 m to
+the desks and back with 2.39 m clearance.
+See the [entrance view](shots/b28-01-street.jpg) from the software renderer before the final display adjustment.
+
+## Batch 29 · Public routes and MI
+
+Restored the missing cut in the Mensa north passage. With the new kitchen return, a walker crosses
+the threshold both ways along 100 m of the passage and covered hall. Eleven outdoor round trips
+include that route, the south arcade, the StudiTUM terrace and eight Galileo approaches. Tested
+the Mensa stairs and floor circuit over 374 m separately. Added a reconstructed counter at 00.10.021,
+a pointer to MPIC in wing 6 and a continuous rim up to the exact tip of each slide. The floor
+marks follow the simulated run-outs. Checks in `avenue.mjs`, `dining.mjs`, `interior.mjs` and
+`slide.mjs routes ride edges bike --furnished`. See [MI](buildings/mi.md) for what the photos establish.
+
+## Batch 30 · Reading the campus
+
+[Sign register](../tools/sites/signs.json), [reference audit](buildings/photo-audit.md),
+[MI counter](shots/b30-01-cafe.jpg) and [curved MW inscription](shots/b30-02-letters.jpg).
+The shots are Chromium WebGPU on software, low settings during the occlusion rebuild.
+The runtime sheet has 69 MSDF glyphs and 25 typeset layouts. Rendered nine sample panels
+with WebGL 2 and WebGPU at 5.5, 11 and 22 m. Mean absolute RGB differences were 0.219, 0.187
+and 0.087 on the 0–255 scale. This measures agreement, not human reading distance.
+The curved capitals add 3,920 triangles and the straight ones add 816 before removing the old strokes.
+The Boltzmannstraße platform has a two-sided historical board and a newspaper box based on the
+photograph and [OSM way](https://www.openstreetmap.org/way/392233400). No bus service is simulated.
+
+## 31 · Upper windows and autumn leaf edges
+
+Continuous transoms meet the upright frames across each glazed bay. The redundant
+inner band disappeared with the new MW interior. Leaf textures retain edge colour in
+transparent texels before mip generation. The [bike rack view at 20.7 seconds](shots/b31-01-glass.jpg)
+and a repeat eight steps later show continuous lines in Chromium WebGL 2 at 960 × 600.
+The season and outdoor checks passed. Temporal stability on a physical display remains open.
+
+## Batch 32 · Measuring the cost of the crowd
+
+P now offers an on-device [paired test](PERFORMANCE.md) and JSON export.
+A Linux Chromium [smoke sample](measurements/mw-software-1920.json) used WebGPU
+on SwiftShader at 1920 × 1200, low preset. The camera faced the MW entrance.
+
+| Population | Main draws | Shadow draws | Other | All triangles | Textures |
+|---|---:|---:|---:|---:|---:|
+| On | 247 | 760 | 1 | 9,903,871 | 518.44 MiB |
+| Off | 166 | 388 | 1 | 5,469,149 | 518.44 MiB |
+
+Of the 453 additional draw calls, 372 came from shadows. The numbers exceed
+the graphics budgets. The software renderer shared CPU cores with other
+checks and ran one pair only. Its elapsed times cannot establish hardware
+frame pacing or the 1.5 ms CPU and 2 ms GPU activity targets. Actual driver
+memory and physical Mac and entry-level GPU runs remain outstanding.
+The real run exposed a counter reset during queue wait. The reported counts
+now come from the submission itself. The benchmark regression simulates
+that reset and covers cancellation, errors, unavailable timers and restoration.
+
+## Batch 33 · Walk the first block while the rest arrives
+
+The [web build](WEB.md) has content-addressed resources, one-year immutable
+caching and an uncached HTML entry. Chromium WebGL 2 at 720 × 450 on low
+settings received 4.08 MB through the first playable frame. With the queue held,
+the test attached a web from the MW spawn and lifted the player off the ground.
+Six hand-modelled sites and one city tile accounted for 656,944 bytes.
+The initial world data including terrain, roads, map and ground detail totalled
+2.90 MB before code, textures and character data.
+
+A jump to MI reprioritised 82 remaining tiles. All 53 hand models and 36 city
+tiles were present at the end. The player was supported by the floor. Measured
+transfer for that path was 35.79 MB. Including optional audio, guide images and
+licences, the release uses 39.21 MB of encoded response bodies. HTTP headers
+and old cached revisions are excluded. Node checks matched all model arrays,
+vertex shading, ground texels and branch meshes to their full bakes, checked
+fingerprints and exercised retry of a single missing building.
+
+The [fully streamed MI view](shots/b33-01-streamed-mi.jpg) shows the arrival floor and slide exits.
+The final campus geometry passed the same 1,132 swing cases with seed 27.
+There were 753 attachments and 132 finishes on higher ground. The change in
+attachment counts relative to batch 27 follows changes to the solid buildings.
+All six furnished slide routes, 379 railing trials and 12 stair/bridge bike
+trials passed. The single-file Chromium test on low passed keyboard and
+mouse swinging, the tour at 30, 60 and 144 steps per second, eight guide
+positions, three U6 transfers and returns, camera restoration and six stamps.
+Its checks account for the guide remembering MW after the swing reset and
+for the different particle counts on low and high.
+
+## Batch 34 · Geometry and material delivery
+
+On the exact batch-33 assets, the [mesh analysis](measurements/geometry-codec.json)
+measured 4,017,527 bytes of per-building gzip data and 1,525,397 with Meshopt
+before the small layout descriptor and AO. The static build includes the decoder
+and its licence. It went from 39.21 MB to 36.73 MB, with the first seven tiles
+down from 656,944 to 352,721 bytes. All reconstructed array bytes matched. The
+Mensa simplification trial kept 17,958 of 21,158 triangles with 0.035 m reported
+error. Across the whole campus, border-preserving simplification saved only
+1.48 percent, so keep the full geometry and the collision prefix.
+
+[Texture experiment](measurements/texture-formats.json) for all 81 images.
+ETC1S for colour and UASTC for normals and ORM, including mipmaps, took
+65.30 MB versus 18.76 MB of JPEG inputs. Assuming 8-byte colour and 16-byte
+data blocks, the projected device footprint is 94.37 MB instead of 324.36 MB
+at native dimensions. These are format estimates. Mean RMS errors on a scale
+of 255 after Basis RGBA decoding were 5.83 for colour, 3.03 for normals and 1.44
+for ORM, measured on the channels used by the shaders. Keep the existing web
+textures given the 40 MB transfer budget.
+
+Run `node tools/check/mesh-codec.mjs`, `node tools/check/texture-formats.mjs`,
+`npm run build:web` and `node tools/check/stream.mjs` to repeat. The sound
+check passed for 68 clips from 19 sources. All original Freesound links stay.
+
+## Batch 35 · Crossing the campus
+
+The MW walk now reaches the west footway. See [public entries](buildings/public-routes.md),
+[MI](buildings/mi.md), [traffic](buildings/traffic.md) and [U6](buildings/u6.md)
+for reference limits. The U6 allows boarding at the terminus while stationary.
+Use E near a door. The simulation returns the player to the platform before departure.
+Use `?traffic=0` or `?marks=0` for comparisons.
+
+Compared the [earlier](measurements/mw-software-1920.json) and
+[revised](measurements/mw-b35-1920.json) MW camera at low quality. The new
+texture tier, skinned characters and shadows reduce 1,008 submissions to 429
+and 9.90 M triangles to 3.99 M. The renderer tracks 320 MiB of textures.
+This single pair from Linux Chromium on SwiftShader is useful for counting
+work. Physical GPU time and the laptop target remain unverified.
+
+Checks in a clean index export covered wallDissolve, exteriors, actors,
+traffic, signs, season, interior, platform, outside, cycling, vehicles, dining,
+footways, lighting and avenue. The longest MW return route was 519.7 m.
+
+## Batch 36 · After class
+
+![A shot from the basketball court](shots/b36-01-court.jpg)
+![The MI hall and entrance to FMI Bistro](shots/b36-02-mi.jpg)
+
+**L** opens two [games and five dated campus visits](ACTIVITIES.md).
+The dash crosses the U6 plaza to MW through four ordered checkpoints. The
+court uses substeps at 240 Hz or faster, separate rim and board contacts,
+a two-handed release and local records. The deterministic runner completed
+the course in 19.05–19.07 simulation seconds with 30, 60 and 120 updates/s.
+
+All 36 city tiles receive the [exterior pass](buildings/city-details.md).
+A [repeatable planting pass](buildings/planting.md) uses 80 tiles and
+25,590 instances. [Blender](BLENDER.md) generates the optional prop library,
+an updated MW light field and two additional grids for MI and Mensa. The
+[Amber](AMBER.md) grade is opt-in. The `?warehouse` inspection view compares
+20 objects. A visual check revealed an out-of-date bicycle bounding sphere.
+The automated check now verifies frustum visibility for both detail levels.
+
+For [line 230](buildings/traffic.md) the operator is confirmed. The paint
+follows the MVV 2026 study. U6 entrances A and C lead to the last 11 steps
+with views of the train. Press E at the landing to transfer between levels.
+The [63 return walks](buildings/public-routes.md) separate public passages
+from approaches and unverified connections.
+
+The [quick MW sample](measurements/mw-b36-1920.json) at low quality measured
+445 calls, 4,057,721 triangles, and 319.876 MiB in tracked textures. The
+isolated activity update had a 1.9 ms median over 75 samples. One paired
+software GPU sample cannot resolve the GPU cost. Use P to compare graphics
+profiles on real hardware. The web build transfers 36,890,320 bytes for all
+assets and restores all 82 late tiles. The offline build embeds 246 files.
+
+Run `node tools/check/backlog.mjs` to reconcile priorities with all 113
+tracked rows. The 64 originally active items include six closed in batches
+27–33. Batches 34–36 close a further 33. The 25 remaining active rows
+include work with unresolved photographic, listening and device checks.
+Conditional experiments are tracked separately.
+
+For O4, `tools/check/listen.mjs --port 5391` accepts `--scene walk`, `--scene west` and
+`--scene east`. The latter two use the slide logic from the audition page. The walk
+triggered 51 one-shots with a maximum of ten active voices. The west and east
+previews measured −24.4 and −23.6 LUFS respectively. None of the three PCM
+renders clipped or triggered the click heuristic. Listening remains open.
+
+The full autumn walk passed the stair cases, 2,544 approaches and 400
+random walks of 16 s each. The swing check ran 1,132 trials. The furnished
+MI test covered six approaches and 379 railing trials. Map, ride, platform,
+journal and the single-file browser test including `--swing --passport
+--activities --low` passed. The progressive Chromium run reached the first
+playable frame at 3,865,210 encoded bytes. The local ZIP was unpacked and
+served independently. All 395 downloaded resources matched the build.

@@ -1,3 +1,4 @@
+import { inscription } from './inscriptions.mjs';
 // mw.mjs: the mechanical engineering building (Henn, 1994-97), modelled by hand. Form, sizes and sources:
 // docs/buildings/mw.md. Heights are world metres (470 m above sea level = 0).
 import { Model, arc, clockwise, offset, polar, smooth, walk } from './kit.mjs';
@@ -44,10 +45,43 @@ const roofY = z => z < ROOF.valley ? 24.9 - (z - ROOF.n) / (ROOF.valley - ROOF.n
   const top = z => roofY(z) - 0.3, north = [[w + 0.7, n + 0.9], [202, n + 0.9]], south = [[202, s - 0.9], [w + 0.7, s - 0.9]];
   m.wall(north, 16, top(n + 0.9), 'glassWhite', { v0: 5.95 });
   m.wall(south, 16, top(s - 0.9), 'glassWhite', { v0: 5.95 });
-  m.wall([[w + 0.7, s - 0.9], [w + 0.7, n + 0.9]], FOOT, (x, z) => top(z), 'glassWhite', { v0: 5.95 });
+  // The roof extends west beyond room 0899A. A covered, open recess leads
+  // to its two thresholds. OSM 1430503415, 13149097533 and 13149097535.
+  const west = w + .7, floor = 6.01, head = floor + 3.05;
+  const outer = -29.98, inner = -25.9, left = -275.4, right = -271.58;
+  m.wall([[west, right], [west, left]], head, (x, z) => top(z), 'glassWhite', { v0: floor });
+  for (const [a, b] of [[s - .9, right], [left, n + .9]]) {
+    m.wall([[west, a], [west, b]], FOOT, (x, z) => top(z), 'glassWhite', { v0: floor });
+  }
+  m.box([(west + inner) / 2, head + .09, (left + right) / 2], [inner - west, .18, right - left], 'whiteSteel');
+  for (const z of [left, right]) {
+    m.box([(west + inner) / 2, (head + floor) / 2, z], [inner - west, head - floor, .11], 'glassTall');
+  }
+  for (const [x, centre] of [[outer, -273.75], [inner, -273.86]]) {
+    for (const [a, b] of [[left, centre - 1.03], [centre + 1.03, right]]) {
+      m.box([x, (head + floor) / 2, (a + b) / 2], [.09, head - floor, b - a], 'glassDoor');
+    }
+    m.box([x, head - .29, centre], [.12, .58, 2.06], 'greySteel');
+  }
+  // The ground grid drops about twelve centimetres just before this apron.
+  m.slab([[-40.8, left], [west, left], [west, right], [-40.8, right]], x => floor + (x - west) * .026, 'mwStone');
   // the entrance front: a tall glass wall between the louvred wing and the drum
   m.wall([[202, n + 0.9], [202, -270.8]], 8.45, (x, z) => top(z), 'glassTall', { v0: 8.45 });
-  m.wall([[202, n + 0.9], [202, -270.8]], 5, 8.45, 'glassDoor', { v0: 5.95 });
+  // One open bay. Keep the two jambs, the transom and the three neighbouring pairs of doors.
+  for (const [a,b] of [[-278.7,-276.5],[-274.6,-270.8]]) m.wall([[202,a],[202,b]],5,8.45,'glassDoor',{v0:5.95});
+  // Level the faculty road over the interpolated ground, with a shallow apron to the court.
+  m.block([[west,-278.7],[202,-278.7],[202,-266.2],[west,-266.2]],4.1,floor,{top:'mwStone',side:'concrete'});
+  m.slab([[202,-278.64],[205.8,-278.64],[205.8,-270.8],[202,-270.8]], x=>floor-(x-202)*.053, 'mwStone');
+  for(const z of [-278.64,-270.8]) m.wall([[202,z],[205.8,z]],4.8,x=>floor-(x-202)*.053,'concrete');
+  // Return walls and galleries. Preserve the drum where it cuts into the east end.
+  for (const [z,end,d] of [[-278.7,202,1],[-266.2,187,-1]]) {
+    m.box([(west+end)/2,10.05,z],[end-west,11.94,.18],'magiWall');
+    for (const y of [10.08,14.05,18.02]) m.box([(west+end)/2,y,z+d*1.04],[end-west,.32,2.1],'magiWall');
+  }
+  m.box([194.5,12.9,-270.71],[15,14,.18],'magiWall');
+  m.box([187,12.9,-268.4],[.18,14,4.63],'magiWall');
+  for (const x of [165,110,55,0]) for(const y of [10.08,14.05]) m.box([x,y,-272.45],[2.25,.3,8.34],'magiWall');
+
   m.wall([[202, -270.8], [202, s - 0.9]], 21.4, (x, z) => top(z), 'glassTall', { v0: 8.45 });
   for (const z of [-278.4, -276.5, -274.6, -272.7, -270.9]) m.beam([202.06, 5.9, z], [202.06, 24, z], 0.12, 0.12, 'greySteel', { ends: false });
   // sloping canopy over the doors
@@ -83,8 +117,11 @@ const roofY = z => z < ROOF.valley ? 24.9 - (z - ROOF.n) / (ROOF.valley - ROOF.n
   m.slab(disc, plane, 'solar', { along: 0.6 });
   m.slab(disc, (x, z) => plane(x, z) - 0.35, 'darkSteel', { down: true });
   m.wall(disc, (x, z) => plane(x, z) - 0.35, (x, z) => plane(x, z) + 0.06, 'darkSteel', { closed: true });
-  // lettering: one thin bar per letter block would be wrong up close, so the line is cut into words of separate strokes
-  lettering('TECHNISCHE UNIVERSITÄT MÜNCHEN · FAKULTÄT FÜR MASCHINENWESEN · EBERHARD-VON-KUENHEIM-BAU', { at: a => polar(cx, cz, R + 0.03, a), from: 5.9, to: 55.4, y: 20, h: 0.6, r: R, bold: 'FAKULTÄT FÜR MASCHINENWESEN' });
+  // The text runs against the compass direction when read from the court.
+  inscription(m, 'drum', (along, up, out) => {
+    const [x,z] = polar(cx, cz, R + 0.012 + out, 55.4 - along * 180 / (Math.PI * R));
+    return [x, 20 + up, z];
+  }, 'letters', 0.078);
 
   // the grey shell wrapped round the south-east side, leaning outwards
   const [ox, oz] = [200.2, -250.9], A0 = 60, A1 = 199, shell = arc(ox, oz, 24.9, A0, A1, 56), sw = walk(shell), lean = 0.7 / 12.9, wins = [];
@@ -102,35 +139,6 @@ const roofY = z => z < ROOF.valley ? 24.9 - (z - ROOF.n) / (ROOF.valley - ROOF.n
   }
   m.wall([polar(ox, oz, 24.9 + 0.35, A1), polar(cx, cz, R - 0.2, A1)], FOOT, 17.6, 'greyPanel', { v0: 5.3, openings: [{ s0: 1.4, s1: 3.2, y0: 5.4, y1: 7.6, depth: 0.2, mat: 'glassDoor' }] });
   for (const a of [85, 112, 138, 188]) { const [x, z] = polar(ox, oz, 22.6, a); m.box([x, 17, z], [1.4, 0.7, 1.4], 'whitePanel', a); }
-}
-
-/** Letters of simple strokes along an arc, readable from in front. bold: a part of the text in heavier strokes. */
-function lettering(text, { at, from, to, y, h, r, bold = '' }) {
-  const b0 = bold ? text.indexOf(bold) : -1, b1 = b0 + bold.length;
-  const GLYPH = {
-    A: 'a0 m4 m4 c0 b2 d2', Ä: 'a0 m3.4 m3.4 c0 b1.4 d1.4 b4.4 b4.6 d4.4 d4.6', B: 'a0 a4 a4 b4 b4 c3.2 c3.2 c2.4 c2.4 a2 a2 c1.5 c1.5 c.6 c.6 a0', C: 'c4 a4 a4 a0 a0 c0', D: 'a0 a4 a4 b4 b4 c3 c3 c1 c1 b0 b0 a0', E: 'c4 a4 a4 a0 a0 c0 a2 b2', F: 'c4 a4 a4 a0 a2 b2',
-    H: 'a0 a4 c0 c4 a2 c2', I: 'm0 m4', K: 'a0 a4 c4 a2 a2 c0', L: 'a4 a0 a0 c0', M: 'a0 a4 a4 m1.5 m1.5 c4 c4 c0', N: 'a0 a4 a4 c0 c0 c4', O: 'a0 a4 a4 c4 c4 c0 c0 a0', R: 'a0 a4 a4 c4 c4 c2 c2 a2 m2 c0', S: 'c4 a4 a4 a2 a2 c2 c2 c0 c0 a0', T: 'a4 c4 m4 m0',
-    U: 'a4 a0 a0 c0 c0 c4', Ü: 'a3.4 a0 a0 c0 c0 c3.4 b4.4 b4.6 d4.4 d4.6', V: 'a4 m0 m0 c4', W: 'a4 b0 b0 m3 m3 d0 d0 c4', '-': 'a2 c2', '·': 'm1.9 m2.1',
-  };
-  const X = { a: 0, b: 0.25, m: 0.5, d: 0.75, c: 1 }, widths = [...text].map(ch => ch === ' ' ? 0.55 : 'I·'.includes(ch) ? 0.35 : 'MW'.includes(ch) ? 1 : 0.72), total = widths.reduce((a, b) => a + b + 0.28, 0);
-  const span = (to - from) * Math.PI / 180 * r, sx = span / total;           // letters squeezed to fit the measured length
-  let u = 0;
-  m.thin(() => [...text].forEach((ch, i) => {
-    const g = GLYPH[ch];
-    if (g) {
-      const q = g.split(' ').map(t => [X[t[0]], +t.slice(1) / 4]);
-      // the line reads left to right from outside, which is against the compass direction
-      const P = ([x, v], out = 0) => { const s = (u + x * widths[i]) * sx, a = to - s / r * 180 / Math.PI, [px, pz] = at(a); const n = [Math.sin(a * Math.PI / 180), -Math.cos(a * Math.PI / 180)]; return [px + n[0] * out, y + v * h, pz + n[1] * out]; };
-      for (let k = 0; k + 1 < q.length; k += 2) if (q[k][0] !== q[k + 1][0] || q[k][1] !== q[k + 1][1]) {
-        const a = P(q[k]), b = P(q[k + 1]), n = P(q[k], 1), nn = [n[0] - a[0], 0, n[2] - a[2]], d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L = Math.hypot(...d), t = i >= b0 && i < b1 ? 0.05 : 0.03;
-        // a flat stroke in the wall's plane: side = d x n
-        const s = [(d[1] * nn[2] - d[2] * nn[1]) / L * t, (d[2] * nn[0] - d[0] * nn[2]) / L * t, (d[0] * nn[1] - d[1] * nn[0]) / L * t];
-        const quad = [[a[0] + s[0], a[1] + s[1], a[2] + s[2]], [b[0] + s[0], b[1] + s[1], b[2] + s[2]], [b[0] - s[0], b[1] - s[1], b[2] - s[2]], [a[0] - s[0], a[1] - s[1], a[2] - s[2]]].map(p => [p[0] + nn[0] * 0.02, p[1], p[2] + nn[2] * 0.02]);
-        m.face(quad, 'letters', null, [nn, nn, nn, nn]);
-      }
-    }
-    u += widths[i] + 0.28;
-  }));
 }
 
 // ---------------------------------------------------------------- the louvred wing

@@ -39,15 +39,21 @@ export class CollisionWorld {
     this.campus = campus;
     const g = ground.userData;
     this.ground = { data: ground.image.data, ...g, water: g.classes.indexOf('water'), building: g.classes.indexOf('building') };
-    this.chunks = chunks.map(mesh => {
-      const bvh = new MeshBVH(mesh.geometry);     // sorts the index in place, so before the mesh is first drawn
-      const b = mesh.geometry.boundingBox, s = mesh.scale.x, o = mesh.position;
-      return { bvh, s, o, min: b.min.clone().multiplyScalar(s).add(o), max: b.max.clone().multiplyScalar(s).add(o) };
-    });
+    this.chunks = [];
+    this.addMeshes(chunks);
     this.grid = new Map();
     this.count = 0;
     this.#props(props);
     forest.eachTrunk((x, y, z, r, h) => this.#add({ x, z, r, y0: y, y1: y + h * 0.5 }));
+  }
+
+  addMeshes(chunks) {
+    const ready = chunks.map(mesh => {
+      const bvh = new MeshBVH(mesh.geometry);     // sorts the index in place, so before the mesh is first drawn
+      const b = mesh.geometry.boundingBox, s = mesh.scale.x, o = mesh.position;
+      return { bvh, s, o, min: b.min.clone().multiplyScalar(s).add(o), max: b.max.clone().multiplyScalar(s).add(o) };
+    });
+    this.chunks.push(...ready);
   }
 
   // -------------------------------------------------------------- small things
@@ -202,6 +208,18 @@ export class CollisionWorld {
       if (moved < 1e-4) break;
     }
     return Math.hypot(p.x - px, p.z - pz);
+  }
+
+  /**
+   * The first building or model surface along a ray (dir a unit vector) within far, or null:
+   * { distance, point, normal }, the normal turned to face where the ray came from.
+   */
+  raycast(from, dir, far) {
+    const d = this.#cast(from, dir, far, THREE.DoubleSide);
+    if (d === Infinity) return null;
+    const normal = this.hitNormal.clone();
+    if (normal.dot(dir) > 0) normal.negate();
+    return { distance: d, point: from.clone().addScaledVector(dir, d), normal };
   }
 
   /** Distance along a ray to the nearest building triangle, or Infinity. */
