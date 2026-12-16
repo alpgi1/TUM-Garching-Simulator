@@ -155,6 +155,19 @@ export function kitMaterial(facade, ground) {
       base.mulAssign(vec3(1,.957,.90).mul(weather.mul(.44).oneMinus()).mul(grit.mul(.22).add(1)));
       rough.assign(rough.add(grit.mul(.17)).add(weather.mul(.21)).sub(metal.mul(.09)).clamp(.05,1));
       If(id.equal(int(KIT_INDEX.miMirror)), () => drumLight(N,base,glow,rough));
+      // MW clerestory. Project the ceiling slots onto polished stone and fade the
+      // reflection into the shadow of each gallery. Leave grout and grit in the wash.
+      If(id.equal(int(KIT_INDEX.mwStone)), () => {
+        const ray = positionWorld.sub(cameraPosition);
+        const t = min(float(15).div(max(ray.y.negate(), .25)), 5);
+        const hit = positionWorld.xz.add(ray.xz.mul(t));
+        const strip = smoothstep(1.7, 5.2, abs(hit.y.add(272.45))).mul(smoothstep(6, 12, abs(hit.y.add(272.45))).oneMinus());
+        const ribs = smoothstep(.01,.12,abs(fract(hit.x.div(5)).sub(.5)));
+        const edge = smoothstep(0, 2.7, min(positionWorld.z.add(278.7), float(-266.2).sub(positionWorld.z)));
+        const bounce = strip.mul(ribs).mul(.4).add(.31).mul(edge.mul(.7).add(.3));
+        glow.addAssign(base.mul(vec3(.94,.99,1.08)).mul(bounce).mul(1.65-1.42*night));
+        rough.assign(.31);
+      });
       // The terrazzo picks up broad patches of window light. Intersect
       // a reflected view ray with the outer facade or the courtyard void,
       // whichever it reaches first. Keep the tread risers matt.

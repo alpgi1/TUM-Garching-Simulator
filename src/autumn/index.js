@@ -33,6 +33,7 @@ import { autumnLeaves } from './leaffall.js';
 import { extras } from './extras.js';
 import { buildMagistrale } from './magistrale.js';
 import { miPrint } from './miPrint.js';
+import { faculty } from './faculty.js';
 
 export async function loadAutumn() {
   const loader = new T.TextureLoader();
@@ -87,6 +88,7 @@ export async function loadAutumn() {
       const insideMI =
         params.get('hall') !== '0' && params.get('detail') !== '0' ? buildMagistrale(scene, world, miPrint(), person) : null;
       const detailed = params.get('detail') !== '0';
+      const road = detailed ? faculty(scene, world, person) : null;
       const square = detailed ? miSquare(scene, world, person) : null;
       const terrace = detailed ? galileo(scene, world, person) : null;
       const clock = munichClock(when);
@@ -127,6 +129,7 @@ export async function loadAutumn() {
           platform?.(dt, camera);
           lamps?.(camera);
           insideMI?.(camera);
+          road?.(camera);
           square?.(camera);
           terrace?.(camera);
           traffic?.update(dt);

@@ -99,3 +99,22 @@ along the top bar, 2026-12-14), which gives about 9 cm per stripe; part of a str
   shown open, as designed.
 - The back of the building (workshops, west end) has no usable photo; its window bands are plausible, not measured.
 - The artwork by Daniel Buren and the TUM name may need permission before a public release.
+
+## Faculty Street, batch 28
+
+[HENN's project archive](https://www.henn.com/en/project/tum-faculty-mechanical-engineering)
+describes the 220 m street and seven institutes. Views 1, 5 and 7 (the atrium, suspended striped
+frames and long view) show the white gallery fronts, exposed steel roof, overhead bridges,
+dark railings and pale polished paving. The curved reading area appears in view 8.
+The [glass apparatus](https://commons.wikimedia.org/wiki/File:Forschungs-Campus_Garching_-_der_Versuch_in_der_Fakult%C3%A4t_f%C3%BCr_Maschinenwesen.jpg)
+informs the small display. No reference pixels are included.
+
+One 1.90 m bay on the court is open. The entire surveyed roof footprint includes the approach and
+west return, so its through distance differs from HENN's programme length. A shallow apron meets the
+floor at 6.01. The terrain grid, interpolated through the roof, is capped under the slab. The ground
+floor and study tables are reachable. The gallery, overhead bridge positions, desk arrangement,
+striped-frame spacing and apparatus location are visual estimates. The university's rear doors,
+access to individual institutes and upper floors have no verified public route here. They stay closed.
+The historical views do not establish today's rear elevation. The dark line in the floor is a guide.
+
+Run `node tools/check/avenue.mjs` to walk back and forth from the forecourt with the furnishings solid.
