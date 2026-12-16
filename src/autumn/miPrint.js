@@ -43,6 +43,34 @@ function notices(i) {
 
 export function miPrint() {
   const designs = [
+    [
+      'cafeteria',
+      '#21414a',
+      (c, t) => {
+        c.save();
+        c.scale(1, 3.1);
+        t('CAFETERIA', 24, 39, 43, '#fff6dd');
+        t('00.10.021', 323, 39, 24, '#ebbb7e');
+        c.restore();
+      },
+    ],
+    [
+      'cafePlate',
+      blue,
+      (_, t) => {
+        t('00.10.021', 18, 98, 80);
+        t('Cafeteria', 20, 178, 42);
+      },
+    ],
+    [
+      'scripts',
+      blue,
+      (_, t) => {
+        t('06    →', 21, 49, 71);
+        t('Skriptenverkauf', 23, 137, 47);
+        t('00.06.039    MPIC', 23, 203, 33);
+      },
+    ],
     notices(0),
     notices(1),
     notices(2),

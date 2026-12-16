@@ -168,3 +168,10 @@ absent. Keep the centre clear for walking from the north stair.
 
 The additions live in `src/autumn/galileo.js`. Street and terrace cull separately.
 They can be compared with the base architecture using `?detail=0`.
+
+### Passages, batch 29
+
+Checked against the photo and opening table above. The west arcade, north colonnade, four
+one-storey passages, congress entrance and Stellaris court are traversed both ways by
+`tools/check/avenue.mjs`. The photographed hotel glazing remains closed pending evidence of a
+public passage at that location.

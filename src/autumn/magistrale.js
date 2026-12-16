@@ -1,6 +1,21 @@
 // See docs/buildings/mi.md for the two local frames and the photo key.
 import * as T from 'three/webgpu';
-import { NF, SF, N_BACK, S_BACK, S_WEST, N_EAST, GE, GW, FLOOR as F, LEVELS, southV, uS } from '../world/magistrale.js';
+import {
+  slidePath,
+  sampleAt,
+  NF,
+  SF,
+  N_BACK,
+  S_BACK,
+  S_WEST,
+  N_EAST,
+  GE,
+  GW,
+  FLOOR as F,
+  LEVELS,
+  southV,
+  uS,
+} from '../world/magistrale.js';
 import { point as p, random } from './shapes.js';
 import { fittings } from './fittings.js';
 import { positionWorld, vec2, vec3, dot } from 'three/tsl';
@@ -64,7 +79,7 @@ function galleries(kit, north) {
       box(0x4e5e66, u - dir * 0.36, y + 1.1, v(0.108), 0.18, 0.034, 0.042);
       box(0x384950, u + dir * 0.82, y + 1.52, v(0.035), 0.32, 0.19, 0.062);
       box(ivory, u + dir * 0.82, y + 1.52, v(0.069), 0.27, 0.13, 0.012);
-      if ((floor + i) % 4 !== 2) {
+      if ((floor + i) % 4 !== 2 && (north || floor || w < 1 || w > 10)) {
         box(steel, w, y + 1.66, v(0.05), 2.28, 1.22, 0.1);
         const key = (floor + i) % 5 === 0 ? 'study' : 'news' + ((i + floor) % 3);
         sign(key, w, y + 1.66, v(0.102), 2.18, 1.11, face);
@@ -179,6 +194,53 @@ function desk(kit, u, v, index, person, wood = southWood) {
       box(0x704830, u + s * 0.66, F + 0.505, z - 0.45, 0.224, 0.082, 0.326, 0.16);
     }
   }
+}
+
+// Room points from NavigaTUM projected into SF. The serving window and
+// furniture fit the public side of the facade. See docs/buildings/mi.md.
+function cafeteria(k, person) {
+  const { box, lamp, sign, pole, solid, shadow } = k,
+    x = 5.35;
+  const black = 0x20323a,
+    copper = 0xb17347;
+  box(black, x, F + 1.96, 6.91, 8.48, 3.92, 0.17);
+  for (let i = 0; i < 6; i++) {
+    const a = x - 3.5 + i * 1.4;
+    box(i % 2 ? 0x52757b : 0x416067, a, F + 3.46, 6.795, 1.31, 0.8, 0.075);
+    box(steel, a - 0.67, F + 2.09, 6.74, 0.07, 3.84, 0.065);
+    if (i === 5) {
+      box(0x3c5962, a, F + 1.46, 6.78, 1.26, 2.77, 0.065);
+      box(steel, a - 0.45, F + 1.22, 6.68, 0.041, 0.65, 0.08);
+      continue;
+    }
+    for (let j = 0; j < 7; j++) box(j % 2 ? 0xbd8452 : 0xb17444, a - 0.61 + j * 0.2, F + 0.54, 6.05, 0.184, 1.08, 0.12);
+    box(0x293d44, a, F + 1.77, 6.766, 1.33, 1.5, 0.085);
+    if (i < 3) {
+      for (let j = 0; j < 4; j++) {
+        const u = a - 0.49 + j * 0.323;
+        box(mapleColor(j + i), u, F + 1.55, 6.59, 0.195, 0.34, 0.18, 0.08 * (j - 1));
+        box(ivory, u, F + 1.55, 6.483, 0.115, 0.11, 0.015);
+      }
+      box(copper, a, F + 1.35, 6.5, 1.34, 0.062, 0.36);
+    } else {
+      box(steel, a, F + 1.45, 6.33, 1.05, 0.58, 0.47);
+      box(black, a, F + 1.42, 6.073, 0.92, 0.35, 0.08);
+      for (const d of [-1, 1]) pole(ivory, p(a + d * 0.22, F + 1.19, 6.01), p(a + d * 0.22, F + 1.34, 6.01), 0.059);
+    }
+    lamp(0xffe6b2, a, F + 2.46, 6.52, 1.32, 0.049, 0.23);
+  }
+  function mapleColor(j) {
+    return [0xc48652, 0xe5bd8a, 0x92745a, 0x709690][j % 4];
+  }
+  box(birch, x - 0.7, F + 1.105, 6.286, 7.23, 0.106, 0.977);
+  solid(x - 0.7, 6.425, 7.24, 1.27, F, 1.16);
+  shadow(x - 0.7, F, 6.2, 9, 1.64);
+  sign('cafeteria', x - 0.7, F + 2.817, 6.64, 4.1, 0.64, Math.PI);
+  sign('cafePlate', x + 3.5, F + 1.78, 6.672, 0.69, 0.335, Math.PI);
+  // A wayfinding panel at the entrance to wing 6. The room itself is further south.
+  box(black, 54.1, F + 1.86, 7.004, 2.41, 1.17, 0.08);
+  sign('scripts', 54.1, F + 1.86, 6.956, 2.35, 1.12, Math.PI);
+  person?.(k, 10, x - 2.6, F, 5.25, -1.49, 0.96);
 }
 
 function information(kit) {
@@ -303,6 +365,7 @@ export function buildMagistrale(scene, world, atlas, person) {
   galleries(n, true);
   galleries(s, false);
   information(s);
+  cafeteria(s, person);
   suspension(n);
   // Keep the entire walk north of the mats, both stairs and all three portals open.
   let index = 0;
@@ -322,14 +385,18 @@ export function buildMagistrale(scene, world, atlas, person) {
     n.pole(steel, p(u, top - 2.66, v), p(u, top - 2.45, v), 0.278);
     n.pole(0xfff8db, p(u, top - 2.705, v), p(u, top - 2.65, v), 0.252, false);
   }
-  // Guide stripes beyond the two slide mouths.
-  for (const d of [-1, 1])
-    for (const side of [-1, 1]) {
-      const x = 0.84 + d * 7.42,
-        v = -5.95 - d * 0.8 + 0.516 + side * 0.52;
-      n.box(0xcdc6a9, x, F + 0.008, v, 4.19, 0.006, 0.026, -d * 0.0698);
-    }
-  for (const d of [-1, 1]) n.shadow(0.84 + d * 2.44, F, -5.74 - d * 0.8, 10.6, 1.84, -d * 0.0698);
+  // The guide marks continue along the measured last tangent, on both
+  // sides of the actual rolled rim. Use the same samples as the ride.
+  for (let i = 0; i < 2; i++) {
+    const path = slidePath(i, 0.05),
+      tip = sampleAt(path, path.end, {});
+    const [u, v] = NF.l(tip.x, tip.z);
+    const a = Math.atan2(-NF.s * tip.tx + NF.c * tip.tz, NF.c * tip.tx + NF.s * tip.tz);
+    const x = (s, d) => u + s * Math.cos(a) - d * Math.sin(a),
+      z = (s, d) => v + s * Math.sin(a) + d * Math.cos(a);
+    for (const d of [-0.54, 0.54]) n.box(0xdcd2af, x(2.1, d), F + 0.008, z(2.1, d), 4.19, 0.006, 0.026, -a);
+    n.shadow(x(-2.6, 0), F, z(-2.6, 0), 10.6, 1.84, -a);
+  }
   n.sign('exit', 57.8, F + 3.26, -12.24, 1.02, 0.49);
   n.sign('exit', -75.68, F + 3.02, -6.65, 1.05, 0.51, Math.PI / 2);
   n.sign('hs1', 69.32, F + 1.83, -5.98, 2.18, 1.06, -Math.PI / 2);

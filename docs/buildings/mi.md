@@ -198,3 +198,28 @@ of light. The steepest rays blend to a gradient. Compare with `&probe=0`.
 - The north and east entrances to the Magistrale are open. Room doors remain closed.
   The passage west of the hall between the north wing and the library stays walkable.
 - Triangles: `mi` 8707, `mi-hall` 294.
+
+## Batch 29 · South frontage and the slide check
+
+The [room directory](https://nav.tum.de/api/locations/5610.EG.021) identifies **Cafeteria,
+00.10.021** on the ground floor at Boltzmannstraße 3. Its point projects to SF (5.35, 9.10).
+The service window faces the hall directly in front of this location. The counter, lighting and
+closed side door are a reconstruction. The [operator's public list](https://www.studierendenwerk-muenchen-oberbayern.de/gastronomie/standorte-und-oeffnungszeiten/garching/)
+does not establish an active tenant at this address. No hours or service are implied.
+[MPIC course notes](https://nav.tum.de/api/locations/5606.EG.039) belong to 00.06.039,
+SF (53.54, 31.39). A direction panel at wing 6 points into the wing. There is no evidence for a
+public shop opening into the hall at that point. The book displays beside Information remain anonymous.
+
+The gallery and reverse gallery views cited above show opposed troughs, grey rolled edges and markings
+continuing along the floor. A fresh comparison against the 2005 and reverse gallery views supports that arrangement.
+The lane assignment remains provisional. Measured from the *simulation* at 5 cm intervals in NF:
+
+| Approach | Entry u,v | Mouth u,v | Last tip u,v |
+|---|---|---|---|
+| West bridge | -17.55, 1.95 | 0.64, -6.75 | 5.83, -6.39 |
+| East bridge | 19.23, 3.55 | 1.04, -5.15 | -4.15, -4.79 |
+
+Each floor line now starts at the end of its own rim. The top curves from about 1° to about 46°
+after 1.6 m of travel. The views cannot resolve this curve, the exact bar and platform clearances,
+the underside supports or the 2 m gallery depth. Kept the survey and the tested entry interaction.
+The lower part of the west floor remains unresolved.

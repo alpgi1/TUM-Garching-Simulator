@@ -40,7 +40,8 @@ export function diningHall(m) {
   slab(end, hall, size, 11 * b, floor, paving);
   // Service rooms. Close their inner faces and continue the apron into
   // the east doorway. The lower corridor runs all the way to the courtyard.
-  piece(pass - 0.14, hall, x + 0.16, hall + 0.035, floor, ceiling - floor, 'darkSteel');
+  // Leave bays 5–7 clear for the covered north passage. The kitchen starts at bay 7.
+  piece(7 * b, hall, x + 0.16, hall + 0.035, floor, ceiling - floor, 'darkSteel');
   piece(0, hall - 0.18, pass, hall, floor, ceiling - floor);
   piece(0, south, pass, south + 0.19, floor, ceiling - floor);
   piece(x, hall - 0.18, size, hall, floor, ceiling - floor);
