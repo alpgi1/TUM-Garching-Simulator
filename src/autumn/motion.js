@@ -10,10 +10,10 @@ export function gait(id) {
   let speed = 0,
     thrust = 0;
   return {
-    contact(leg, i, dt, grounded, phase, going, run) {
+    contact(leg, i, dt, grounded, phase, going, run, anklePosition = null) {
       const f = (phase + 1 - i * 0.5) % 1,
         end = 0.46 - 0.16 * run;
-      const ankle = leg.foot.getWorldPosition(shift),
+      const ankle = anklePosition ? shift.copy(anklePosition) : leg.foot.getWorldPosition(shift),
         here = feet[i];
       if (!grounded || !dt || going < 0.6 || f < 0.04 || f >= end || ankle.distanceToSquared(here) > 0.03) active[i] = false;
       if (!active[i]) {

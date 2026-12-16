@@ -269,3 +269,27 @@ still need a survey.
 Run `node tools/check/interior.mjs` after baking to walk through the bistro and back, test the
 glazing, traverse all three central galleries and verify the slide order and runouts.
 Run `node tools/check/slide.mjs routes ride edges bike --furnished` for the approaches and rides.
+
+## Batch 38 · The western gallery and ix-quadrat
+
+[TUM Mathematics](https://www.math.cit.tum.de/math/department/outreach-activities/ix-quadrat/)
+places the 9 × 9 m exhibition across from the south entrance and names symmetry as a theme.
+Its photograph shows a yellow geometric frame and its reflections. The department describes
+objects behind glass alongside hands-on exhibits. The
+[room directory](https://nav.tum.de/api/locations/5609.EG.011) confirms 00.09.011.
+[OSM way 104405109](https://www.openstreetmap.org/way/104405109) puts the hall frontage
+at NF (−51.11, −12.04) to (−41.26, −11.13), with the
+[entrance](https://www.openstreetmap.org/node/2092245139) at (−47.36, −11.69).
+The [west bay view](https://commons.wikimedia.org/wiki/File:TUM_MI_Tensegrity.jpg)
+shows blue framing opposite the red porch and slender silver struts on the suspended sphere.
+
+The ground-floor model now follows that diagonal. The two yellow frames, four wireframe solids,
+illumination and sign are original interpretations of the exhibition's subject. The room remains
+closed. No particular window contents, opening dates or exact frame dimensions are implied.
+The [site map](https://www.openstreetmap.org/node/13692205033) near NF (−59.41, −12.61)
+moves forward to the existing wall and uses a schematic of MI's wings. The
+[suspended sculpture](https://www.openstreetmap.org/node/13692205035) moves to NF (−51, −5.4)
+with silver struts and fine tension lines. Its icosahedral arrangement, height, size and attachments
+to adjacent roof beams are approximate. The test in `tools/check/interior.mjs` walks the
+50 m return route past both the map and the exhibition. The mapped points use the same
+OpenStreetMap extract, projection and attribution as M11 above.

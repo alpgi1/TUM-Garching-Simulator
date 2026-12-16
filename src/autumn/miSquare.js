@@ -1,6 +1,7 @@
 // The grove and four flagpoles beside MI HS 1. See docs/buildings/mi.md.
 import * as T from 'three/webgpu';
 import { positionLocal, time, sin, vec3, uv } from 'three/tsl';
+import { tumMark } from './campusBoards.js';
 import { NF } from '../world/magistrale.js';
 import { windUniforms } from '../look/wind.js';
 import { fittings, printShop } from './fittings.js';
@@ -31,27 +32,8 @@ function cloth() {
 
 function doorSigns() {
   return printShop([
-    [
-      'campusMark',
-      '#0065bd',
-      c => {
-        if (new URLSearchParams(location.search).get('marks') === '0') return;
-        // White, interlocked geometric capitals on a TUM-blue panel.
-        c.fillStyle = '#fff';
-        c.translate(25, 32);
-        for (const [x, y, w, h] of [
-          [0, 0, 162, 36],
-          [50, 32, 36, 148],
-          [126, 32, 36, 148],
-          [162, 144, 82, 36],
-          [208, 0, 36, 144],
-          [244, 0, 206, 36],
-          [312, 32, 36, 148],
-          [414, 32, 36, 148],
-        ])
-          c.fillRect(x, y, w, h);
-      },
-    ],
+    ['campusMark', '#0065bd', c => tumMark(c, 25, 32, 450, 180)],
+    ['roofMark', '#e5e6e5', c => tumMark(c, 12, 14, 476, 216, '#0065bd')],
     [
       'mi',
       '#075887',
@@ -142,6 +124,8 @@ export function miSquare(scene, world, person, printed = true) {
     box(zinc, x, 7.99, -17.726, 0.066, 2.9, 0.13);
     box(0x31393e, x, 6.69, -17.74, 0.078, 0.25, 0.157);
   }
+  // The fifth north wing carries the blue initials before the white letters.
+  sign('roofMark', 46.269, 22.95, -24.4, 1.486, 0.79, Math.PI / 2);
   sign('campusMark', 58.796, 9.71, -17.82, 0.565, 0.272, Math.PI);
   sign('hours', 56, 8.17, -17.773, 0.43, 0.24, Math.PI);
   sign('mi', 59.82, 8.36, -17.767, 0.885, 0.538, Math.PI);

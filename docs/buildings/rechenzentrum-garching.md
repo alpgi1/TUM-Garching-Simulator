@@ -1,4 +1,4 @@
-The autumn model adds four roof lights on the south side. See [batch 36 coverage and open questions](city-details.md).
+The autumn model now carries the metal and brick south elevation and raised roof housing. See [coverage and references](city-details.md).
 
 # Rechenzentrum Garching (MPCDF, building D2B)
 
@@ -59,24 +59,24 @@ south-west corner. Walls turned about 13 degrees (the south edge runs from (358.
 
 ## Photo inventory
 
-There is no Panoramax coverage within 150 m (searched 2026-12-14). Commons title to fetch later (from `photos.md`):
-"Garching campus D2B MPCDF.jpg" (CC BY-SA 4.0, 2022-06-23, 4160 px); "Garching Isarstrasse D2.jpg" and "Garching
-Isarstrasse D2A.jpg" show the neighbours. Nothing is known about the walls without them.
+The [public south view](https://commons.wikimedia.org/wiki/File:Garching_campus_D2B_MPCDF.jpg) by JiriMatejicek (2022, CC BY-SA 4.0)
+shows a silver upper skin, blue end panels, a buff lower wall and green lettering. The aspect agrees with the
+surveyed south edge and low east annex. The panel widths and lettering are estimates.
 
 ## Modelling plan
 
 One model `mpcdf-d2b` replacing `8486668`, `8486872` and the south half of `5284478` (or, better, one IPP model with D2A).
 
-- Two flat `block`s (north to 11.6, south to 12.3) with a 0.6 m parapet, walls in `greyPanel` or `whitePanel` until the
-  photo says otherwise, few windows (a computer hall); the plant box as a `block` in `louvre`; the east annex and the west
+- Two flat `block`s (north to 11.6, south to 12.3) with a 0.6 m parapet, silver panels over a brick base
+  and few windows (a computer hall); the plant box as a `block` in `louvre`; the east annex and the west
   porch as small `block`s; the roof lights as `box`es. Roofs `bitumen` (north) and `gravel` or `plate` (south).
-- About 800 triangles. Easy once the wall cladding is known.
+- About 800 triangles before signs and the brick pattern.
 
 New surfaces: none expected.
 
 ## Left out or unsure
 
-- Wall materials, windows and doors: no photo seen.
+- Window and door placement outside the photographed elevation.
 - The split with D2A: where exactly the D2A wall stands at z 18.5-25 (the laser shows the step at z about 25, OSM at
   18.5-24.6).
 - The strip on the west side at 8.0-8.7 (canopy, ramp or pipe bridge).

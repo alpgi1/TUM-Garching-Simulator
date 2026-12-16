@@ -46,8 +46,8 @@ const STYLE_B = [[0.3, 0.8, 0.12, 0.05], [0.25, 0.75, 0.22, 0.06], [0.2, 0.995, 
 
 // Autumn profiles 6..10: SAP, black timber auditorium, ECE, Siemens, MSB.
 if (STYLE.autumn) {
-  STYLE_A.push([1.35,0,1,1], [6.8,.22,.78,0], [2.05,0,1,1], [2.7,.16,.84,0], [1.45,0,1,1]);
-  STYLE_B.push([.05,.95,.1,.047], [.22,.77,.24,.085], [.27,.94,.13,.06], [.23,.88,.25,.06], [.22,.8,.15,.06]);
+  STYLE_A.push([1.35,0,1,1], [2.57,0,1,1], [2.05,0,1,1], [2.7,.135,.865,0], [1.45,0,1,1]);
+  STYLE_B.push([.025,.965,.1,.047], [.03,.56,.14,.06], [.27,.94,.13,.06], [.13,.83,.25,.057], [.22,.8,.15,.06]);
 }
 
 // How much of a surface texture's own colour variation to keep on top of the palette colour (0 = palette colour
@@ -98,9 +98,9 @@ export function facadeNodes(infoTex, facScale, set) {
   // --- per building and per wall data
   const bid = floor(aBid.add(0.5));
   const info = textureLoad(infoTex, ivec2(mod(bid, 256), floor(bid.div(256))));
-  const storeyH = max(info.g, 2.6), style = floor(info.b.div(16).add(0.01)), roofKind = info.b.sub(style.mul(16)), vari = info.a;
+  const standardH = max(info.g, 2.6), style = floor(info.b.div(16).add(0.01)), roofKind = info.b.sub(style.mul(16)), vari = info.a;
   const packed = floor(aFac.w.add(0.5)), kind = mod(packed, 4), top = floor(packed.div(4)).div(8);
-  const u = aFac.x.div(facScale), v = aFac.y.div(facScale), w = max(aFac.z.div(facScale), 0.5);
+  const u = aFac.x.div(facScale), v = aFac.y.div(facScale), w = max(abs(aFac.z).div(facScale), 0.5);
   const isRoof = kind.lessThan(0.5), hasWindows = kind.greaterThan(0.5).and(kind.lessThan(1.5)), isTrim = kind.greaterThan(2.5);
 
   // --- wall frame: N out of the wall, T along u, up along v; the view ray in that frame
@@ -113,20 +113,38 @@ export function facadeNodes(infoTex, facScale, set) {
   const sA = SA.element(style), sB = SB.element(style);
   const nb = max(1, floor(w.div(sA.x).add(0.5))), bw = w.div(nb);
   const bi = floor(u.div(bw)), cu = u.sub(bi.mul(bw));
-  const g0 = STYLE.autumn ? select(style.equal(9), float(2.94), float(.15)) : float(.15);
+  // The signed width identifies elevations rejoined across LoD2 partitions
+  // (cityDetails.js). Their ground floors and upper sills follow the photographs.
+  const special = aFac.z.lessThan(0), sap = style.equal(6), auditorium = style.equal(7);
+  const siemens = style.equal(9), msb = style.equal(10), annex = msb.and(special);
+  const raised = sap.or(siemens).or(auditorium).or(annex);
+  const first = select(sap, 7.6, select(siemens, 7, select(annex, 5.3, 4.35)));
+  const lobby = raised.and(v.lessThan(first));
+  const upper = select(sap.and(v.greaterThan(14.2)), 8.8, first);
+  const g0 = STYLE.autumn ? select(raised, select(lobby, 0, upper), .15) : float(.15);
+  const storeyH = STYLE.autumn ? select(lobby, first, standardH) : standardH;
   const row = floor(v.sub(g0).div(storeyH)), cvS = v.sub(g0).sub(row.mul(storeyH));
   const isHall = style.greaterThan(3.5).and(style.lessThan(4.5));
   const cy = select(isHall, v, cvS);
-  const ribbon = sA.w.greaterThan(0.5);
-  const narrow = STYLE.autumn ? style.equal(10).and(row.equal(0)) : null;
-  const full = STYLE.autumn ? ribbon.and(narrow.not()) : ribbon;
+  const narrow = msb.and(annex.not()).and(row.equal(0));
+  const ribbon = STYLE.autumn ? sA.w.greaterThan(.5).and(narrow.not()).or(lobby) : sA.w.greaterThan(.5);
   const left = STYLE.autumn ? select(narrow, .21, sA.y) : sA.y, right = STYLE.autumn ? select(narrow, .79, sA.z) : sA.z;
-  const x0 = select(full, float(-1e4), left.mul(bw)), x1 = select(full, float(1e4), right.mul(bw));
-  const y0 = select(isHall, top.sub(2.4), sB.x.mul(storeyH)), y1 = select(isHall, top.sub(1.1), sB.y.mul(storeyH));
+  const x0 = select(ribbon, float(-1e4), left.mul(bw)), x1 = select(ribbon, float(1e4), right.mul(bw));
+  let y0 = select(isHall, top.sub(2.4), sB.x.mul(storeyH)), y1 = select(isHall, top.sub(1.1), sB.y.mul(storeyH));
+  let glazed = hasWindows;
+  if (STYLE.autumn) {
+    y0 = select(lobby, select(annex, 2.82, select(auditorium, .27, 1.16)), select(narrow, 1.12, y0));
+    y1 = select(lobby, select(annex, 4.62, select(auditorium, 3.15, select(sap, 5.9, 6.85))), select(narrow, 1.97, y1));
+    const entry = u.greaterThan(8.58).and(u.lessThan(20.64));
+    const hallGlazing = special.and(lobby.not().or(entry));
+    // Siemens south elevation: eleven bays, a wide pier, thirteen bays.
+    const pier = bi.equal(0).or(bi.equal(12)).or(bi.equal(26));
+    const blind = siemens.and(special).and(lobby.not()).and(pier);
+    glazed = hasWindows.and(auditorium.not().or(hallGlazing)).and(blind.not());
+  }
   const D = sB.z, fw = sB.w;
   // windows only in whole storeys below the parapet
   const storeyOK = select(isHall, step(3.5, top), step(0, row).mul(step(row.mul(storeyH).add(g0).add(y1), top.sub(0.55))));
-  const glazed = STYLE.autumn ? hasWindows.and(style.equal(7).and(row.lessThan(.5)).not()) : hasWindows;
   const winMask = band(cu, x0, x1).mul(band(cy, y0, y1)).mul(storeyOK).mul(select(glazed, 1, 0));
 
   // --- ray against the window box (x0..x1, y0..y1, depth D)
@@ -145,7 +163,7 @@ export function facadeNodes(infoTex, facScale, set) {
   const wide = x1.sub(x0).greaterThan(1.6).and(ribbon.not());
   const centre = select(wide, abs(pg.x.sub(x0.add(x1).mul(0.5))), float(1e3));
   const transomY = y0.add(y1.sub(y0).mul(0.74));
-  const transom = select(style.lessThan(0.5).or(style.greaterThan(4.5)).or(style.greaterThan(0.5).and(style.lessThan(1.5))), abs(pg.y.sub(transomY)), float(1e3));
+  const transom = select(style.lessThan(0.5).or(style.equal(5)).or(style.greaterThan(0.5).and(style.lessThan(1.5))), abs(pg.y.sub(transomY)), float(1e3));
   const frameDist = min(min(edgeX, edgeY), min(mullion.sub(fw.mul(0.5)), min(centre, transom).sub(fw.mul(0.3))));
   const onFrame = float(1).sub(aaStep(fw, frameDist));
 
@@ -194,7 +212,8 @@ export function facadeNodes(infoTex, facScale, set) {
   const wallLayer = STYLE.autumn ? select(style.greaterThan(5.5), select(style.equal(7).or(style.equal(10)), int(C), int(M)), defaultLayer) : defaultLayer;
   const palette = select(isHall, mix(walls.element(3), walls.element(7), vari), base);
   const wallTint = STYLE.autumn ? select(style.greaterThan(5.5),
-    select(style.equal(7), vec3(.022,.019,.016), select(style.equal(8), vec3(.52,.49,.42), vec3(.71,.73,.75))), palette) : palette;
+    select(auditorium, vec3(.023,.024,.026), select(narrow.or(annex), vec3(.34,.30,.264),
+      select(style.equal(8), vec3(.52,.49,.42), vec3(.71,.73,.75)))), palette) : palette;
   // texture on the wall: u along, v up (the texture's top at the top), shifted per building so walls don't line up
   const wallUv = vec2(u.add(hash(bid).mul(7.3)), v.negate()).mul(tileOf.element(wallLayer));
   // roofs: 0 flat (gravel or bitumen), 1 green, 2 pitched (clay tiles), 3 metal; their frame in the roof plane has T
@@ -215,7 +234,7 @@ export function facadeNodes(infoTex, facScale, set) {
   const corner = mix(0.9, 1, smoothstep(0, 0.35, min(u, w.sub(u))));
   // streaks under each window sill
   const underSill = band(cu, x0.add(0.05), x1.sub(0.05)).mul(smoothstep(0, .9, y0.sub(cy)).oneMinus()).mul(step(cy, y0)).mul(storeyOK)
-    .mul(select(hasWindows, 1, 0)).mul(n2d(vec2(u.mul(6), v.mul(0.5)), bid, 3).mul(0.5).add(0.5));
+    .mul(select(glazed, 1, 0)).mul(n2d(vec2(u.mul(6), v.mul(0.5)), bid, 3).mul(0.5).add(0.5));
   const panelJoint = select(style.greaterThan(2.5).and(style.lessThan(3.5)),
     float(1).sub(float(1).sub(band(fract(u.div(1.5)), 0.012, 0.988)).mul(0.1)).sub(float(1).sub(band(fract(cvS.div(storeyH)), 0.01, 0.99)).mul(0.08)), float(1));
   // Fine weather traces converge to their mean before the bay is
@@ -233,14 +252,25 @@ export function facadeNodes(infoTex, facScale, set) {
   if (STYLE.autumn) {
     const plinth = smoothstep(.29,.335,v).oneMinus().mul(select(hasWindows,1,0));
     wallAlbedo = mix(wallAlbedo, wallAlbedo.mul(.55).add(vec3(.062,.066,.059)), plinth);
-    // Auditorium boards bow in and out in a long wave. Fade out the 12 cm joints before they can alias.
-    const rib = float(1).sub(band(fract(u.div(.12)), .025, .975)).mul(smoothstep(.03, .12, fwidth(u)).oneMinus());
-    const wave = u.mul(1.13).add(v.mul(.39)).sin().mul(.19);
-    wallAlbedo = wallAlbedo.mul(select(style.equal(7), wave.add(1).sub(rib.mul(.45)), 1));
+    // Horizontal spruce courses on the auditorium, staggered concrete blockwork on MSB.
+    const joint = (q, size, thickness) => {
+      const t = abs(fract(q.div(size)).sub(.5)).oneMinus().sub(.5);
+      const width = max(fwidth(q).div(size), .002);
+      return smoothstep(float(thickness).sub(width),float(thickness).add(width),t)
+        .oneMinus().mul(smoothstep(.22,.96,width).oneMinus());
+    };
+    const mortar = max(joint(v,.2,.031),joint(u.add(floor(v.div(.2)).mul(.2)),.4,.016));
+    const board = joint(v,.12,.038);
+    const seam = joint(u,1.35,.007);
+    const grain = select(annex.or(narrow), mortar.mul(.28), select(auditorium, board.mul(-.61), select(siemens, seam.mul(-.27), 0)));
+    wallAlbedo = wallAlbedo.mul(grain.add(1));
   }
   // the wall texture's relief: texture +u along T, texture +v down the wall (see texarray.js for the green channel)
   const up = vec3(0, 1, 0);
-  const nWall = normalize(T.mul(wallTex.n.x).sub(up.mul(wallTex.n.y)).add(N.mul(max(wallTex.n.z, 0.2))));
+  // Staggering the offset per plank lets the wave catch grazing light as the sun moves.
+  const wave = u.mul(1.26).add(floor(v.div(.12)).mul(.23)).cos().mul(.19);
+  const relief = STYLE.autumn ? select(auditorium, wave, 0) : float(0);
+  const nWall = normalize(T.mul(wallTex.n.x.add(relief)).sub(up.mul(wallTex.n.y)).add(N.mul(max(wallTex.n.z, 0.2))));
 
   // --- combine: wall face, reveal, sill/head, frame, glass
   const N_side = select(d.x.greaterThanEqual(0), T.negate(), T);
@@ -253,13 +283,14 @@ export function facadeNodes(infoTex, facScale, set) {
 
   let albedo = mix(wallAlbedo, wallAlbedo.mul(revealAO), inSide);
   albedo = mix(albedo, mix(wallAlbedo.mul(revealAO), sillCol, capIsSill), inCap);
-  const glassAlbedo = mix(vec3(0), frameCol, onFrame);
+  const framing = STYLE.autumn ? select(msb, vec3(.73,.71,.67), select(auditorium, vec3(.026), frameCol)) : frameCol;
+  const glassAlbedo = mix(vec3(0), framing, onFrame);
   albedo = mix(albedo, glassAlbedo, inGlass);
   // look B: the openings' outlines, the frames and the panel joints as ink lines (ink.js)
   let inkAmt = null;
   if (STYLE.ink) {
     const pu = fwidth(u).max(1e-4), pv = fwidth(v).max(1e-4);
-    const ring = inkWindow(cu, cy, x0, x1, y0, y1, max(pu, pv)).mul(storeyOK).mul(select(hasWindows, 1, 0));
+    const ring = inkWindow(cu, cy, x0, x1, y0, y1, max(pu, pv)).mul(storeyOK).mul(select(glazed, 1, 0));
     const joints = select(style.greaterThan(2.5).and(style.lessThan(3.5)), max(inkJoint(u, float(1.5), float(0.02), pu), inkJoint(cvS, storeyH, float(0.02), pv)), float(0));
     inkAmt = inkAmount(max(max(ring, onFrame.mul(inGlass).mul(0.7)), joints)).mul(select(isRoof.or(isTrim), 0, 1));
     albedo = mix(albedo, inkTone(albedo), inkAmt);
@@ -279,7 +310,7 @@ export function facadeNodes(infoTex, facScale, set) {
   let emissive = glassEmit.mul(glassAmt);
 
   // --- far away: the average of the pattern
-  const cover = select(isHall, float(0.12), mix(0, 1, x1.min(bw).sub(x0.max(0)).div(bw).mul(y1.sub(y0).div(storeyH)))).mul(storeyOK).mul(select(hasWindows, 1, 0));
+  const cover = select(isHall, float(0.12), mix(0, 1, x1.min(bw).sub(x0.max(0)).div(bw).mul(y1.sub(y0).div(storeyH)))).mul(storeyOK).mul(select(glazed, 1, 0));
   const far = clamp(max(fwidth(u).div(bw), fwidth(v).div(storeyH)).mul(2.4).sub(0.3), 0, 1);
   const avgAlbedo = mix(wallAlbedo, mix(vec3(0.02), frameCol, 0.25), cover);
   albedo = mix(albedo, avgAlbedo, far);

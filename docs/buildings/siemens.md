@@ -1,4 +1,4 @@
-The autumn model includes the aluminium grid and window reveals. See [batch 36 coverage and open questions](city-details.md).
+The autumn model joins the south window grid and adds the wide pier, lobby glazing, signs and solar zones. See [coverage and references](city-details.md).
 
 # Siemens Technology Center Garching (TUM building 5932)
 
