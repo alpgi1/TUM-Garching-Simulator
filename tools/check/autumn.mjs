@@ -126,6 +126,18 @@ try {
   assert.ok(away);
   await page.keyboard.press('g');
   assert.ok(await page.evaluate(() => sim.app.paused && sim.app.guide.panel.isOpen));
+  for (const mode of ['dusk', 'night']) {
+    await page
+      .locator('#guide .moments button')
+      .nth(mode === 'dusk' ? 1 : 2)
+      .click();
+    await page.evaluate(() => Promise.all([...document.querySelectorAll('#guide img')].map(img => img.decode())));
+    assert.equal(await page.locator('#guide img.on').getAttribute('data-still'), 'assets/autumn/guide/mi-' + mode + '.webp');
+    assert.match(await page.locator('#guide .arrive').innerText(), /Reload/);
+  }
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('g');
+  assert.match(await page.locator('#guide .arrive').innerText(), /Start here/);
   await page.keyboard.press('Home');
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');

@@ -21,6 +21,9 @@ This is a fan project. It is not made or endorsed by the Technical University of
 The [campus](http://localhost:5391/) and the offline version both start under the maples at MW.
 Press **G** for the campus guide. Use the arrow keys or select a location, then press **Enter** or
 **Start here**. Esc returns to your previous position. Each image shows a view from the simulator.
+Choose **Day**, **Dusk** or **Night** to see that stop at 11:00, 18:30 or 19:30 on 15 October.
+Changing the time reloads the scene at the selected stop and resets the session.
+Opening and closing the guide keeps your current time and position.
 Selecting a stop puts you on foot. Call the bike again with **E** where there is space.
 
 Direct links use `?visit=` followed by one of `mw`, `mi`, `square`, `u6`, `platform`, `terrace`, `stairs`, `mensa`.
