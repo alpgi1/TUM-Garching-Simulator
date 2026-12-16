@@ -2,7 +2,9 @@
 import * as T from 'three/webgpu';
 import { prepareCourtLight } from '../look/courtLight.js';
 import { performancePanel } from './performance.js';
-import { loadPack } from '../data/pack.js';
+import { munichClock } from '../audio/index.js';
+import { walkers, prepareWalks } from './walkers.js';
+import { loadPack, loadJson } from '../data/pack.js';
 import { doorReflections } from './reflections.js';
 import { buildHall } from './hall.js';
 import { guidedWalk } from './walk.js';
@@ -24,9 +26,12 @@ import { miPrint } from './miPrint.js';
 export async function loadAutumn() {
   const loader = new T.TextureLoader();
   const q = new URLSearchParams(location.search);
-  const [pack, maps] = await Promise.all([
+  const travel = q.get('crowd') !== '0' && q.get('walks') !== '0';
+  const [pack, maps, paths] = await Promise.all([
     loadPack('./assets/character/student.bin.gz'),
     Promise.all([loader.loadAsync('./assets/autumn/court.webp'), loader.loadAsync('./assets/autumn/lounge.webp')]),
+    travel ? loadJson('./assets/autumn/paths.json') : null,
+    travel ? prepareWalks() : null,
     prepareDrum(loader),
     !q.has('t') && !q.has('d') && q.get('gi') !== '0' ? prepareCourtLight() : null,
   ]);
@@ -37,7 +42,7 @@ export async function loadAutumn() {
   const { avatar, bag } = student(pack, 0);
   return {
     avatar,
-    install({ scene, models, world, player, camera, sun, renderer, gradeUniforms, params, propsPack, forest, survey }) {
+    install({ scene, models, world, player, camera, sun, renderer, gradeUniforms, params, propsPack, forest, when, survey }) {
       if (!params.has('sun')) sun.intensity = 3.96;
       sun.color.set(0xffdeba);
       if (!params.has('env')) scene.environmentIntensity = 0.73;
@@ -70,6 +75,7 @@ export async function loadAutumn() {
       const flock = detailed && animate ? birds(scene, world) : null;
       const bikes = detailed && params.get('parking') !== '0' ? parkedBikes(scene, world, propsPack, survey) : null;
       const falling = detailed && params.get('leaves') !== '0' ? autumnLeaves(scene, world, forest) : null;
+      const traffic = paths ? walkers(scene, pack, world, camera, player, people, paths, munichClock(when)) : null;
       const shade = contacts(scene, people, world, player),
         moveBag = packMotion(avatar, bag);
       let elapsed = 0;
@@ -86,6 +92,7 @@ export async function loadAutumn() {
           insideMI?.(camera);
           square?.(camera);
           terrace?.(camera);
+          traffic?.update(dt);
           lunch?.(camera);
           entrances?.(camera);
           flock?.(dt, camera);
