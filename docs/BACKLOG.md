@@ -188,7 +188,7 @@ Street furniture and dressing:
 | O1 | [x] (30) | Ranked photo gaps, reference links and views to take in the [audit](buildings/photo-audit.md). |
 | O2 | [ ] | Choose look A or B from the screenshots (B4). |
 | O3 | [~] (35) | Hardware test pending. The [device test](PERFORMANCE.md) defaults to autumn. Historical A and B comparisons are optional. **35.** Comparable software render recorded. A physical Mac run remains open. |
-| O4 | [~] (36) | Listen to the sounds on `?sounds` before `batch-4b` goes to `main`. **34.** 68 clips passed the technical checks including loudness, voices and looping. Subjective listening remains open. **36.** Rendered the west and east MI rides and a 30 s walk through the production mixer. No clipped samples or flagged clicks. A human listening comparison is still outstanding. |
+| O4 | [~] (37) | Listen to the sounds on `?sounds` before `batch-4b` goes to `main`. **34.** 68 clips passed the technical checks including loudness, voices and looping. Subjective listening remains open. **36.** Rendered the west and east MI rides and a 30 s walk through the production mixer. No clipped samples or flagged clicks. A human listening comparison is still outstanding. **37.** Two stereo outdoor beds, a dedicated Wind slider and the [matched walk](AUDIO.md) pass technical checks. The owner’s final listening decision is open. |
 | O5 | [x] (34) | Open the PRs in order: `batch-4b` → `main`, then `batch-5c`, `batch-5d`, `batch-6`. **34.** Merged through batch 26 on main at 1caa4de. Later branches are separate by request. |
 | O6 | [x] (34) | Decide whether the Freesound credit links stay. **34.** Kept the original recording links next to the edited recordings and preserved attribution. |
 

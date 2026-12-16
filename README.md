@@ -171,9 +171,10 @@ Then open http://localhost:5391. The keys:
 | on the bike | W pedals (Shift harder, out of the saddle when slow), S brakes and then rolls back, A and D steer, Space hops |
 | Q | the bike's bell (on the bike) |
 
-Sound starts with the first click or key press (browsers allow nothing before). The volumes (all, effects, ambience)
-and a mute switch are at the bottom of the full map (M); `?sound=0` turns sound off, and `?sounds` opens a page that
-lists and plays every sound with its loudness, licence and author.
+Sound starts with the first click or key press. Open the full map with **M** for volume, effects, ambience, wind
+and mute. **Wind** controls the outdoor breeze and tree rustle together. Set it to zero to keep the birds,
+trains, dining hall and movement sounds. Settings persist on this device. `?sound=0` disables audio and
+`?sounds` opens the [listening desk](docs/AUDIO.md) with previews, loudness, licences and artists.
 
 Add `?debug` to the URL for a frame counter and a free camera: F lets go of the player and flies (Space and C go up and
 down), F again puts the player down there. A shared link starts somewhere else: `?at=x,z,yaw,pitch` at a spot, `?p=mensa`

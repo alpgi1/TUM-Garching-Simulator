@@ -7,12 +7,12 @@
 // docs/plans/4b-sounds.md. Node only: decoding by wasm-audio-decoders, encoding by wasm-media-encoders (LAME), the signal
 // work in tools/sounds/dsp.mjs. Output:
 //
-//   assets/sounds/<id>.mp3     mono MP3, 22.05-44.1 kHz
+//   assets/sounds/<id>.mp3     mono or stereo MP3, 22.05-44.1 kHz
 //   assets/sounds.json         per sound: file, bytes, duration, group, bus, source, loudness and true peak as measured on
 //                              the decoded MP3, and for loops the loop points; per source: title, author, licence, page
 //   CREDITS.md                 the "Sounds" table between its markers is rewritten from the sources that are used
 //
-// Steps: decode, fold to mono, crop, filter, resample, trim silence and fade (one-shots) or crossfade into a loop, set the
+// Steps: decode, fold positional sources to mono, crop, filter, resample, trim silence and fade (one-shots) or crossfade into a loop, set the
 // loudness (BS.1770: momentary for one-shots, integrated for beds), limit the true peak to -1.5 dBTP, encode, decode again
 // and measure. A sound whose decoded MP3 is more than 0.5 LU off its target or over -1 dBTP is made again with the error
 // corrected (at most four times).
@@ -63,10 +63,10 @@ async function sourceBytes(id, r) {
 
 // ------------------------------------------------------------------ one sound
 
-async function encode(x, rate, kbps) {
+async function encode(channels, rate, kbps) {
   const enc = await createMp3Encoder();
-  enc.configure({ sampleRate: rate, channels: 1, bitrate: kbps });
-  const parts = [enc.encode([x]).slice(), enc.finalize().slice()];
+  enc.configure({ sampleRate: rate, channels: channels.length, bitrate: kbps });
+  const parts = [enc.encode(channels).slice(), enc.finalize().slice()];
   const out = new Uint8Array(parts[0].length + parts[1].length);
   out.set(parts[0]); out.set(parts[1], parts[0].length);
   return out;
@@ -75,43 +75,50 @@ async function encode(x, rate, kbps) {
 const measureOf = r => (r.loop ? 'integrated' : 'momentary');
 const level = (x, sr, r) => (r.loop ? D.integrated(x, sr) : D.momentaryMax(x, sr));
 
-/** The sound cut and filtered, before its loudness is set: { x, rate, loopLen } */
+/** Cut and filter each channel, keeping the crossfade and sample positions identical. */
 async function prepare(id, r) {
   const dec = await decode(await sourceBytes(r.src, r), id);
-  let x = mono(dec.channels), sr = dec.sampleRate;
+  const raw = r.stereo ? dec.channels : [mono(dec.channels)];
+  if (r.stereo && raw.length !== 2) throw new Error(`${id}: expected a stereo field recording`);
+  const rate = r.rate ?? 44100;
+  const channels = raw.map(x => prepareChannel(x, dec.sampleRate, r, rate));
+  return { channels, rate, loopLen: r.loop ? channels[0].length : 0 };
+}
+
+function prepareChannel(x, sr, r, rate) {
   const s = SOURCES[r.src];
   if (!s.wav && (r.from != null || r.to != null)) x = x.slice(Math.round((r.from ?? 0) * sr), r.to != null ? Math.round(r.to * sr) : x.length);
   if (r.hp) x = D.biquad(D.biquad(x, sr, 'highpass', r.hp, 0.54), sr, 'highpass', r.hp, 1.31);          // 4th order Butterworth
   if (r.lp) x = D.biquad(D.biquad(x, sr, 'lowpass', r.lp, 0.54), sr, 'lowpass', r.lp, 1.31);
-  const rate = r.rate ?? 44100;
   x = D.resample(x, sr, rate); sr = rate;
-  if (r.loop) {
-    const loop = D.loopify(x, sr, r.loop);
-    return { x: loop, rate, loopLen: loop.length };
-  }
+  if (r.loop) return D.loopify(x, sr, r.loop);
   if (r.from == null && r.to == null) {
     // one-shot from a file: the silence around it goes (relative to its own peak, so quiet recordings keep their tail)
     let peak = 0; for (const v of x) peak = Math.max(peak, Math.abs(v));
     x = D.trim(x, sr, D.db(peak) - 50);
   }
-  return { x: D.fade(x, sr, r.fadeIn ?? 0.002, r.fadeOut ?? 0.015), rate, loopLen: 0 };
+  return D.fade(x, sr, r.fadeIn ?? 0.002, r.fadeOut ?? 0.015);
 }
 
 async function build(id, r, gains) {
-  const { x, rate, loopLen } = await prepare(id, r);
+  const { channels, rate, loopLen } = await prepare(id, r);
   const kbps = r.kbps ?? 64;
-  const before = level(x, rate, r);
+  // The mix targets are mono-compatible levels. Keep a single gain for the stereo image.
+  const before = level(mono(channels), rate, r);
   let g = r.link ? gains[r.link] : D.gain(r.target - before), ceiling = CEILING, best = null;
   if (g == null) throw new Error(`${id}: links to ${r.link}, which is not made yet`);
   for (let pass = 0; pass < 6; pass++) {
-    const scaled = D.scale(x, g);
     let over = 0;
-    for (const v of D.truePeaks(scaled)) over = Math.max(over, v);
-    const limited = Math.max(0, D.db(over) - ceiling);              // dB the limiter takes off the highest peak
-    const y = D.limit(scaled, rate, ceiling);
-    const body = loopLen ? D.periodic(y, Math.round(PAD * rate)) : y;
-    const mp3 = await encode(body, rate, kbps);
-    const back = mono((await decode(mp3, id)).channels);
+    const padded = channels.map(x => {
+      const scaled = D.scale(x, g);
+      for (const v of D.truePeaks(scaled)) over = Math.max(over, v);
+      const y = D.limit(scaled, rate, ceiling);
+      return loopLen ? D.periodic(y, Math.round(PAD * rate)) : y;
+    });
+    const limited = Math.max(0, D.db(over) - ceiling);
+    const mp3 = await encode(padded, rate, kbps);
+    const decoded = (await decode(mp3, id)).channels;
+    const body = mono(padded), back = mono(decoded);
     // where the encoded signal starts in the decode: the encoder delay, found by correlation
     const { lag, corr } = D.align(back, body, 3000, Math.min(body.length >> 2, Math.round(0.3 * rate)), Math.min(8192, body.length >> 1));
     let loop = null, measured = back;
@@ -120,7 +127,7 @@ async function build(id, r, gains) {
       measured = back.subarray(s0, s1);
       loop = { start: +(s0 / rate).toFixed(6), end: +(s1 / rate).toFixed(6), seam: +D.seam(back, s0, s1, Math.round(0.05 * rate)).toFixed(1) };
     }
-    const L = D.loudness(measured, rate), got = r.loop ? L.integrated : L.momentaryMax, tp = D.loudness(back, rate).truePeak;
+    const L = D.loudness(measured, rate), got = r.loop ? L.integrated : L.momentaryMax, tp = Math.max(...decoded.map(c => D.loudness(c, rate).truePeak));
     best = { mp3, loop, loudness: got, truePeak: tp, gain: g, lag, corr, limited, duration: back.length / rate };
     const off = r.link ? 0 : got - r.target;
     if (Math.abs(off) <= 0.25 && tp <= -1) break;
@@ -172,11 +179,11 @@ for (const id of order) {
   writeFileSync(join(OUT, file), b.mp3);
   const group = /\.\d+$/.test(id) ? id.replace(/\.\d+$/, '') : id;
   sounds[id] = {
-    file, bytes: b.mp3.length, duration: +b.duration.toFixed(3), group, bus: busOf(id), source: r.src,
+    file, bytes: b.mp3.length, duration: +b.duration.toFixed(3), group, bus: r.bus ?? busOf(id), source: r.src,
     ...(r.file && { from: r.file }), ...(r.from != null && { cut: [r.from, r.to] }),
     measure: measureOf(r), target: +(r.target ?? b.loudness).toFixed(1), ...(r.link && { link: r.link }),
     loudness: +b.loudness.toFixed(2), truePeak: +b.truePeak.toFixed(2), limited: +b.limited.toFixed(1), gain: +b.gain.toFixed(5),
-    rate: r.rate ?? 44100, kbps: r.kbps ?? 64,
+    rate: r.rate ?? 44100, kbps: r.kbps ?? 64, ...(r.stereo && { channels: 2 }),
     ...(b.loop && { loop: b.loop }),
   };
   console.log(`${id.padEnd(20)} ${(b.mp3.length / 1024).toFixed(1).padStart(6)} kB  ${b.duration.toFixed(2).padStart(6)} s  ` +

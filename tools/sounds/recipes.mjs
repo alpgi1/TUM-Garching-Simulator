@@ -13,6 +13,7 @@
 //   link     take the gain of another recipe instead of a target (keeps a recording's parts at their own levels)
 //   loop     crossfade in seconds: the sound becomes a seamless loop (equal power)
 //   rate     sample rate of the MP3 (44100, 32000 or 22050), kbps its bit rate (mono; LAME takes 32, 40, 48, 64, 80, 96)
+//   stereo   keep L/R for diffuse, non-positional beds (target measured on the mono fold-down)
 //   hp, lp   high- and low-pass corners in Hz, applied before the loudness step
 //   fadeIn, fadeOut  seconds (one-shots get 2 ms and 15 ms unless given)
 //
@@ -84,6 +85,10 @@ export const SOURCES = {
     title: 'Park ambiences (park_ambience_river.wav)', author: 'Thimras', licence: 'CC0 1.0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
     page: 'https://opengameart.org/content/park-ambiences', wav: OGA + 'park_ambience_river.wav', cache: 'opengameart/park_ambience_river',
   },
+  'thimras-wind': {
+    title: 'Park ambiences (park_ambience_wind.wav)', author: 'Thimras', licence: 'CC0 1.0', licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+    page: 'https://opengameart.org/content/park-ambiences', url: OGA + 'park_ambience_wind.wav', cache: 'opengameart/park_ambience_wind.wav',
+  },
   'lampen-ubahn': {
     title: 'St.-Quirin-Platz, 81547 München, Deutschland - u-bahn münchen (the platform at Kolumbusplatz)', author: 'ulrich.lampen, radio aporee ::: maps',
     licence: 'Public Domain Mark 1.0', licenceUrl: 'https://creativecommons.org/publicdomain/mark/1.0/', page: 'https://archive.org/details/aporee_60844_69935',
@@ -152,6 +157,12 @@ add('bird.tit.0', { src: 'mysid-greattit', from: 0.05, to: 2.78, target: -20, ra
 add('amb.traffic', { src: 'ignasd-traffic', from: 10, to: 42.5, loop: 2.5, target: -23, rate: 22050, kbps: 40, hp: 40, lp: 6000 });
 // a stream (the recording is quiet, so it is high-passed against rumble before the gain)
 add('amb.water', { src: 'thimras-river', from: 120, to: 152.5, loop: 2.5, target: -23, rate: 32000, kbps: 48, hp: 120 });
+// Two disjoint sections of the same field take. Cut mic buffeting first, then keep the brighter air for crowns.
+// Different loop lengths (37 and 17 seconds) keep the two layers from repeating together on a short walk.
+const air = { src: 'thimras-wind', bus: 'wind', stereo: true, rate: 32000, kbps: 96 };
+add('amb.breeze', { ...air, from: 55, to: 95, loop: 3, target: -23, hp: 165, lp: 3200 });
+add('amb.canopy', { ...air, from: 146, to: 165, loop: 2, target: -25, hp: 630, lp: 4800 });
+
 // the U-Bahn: the Munich platform at Kolumbusplatz. A train's arrival and departure keep their level against the
 // platform bed (the same gain for all three, set by the arrival)
 add('ubahn.arrive', { src: 'lampen-ubahn', from: 659.5, to: 689.6, target: -23, rate: 22050, kbps: 48, hp: 30, fadeIn: 1.5, fadeOut: 1.2 });

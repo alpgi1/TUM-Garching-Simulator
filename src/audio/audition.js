@@ -1,6 +1,7 @@
 // audition.js: the ?sounds page: every sound of the simulator with a play button, its loudness, size, licence and
 // author, the sounds made in code, and a few scenes (a walk, a run, the bike ride, the U-Bahn, the Mensa) mixed by the
 // same engine as the campus. For listening to everything before a release; nothing here is part of the game.
+import { breeze } from './breeze.js';
 import { slidePreview } from './preview.js';
 import { AudioEngine } from './engine.js';
 import { BikeLogic, fakeRide, FAKE_RIDE_EVENTS } from './bike.js';
@@ -68,7 +69,7 @@ export async function audition(ui) {
       'The recordings were cut and set to a loudness by npm run sounds (tools/sounds.mjs); the rest is made in code (src/audio/procedural.js). ' +
       'Use headphones and a moderate volume: the campus mixes these quieter, by distance and time of day.' }),
     el('p', {}, el('b', { text: 'Worth hearing first: ' }), 'the U-Bahn scenes and ubahn.arrive, ubahn.depart, ubahn.platform; the Mensa scenes and mensa.bed.0, mensa.bed.1; ' +
-      'amb.water; amb.birds; the walk (step.hard, step.grass); bike.bell; the wind and the bike ride, which are made in code.'),
+      'amb.water; amb.birds; the walk (step.hard, step.grass); bike.bell; the stereo breeze and the bike ride.'),
     el('div.bar', {}, el('label', {}, 'Volume ', volume), el('button', { text: 'Stop all', onclick: () => { active.clear(); engine.hush(); root.querySelectorAll('button.on').forEach(b => b.classList.remove('on')); } }),
       el('span', { text: `${Object.keys(manifest.sounds).length} recordings, ${(manifest.bytes / 1e6).toFixed(2)} MB` })));
 
@@ -87,19 +88,19 @@ export async function audition(ui) {
     ['U-Bahn: a train leaving, heard on the landing', () => train(1, 6000, 2.5, 'ubahn.depart')],
     ['Mensa at lunch, from its courtyard', () => mensa(0.6, 3000)],
     ['Mensa at lunch, 20 m away', () => mensa(0.1, 860, false)],
-    ['A windy open field with birds in the morning', () => bed({ wind: { synth: 'wind', bus: 'ambience', gain: 0.6, cutoff: 1000 }, birds: { sound: 'amb.birds', bus: 'ambience', gain: 0.55 } }, 'bird')],
-    ['By a stream', () => bed({ water: { sound: 'amb.water', bus: 'ambience', gain: 0.8, at: null }, wind: { synth: 'wind', bus: 'ambience', gain: 0.25, cutoff: 600 } })],
+    ['A windy open field with birds in the morning', () => bed({ ...breeze(0.9), birds: { sound: 'amb.birds', bus: 'ambience', gain: 0.55 } }, 'bird')],
+    ['By a stream', () => bed({ water: { sound: 'amb.water', bus: 'ambience', gain: 0.8, at: null }, ...breeze(0.3) })],
+    ['Wind, calm', () => bed(breeze(0.12))],
+    ['Wind, a gust', () => bed(breeze(1))],
+    ['Leaves in the trees', () => bed({ leaves: breeze(1, { trees: 1 }).leaves })],
     ['Traffic 30 m from the main road', () => bed({ traffic: { sound: 'amb.traffic', bus: 'ambience', gain: 0.4, lowpass: 3000 } })],
   ];
   root.append(el('table', {}, el('tbody', {}, scenes.map(([name, make], i) => el('tr', {}, el('td', {}, toggle(`scene${i}`, make)), el('td', { text: name }))))));
 
   // generated
-  root.append(el('h2', { text: 'Made in code' }), el('p', { text: 'The bike\'s tyre at 5 m/s on each cover, the wind, and the one-shots. Nothing to credit.' }));
+  root.append(el('h2', { text: 'Made in code' }), el('p', { text: 'The bike\'s tyre at 5 m/s on each cover and the one-shots. Nothing to credit.' }));
   const tyre = { synth: 'tyre', bus: 'bike', gain: 0.25, freq: 1050, q: 0.8, am: 0, amDepth: 0 };
   const made = [
-    ['Wind, calm', () => bed({ w: { synth: 'wind', bus: 'ambience', gain: 0.2, cutoff: 450 } })],
-    ['Wind, a gust', () => bed({ w: { synth: 'wind', bus: 'ambience', gain: 0.8, cutoff: 1200 } })],
-    ['Leaves in the trees', () => bed({ l: { synth: 'leaves', bus: 'ambience', gain: 0.35 } })],
     ['Tyre on asphalt', () => bed({ t: tyre })],
     ['Tyre on paving (joints every 0.6 m)', () => ticks({ t: tyre }, 5 / 0.6)],
     ['Tyre on setts', () => bed({ t: { synth: 'tyre', bus: 'bike', gain: 0.35, freq: 800, q: 0.9, am: 42, amDepth: 0.75 } })],

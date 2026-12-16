@@ -150,6 +150,12 @@ export class Probe {
     return up < 6 ? 1 : 0;
   }
 
+  // The roof above the MW street or MI atrium can be over 16 m up.
+  // Keep the 6 m acoustics probe for close reflections and Mensa levels.
+  overhead(x, y, z) {
+    return this.world.headroom(x, y, z, 45) < 45;
+  }
+
   openness(x, z) {
     const i = Math.floor((x - this.gx0) / STEP), j = Math.floor((z - this.gz0) / STEP);
     return 1 - Math.min(1, this.#share(this.satBuilt, i, j, 15) * 2.5);
