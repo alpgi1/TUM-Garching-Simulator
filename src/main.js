@@ -284,7 +284,10 @@ async function main() {
   // --- sound (batch 4b.3, src/audio/): footsteps, ambience, the bike's generators; ?sound=0 turns it off
   if (params.get('sound') !== '0') app.audio = createAudio(app, { trees: treePack, map: mapJson, when });
   if (app.audio && player.slide) player.slide.sound = app.audio.slide;
-  if (app.ui && courtyard) app.guide = courtyard.campusGuide(app);
+  if (app.ui && courtyard) {
+    app.guide = courtyard.campusGuide(app);
+    app.photo = courtyard.photoMode(app);
+  }
   const sim = installDebug(app);
   // where to start: ?at=x,z,yaw,pitch (a shared spot), ?p=<place> (a shared place: its door), or the spawn
   const at = params.get('at')?.split(',').map(Number), shared = params.get('p');
@@ -321,7 +324,7 @@ async function main() {
     const real = (now - last) / 1000, dt = Math.min(Math.max(real, 0), 0.1);   // the first frame's time can come before `last`
     last = now;
     if (app.paused) performanceFrame && performanceFrame(0);
-    if (app.paused) return;                                              // the full map is open: no 3D frames
+    if (app.paused) { app.photo?.frame(); return; }
     app.update(dt);
     app.render();
     if (performanceFrame) performanceFrame(real);

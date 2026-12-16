@@ -8,6 +8,7 @@ import { walkers, prepareWalks } from './walkers.js';
 import { loadPack, loadJson } from '../data/pack.js';
 import { doorReflections } from './reflections.js';
 import { buildHall } from './hall.js';
+import { photoMode } from './photo.js';
 import { campusGuide } from './guide.js';
 import { guidedWalk } from './walk.js';
 import { contacts, packMotion } from './motion.js';
@@ -102,6 +103,7 @@ export async function loadAutumn() {
       return {
         performancePanel,
         campusGuide,
+        photoMode,
         render() {
           shade();
           if (!group.visible || camera.layers.isEnabled(1)) return;
