@@ -911,3 +911,30 @@ survey, room directory and photographic observations from estimates. No referenc
   The last view prompted two detail corrections. The lower signs now compensate
   for the long print aspect and the soffit lights run across the arcade.
 - Revisited the [Mensa counters](shots/b12-04-counter.jpg) after the batch 11 register pass.
+
+## Batch 13 · Between lectures
+
+- Connected 26 stops over 3,797.7 m of walkable route pairs. The A* bake
+  prefers mapped footways and paved squares, tests against stairs, water,
+  furniture and walls, and leaves room for the approach to the station.
+  This is a central network. Many outlying paths still have no pedestrians.
+- At the default Thursday 11 am, 167 students walk between buildings in addition
+  to the groups at the entrances. Sixteen more can emerge over a train cycle.
+  Lunch affects turns, and term-time demand affects population at load. These
+  are illustrative flows. People try to pass on the right. They can still
+  overlap on a tight corner or clip a static group.
+- Close walkers share a pool of eight full rigs with foot placement. The middle
+  range samples a walk from a half-float texture of affine joint transforms.
+  The far meshes use meshoptimizer, up to 640 triangles in the check. The
+  middle skins still reach 18,426 triangles. Use `?walks=0` to isolate the cost.
+- `node tools/check/footways.mjs` checked connectedness, 1,300 time steps,
+  arrivals, finite bone transforms, three distance levels at six stops and
+  ground clearance at 51 cm intervals. A second bake reproduced the file.
+  For an updated export, query Overpass for ways with highway in footway,
+  pedestrian, path, cycleway, living_street, service, residential, unclassified,
+  tertiary or secondary in (48.2575,11.66,48.271,11.681), with `out geom`.
+  Run `node tools/bake/footways.mjs path/to/export.json`. The committed routes
+  carry the OSM timestamp. Source and licence details are in CREDITS.
+- Chromium WebGL, medium with SMAA, [MW crossing](shots/b13-01-crossing.jpg),
+  [MI square](shots/b13-02-square.jpg), [revised lettering](shots/b13-03-galileo.jpg)
+  and [the southern U6 approach](shots/b13-04-south.jpg).
