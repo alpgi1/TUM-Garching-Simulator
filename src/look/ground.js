@@ -12,6 +12,7 @@
 // a random row of the texture, shifted by whole stones (the bond is kept), so the pattern never repeats either. Broad
 // noise adds the patchiness of real lawns and fields, stains on paving and a darker gutter along kerbs. Water gets its
 // own moving normals and a mirror-like finish.
+import { night, lightAt } from './evening.js';
 import * as THREE from 'three/webgpu';
 import {
   Fn, If, float, vec2, vec3, vec4, int, uniform, uniformArray, positionWorld, textureLoad, texture, ivec2, clamp, floor,
@@ -208,6 +209,7 @@ export function groundMaterial(classTex, set, { detail: groundDetail = null } = 
       const stone = mix(vec3(0.63, 0.66, 0.7), vec3(1.09, 0.91, 0.75), smoothstep(0.22, 0.73, n3.z));
       albedo.mulAssign(mix(stone, vec3(1.13, 0.81, 0.62), soft.element(int(c))));
       outEmit.assign(albedo.mul(light.rgb).mul(vec3(.29,.25,.23)));
+      if (night) outEmit.addAssign(lightAt(p, albedo));
     }
     // batch 6: fallen leaves and worn grass on top (src/look/grounddetail.js; off with ?leaves=0&wear=0)
     if (groundDetail) albedo.assign(groundDetail(albedo, cl, albedoOf, outAo));

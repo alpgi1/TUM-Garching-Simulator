@@ -89,6 +89,7 @@ export function contacts(parent, people, world, player) {
     people.length * 2,
   );
   mesh.name = 'Campus • shoe contact';
+  mesh.layers.enable(1);
   mesh.frustumCulled = false;
   parent.add(mesh);
   const m = new T.Matrix4(),

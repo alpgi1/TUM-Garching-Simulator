@@ -1,5 +1,6 @@
 // The MW entrance and the recessed arc of the drum, in the coordinates of tools/models/mw.mjs.
 // The two glazed openings remain solid to the player. Only the drawing index changes.
+import { night } from '../look/evening.js';
 import * as T from 'three/webgpu';
 import {
   atan,
@@ -72,10 +73,10 @@ function openWindows(mw, group, panorama, moving) {
   const edge = float(1).sub(dot(N, V.negate()).clamp(0, 1)).pow(3);
   panorama.wrapS = T.MirroredRepeatWrapping;
   const sky = texture(panorama, uv)
-    .rgb.mul(mix(0.37, 0.82, high))
+    .rgb.mul(mix(0.37, 0.82, high)).mul(1 - night * .93)
     .add(vec3(0.009, 0.028, 0.046));
   mat.colorNode = mix(sky, live.rgb.mul(0.75).add(vec3(0.021, 0.042, 0.065)), people.mul(0.88));
-  mat.opacityNode = high.mul(0.51).add(0.24).add(edge.mul(0.31)).add(people.mul(0.23)).add(grain.mul(0.074)).min(0.95);
+  mat.opacityNode = high.mul(0.51).add(0.24).add(edge.mul(0.31)).add(people.mul(0.23)).add(grain.mul(0.074)).mul(1 - night * .52).min(0.95);
   const pane = new T.Mesh(g, mat);
   pane.name = 'MW • reflected court';
   pane.applyMatrix4(mw.matrix);
@@ -120,7 +121,7 @@ function poster(parent, x, y, z, yaw, title, caption, fill, w, h) {
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
   map.anisotropy = 4;
-  const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardNodeMaterial({ map, roughness: 0.8 }));
+  const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardNodeMaterial({ map, roughness: 0.8, emissive: 0xffdfaf, emissiveMap: map, emissiveIntensity: night * .7 }));
   o.position.set(x, y, z);
   o.rotation.y = yaw;
   o.receiveShadow = true;

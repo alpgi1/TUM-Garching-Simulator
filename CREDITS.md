@@ -162,3 +162,61 @@ there. All sounds were changed: cut, filtered, mixed to mono, loudness-normalise
 | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) | rubberduck | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 4 |
 
 <!-- sounds:end -->
+
+## Pedestrian routes and crowd models
+
+The walking routes use [OpenStreetMap](https://www.openstreetmap.org/copyright) highways, © OpenStreetMap contributors (ODbL 1.0), retrieved on 15 December 2026. The derived routes in `assets/autumn/paths.json` are available under the same licence. Distant figures use the [meshoptimizer](https://github.com/zeux/meshoptimizer) 1.1 simplifier included with three.js.
+
+MIT License
+
+Copyright (c) 2016-2026 Arseny Kapoulkine
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## Open parking lots
+
+The row centres in `assets/autumn/parking-rows.json` are measurements from
+the Bavarian DOP20 photos credited above. The lot boundaries were checked
+against ways 22757641, 683348588, 953220078, 11562805 and 179269038,
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
+ODbL 1.0. The derived row data is available under ODbL 1.0. Vehicle geometry
+and generic colours are original. No photographic pixels are included.
+
+### Underground station
+
+The platform axis and lift location are based on way 245215106 and node
+3070423728, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+under ODbL 1.0. The derived coordinates are available under the same licence.
+See [station notes](docs/buildings/u6.md) for photographs and measurements.
+The simulation uses original meshes, diagrams and signage.
+
+### Campus cycle routes
+
+The centre lines in `assets/autumn/cycleways.json` use ways 22900877,
+23316547, 24013611, 32458178, 35105017, 179269052 and 727241267.
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+under ODbL 1.0. The derived data is available under ODbL 1.0. Checked the
+alignments against the Bavarian DOP20 imagery credited above.
+
+## Type
+
+- DM Sans by Colophon Foundry. Copyright 2014 The DM Sans Project Authors. [Source](https://github.com/google/fonts/tree/main/ofl/dmsans) · [SIL OFL 1.1](assets/autumn/fonts/dmsans-OFL.txt).
+- Fraunces by Undercase Type, Phaedra Charles and Flavia Zimbardi. Copyright 2018 The Fraunces Project Authors. [Source](https://github.com/google/fonts/tree/main/ofl/fraunces) · [SIL OFL 1.1](assets/autumn/fonts/fraunces-OFL.txt).
+
+Local Latin subsets prepared with FontTools. DM Sans uses optical size 14 at weights 400–800. Fraunces uses optical size 110, weight 575, softness 42 and wonk 1.

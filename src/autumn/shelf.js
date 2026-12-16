@@ -1,0 +1,91 @@
+import { el } from '../ui/panel.js';
+import { deskPanel } from './desk.js';
+
+const symbols = {
+  G: 'M3 19V5l6-2 6 2 6-2v14l-6 2-6-2-6 2zm6-16v14m6-12v14',
+  K: 'M8 3Q12 10 16 3l6 3-2 6-3-1v10H7V11l-3 1-2-6z',
+  C: 'M2 9a2 2 0 012-2h3l2-3h6l2 3h3a2 2 0 012 2v9a2 2 0 01-2 2H4a2 2 0 01-2-2zm14 4a4 4 0 11-8 0 4 4 0 018 0',
+  H: 'M3 6h18M3 12h18M3 18h18',
+  J: 'M5 3h14v18H5Q3 21 3 19V5q0-2 2-2Zm2 0v18m6-8a3 3 0 1 1 0-6 3 3 0 1 1 0 6Zm-2 3h4',
+};
+const mark = key =>
+  el('span.icon', {
+    innerHTML:
+      '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+      symbols[key] +
+      '"/></svg>',
+  });
+
+export function shelf(app, hint) {
+  const { player, ui } = app;
+  const desk = document.getElementById('desk');
+  const guide = document.getElementById('guide-button');
+  const camera = el('button', { 'aria-keyshortcuts': 'C', onclick: () => app.photo.open() }, 'Photo');
+  const walk = document.getElementById('mw-walk');
+  const stats = document.getElementById('mw-perf');
+  const actions = [
+    ['M', 'Map & sound', () => ui.fullmap.open()],
+    ['T', 'Guided walk · 30 s', () => walk.click()],
+    ['P', 'Graphics & performance', () => stats.click()],
+    ['', 'Credits', () => ui.credits.open()],
+  ];
+  const destinations = actions.map(([key, label, go]) =>
+    el(
+      'button',
+      {
+        onclick: () => {
+          panel.close();
+          go();
+        },
+      },
+      label,
+      el('kbd', {}, key || '↗'),
+    ),
+  );
+  const shortcuts = [
+    ['WASD', 'Move'],
+    ['Mouse', 'Look around'],
+    ['Shift', 'Run'],
+    ['Space', 'Jump'],
+    ['E', 'Interact or ride'],
+    ['Q', 'Bike bell'],
+    ['F', 'Change camera'],
+    ['Hold R', 'Get unstuck'],
+  ];
+  const content = el(
+    'div.panel',
+    {},
+    el('section', {}, el('header', {}, el('small', {}, 'BETWEEN LECTURES'), el('h2', {}, 'Campus menu')), el('nav', {}, destinations)),
+    el(
+      'section',
+      {},
+      el('h3', {}, 'Controls'),
+      shortcuts.map(([key, label]) => el('div.line', {}, label, el('kbd', {}, key))),
+    ),
+    el('button.close', { 'aria-label': 'Close', onclick: () => panel.close() }, '×'),
+  );
+  const { panel } = deskPanel(app, {
+    id: 'campus-menu',
+    title: 'Campus menu',
+    key: 'H',
+    label: 'Menu',
+    content,
+    onOpen() {
+      destinations[1].disabled = player.state !== 'walk' || !!player.slide?.active || player.free;
+    },
+  });
+  desk.prepend(guide);
+  desk.insertBefore(camera, desk.lastElementChild);
+  for (const button of desk.children) {
+    const key = button.getAttribute('aria-keyshortcuts');
+    const name = key === 'G' ? 'Explore' : button.lastChild.textContent;
+    button.replaceChildren(mark(key), el('span.label', {}, name), el('kbd', {}, key));
+    button.title = name + ' (' + key + ')';
+    button.setAttribute('aria-label', name);
+  }
+  hint.replaceChildren(el('kbd', {}, 'WASD'), ' to walk   ·   Drag to look   ·   ', el('kbd', {}, 'H'), ' for controls');
+  const hide = () => hint.classList.add('done');
+  desk.addEventListener('click', hide, { once: true });
+  app.renderer.domElement.addEventListener('pointerdown', hide, { once: true });
+  return { panel };
+}

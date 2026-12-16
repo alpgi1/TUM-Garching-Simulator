@@ -1,6 +1,7 @@
 // audition.js: the ?sounds page: every sound of the simulator with a play button, its loudness, size, licence and
 // author, the sounds made in code, and a few scenes (a walk, a run, the bike ride, the U-Bahn, the Mensa) mixed by the
 // same engine as the campus. For listening to everything before a release; nothing here is part of the game.
+import { slidePreview } from './preview.js';
 import { AudioEngine } from './engine.js';
 import { BikeLogic, fakeRide, FAKE_RIDE_EVENTS } from './bike.js';
 import { el } from '../ui/panel.js';
@@ -78,6 +79,8 @@ export async function audition(ui) {
     ['A run on gravel', () => steps(Array(12).fill('gravel'), 3.35, 1)],
     ['Steps under a canopy (the short reverb)', () => steps(Array(8).fill('hard'), 1.54, 0.55, 0.2)],
     ['Landing a jump', () => seq([[0, { sound: 'step.hard.0', bus: 'steps', gain: 0.9, pan: -0.1 }], [0.025, { sound: 'step.hard.3', bus: 'steps', gain: 0.9, pan: 0.1 }], [0, { sound: 'thud.1', bus: 'steps', gain: 0.6 }]])],
+    ['MI · West slide · a seated ride from the bridge to the floor', () => slidePreview(0)],
+    ['MI · East slide · a strong push and a faster ride lying back', () => slidePreview(1, true)],
     ['The bike: a 30 s ride (asphalt, coasting, paving, setts, a lawn, gravel, a kerb, a stop)', () => ride()],
     ['U-Bahn: a train arriving, heard from the top of the stairs', () => train(0.3, 650, 0.25)],
     ['U-Bahn: a train arriving, heard on the landing', () => train(1, 6000, 2.5)],

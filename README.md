@@ -16,10 +16,49 @@ This is a fan project. It is not made or endorsed by the Technical University of
 
 ![MI and the campus from 230 m](docs/shots/b2-03-mi-aerial.jpg)
 
-## Autumn at MW
+## Between lectures
 
-Start the server below and open [the courtyard](http://localhost:5391/?look=autumn). The single-file edition
-starts here automatically. The normal start and the earlier looks are still available in the repository.
+![The illustrated campus cover](docs/shots/b23-01-cover.jpg)
+
+Choose **Enter campus** or press **Enter** to walk. A movement key also works.
+The poster is an original illustration of the courtyard. It takes liberties with the
+view of the Alps. Shared links, guide jumps, diagnostic runs and `?skip` go straight
+into the scene. The cover and the in-game camera respect reduced motion.
+
+The bottom strip opens the guide, studio, passport, camera and menu. **H** shows the controls,
+map, audio settings, guided walk, graphics diagnostics and credits. The original
+keyboard shortcuts remain available throughout the walk.
+
+## Autumn in Garching
+
+The [campus](http://localhost:5391/) and the offline version both start under the maples at MW.
+Press **G** for the campus guide. Use the arrow keys or select a location, then press **Enter** or
+**Start here**. Esc returns to your previous position. Each image shows a view from the simulator.
+Choose **Day**, **Dusk** or **Night** to see that stop at 11:00, 18:30 or 19:30 on 15 October.
+Changing the time reloads the scene at the selected stop and resets the session.
+Opening and closing the guide keeps your current time and position.
+Selecting a stop puts you on foot. Call the bike again with **E** where there is space.
+
+Press **J** for the [campus passport](docs/shots/b24-01-passport.jpg). Pick a stamp for its clue or
+use **Start here** to travel to the start. Walk to MW, change levels at the U6, zoom in photo mode
+on the Galileo terrace, climb the Mensa stairs, cycle 100 m and finish an MI slide. Completed stamps
+are kept locally when storage is available. The cycling distance and the current climb last for the
+session. Collect all six for the [Summit kit](docs/shots/b24-02-summit.jpg) in the studio.
+
+Press **K** to open the [student studio](docs/shots/b22-01-studio.jpg). Drag the portrait or use the arrow
+keys to turn. Pick an outfit, change individual fabrics or try a hat and glasses. **Wear outfit** keeps
+the look on this device when browser storage is available. Esc discards the preview.
+
+Choose **Art print** inside the studio to [see the outfit in the illustration](docs/shots/b26-01-print.jpg).
+**Poster** saves a titled print. **Desktop** and **Phone** save the artwork without text.
+Use **Save PNG**, then **Esc** to return to the fitting. Printing a draft leaves your
+outfit untouched. The [opening poster](docs/shots/b26-02-summit-cover.jpg) wears your
+saved colours and accessories next time you open the walk.
+
+Direct links use `?visit=` followed by one of `mw`, `mi`, `square`, `u6`, `platform`, `terrace`, `stairs`, `mensa`.
+For example [MI slides](http://localhost:5391/?visit=mi) and [Mensa upstairs](http://localhost:5391/?visit=mensa)
+open on the correct floor. An explicit map location takes precedence. Use `?look=classic` to compare
+the earlier appearance. The two style studies are available with `?look=maket` and `?look=maket&ink=1`.
 
 ![The MW entrance from the player camera](docs/shots/b7-04-courtyard.jpg)
 
@@ -29,26 +68,55 @@ either platform. The [building notes](docs/buildings/mi.md) list the photo refer
 
 ![Inside the MI Magistrale](docs/shots/b8-01-magistrale.jpg)
 
+At the U6, walk down to the landing at A, B or C and press **E**. At platform level
+use **E** by either staircase or the central lift to return. The [waiting train](http://localhost:5391/?visit=platform&t=11:01)
+opens its doors and departs on the station clock. You can explore the island on foot.
+See the [station notes](docs/buildings/u6.md) for the reference dimensions and limits.
+
+![The station under Boltzmannstraße](docs/shots/b18-01-platform.jpg)
+
+Cyclists ride eight stretches of designated paths. Look along Galileo towards the north
+or walk the east-west path between MI and MW. `?cycles=0` hides ambient riders.
+`?walks=0` disables both moving groups. Riding your own bike still works.
+[Photo mode](docs/shots/b20-01-photo.jpg) and the [campus guide](docs/shots/b23-03-guide.jpg)
+also work in the standalone build.
+
+Five open car parks fill according to the initial day and time. Use `?cars=0` to clear them.
+
 Run `node tools/check/interior.mjs` to check the instanced poses and furniture layout.
 `npm run check:slide -- routes ride bike edges --furnished` checks the furnished interior.
 
-- Press **T** or click **Walk to MW** for a 30-second approach from the plaza. Press a movement key, click in
+- Press **T** or choose **Guided walk** in the menu for a 30-second approach from the plaza. Press a movement key, click in
   the view or press **T** again to take over.
+- Press **C** for photo mode. Drag or use the arrow keys to look around. Scroll or use + and − to zoom.
+  **Student** hides the walker. **Grid** shows thirds. **Save PNG** downloads the canvas at its current
+  resolution. The controls and grid stay out of the file. Press **Esc** or **C** to restore the original view.
+  **Postcard** opens the [print shop](docs/shots/b25-01-postcard.jpg) with the same shot.
+  Keep the place name or type a caption of up to 28 characters. Choose the Alpine stamp or
+  one of your passport stamps. **Save postcard** downloads a PNG. **Esc** returns to the camera.
+  The map, slide ride, guided walk and free camera have their own controls.
 - Press **P** to see frame time, fps, p95, resolution, draw calls and triangles. The four quality presets
   change resolution limits, shadow size, antialiasing, effects and foliage density. Changing a preset reloads
   the scene. The default is **high**. Use `&preset=low` or `&preset=medium` on slower hardware.
-- Add `&sway=0` for a steady camera, `&crowd=0` to remove pedestrians or `&leaves=0` to hide leaf litter
+- Use `?walks=0` to keep the groups at the stops without foot traffic. Add `&sway=0` for a steady camera, `&crowd=0` to remove pedestrians or `&leaves=0` to hide leaf litter
   and falling leaves. Reduced motion also disables camera sway.
 - The curved window reflection and the rear of the study space are illustrated. The flat doors add moving
   silhouettes on medium and above. The doors stay closed. The students, furniture and signs are a staging study.
   The courtyard has a baked first diffuse bounce for the chosen sun angle. Use `&gi=0` for comparison.
   An explicit time or date such as `&t=11:00` or `&d=2026-10-15` restores the calculated sun angle and skips the bake.
 
-Run `node tools/standalone/autumn.mjs` to build `dist/Garching-7.html` with art, campus data, sound and licences
+Try [MW after sunset](http://localhost:5391/?t=19:30) and [MI square at dusk](http://localhost:5391/?visit=square&t=18:30).
+The sky, office lights and outdoor lighting use Munich local time at load. Travel and station sounds continue
+from that time. The lunch crowd appears on weekdays from 10 am to 3 pm. These hours are staging choices.
+
+Run `node tools/standalone/autumn.mjs` to build `dist/Garching-Campus.html` with art, campus data, sound and licences
 embedded. Run `node tools/check/season.mjs` for light, clothing, motion, leaf and frame statistics checks.
 With Playwright and Chromium installed, run `node tools/check/autumn.mjs` against the dev server or add
 `--standalone` to serve the single file in memory and reject other network requests. Use `--file` for a direct
-local navigation check on browsers that permit it. Set `CHROMIUM_PATH` to use a system Chromium.
+local navigation check on browsers that permit it. Add `--passport` for all six stamps, `--cover` for the
+illustrated entry, `--photo` for a PNG download check or `--postcard` for both exports.
+Use `--print` to verify the three studio downloads and `node tools/check/poster.mjs` to
+check the artwork independently. Set `CHROMIUM_PATH` to use a system Chromium.
 
 The light volume is included. To rebuild after changing the MW structure, run
 `blender -b --factory-startup --python-exit-code 1 -P tools/blender/court_light.py` from the repository root.

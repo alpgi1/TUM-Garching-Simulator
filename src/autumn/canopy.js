@@ -1,5 +1,6 @@
 // Original cutout leaves, drawn once at startup. The branch and card use the same
 // world-space gust. The leaf tips receive a faster, lower amplitude flutter.
+import { night } from '../look/evening.js';
 import * as T from 'three/webgpu';
 import { attribute, vec3, sin, time, positionLocal, cameraPosition, positionWorld, normalize, dot } from 'three/tsl';
 import { windUniforms, gustAt, windNow } from '../look/wind.js';
@@ -129,7 +130,7 @@ export function foliage(map, ground = false) {
         .pow(3);
       m.emissiveNode = attribute('color', 'vec3')
         .mul(vec3(1, 0.79, 0.51))
-        .mul(sun.mul(0.42).add(0.092));
+        .mul(sun.mul(0.42).add(0.092)).mul(1 - night * .965);
     }
     const o = new T.Mesh(g, m);
     o.name = name;

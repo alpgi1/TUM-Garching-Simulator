@@ -49,7 +49,7 @@ export class Input {
       if (e.key === 'Meta') this.held.clear();         // macOS sends no keyup for keys let go while Command is down
       this.held.delete(e.code);
     });
-    addEventListener('blur', () => { this.held.clear(); drag = false; });
+    addEventListener('blur', () => { this.held.clear(); this.once.clear(); drag = false; });
   }
 
   get move() {
