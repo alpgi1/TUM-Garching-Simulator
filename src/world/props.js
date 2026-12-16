@@ -16,6 +16,7 @@
 // Instances are not InstancedMesh: each kind and level is a mesh with instanced geometry, (x, y, z, angle) per
 // instance, refilled with what is in view when the camera moves (the way the trees do it, so motion vectors stay
 // right). Hedges are one merged mesh whose surface is pushed in and out by noise, so they read as clipped foliage.
+import { night } from '../look/evening.js';
 import * as THREE from 'three/webgpu';
 import {
   Fn, If, attribute, vec2, vec3, vec4, float, int, mix, smoothstep, clamp, abs, select, max, normalize, texture, hash, property, sin, cos, dot, sqrt,
@@ -317,6 +318,10 @@ function propMaterial(facade, placed) {
     };
   }
   const col = attribute('color', 'vec3'), am = attribute('aM', 'vec4'), uv = attribute('uv', 'vec2'), shade = am.z;
+  if (night && placed) {
+    const diffuser = positionGeometry.y.greaterThan(3.648).and(positionGeometry.y.lessThan(4.152)).and(shade.lessThan(.5));
+    m.emissiveNode = select(diffuser, vec3(7.7, 5.2, 2.98).mul(night), vec3(0));
+  }
   const isWood = shade.greaterThan(0.5).and(shade.lessThan(1.5)), isConcrete = shade.greaterThan(1.5).and(shade.lessThan(2.5));
   const TIMBER = facade.index('timber'), CONCRETE = facade.index('concrete');
   if (TIMBER < 0 || CONCRETE < 0) throw new Error('props: the facade set needs timber and concrete');

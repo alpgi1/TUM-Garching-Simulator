@@ -1,4 +1,5 @@
 // main.js: load the baked campus and show it.
+import { lightWalks } from './look/evening.js';
 import * as THREE from 'three/webgpu';
 import { STYLE, graphics, preset } from './look/style.js';
 import { loadJson, loadPack } from './data/pack.js';
@@ -120,6 +121,7 @@ async function main() {
   console.assert((GROUND.map(g => g[0]).join() + ',').startsWith(ground.meta.classes.join() + ','), 'ground classes differ between bake and palette');
   if (MAKET) buildVariation(groundTex, treePack);                     // look A: damp and dry patches on the green
   const detailMask = detailPack && (want.leaves || want.wear) ? detailMaskTexture(detailPack) : null;
+  if (autumn) lightWalks(propsPack.arrays.points);
   const groundMat = groundMaterial(groundTex, groundSet, {
     detail: detailMask && groundDetail(detailMask, detailPack.meta.runtime, decalAtlas, { leaves: want.leaves, wear: want.wear }),
   });

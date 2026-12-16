@@ -969,3 +969,21 @@ The west landing was at 4.87 s and the faster east landing near 4.22 s at
 60 Hz. Chromium started and completed both scenes. `npm run check:sounds`
 also passed for all 68 sound files. Listening on real headphones is still
 a separate review.
+
+## Batch 16 · After sunset
+
+- October light now falls off with solar elevation. Lowered the brightness of
+  the reflected courtyard, the clouds and the backlit leaves after the first
+  review. Warm and neutral office windows use deterministic room choices.
+  Fewer are lit after 23:00. Outdoor posts light their surroundings from a
+  one-channel field generated at load. At the entrances one short-range light
+  also catches moving characters. It fades before switching between buildings.
+- The daytime render path omits the lamp texture. The shadows of these extra
+  lights are approximate. The sky keeps the initial time while the pedestrian
+  and transit clocks advance. Some local groups are still present all night.
+  Removed the lunch queue and trays outside the weekday lunch scene.
+- `node tools/check/evening.mjs` checked the Munich day and night transition,
+  attenuation and every one of the 800 mapped posts. Chromium WebGL at 19:30
+  with medium quality and SMAA, [MW](shots/b16-01-mw.jpg),
+  [MI](shots/b16-02-mi.jpg), [U6](shots/b16-03-u6.jpg)
+  and [the empty Mensa court](shots/b16-04-mensa.jpg).
