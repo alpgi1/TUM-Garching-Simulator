@@ -62,3 +62,10 @@ server in Chromium. It holds the refinement queue, checks the interactive
 frame and a web cast, moves the player to MI and checks all tiles and a final
 render. Sizes are decimal MB of encoded response bodies, excluding HTTP headers.
 Keep the separate [device measurements](PERFORMANCE.md) for graphics work.
+
+## Geometry compression
+
+The production web builder uses Meshopt vertex coding for quantised triples
+and kit attributes, plus index sequence coding to preserve the solid prefix.
+It retains the original bakes for the offline file. The decoder ships inside
+the bundle. A site serving the progressive edition needs WebAssembly enabled.

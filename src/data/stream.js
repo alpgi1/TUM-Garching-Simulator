@@ -8,13 +8,13 @@ export const distance = ([x0, z0, x1, z1], { x, z }) => Math.hypot(Math.max(0, x
 export const nearSpawn = tile => distance(tile.bounds, { x: 222.1, z: -271.35 }) < 95;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-export function startDelivery(previews) {
+export function startDelivery(previews, expandTile) {
   const params = new URLSearchParams(location.search);
   const fast =
     !['p', 'at', 'visit', 'debug', 'benchmark', 'perf'].some(key => params.has(key)) &&
     !params.has('look') &&
     params.get('stream') !== '0';
-  delivery = new Delivery(previews, fast);
+  delivery = new Delivery(previews, fast, expandTile);
 }
 
 // First paint uses reduced images at the final GPU dimensions. Updating a
@@ -35,7 +35,8 @@ export async function paintedTexture(loader, url) {
 }
 
 export class Delivery {
-  constructor(previews, fast) {
+  constructor(previews, fast, expandTile) {
+    this.expand = expandTile;
     this.previews = previews;
     this.fast = fast;
     this.jobs = [];
@@ -63,7 +64,7 @@ export class Delivery {
         loadPack(base + tile.name, n => {
           bytes += n;
           onBytes(n);
-        }),
+        }).then(this.expand),
       ),
     );
     first.forEach((tile, i) => (tile.model ? models : chunks).push(primed[i]));
@@ -155,7 +156,7 @@ export class Delivery {
         next.busy = true;
         try {
           const data = await retry(() => loadPack(base + next.name));
-          install(next, data);
+          install(next, await this.expand(data));
           this.pending.splice(this.pending.indexOf(next), 1);
         } catch (error) {
           next.failed = true;
