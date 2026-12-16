@@ -1,6 +1,6 @@
 // walk.mjs: walks the player over the baked campus in Node, without a GPU, and reports where it goes wrong.
 //
-//   node tools/check/walk.mjs [stairs] [approach] [random] [--runs 400] [--seed 1] [--model id] [--campus]
+//   node tools/check/walk.mjs [stairs] [approach] [random] [--runs 400] [--seed 1] [--model id] [--campus] [--autumn]
 //
 // The same Body and CollisionWorld as in the browser, fed from data/pack. Tree trunks are left out (the forest needs a
 // renderer to be built); everything else that stops the player is there: LoD2 chunks, the hand-made models' solid
@@ -11,6 +11,7 @@
 //   approach   straight at every hand-made model from 48 directions
 //   random     runs of 16 s with random turns, runs and jumps, each around a model picked at random (as in batch 4a);
 //              --campus: anywhere
+//   --autumn   include study furniture, outdoor seating, machines and parked bicycles
 //   --model    approach and random runs at this model only
 //
 // A run fails when the player ends up indoors, under a solid part, in water, below the ground, or cannot walk away.
@@ -28,7 +29,7 @@ import { Body } from '../../src/player/body.js';
 const PACK = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'data', 'pack');
 const load = f => decodePack(new Uint8Array(gunzipSync(readFileSync(join(PACK, f)))).buffer);
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i < 0 ? d : +args[i + 1]; };
-const tests = args.filter((a, i) => !a.startsWith('--') && !(i && args[i - 1].startsWith('--') && args[i - 1] !== '--campus'));
+const tests = args.filter((a, i) => !a.startsWith('--') && !(i && args[i - 1].startsWith('--') && !['--campus', '--autumn'].includes(args[i - 1])));
 const only = args.includes('--model') ? args[args.indexOf('--model') + 1] : null;
 const want = t => !tests.length || tests.includes(t), tracing = tests.includes('trace') || tests.includes('probe');
 
@@ -58,6 +59,16 @@ for (const m of models) {
 terrain.meshStep = 2;                                   // as terrain.buildMeshes sets them
 terrain.holes = holes;
 const world = new CollisionWorld({ terrain, ground: groundTex, chunks: [...chunks, ...solids], props: load(manifest.props), forest: { eachTrunk() {} }, campus: manifest.campus });
+
+if (args.includes('--autumn')) {
+  const { buildMagistrale } = await import('../../src/autumn/magistrale.js');
+  const { miSquare } = await import('../../src/autumn/miSquare.js');
+  const { parkedBikes } = await import('../../src/autumn/parking.js');
+  const layout = new THREE.Group();
+  buildMagistrale(layout, world);
+  miSquare(layout, world, null, false);
+  parkedBikes(layout, world, load(manifest.props), models);
+}
 
 // ------------------------------------------------------------------ checks
 

@@ -808,3 +808,49 @@ No new runtime dependency was added. The following are candidates for later work
   The [Hunyuan3D 2.0](https://raw.githubusercontent.com/Tencent-Hunyuan/Hunyuan3D-2/HEAD/LICENSE) and
   [2.1](https://raw.githubusercontent.com/Tencent-Hunyuan/Hunyuan3D-2.1/HEAD/LICENSE) community licences
   exclude the EU and restrict output use there under section 5(c). No separate hosted service terms were verified.
+
+## Batch 8 • inside the MI Magistrale (2026-12-16, Munich)
+
+Continues batch-7 at cfb7d88. The building notes now link the interior references and distinguish the
+survey, room directory and photographic observations from estimates. No reference photos ship.
+
+- Added 29 study tables, benches, laptops, paper, mugs, a counter, glazed shelving, plants,
+  pendants, wing numbers, notices, the west suspension and fabric hangings. Reused the two
+  measured wing frames, door pitch and level heights. Furniture registers 67 collision boxes.
+- Added a blurred skylight response to the tiles, gallery light on brushed steel, a wood grain
+  shader and shoe shadows that follow elevated floors. The existing player rig supplies 12
+  instanced poses for 38 seated and 13 standing people. These background groups are static.
+- `node tools/check/interior.mjs` checked geometry, placements, collisions and visibility.
+  It counted 33 instanced batches and 766,978 triangles before culling, excluding printed panels.
+  The local group is culled beyond the building. A device frame-time measurement is still needed.
+- `node tools/check/slide.mjs routes ride bike edges --furnished` passed. Six round trips from
+  three entrances reached both platforms at 18.35 m, 379 railing runs and 12 bike checks passed.
+  The unassisted ride to each trough end took 4.86 seconds. `node tools/check/season.mjs` passed
+  including the ankle and bag checks at 30, 60 and 144 updates per second.
+- Compared against the references in two passes. The first exposed flat white steel and an
+  incorrect foot shadow height. The revised player views and bridge overview are in
+  `docs/shots/b8-*.jpg` (Chromium, WebGL 2 software renderer, medium, SMAA, 1120 × 700).
+  A first attempt to initialise a standing pose also exposed a missing position, now covered
+  by the structural test.
+- M2 is in. M11 and M12 still lack verified retail layouts and exact slide fittings. The
+  remaining campus and performance work stays in the backlog.
+
+## Batch 9 · MI square and outdoor details across campus
+
+- Compared the east square and red entrance with the three references in
+  [the MI notes](buildings/mi.md#east-square-in-autumn-batch-9). The polished ellipse reflects
+  a 2048 × 512 atlas rendered from the campus itself. Four flags move in the wind.
+  Concrete seats, 15 students, fittings and wayfinding leave both approaches clear.
+- Filled a seeded subset of bicycle racks using the existing distant bicycle in six finishes.
+  The scene keeps collision at every rack and draws bikes within 78 m of the camera.
+  A reserved circle at stair entrances fixes a blocked return from the Galileo north court.
+  Use `&parking=0` for comparison. The autumn leaf pool now follows nearby broadleaf trees
+  across campus, skips pines and the centre of the MW garden, and resets after teleporting.
+- `node tools/check/outside.mjs` checked both MI entrances, the standing groups, culling,
+  leaf relocation and all 432 bicycles in the simplified trunk fixture. The browser uses
+  species-specific trunks so the total may differ. `node tools/check/walk.mjs stairs --autumn`
+  completed 16 return trips. `node tools/check/season.mjs` passed.
+- Player views at medium with SMAA and WebGL in Chromium
+  [flags](shots/b9-01-flags.jpg), [square](shots/b9-02-square.jpg) and [porch](shots/b9-03-porch.jpg).
+  One student moved 30 cm clear of the pole after capture. The daylight reflection approximates
+  distant scenery and does not include people.

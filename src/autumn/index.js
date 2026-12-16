@@ -9,6 +9,13 @@ import { guidedWalk } from './walk.js';
 import { contacts, packMotion } from './motion.js';
 import { buildCourt } from './court.js';
 import { student, students } from './students.js';
+import { parkedBikes } from './parking.js';
+import { miSquare } from './miSquare.js';
+import { prepareDrum } from '../look/drum.js';
+import { autumnLeaves } from './leaffall.js';
+import { extras } from './extras.js';
+import { buildMagistrale } from './magistrale.js';
+import { miPrint } from './miPrint.js';
 
 export async function loadAutumn() {
   const loader = new T.TextureLoader();
@@ -16,6 +23,7 @@ export async function loadAutumn() {
   const [pack, maps] = await Promise.all([
     loadPack('./assets/character/student.bin.gz'),
     Promise.all([loader.loadAsync('./assets/autumn/court.webp'), loader.loadAsync('./assets/autumn/lounge.webp')]),
+    prepareDrum(loader),
     !q.has('t') && !q.has('d') && q.get('gi') !== '0' ? prepareCourtLight() : null,
   ]);
   for (const tex of maps) {
@@ -25,7 +33,7 @@ export async function loadAutumn() {
   const { avatar, bag } = student(pack, 0);
   return {
     avatar,
-    install({ scene, models, world, player, camera, sun, renderer, gradeUniforms, params }) {
+    install({ scene, models, world, player, camera, sun, renderer, gradeUniforms, params, propsPack, forest, survey }) {
       if (!params.has('sun')) sun.intensity = 3.96;
       sun.color.set(0xffdeba);
       if (!params.has('env')) scene.environmentIntensity = 0.73;
@@ -47,19 +55,30 @@ export async function loadAutumn() {
       const swap = buildHall(group, models.group.getObjectByName('model_mw'), maps, reflections.map);
       const drift = buildCourt(group, world, params.get('leaves') !== '0' && params.get('detail') !== '0');
       const animate = params.get('crowd') === '0' ? null : students(group, pack, world, player, camera, people);
-      const shade = contacts(group, people, world, player),
+      const person = animate ? extras(pack) : null;
+      const insideMI =
+        params.get('hall') !== '0' && params.get('detail') !== '0' ? buildMagistrale(scene, world, miPrint(), person) : null;
+      const detailed = params.get('detail') !== '0';
+      const square = detailed ? miSquare(scene, world, person) : null;
+      const bikes = detailed && params.get('parking') !== '0' ? parkedBikes(scene, world, propsPack, survey) : null;
+      const falling = detailed && params.get('leaves') !== '0' ? autumnLeaves(scene, world, forest) : null;
+      const shade = contacts(scene, people, world, player),
         moveBag = packMotion(avatar, bag);
       let elapsed = 0;
       return {
         performancePanel,
         render() {
-          if (!group.visible) return;
           shade();
+          if (!group.visible) return;
           reflections.update(elapsed, camera.position, people);
           elapsed = 0;
         },
         guide: guidedWalk(player, renderer.domElement),
         update(dt) {
+          insideMI?.(camera);
+          square?.(camera);
+          bikes?.update(camera);
+          falling?.(camera, dt, player.body);
           const near = Math.hypot(camera.position.x - 217, camera.position.z + 272) < 110;
           group.visible = near;
           swap(near);

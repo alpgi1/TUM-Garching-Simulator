@@ -23,6 +23,15 @@ starts here automatically. The normal start and the earlier looks are still avai
 
 ![The MW entrance from the player camera](docs/shots/b7-04-courtyard.jpg)
 
+The autumn walk also covers the **MI Magistrale**. Enter through the red north porch or the
+east gable. The mat stack is next to the two slide mouths. Follow the three flights of stairs to
+either platform. The [building notes](docs/buildings/mi.md) list the photo references and estimates.
+
+![Inside the MI Magistrale](docs/shots/b8-01-magistrale.jpg)
+
+Run `node tools/check/interior.mjs` to check the instanced poses and furniture layout.
+`npm run check:slide -- routes ride bike edges --furnished` checks the furnished interior.
+
 - Press **T** or click **Walk to MW** for a 30-second approach from the plaza. Press a movement key, click in
   the view or press **T** again to take over.
 - Press **P** to see frame time, fps, p95, resolution, draw calls and triangles. The four quality presets
