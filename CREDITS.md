@@ -197,3 +197,11 @@ against ways 22757641, 683348588, 953220078, 11562805 and 179269038,
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright),
 ODbL 1.0. The derived row data is available under ODbL 1.0. Vehicle geometry
 and generic colours are original. No photographic pixels are included.
+
+### Underground station
+
+The platform axis and lift location are based on way 245215106 and node
+3070423728, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
+under ODbL 1.0. The derived coordinates are available under the same licence.
+See [station notes](docs/buildings/u6.md) for photographs and measurements.
+The simulation uses original meshes, diagrams and signage.

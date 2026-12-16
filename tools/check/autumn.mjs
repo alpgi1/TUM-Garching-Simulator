@@ -157,9 +157,30 @@ try {
     });
   });
   console.table(visits);
-  assert.equal(visits.length, 7);
+  assert.equal(visits.length, 8);
   assert.ok(visits.every(([, , , , camera, grounded, drift, paused]) => grounded && camera > 1 && drift < 0.1 && !paused));
   assert.ok(Math.abs(visits.at(-1)[2] - 8.15) < 0.1);
+  assert.equal(visits.find(row => row[0] === 'platform')[2], -1.94);
+  for (const [x, z] of [
+    [261.34, -248.51],
+    [243.23, -170.47],
+    [220.64, -89.6],
+  ]) {
+    await page.evaluate(
+      ({ x, z }) => {
+        sim.app.player.put({ x, y: 2.344, z }, Math.PI, 0);
+        sim.step(4);
+      },
+      { x, z },
+    );
+    for (const level of [-1.94, 2.344]) {
+      assert.ok(await page.isVisible('#platform-note'));
+      await page.keyboard.press('e');
+      const at = await page.evaluate(() => sim.step(4));
+      assert.ok(at.grounded && Math.abs(at.y - level) < 0.02, JSON.stringify({ x, z, level, at }));
+    }
+  }
+  console.log('Eight guide positions and three U6 round trips passed');
   await page.evaluate(() => sim.app.ui.credits.open());
   await page.waitForFunction(() => document.getElementById('creditspanel').textContent.includes('MW autumn prototype'));
   assert.deepEqual(errors, []);

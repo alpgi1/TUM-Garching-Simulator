@@ -55,9 +55,9 @@ export function createAudio(app, { trees, map, when = new Date(), base = 'assets
   const _f = new THREE.Vector3(), _u = new THREE.Vector3(), _ear = new THREE.Vector3();
 
   const update = dt => {
+    sys.clock.seconds += dt;
     if (!sys.ready) { sys.steps.length = 0; return; }
     const t0 = performance.now(), body = player.body, free = player.free;
-    sys.clock.seconds += dt;
     let landed = 0;
     if (!body.grounded) falling = Math.max(falling, -body.vel.y);
     else if (!wasGrounded) { landed = falling; falling = 0; }
@@ -76,6 +76,7 @@ export function createAudio(app, { trees, map, when = new Date(), base = 'assets
       steps: free ? [] : sys.steps.splice(0),
       landed: free ? 0 : landed,
       clock: sys.clock,
+      platform: !free && !!player.station?.underground(),
       gust: gustAt(noiseTexture.image.data, _ear.x, _ear.z, shaderTime) * Math.min(1.5, grassUniforms.wind.value),
       bike: { state: sys.bike.state, events: sys.bike.take() },
       slide: { state: sys.slide.state, events: sys.slide.take() },

@@ -117,7 +117,7 @@ export class CollisionWorld {
    */
   support(x, z, reach) {
     reach += 0.05;
-    let y = this.terrain.surfaceAt(x, z);
+    let y = this.lower?.contains(x, reach, z) ? this.lower.floor : this.terrain.surfaceAt(x, z);
     this.#near(x, z, 0, s => {
       if (s.y1 > reach || s.y1 <= y) return;
       if (s.r !== undefined) { if (Math.hypot(x - s.x, z - s.z) < s.r) y = s.y1; return; }
@@ -135,7 +135,7 @@ export class CollisionWorld {
    * Whether a point is inside a building: looking straight up, the first thing above is the back of a roof. (Canopies
    * and overhangs show their underside.) Walls keep the player out; this catches the few gaps between them.
    */
-  indoors(x, y, z) { return this.headroom(x, y, z, 90) < Infinity && this.hitNormal.y > 0; }
+  indoors(x, y, z) { return !this.lower?.contains(x, y, z) && this.headroom(x, y, z, 90) < Infinity && this.hitNormal.y > 0; }
 
   /**
    * Push an upright capsule out of walls and things. p is changed in x and z only.
@@ -225,13 +225,14 @@ export class CollisionWorld {
 
   /** How far a camera can go from `from` along the unit vector `dir`: stopped by buildings, hedges and walls, and the ground. */
   clearance(from, dir, far, margin = 0.25) {
+    const below = this.lower?.contains(from.x, from.y, from.z);
     let best = this.#cast(from, dir, far + margin, THREE.DoubleSide) - margin;
     best = Math.min(best, far);
     for (let t = 0.3; t < best; t += 0.15) {
       const x = from.x + dir.x * t, y = from.y + dir.y * t, z = from.z + dir.z * t;
-      let blocked = y < this.terrain.surfaceAt(x, z) + margin;
+      let blocked = below ? y < this.lower.floor + margin || y > 1.73 : y < this.terrain.surfaceAt(x, z) + margin;
       if (!blocked) this.#near(x, z, margin, s => {
-        if (blocked || !s.solid || y > s.y1 + margin) return;
+        if (blocked || (!s.solid && !below) || y > s.y1 + margin) return;
         const dx = x - s.x, dz = z - s.z;
         blocked = Math.abs(dx * s.c - dz * s.s) < s.hx + margin && Math.abs(dx * s.s + dz * s.c) < s.hz + margin;
       });

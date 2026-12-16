@@ -157,6 +157,8 @@ export class Player {
   /** E: get on, get off, or call the bike, as fits where the player is. */
   interact() {
     if (this.free) return null;
+    const transfer = this.station?.interact();
+    if (transfer) return transfer;
     const slid = this.slide?.interact();                // batch 6: the mats and the slides' platforms
     if (slid) return slid;
     if (this.state === 'ride') { this.leaving = true; return 'off'; }

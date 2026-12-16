@@ -50,6 +50,18 @@ export const stops = [
     4,
   ],
   [
+    'platform',
+    'U6 platform',
+    'Below Boltzmannstraße',
+    'Watch a train pull in under the star lights. Press E at an exit to return to the street.',
+    'b18-01-platform',
+    251.125,
+    -1.94,
+    -211.467,
+    178.37,
+    3,
+  ],
+  [
     'terrace',
     'Galileo terrace',
     'North courtyard',

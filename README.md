@@ -23,7 +23,7 @@ Press **G** for the campus guide. Use the arrow keys or select a location, then 
 **Start here**. Esc returns to your previous position. Each image shows a view from the simulator.
 Selecting a stop puts you on foot. Call the bike again with **E** where there is space.
 
-Direct links use `?visit=` followed by one of `mw`, `mi`, `square`, `u6`, `terrace`, `stairs`, `mensa`.
+Direct links use `?visit=` followed by one of `mw`, `mi`, `square`, `u6`, `platform`, `terrace`, `stairs`, `mensa`.
 For example [MI slides](http://localhost:5391/?visit=mi) and [Mensa upstairs](http://localhost:5391/?visit=mensa)
 open on the correct floor. An explicit map location takes precedence. Use `?look=classic` to compare
 the earlier appearance. The two style studies are available with `?look=maket` and `?look=maket&ink=1`.
@@ -35,6 +35,13 @@ east gable. The mat stack is next to the two slide mouths. Follow the three flig
 either platform. The [building notes](docs/buildings/mi.md) list the photo references and estimates.
 
 ![Inside the MI Magistrale](docs/shots/b8-01-magistrale.jpg)
+
+At the U6, walk down to the landing at A, B or C and press **E**. At platform level
+use **E** by either staircase or the central lift to return. The [waiting train](http://localhost:5391/?visit=platform&t=11:01)
+opens its doors and departs on the station clock. You can explore the island on foot.
+See the [station notes](docs/buildings/u6.md) for the reference dimensions and limits.
+
+![The station under Boltzmannstraße](docs/shots/b18-01-platform.jpg)
 
 Five open car parks fill according to the initial day and time. Use `?cars=0` to clear them.
 
