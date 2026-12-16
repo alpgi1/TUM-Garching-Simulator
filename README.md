@@ -36,6 +36,8 @@ either platform. The [building notes](docs/buildings/mi.md) list the photo refer
 
 ![Inside the MI Magistrale](docs/shots/b8-01-magistrale.jpg)
 
+Five open car parks fill according to the initial day and time. Use `?cars=0` to clear them.
+
 Run `node tools/check/interior.mjs` to check the instanced poses and furniture layout.
 `npm run check:slide -- routes ride bike edges --furnished` checks the furnished interior.
 

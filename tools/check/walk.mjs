@@ -11,7 +11,7 @@
 //   approach   straight at every hand-made model from 48 directions
 //   random     runs of 16 s with random turns, runs and jumps, each around a model picked at random (as in batch 4a);
 //              --campus: anywhere
-//   --autumn   include study furniture, outdoor seating, machines and parked bicycles
+//   --autumn   include study furniture, outdoor seating, machines, parked cars and bicycles
 //   --model    approach and random runs at this model only
 //
 // A run fails when the player ends up indoors, under a solid part, in water, below the ground, or cannot walk away.
@@ -63,6 +63,7 @@ const world = new CollisionWorld({ terrain, ground: groundTex, chunks: [...chunk
 if (args.includes('--autumn')) {
   const { buildMagistrale } = await import('../../src/autumn/magistrale.js');
   const { miSquare } = await import('../../src/autumn/miSquare.js');
+  const { parkedCars } = await import('../../src/autumn/parked.js');
   const { parkedBikes } = await import('../../src/autumn/parking.js');
   const { galileo } = await import('../../src/autumn/galileo.js');
   const { dining } = await import('../../src/autumn/dining.js');
@@ -74,6 +75,8 @@ if (args.includes('--autumn')) {
   dining(layout, world, null, false);
   station(layout, world, null, false);
   parkedBikes(layout, world, load(manifest.props), models);
+  const lots = JSON.parse(readFileSync(new URL('../../assets/autumn/parking-rows.json', import.meta.url)));
+  parkedCars(layout, world, lots, { weekday: 4, seconds: 39600 });
 }
 
 // ------------------------------------------------------------------ checks

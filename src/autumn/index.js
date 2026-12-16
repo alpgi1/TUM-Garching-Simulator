@@ -17,6 +17,7 @@ import { birds } from './birds.js';
 import { galileo } from './galileo.js';
 import { dining } from './dining.js';
 import { station } from './station.js';
+import { parkedCars } from './parked.js';
 import { parkedBikes } from './parking.js';
 import { miSquare } from './miSquare.js';
 import { prepareDrum } from '../look/drum.js';
@@ -29,10 +30,11 @@ export async function loadAutumn() {
   const loader = new T.TextureLoader();
   const q = new URLSearchParams(location.search);
   const travel = q.get('crowd') !== '0' && q.get('walks') !== '0';
-  const [pack, maps, paths] = await Promise.all([
+  const [pack, maps, paths, lots] = await Promise.all([
     loadPack('./assets/character/student.bin.gz'),
     Promise.all([loader.loadAsync('./assets/autumn/court.webp'), loader.loadAsync('./assets/autumn/lounge.webp')]),
     travel ? loadJson('./assets/autumn/paths.json') : null,
+    q.get('detail') !== '0' && q.get('cars') !== '0' ? loadJson('./assets/autumn/parking-rows.json') : null,
     travel ? prepareWalks() : null,
     prepareDrum(loader),
     !q.has('t') && !q.has('d') && q.get('gi') !== '0' ? prepareCourtLight() : null,
@@ -83,6 +85,7 @@ export async function loadAutumn() {
       const entrances = detailed ? station(scene, world, person) : null;
       const flock = detailed && animate ? birds(scene, world) : null;
       const bikes = detailed && params.get('parking') !== '0' ? parkedBikes(scene, world, propsPack, survey) : null;
+      const cars = lots ? parkedCars(scene, world, lots, clock) : null;
       const falling = detailed && params.get('leaves') !== '0' ? autumnLeaves(scene, world, forest) : null;
       const traffic = paths ? walkers(scene, pack, world, camera, player, people, paths, clock) : null;
       const lamps = entranceLight(scene);
@@ -109,6 +112,7 @@ export async function loadAutumn() {
           entrances?.(camera);
           flock?.(dt, camera);
           bikes?.update(camera);
+          cars?.update(camera);
           falling?.(camera, dt, player.body);
           const near = Math.hypot(camera.position.x - 217, camera.position.z + 272) < 110;
           group.visible = near;
