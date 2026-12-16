@@ -42,6 +42,18 @@ export function performancePanel(app, preset) {
     el('div.budget', {}, '30 fps target · 33.3 ms'),
     info,
     actions,
+    el(
+      'button.device-run',
+      {
+        type: 'button',
+        onclick: async () => {
+          if (app.paused || document.querySelector('#device-test')) return;
+          const { showBenchmark } = await import('./benchmark.js');
+          await showBenchmark(app, preset);
+        },
+      },
+      'Test this device  ·  1920 × 1200',
+    ),
     el('small', {}, 'Changing quality restarts the scene.'),
   );
   const button = el(
@@ -94,7 +106,9 @@ export function performancePanel(app, preset) {
       r.drawCalls +
       ' draws   ·   ' +
       (r.triangles / 1e6).toFixed(2) +
-      'M tris';
+      'M tris   ·   ' +
+      Math.round(renderer.info.memory.texturesSize / 1048576) +
+      ' MiB textures';
     g.clearRect(0, 0, 480, 86);
     times.forEach((v, i) => {
       g.fillStyle = v <= 1000 / 30 ? '#80daca' : '#ffb35a';

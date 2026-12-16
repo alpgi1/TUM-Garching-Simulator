@@ -252,7 +252,7 @@ async function main() {
   });
   const app = {
     renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
-    swing, bikeModel, stations, tracks, slides, decals, leaves,
+    activity: courtyard?.activity, fitShadows, swing, bikeModel, stations, tracks, slides, decals, leaves,
     paused: false,                                                       // a panel that stops the 3D view is open (the full map)
     frozen: false,                                                       // sim.freeze(): the world stands still, frames still drawn
     update(dt) {
@@ -349,6 +349,10 @@ async function main() {
   requestAnimationFrame(() => requestAnimationFrame(() => fitShadows()));   // the cascades exist after the first frame
   progress(0.97, 'Lighting the campus');
   arrive(app, ui.loading, params, autumn);
+  if (params.has('benchmark') && courtyard) {
+    const { showBenchmark } = await import('./autumn/benchmark.js');
+    await showBenchmark(app, preset, params.get('benchmark') === 'quick');
+  }
   const walked = () => {                                                 // the controls are explained until they are used
     const { x, y } = player.input.move;
     if (!x && !y) return;

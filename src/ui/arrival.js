@@ -11,7 +11,7 @@ export function arrive(app, loading, params, autumn) {
     }, 800);
     app.ui?.start();
   }
-  if (!autumn || ['debug', 'visit', 'p', 'at', 'perf', 't', 'd', 'skip'].some(key => params.has(key))) return go();
+  if (!autumn || ['benchmark', 'debug', 'visit', 'p', 'at', 'perf', 't', 'd', 'skip'].some(key => params.has(key))) return go();
   const enter = loading.querySelector('button');
   const controller = new AbortController();
   const signal = controller.signal;

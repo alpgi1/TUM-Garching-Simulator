@@ -94,7 +94,7 @@ Magistrale, MI entrance, U6, Mensa, Galileo and the routes between them. Keep ma
 | P9 | [x] (21) | Cycling people using the bike's ride IK; a baked pedalling cycle for the far level of detail. **21.** Thirty ambient riders in the weekday scene on eight shared-path stretches. The nearest uses live IK. Distant riders and bikes share sampled poses. Remaining limits include pedestrian crossings and endpoint fades. |
 | P10 | [ ] | Bus 230: MAN Lion's City 12 (12.19 x 2.55 x 3.06 m), livery from a photo, a timetable, stops 20-40 s, people get on and off. |
 | P11 | [~] (18) | U-Bahn train (later, owner 2026-12-15): seen from the stairwells, arriving every 10 minutes; check which train type runs on the U6 now; the platform model with it. **18.** Playable island, timetable, doors and a six-car C2. The upper landings connect via E. A continuous sight line and boarding remain open. |
-| P12 | [ ] | Budget for all life: under 1.5 ms CPU and 2 ms GPU at 1920x1200, measured with `sim.bench`. |
+| P12 | [~] (32) | P runs paired campus activity samples at 1920 × 1200. Software smoke test recorded. Verify CPU under 1.5 ms and GPU under 2 ms on physical devices. |
 | P13 | [~] (7) | MW trial follow-up. Check foot sliding and near-camera popping. Replace the short loops and visibility cutoff with people who steer around each other and the player. **7.** Stance foot locking, camera fades and local sidestepping around the player are in place. The four walkers still follow short routes and can overlap other people. |
 
 ## 4. Detail (the U6 → MW → MI line first)
@@ -184,7 +184,7 @@ Street furniture and dressing:
 | T6 | [ ] | AI textures: StableMaterials (allowed) or SD-Turbo where they beat the CC0 scans (posters, graphic panels, stylized materials); 8-16 seeds, choose by eye; licences in `CREDITS.md`. |
 | T7 | [ ] | "Powered by Poly Haven" in `CREDITS.md` if its API is used at build time. |
 | T8 | [ ] | Loading: a boot pack of 1-2 MB (the spawn area, low-resolution textures), first playable within 5 MB, the rest streamed by distance in the `bld_x_y` tiles, whole campus within 30-40 MB; fingerprinted file names, long cache life, `index.html` not cached; optional service worker. |
-| T9 | [~] (7) | Budgets: at most ~150 draws in the main pass and ~150 in the shadows, 2-3 M visible triangles, 300-500 MB of GPU textures. **7.** P displays frame pacing, draws and triangle totals and offers four quality presets. Check pass budgets, memory and real frame time on hardware. |
+| T9 | [~] (32) | Report draw submissions by pass, triangles, frame times and tracked textures. Compare against ~150 main draws, ~150 shadow draws, 2–3 M triangles and 300–500 MiB of textures. Hardware measurements remain open. See [procedure](PERFORMANCE.md). |
 | T10 | [ ] | Test a round trip of kit geometry through Blender (UV sets, surface ids, int16 texture coordinates). |
 
 ## 6. Mechanics, interiors and waves (the owner's order of 2026-12-15)
@@ -212,7 +212,7 @@ Street furniture and dressing:
 | O7 | [x] (7) | The owner is not satisfied with the current look (A and B, 2026-12-15): find out what exactly they dislike before more look work (`docs/HANDOVER.md`, section 5). **7.** The owner selected the autumn prototype and approved the MW route for 7A–7C. This resolves the original feedback question. |
 | O1 | [x] (30) | Ranked photo gaps, reference links and views to take in the [audit](buildings/photo-audit.md). |
 | O2 | [ ] | Choose look A or B from the screenshots (B4). |
-| O3 | [ ] | Measure frame times on the Mac: today, A and B. |
+| O3 | [~] (32) | Mac run pending. The [device test](PERFORMANCE.md) defaults to autumn. Historical A and B comparisons are optional. |
 | O4 | [ ] | Listen to the sounds on `?sounds` before `batch-4b` goes to `main`. |
 | O5 | [ ] | Open the PRs in order: `batch-4b` → `main`, then `batch-5c`, `batch-5d`, `batch-6`. |
 | O6 | [ ] | Decide whether the Freesound credit links stay. |
