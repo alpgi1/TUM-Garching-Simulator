@@ -184,3 +184,9 @@ in metres and degrees follow.
 | Illuminated case | 194.8 | 7.4 | -274.15 | 183 | -6 |
 | First bridge and Fachschaft | 174.25 | 7.7 | -270 | 244 | 11 |
 | Rounded landings and green frame | 143.2 | 7.8 | -271.2 | 292 | 20 |
+
+### In-game view
+
+![Open stairs and projecting landings seen from the ground floor](../shots/b39-01-faculty-street.jpg)
+
+The blue lift sign beside the display leads to [MW 2001](mw2001.md). Its position is a game shortcut.

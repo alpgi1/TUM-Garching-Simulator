@@ -114,6 +114,7 @@ export class Player {
    * its direction.
    */
   unstuck(fits = null) {
+    if (this.lecture?.inside) return this.lecture.leave();
     this.#settle();
     if (this.state === 'ride') {
       // the trail holds the saddle's spot: the bike's middle is a third of a metre ahead of it
@@ -131,6 +132,7 @@ export class Player {
 
   /** Let go of the player and hold the camera at a point. */
   fly(x, y, z, yaw = this.view.yaw, pitch = this.view.pitch) {
+    if (this.lecture?.inside) this.lecture.leave();
     this.#settle();
     this.web.release(this.body);
     this.free = true;
@@ -165,6 +167,8 @@ export class Player {
   /** E: get on, get off, or call the bike, as fits where the player is. */
   interact() {
     if (this.free || this.web.on || this.body.flying) return null;
+    const room = this.lecture?.interact();
+    if (room) return room;
     const transfer = this.station?.interact();
     if (transfer) return transfer;
     const slid = this.slide?.interact();                // batch 6: the mats and the slides' platforms
@@ -278,6 +282,7 @@ export class Player {
     // Even a frame that compiles a new scene can take longer than the
     // short jump buffer. Keep E until this update, unless focus was lost.
     if (input.pressed('interact', Infinity)) this.interact();
+    if (this.lecture?.inside) return this.lecture.walk(dt);
     if (input.pressed('bell') && this.riding && !this.free) this.bike.emit('bell');
     const look = this.free ? null : input.takeLook(), zoom = this.free ? 0 : input.takeZoom();
     const sliding = !this.free && !!this.slide?.active;   // batch 6: the slide moves the body, the camera and the avatar
@@ -310,7 +315,7 @@ export class Player {
   }
 
   get canSwing() {
-    return !this.free && this.state === 'walk' && !this.input.blocked && !this.input.override &&
+    return !this.lecture?.inside && !this.free && this.state === 'walk' && !this.input.blocked && !this.input.override &&
       !this.slide?.active && !this.slide?.carrying && !this.station?.underground();
   }
 

@@ -81,6 +81,7 @@ export function createAudio(app, { trees, map, when = new Date(), base = 'assets
       steps: free ? [] : sys.steps.splice(0),
       landed: free ? 0 : landed,
       clock: sys.clock,
+      lecture: !!player.lecture?.inside,
       platform: !free && !!player.station?.underground(),
       gust: gustAt(noiseTexture.image.data, _ear.x, _ear.z, shaderTime, wind),
       windStrength: (wind?.strength ?? 1) * grassUniforms.wind.value,

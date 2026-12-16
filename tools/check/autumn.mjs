@@ -91,6 +91,9 @@ try {
     await page.keyboard.up('x');
     assert.ok(await page.evaluate(() => { sim.step(22); return sim.app.player.body.flying; }));
     await start();
+    // The Studio apply button may have been over the dock. Cast onto the scene.
+    await page.mouse.move(400, 200);
+    assert.ok(await page.evaluate(() => document.elementFromPoint(400, 200) === sim.app.renderer.domElement));
     await page.mouse.down({ button: 'right' });
     await page.evaluate(() => sim.step(8));
     await page.keyboard.press('e');
@@ -434,6 +437,10 @@ try {
     assert.equal(await page.evaluate(() => sim.app.activities.run), null);
     assert.ok(await page.evaluate(() => sim.where().z > 75 && sim.where().z < 90));
     console.log('After class, basketball, local score, dash pause and calendar visits passed');
+  }
+  if (process.argv.includes('--morning')) {
+    const { morning } = await import('./morning.mjs');
+    await morning(page);
   }
   await page.evaluate(() => sim.app.ui.credits.open());
   await page.waitForFunction(() => document.getElementById('creditspanel').textContent.includes('MW autumn prototype'));

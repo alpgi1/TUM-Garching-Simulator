@@ -108,6 +108,13 @@ function walk(from, dir, seconds, { run = false, clock = DAY, director = scene.d
 
 if (want('steps')) {
   console.log('steps');
+  const ear = { x: 188.52, y: 15.73, z: -251.19 };
+  const lecture = scene.director().update(DT, {
+    ear, lecture: true, player: { ...ear, speed: 1.4 }, clock: DAY, gust: 1,
+    steps: [{ x: 7.55, y: 5.1, z: 9.6, side: 0 }], landed: 0,
+  });
+  if (Object.keys(lecture.beds).length || lecture.events[0]?.step !== 'hard' || !lecture.reverb)
+    report('MW 2001', 'expected a hard indoor step with room reverb and no outdoor beds');
   // the lawns and footways north of U6 exit A, walking north (the distance is the path walked, not the straight line)
   for (const [run, stride] of [[false, 1.816], [true, 2.39]]) {
     const frames = walk([262, -206], { x: 0, z: -1 }, run ? 14 : 20, { run });

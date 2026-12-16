@@ -142,14 +142,14 @@ export class Director {
     if (pl) {
       const loud = clamp01(0.55 + 0.45 * (pl.speed - 1.4) / 2.6);       // 0.55 walking (1.4 m/s) .. 1 running (4 m/s)
       for (const st of s.steps ?? []) {
-        const set = s.platform ? 'hard' : cover(this.probe.coverAt(st.x, st.y, st.z)).step;
+        const set = s.platform || s.lecture ? 'hard' : cover(this.probe.coverAt(st.x, st.y, st.z)).step;
         const id = this.pick(`step.${set}`);
         if (!id) continue;
         this.stats.steps++; this.stats.sets[set] = (this.stats.sets[set] ?? 0) + 1; this.stats.lastSet = set;
         out.events.push({ sound: id, bus: 'steps', gain: loud * (0.97 + 0.06 * rand()), rate: 0.96 + 0.08 * rand(), pan: st.side ? 0.1 : -0.1, step: set });
       }
       if (s.landed > 1.5) {
-        const set = s.platform ? 'hard' : cover(this.probe.coverAt(pl.x, pl.y, pl.z)).step, k = clamp01((s.landed - 1.5) / 4);
+        const set = s.platform || s.lecture ? 'hard' : cover(this.probe.coverAt(pl.x, pl.y, pl.z)).step, k = clamp01((s.landed - 1.5) / 4);
         for (const side of [0, 1]) {
           const id = this.pick(`step.${set}`);
           if (id) out.events.push({ sound: id, bus: 'steps', gain: 0.6 + 0.4 * k, rate: 0.94 + 0.06 * rand(), pan: side ? 0.1 : -0.1, when: side * 0.025 });
@@ -158,6 +158,10 @@ export class Director {
       }
     }
 
+    if (s.lecture) {
+      out.reverb = 0.28;
+      return out;
+    }
     if (s.platform) {
       out.reverb = 0.34;
       const slot = ubahnSlot(s.clock.seconds);

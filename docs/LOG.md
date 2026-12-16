@@ -1455,3 +1455,33 @@ recovery. Interior, MW street and activities tests passed. Built a 54.1 MB
 offline file from the staged tree. Chromium WebGL on software graphics passed
 the low preset with swing, the campus guide, three U6 round trips, camera
 restoration and MW tour. No physical GPU performance claim.
+
+## Batch 40 · The 08:00 demo
+
+The [room notes](buildings/mw2001.md) separate measured and inferred details.
+The auditorium has its own walking floor and camera layer. Enter through the
+blue lift sign on Faculty Street, choose Explore MW 2001 or use `?visit=mw2001`.
+The gallery is scenery. The [story](ACTIVITIES.md) uses three independent scores.
+Existing basketball results survive. Photographs stay in memory until the result
+is replaced or the page closes. Scores can survive a reload.
+
+- Walked both aisles in both directions. The three timed U6 runs through the
+  entrance and down the right aisle took 23.17, 23.13 and 23.11 seconds at
+  30, 60 and 120 Hz with immediate interaction. The game allows 45 seconds.
+- Verified all 784 optical states and the 2, 4 and 6 turn minimum solutions.
+  Checked both MI walks and four view shapes. In a Chromium playthrough the
+  race took 23.72 seconds and three pictures scored 99/100.
+- The standalone Chromium check covered the free visit, upper exit, unstuck,
+  time limit, retry, sitting, projector, three different JPEG downloads and
+  map reset. Tested the swing, passport, basketball, sound director, stepping,
+  doors and U6. The mouse swing test now aims at a verified canvas pixel
+  after leaving the studio.
+- Checked the [rear landing](shots/b40-01-mw2001.jpg), both projected states
+  and a look back at the audience via direct WebGPU canvas captures. Also
+  tested WebGL. Both used Chromium software rendering. A 1280 × 800 WebGPU
+  check took 1.44 and 1.64 seconds per seated frame including JPEG readback.
+  These numbers describe the cloud renderer and capture cost only.
+- The final streaming build reached its first playable view at 4,006,305
+  encoded bytes, then restored all 82 late tiles. Verified all 397 web
+  resources from the extracted archive and the 70 embedded MP3s. The offline
+  file is 54,120,984 bytes.
