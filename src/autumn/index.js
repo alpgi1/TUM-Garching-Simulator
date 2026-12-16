@@ -10,6 +10,8 @@ import { loadPack, loadJson } from '../data/pack.js';
 import { doorReflections } from './reflections.js';
 import { buildHall } from './hall.js';
 import { photoMode } from './photo.js';
+import { studio } from './studio.js';
+import { readOutfit } from './outfits.js';
 import { campusGuide } from './guide.js';
 import { guidedWalk } from './walk.js';
 import { contacts, packMotion } from './motion.js';
@@ -48,7 +50,8 @@ export async function loadAutumn() {
     tex.colorSpace = T.SRGBColorSpace;
     tex.anisotropy = 4;
   }
-  const { avatar, bag } = student(pack, 0);
+  const style = readOutfit();
+  const { avatar, bag } = student(pack, 0, style);
   return {
     avatar,
     install({ scene, models, world, player, camera, sun, renderer, gradeUniforms, params, propsPack, forest, when, survey }) {
@@ -107,6 +110,7 @@ export async function loadAutumn() {
         performancePanel,
         campusGuide,
         photoMode,
+        studio: app => studio(app, pack, style),
         render() {
           shade();
           if (!group.visible || camera.layers.isEnabled(1)) return;

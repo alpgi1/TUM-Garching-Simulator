@@ -16,6 +16,8 @@ for (const { image } of stops) files[image] = readFileSync(image).toString('base
 let credits = read('CREDITS.md');
 for (const [title, path] of [
   ['Simulator', 'LICENSE'],
+  ['DM Sans', 'assets/autumn/fonts/dmsans-OFL.txt'],
+  ['Fraunces', 'assets/autumn/fonts/fraunces-OFL.txt'],
   ['three.js', 'node_modules/three/LICENSE'],
   ['three-mesh-bvh', 'node_modules/three-mesh-bvh/LICENSE'],
 ]) {
@@ -46,9 +48,11 @@ const bundle = await build({
     },
   ],
 });
+const css = read('src/ui/ui.css').replace(/\.\.\/\.\.\/(assets\/autumn\/fonts\/\w+\.woff2)/g,
+  (_, path) => 'data:font/woff2;base64,' + readFileSync(path).toString('base64'));
 const html = read('index.html')
   .replace('src="./' + stops[0].image + '"', () => 'src="data:image/jpeg;base64,' + files[stops[0].image] + '"')
-  .replace('<link rel="stylesheet" href="./src/ui/ui.css">', () => `<style>${read('src/ui/ui.css')}</style>`)
+  .replace('<link rel="stylesheet" href="./src/ui/ui.css">', () => `<style>${css}</style>`)
   .replace(/<script type="importmap">[\s\S]*?<\/script>/, '')
   .replace(
     '<script type="module" src="./src/main.js"></script>',

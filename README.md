@@ -26,6 +26,10 @@ Changing the time reloads the scene at the selected stop and resets the session.
 Opening and closing the guide keeps your current time and position.
 Selecting a stop puts you on foot. Call the bike again with **E** where there is space.
 
+Press **K** to open the [student studio](docs/shots/b22-01-studio.jpg). Drag the portrait or use the arrow
+keys to turn. Pick an outfit, change individual fabrics or try a hat and glasses. **Wear outfit** keeps
+the look on this device when browser storage is available. Esc discards the preview.
+
 Direct links use `?visit=` followed by one of `mw`, `mi`, `square`, `u6`, `platform`, `terrace`, `stairs`, `mensa`.
 For example [MI slides](http://localhost:5391/?visit=mi) and [Mensa upstairs](http://localhost:5391/?visit=mensa)
 open on the correct floor. An explicit map location takes precedence. Use `?look=classic` to compare

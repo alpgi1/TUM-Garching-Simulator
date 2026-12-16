@@ -213,3 +213,10 @@ The centre lines in `assets/autumn/cycleways.json` use ways 22900877,
 © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)
 under ODbL 1.0. The derived data is available under ODbL 1.0. Checked the
 alignments against the Bavarian DOP20 imagery credited above.
+
+## Type
+
+- DM Sans by Colophon Foundry. Copyright 2014 The DM Sans Project Authors. [Source](https://github.com/google/fonts/tree/main/ofl/dmsans) · [SIL OFL 1.1](assets/autumn/fonts/dmsans-OFL.txt).
+- Fraunces by Undercase Type, Phaedra Charles and Flavia Zimbardi. Copyright 2018 The Fraunces Project Authors. [Source](https://github.com/google/fonts/tree/main/ofl/fraunces) · [SIL OFL 1.1](assets/autumn/fonts/fraunces-OFL.txt).
+
+Local Latin subsets prepared with FontTools. DM Sans uses optical size 14 at weights 400–800. Fraunces uses optical size 110, weight 575, softness 42 and wonk 1.
