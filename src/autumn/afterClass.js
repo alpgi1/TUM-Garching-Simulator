@@ -7,6 +7,7 @@ import { buildCourtGame, courtPoint, courtLocal, onCourt, courtBearing, charge, 
 import { morningPages, notebook, startPoint, deskRoute, raceCue, tickRace } from './morning.js';
 import { lightLab } from './lightLab.js';
 import { fieldStudy } from './fieldStudy.js';
+import { pgdpVisit } from './pgdpVisit.js';
 import { lobby } from './lectureVisit.js';
 export { startPoint, deskRoute, tickRace };
 
@@ -39,7 +40,7 @@ function courtBadge() {
       '"/></svg>',
   });
 }
-export function afterClass(app) {
+export function afterClass(app, hasRechnerhalle) {
   const { player, scene, world, camera, ui } = app,
     court = buildCourtGame(scene, world);
   let store;
@@ -84,6 +85,7 @@ export function afterClass(app) {
     document.body.classList.remove('in-match');
     player.lecture.project(true);
     field.reset();
+    study?.reset();
     run = play = shot = held = null;
     mark.visible = court.ball.visible = false;
     notice = 0;
@@ -94,6 +96,7 @@ export function afterClass(app) {
     if (player.slide?.active || player.input.override || player.free) return;
     pages.close();
     reset();
+    if (mode === 'pgdp' || mode === 'coffee' || mode === 'rechnerhalle') return study?.start(mode);
     if (mode === 'lab') {
       if (!player.lecture.inside) openRoom();
       player.lecture.sit();
@@ -157,10 +160,13 @@ export function afterClass(app) {
     },
   });
 
+  const study = hasRechnerhalle ? pgdpVisit(app, store, () => !run && !play && !field.active && !pages.pending, say) : null;
+  player.study = study;
   const pages = morningPages(app, book, {
     start,
     stop: reset,
-    playing: () => !!(run || play || field.active),
+    playing: () => !!(run || play || field.active || study?.guided),
+    study,
     openRoom,
     closeRoom: () => player.lecture.leave(),
     hoops,
@@ -212,6 +218,7 @@ export function afterClass(app) {
       if (notice <= 0) hud.hidden = true;
     }
     pages.update(dt);
+    study?.update(dt);
     if (field.active) {
       if (!app.paused && !player.input.blocked) field.update(dt);
       return;
@@ -304,6 +311,7 @@ export function afterClass(app) {
     update,
     reset,
     court,
+    study,
     get showingResult() {
       return pages.pending;
     },

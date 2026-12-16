@@ -74,16 +74,17 @@ function recycling(kit, u, v, side) {
 function doors(kit) {
   const { box, sign, lamp } = kit,
     z = N_BACK + 0.077;
-  const left = -38,
-    right = 46.72,
-    mid = (left + right) / 2;
-  box(0xe5e6e1, mid, F + 2.099, N_BACK + 0.021, right - left, 4.198, 0.053);
-  box(0x475358, mid, F + 0.069, N_BACK + 0.065, right - left, 0.138, 0.049);
+  // The door kit furnishes the real openings and the wall between them.
+  for (const [left, right] of [[-38,19.3],[37.9,46.72]]) {
+    const mid = (left + right) / 2;
+    box(0xe5e6e1, mid, F + 2.099, N_BACK + 0.021, right - left, 4.198, 0.053);
+    box(0x475358, mid, F + 0.069, N_BACK + 0.065, right - left, 0.138, 0.049);
+  }
   // All u coordinates are door nodes on the ground-floor corridor in OSM.
   const corridors = [-28.41, 6.29, 40.63];
-  for (const x of [-33.52, -28.41, -26.44, -20.08, -11.01, -1.95, 1.17, 6.29, 8.34, 22.79, 31.82, 38.62, 40.63, 42.94, 45.75]) {
+  for (const x of [-33.52, -28.41, -26.44, -20.08, -11.01, -1.95, 1.17, 6.29, 8.34, 38.62, 40.63, 42.94, 45.75]) {
     const passage = corridors.includes(x);
-    const double = passage || x === 22.79 || x === 31.82;
+    const double = passage;
     const width = double ? 1.67 : 1.034;
     box(graphite, x, F + 1.126, z, width + 0.089, 2.252, 0.103);
     for (const d of double ? [-1, 1] : [0]) {
@@ -105,13 +106,11 @@ function doors(kit) {
   for (const [x, key] of [
     [-20.08, 'room9022'],
     [-11.01, 'room7014'],
-    [22.79, 'room5011'],
-    [31.82, 'room5011'],
   ]) {
     box(graphite, x, F + 2.575, z, 1.176, 0.593, 0.1);
     sign(key, x, F + 2.573, z + 0.057, 1.105, 0.539);
   }
-  for (const [i, x] of [-36.3, -23.48, -17.57, -13.68, -7.39, -4.36, 3.58, 10.72, 20.36, 25.68, 29.06, 34.65, 44.38].entries()) {
+  for (const [i, x] of [-36.3, -23.48, -17.57, -13.68, -7.39, -4.36, 3.58, 10.72, 44.38].entries()) {
     const width = x === 44.38 ? 0.854 : 1.99;
     box(aluminium, x, F + 1.704, z, width + 0.13, 1.196, 0.213);
     box(graphite, x, F + 1.706, z + 0.114, width + 0.055, 1.087, 0.034);
@@ -124,8 +123,8 @@ function doors(kit) {
 export function foyer(n, s) {
   doors(n);
   meeting(n);
-  for (const x of [-30.67, -9.36, 9.97, 27.32, 36.64]) recycling(n, x, -11.789, 1);
-  for (const x of [-19.99, 13.66, 27.2]) recycling(s, x, 6.78, -1);
+  for (const x of [-30.67, -9.36, 9.97]) recycling(n, x, -11.789, 1);
+  for (const x of [-19.99, 13.66]) recycling(s, x, 6.78, -1);
 }
 
 export const foyerPrints = [

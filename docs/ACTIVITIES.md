@@ -31,6 +31,38 @@ Select any print on the result page to keep that JPEG. Nothing is uploaded. Imag
 ![Framing the sphere in the MI hall](shots/b40-03-field.jpg)
 
 
+## PGdP · Java exam
+
+A standalone, untimed practice problem set in the [MI Rechnerhalle](buildings/mi.md).
+The question and test cases are original. Completing it leaves the three
+morning chapters and their scores unchanged.
+
+1. Choose **Story → PGdP · Java exam** or open `?visit=pgdp`. Walk through
+   the doors under the abacus. Turn right beyond the swing of the door,
+   then left along the last row. Press **E** beside the open laptop at 1-6-1.
+   Alternatively, choose **Visit MI café** or `?visit=coffee` and press **E**
+   near the pickup end of the counter to get directions across the hall.
+2. Edit the body of `freeSeats(int seats, int students)`. Use **Run examples**
+   or **Ctrl/⌘ + Enter** to check the three examples. **Submit** checks ten
+   cases in all. A failed check displays the first differing result. The
+   **Hint** and **Java subset** buttons give help.
+3. **Esc** returns to the aisle and keeps the draft until you reload.
+   After passing, **Back to the lab** records a local checkmark when storage
+   is available. You can also explore the room directly with `?visit=rechnerhalle`.
+
+![The PGdP editor and example inputs](shots/b41-04-pgdp.jpg)
+
+The offline evaluator parses a small Java method body locally. It supports
+32-bit integers, booleans, local variables, assignment, arithmetic, comparisons,
+short-circuit logic, if/else, the conditional operator, return and selected
+Math functions. It accepts up to 2,000 characters and 512 tokens. Classes,
+imports, user functions and loops are outside the subset. No Java installation,
+network requests or code uploads are involved.
+
+Run `node tools/check/javaExercise.mjs` for the language tests and add
+`--pgdp` to `node tools/check/autumn.mjs` to exercise the in-game route,
+editing, interruption, submission and return to walking in Chromium.
+
 ## Five at the court
 
 The outdoor court follows [OSM way 479320868](https://www.openstreetmap.org/way/479320868). The two hoops are 3.05 m above the local surface. Linework, chain nets and boards are fitted to the footprint. Hoop dimensions and post placement are estimates. Walk to pick a distance. The nearer basket is selected automatically. Hold Z to raise the ball and release when the indicator reaches the gold band. Score two points inside 6.75 m and three beyond, with five attempts. A fixed substep handles rim, board and ground contacts.

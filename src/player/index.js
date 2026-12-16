@@ -169,6 +169,8 @@ export class Player {
     if (this.free || this.web.on || this.body.flying) return null;
     const room = this.lecture?.interact();
     if (room) return room;
+    const desk = this.study?.interact();
+    if (desk) return desk;
     const transfer = this.station?.interact();
     if (transfer) return transfer;
     const slid = this.slide?.interact();                // batch 6: the mats and the slides' platforms

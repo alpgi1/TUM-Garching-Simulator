@@ -1,6 +1,7 @@
 @import './morning.css';
 @import './fieldStudy.css';
 @import './lightLab.css';
+@import './pgdp.css';
 
 /* ui.css: the shell. One font, one text colour (levels by opacity: 1, 0.7, 0.5), one panel style, TUM blue as the
    only accent (the active item, the player, the chosen spot). Three kinds of element:

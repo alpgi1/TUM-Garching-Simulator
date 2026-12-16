@@ -1,3 +1,6 @@
+import { workstationPrints } from './rechnerDesks.js';
+import { doorPrints } from './rechnerDoors.js';
+import { coffeePrints } from './miCoffee.js';
 import { foyerPrints } from './miFoyer.js';
 import { exhibitPrint } from './ixQuadrat.js';
 import { printShop } from './fittings.js';
@@ -47,6 +50,9 @@ export function miPrint() {
   const designs = [
     exhibitPrint,
     ...foyerPrints,
+    ...coffeePrints,
+    ...doorPrints,
+    ...workstationPrints,
     [
       'cafeteria',
       '#21414a',

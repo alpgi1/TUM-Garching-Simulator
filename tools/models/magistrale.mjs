@@ -6,6 +6,7 @@
 //
 // Kept plain so that a later batch can dress it (furniture, lamps, signs, posters): one storey's office front is one
 // wall with doors and windows, every railing is one call of `railing`.
+import { RECHNER } from '../../src/world/rechner.js';
 import { BISTRO, SOUTH_BAY, inBistro } from '../../src/world/miBistro.js';
 import { Model, DEG } from './kit.mjs';
 import {
@@ -73,9 +74,15 @@ m.slab([n(GW, N_BACK), n(N_EAST, N_BACK), n(N_EAST, -12.6), n(GE, -12.6), n(GE, 
 function front(a, b, south = false) {
   const L = Math.hypot(b[0] - a[0], b[1] - a[1]), openings = [];
   for (const y of [FLOOR, ...LEVELS]) for (let q = 1.5; q + 6 < L; q += 7.2) {
+    if (!south && y === FLOOR && N_EAST - q > RECHNER.west && N_EAST - q - 5.1 < RECHNER.east) continue;
     if (south && y === FLOOR && inBistro(S_WEST + q + 2.55, 5.1)) continue;
     openings.push({ s0: q, s1: q + 1.1, y0: y, y1: y + 2.2, depth: 0.08, mat: 'magiDoor', side: 'magiWall' });
     openings.push({ s0: q + 2.5, s1: q + 5.1, y0: y + 1.0, y1: y + 2.4, depth: 0.1, mat: 'magiWindow', side: 'magiWall' });
+  }
+  if (!south) for (const {u, height} of RECHNER.doors) {
+    const centre = N_EAST - u;
+    openings.push({ s0: centre - RECHNER.width/2, s1: centre + RECHNER.width/2,
+      y0: FLOOR, y1: FLOOR + height, depth: 0, mat: 'none' });
   }
   if (south) openings.push({
     s0: BISTRO.west - S_WEST, s1: BISTRO.east - S_WEST, y0: FLOOR, y1: LEVELS[0] - SLAB, depth: 0, mat: 'none',
@@ -84,6 +91,26 @@ function front(a, b, south = false) {
 }
 front(n(N_EAST, N_BACK), n(GW, N_BACK));
 front(s(S_WEST, S_BACK), meet(GE, S_BACK), true);
+
+// Rechnerhalle. Both openings and the room floor are part of the continuous
+// collision mesh. The glazing looks out on the actual court, through the
+// ground-floor return removed from the wing in mi.mjs.
+{
+  const {west:a, east:b, back:v, front, height} = RECHNER;
+  const roof = FLOOR + height, room = rectN(a, v, b, front);
+  m.slab(room, FLOOR, 'magiFloor', { along: ALONG_N });
+  m.slab(room, roof, 'magiWall', { down:true, along: ALONG_N });
+  m.wall([n(a,front), n(a,v)], FLOOR, roof, 'magiWall');
+  m.wall([n(b,v), n(b,front)], FLOOR, roof, 'magiWall');
+  m.wall([n(a,v), n(b,v)], FLOOR, roof, 'miAlu', { openings: [
+    {s0: 0.53, s1: 13.93, y0:FLOOR+0.12, y1:roof-0.18, depth:0, mat:'railGlass'},
+  ] });
+  // Cover slab and plinth of the one-storey projection.
+  const court = rectN(a, v, 33.85, -20.6);
+  m.slab(court, roof + 0.17, 'gravel', { along: ALONG_N });
+  for (const [bottom,top] of [[2.2, FLOOR], [roof, roof+0.17]])
+    m.wall([n(a,-20.6), n(a,v), n(33.85,v)], bottom, top, 'miPanel');
+}
 
 // The Bistro has one public entrance off the hall. The other mapped door
 // opens into a service passage outside this room and is modelled shut.

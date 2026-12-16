@@ -142,7 +142,7 @@ const ending = {
   ],
 };
 const valueText = (id, n) => (id === 'dash' ? n.toFixed(2) + ' s' : id === 'lab' ? n + ' turns' : n + ' / 100');
-export function morningPages(app, book, { start, stop, playing, openRoom, closeRoom, hoops, diary }) {
+export function morningPages(app, book, { start, stop, playing, openRoom, closeRoom, hoops, diary, study }) {
   const { player, ui } = app;
   let endingId = null,
     pending = null;
@@ -174,6 +174,26 @@ export function morningPages(app, book, { start, stop, playing, openRoom, closeR
       else openRoom();
     },
   });
+  const cafe = study && el('button.mi-cafe', { onclick: () => start('coffee') }, 'Visit MI café  ↗');
+  const grade = el('small');
+  const exam =
+    study &&
+    el(
+      'button.free-play.pg-exam',
+      { onclick: () => start('pgdp') },
+      el('span.game-icon', {
+        'aria-hidden': 'true',
+        innerHTML:
+          '<svg viewBox="0 0 84 56" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"><rect x="12" y="6" width="60" height="37" rx="4"/><path d="M12 43l-8 7h76l-8-7M33 18l-7 6 7 6m18-12 7 6-7 6m-6-15-6 18"/></svg>',
+      }),
+      el(
+        'span',
+        {},
+        el('b', {}, 'PGdP · Java exam'),
+        el('span', {}, 'Find the open laptop in the Rechnerhalle and solve one Java problem.'),
+      ),
+      grade,
+    );
   const hero = el('section.lecture-hero', {}, el('div.copy', {}, counter, el('h2', {}, 'The 08:00 demo'), storyNote), print());
   const result = el('section.morning-result', { hidden: true });
   const title = el('small', {}, 'STUDENT LIFE　 /　 GARCHING');
@@ -182,7 +202,8 @@ export function morningPages(app, book, { start, stop, playing, openRoom, closeR
     {},
     hero,
     el('div.chapters', {}, options),
-    el('div.morning-actions', {}, visitBtn, stopBtn),
+    el('div.morning-actions', {}, visitBtn, cafe, stopBtn),
+    exam,
     el('div.term', {}, el('h3', {}, 'Open court'), el('span', {}, 'Free play')),
     hoops,
     el('div.term', {}, el('h3', {}, 'Campus calendar'), el('span', {}, 'Visit the area　↗')),
@@ -201,6 +222,7 @@ export function morningPages(app, book, { start, stop, playing, openRoom, closeR
       b.classList.toggle('finished', done);
       b.querySelector('em').textContent = done ? '✓  ' + valueText(id, val) : 'Play  ↗';
     });
+    if (study) grade.textContent = study.passed ? 'PASSED  ✓' : 'PRACTICE  ↗';
     const active = playing();
     counter.textContent = book.complete ? 'ALL THREE COMPLETE　✓' : 'MORNING STORY　 /　 ' + count + ' OF 3';
     stopBtn.hidden = !active;
