@@ -957,3 +957,15 @@ survey, room directory and photographic observations from estimates. No referenc
   landings with no drift after 30 steps, Esc, keyboard travel, the map, the
   three tour update rates and the credits. The test browser uses a local route
   for the HTML bytes because its policy blocks direct file navigation.
+
+## Batch 15 · Hear both slides
+
+The [listening page](shots/b15-01-sound.jpg) runs the real west and east
+slide paths through the game synthesiser. One ride is seated, the other
+uses a strong push and a lower posture. No additional sample files or server.
+`node tools/check/preview.mjs` covered 15, 30, 60 and 144 Hz. The checks
+count the initial push, hiss, air, tube resonance and a single landing.
+The west landing was at 4.87 s and the faster east landing near 4.22 s at
+60 Hz. Chromium started and completed both scenes. `npm run check:sounds`
+also passed for all 68 sound files. Listening on real headphones is still
+a separate review.
