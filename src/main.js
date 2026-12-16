@@ -243,7 +243,7 @@ async function main() {
     }
   }
   const courtyard = autumn && (await autumnModule).install({
-    scene, models, world, player, camera, sun, renderer, gradeUniforms, params,
+    scene, models, world, player, camera, sun, renderer, gradeUniforms, params, propsPack, forest, survey: modelPack.meta.models,
   });
   const app = {
     renderer, scene, camera, terrain, places, manifest, player, world, avatar, sun, hemi, sky, buildings, info, post, forest, groundTex, grass, props, models: models.group,
