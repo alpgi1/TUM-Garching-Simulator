@@ -10,6 +10,7 @@
 // tiles; see tools/textures.mjs) chosen per building style, their colour pulled to the building's palette colour.
 //
 // Far away the pattern fades to its average so it never shimmers.
+import { office, night } from './evening.js';
 import * as THREE from 'three/webgpu';
 import {
   attribute, uniform, uniformArray, textureLoad, texture, ivec2, int, float, vec2, vec3, vec4, floor, fract, mod, mix,
@@ -167,7 +168,7 @@ export function facadeNodes(infoTex, facScale, set) {
   const interior = mix(roomCol.mul(depthDim).mul(roomLight), vec3(0.62, 0.6, 0.56).mul(slats).mul(mix(0.8, 1.2, hB)), onBlind);
   const cosI = d.z.negate();
   const fresnel = fu.glassF0.add(float(1).sub(fu.glassF0).mul(pow(float(1).sub(cosI), 5)));
-  const glassEmit = interior.mul(fu.interior).mul(float(1).sub(fresnel)).mul(vec3(0.86, 0.9, 0.92));
+  const glassEmit = office(interior, hA, hB).mul(fu.interior).mul(float(1).sub(fresnel)).mul(vec3(0.86, 0.9, 0.92));
 
   // --- wall surface: which material, base colour, weathering
   //   ribbon: exposed concrete or plaster bands; punched: plaster, some brick; curtain wall: metal spandrels;
@@ -252,7 +253,7 @@ export function facadeNodes(infoTex, facScale, set) {
   nW = normalize(mix(nW, N, far));
   rough = mix(rough, mix(wallTex.orm.g, float(0.2), cover), far);
   ior = mix(ior, mix(float(1.5), glassIor, cover), far);
-  emissive = mix(emissive, vec3(0.3, 0.3, 0.29).mul(fu.interior).mul(0.7).add(skyUniforms.horizon.mul(fu.glassMirror).mul(0.7)).mul(cover), far);
+  emissive = mix(emissive, vec3(0.3, 0.3, 0.29).mul(fu.interior).mul(0.7).add(skyUniforms.horizon.mul(fu.glassMirror).mul(0.7)).mul(1 - night * .84).mul(cover), far);
 
   // --- roofs
   const xz = positionWorld.xz;

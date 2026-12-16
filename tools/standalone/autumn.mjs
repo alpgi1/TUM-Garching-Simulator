@@ -1,4 +1,5 @@
 // From the repository root run node tools/standalone/autumn.mjs to make a local, single-file demo.
+import { stops } from '../../src/world/stops.js';
 import { build } from 'esbuild';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -11,9 +12,12 @@ for (const dir of ['assets', 'data/pack']) {
     if (/\.(?:png|webp|jpg|json|gz|mp3)$/.test(name)) files[name] = readFileSync(name).toString('base64');
   }
 }
+for (const { image } of stops) files[image] = readFileSync(image).toString('base64');
 let credits = read('CREDITS.md');
 for (const [title, path] of [
   ['Simulator', 'LICENSE'],
+  ['DM Sans', 'assets/autumn/fonts/dmsans-OFL.txt'],
+  ['Fraunces', 'assets/autumn/fonts/fraunces-OFL.txt'],
   ['three.js', 'node_modules/three/LICENSE'],
   ['three-mesh-bvh', 'node_modules/three-mesh-bvh/LICENSE'],
 ]) {
@@ -21,6 +25,15 @@ for (const [title, path] of [
 }
 files['CREDITS.md'] = Buffer.from(credits).toString('base64');
 
+// The illustration can render while the browser is still parsing the
+// embedded models, before the main script is ready.
+const cover = await build({
+  entryPoints: ['src/ui/opening.js'],
+  bundle: true,
+  minify: true,
+  write: false,
+  format: 'iife',
+});
 const bundle = await build({
   stdin: {
     resolveDir: process.cwd(),
@@ -44,11 +57,11 @@ const bundle = await build({
     },
   ],
 });
+const css = read('src/ui/ui.css').replace(/\.\.\/\.\.\/(assets\/autumn\/fonts\/\w+\.woff2)/g,
+  (_, path) => 'data:font/woff2;base64,' + readFileSync(path).toString('base64'));
 const html = read('index.html')
-  .replace('An unofficial campus you can walk around', 'Autumn at MW · Walk the Garching campus')
-  .replace('<html lang="en">', '<html lang="en" data-look="autumn">')
-  .replace('<title>TUM Garching Simulator</title>', '<title>Garching • Autumn at MW · 7</title><link rel="icon" href="data:,">')
-  .replace('<link rel="stylesheet" href="./src/ui/ui.css">', () => `<style>${read('src/ui/ui.css')}</style>`)
+  .replace('<script type="module" src="./src/ui/opening.js"></script>', () => `<script>${cover.outputFiles[0].text}</script>`)
+  .replace('<link rel="stylesheet" href="./src/ui/ui.css">', () => `<style>${css}</style>`)
   .replace(/<script type="importmap">[\s\S]*?<\/script>/, '')
   .replace(
     '<script type="module" src="./src/main.js"></script>',
@@ -57,5 +70,7 @@ const html = read('index.html')
     <script>${bundle.outputFiles[0].text}</script>`,
   );
 mkdirSync('dist', { recursive: true });
-writeFileSync('dist/Garching-7.html', html);
-console.log(`dist/Garching-7.html • ${(Buffer.byteLength(html) / 1e6).toFixed(1)} MB • ${Object.keys(files).length} embedded files`);
+writeFileSync('dist/Garching-Campus.html', html);
+console.log(
+  `dist/Garching-Campus.html • ${(Buffer.byteLength(html) / 1e6).toFixed(1)} MB • ${Object.keys(files).length} embedded files`,
+);

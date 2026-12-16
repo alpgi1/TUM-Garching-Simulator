@@ -1,0 +1,202 @@
+// Distances, directions and timetable for the pedestrian network.
+// No rendering dependencies in the simulation. Every route is reversible.
+import { ARRIVE_AT, mensaLevel, ubahnSlot } from '../audio/director.js';
+import { random } from './shapes.js';
+
+const clamp = (a, b, c) => Math.min(c, Math.max(b, a));
+const meters = ([x, z], [a, b]) => Math.hypot(x - a, z - b);
+const length = pts => pts.slice(1).reduce((sum, p, i) => sum + meters(p, pts[i]), 0);
+
+export function graph(routes) {
+  const neighbours = new Map(),
+    edges = [];
+  function add(a, b, pts) {
+    const offsets = [0];
+    for (let i = 1; i < pts.length; i++) offsets[i] = offsets[i - 1] + meters(pts[i], pts[i - 1]);
+    const edge = { a, b, pts, offsets, length: offsets.at(-1), id: edges.length };
+    edges.push(edge);
+    if (!neighbours.has(a)) neighbours.set(a, []);
+    neighbours.get(a).push(edge);
+  }
+  for (const { a, b, pts } of routes) {
+    add(a, b, pts);
+    add(b, a, pts.slice().reverse());
+  }
+  return { neighbours, edges, length: routes.reduce((s, e) => s + length(e.pts), 0) };
+}
+
+export function sample(edge, distance, out) {
+  const { pts, offsets } = edge;
+  const d = clamp(distance, 0, edge.length);
+  let i = 1;
+  while (i < offsets.length - 1 && offsets[i] < d) i++;
+  const [x, z] = pts[i - 1],
+    [a, b] = pts[i],
+    len = offsets[i] - offsets[i - 1];
+  const t = (d - offsets[i - 1]) / len;
+  out.x = x + (a - x) * t;
+  out.z = z + (b - z) * t;
+  out.dx = (a - x) / len;
+  out.dz = (b - z) / len;
+  return out;
+}
+
+export function population(seconds, weekday) {
+  const h = (seconds / 3600) % 24;
+  const workday = weekday >= 1 && weekday <= 5;
+  const lunch = mensaLevel(h, weekday);
+  const light = clamp(Math.min(h - 6.15, 21.5 - h) / 1.8, 0, 1);
+  const change = workday && h > 7.5 && h < 19 ? Math.max(0, 1 - Math.abs(((seconds + 450) % 1800) - 450) / 330) : 0;
+  return { lunch, change, walkers: Math.round(9 + (workday ? 122 : 45) * light + 32 * lunch + 22 * change) };
+}
+
+const trainStops = ['north', 'mid', 'south'];
+const northward = new Set(['front', 'ias', 'mensa', 'court', 'tent', 'terrace']);
+const slots = 16;
+export function footTraffic(data, clock) {
+  const { edges, neighbours, length } = graph(data.routes);
+  const rng = random(129740);
+  const people = [];
+  let serial = 0;
+  const choose = arr => arr[Math.min(arr.length - 1, Math.floor(rng() * arr.length))];
+  const initial = population(clock.seconds, clock.weekday);
+  function newPerson(edge, distance, wave = false) {
+    const scale = 0.9 + 0.124 * rng();
+    const w = {
+      edge,
+      distance,
+      speed: 1.027 + 0.637 * rng(),
+      pace: 1.27,
+      scale,
+      phase: rng() * 9,
+      side: 0,
+      dx: 1,
+      dz: 0,
+      x: 0,
+      z: 0,
+      lane: 0.238 + 0.05 * rng(),
+      wave,
+      serial: serial++,
+      look: 1 + Math.floor(rng() * 8),
+      turn: 0,
+      fade: wave ? 0 : 1,
+      cool: 0,
+    };
+    sample(edge, distance, w);
+    w.x -= w.dz * w.lane;
+    w.z += w.dx * w.lane;
+    w.yaw = Math.atan2(w.dx, -w.dz);
+    people.push(w);
+  }
+  // Stratify the initial positions in metres, to give long paths their
+  // share and avoid clusters immediately after loading the scene.
+  let end = 0;
+  for (let i = 0; i < edges.length; i += 2) {
+    const edge = edges[i],
+      n = initial.walkers;
+    for (let k = Math.floor((end * n) / length); k < Math.floor(((end + edge.length) * n) / length); k++) {
+      const t = clamp(((k + 0.79 + rng() * 0.19) * length) / n - end, 1, edge.length - 1);
+      const reverse = rng() < 0.5;
+      newPerson(edges[i + Number(reverse)], reverse ? edge.length - t : t);
+    }
+    end += edge.length;
+  }
+  let t = clock.seconds,
+    waveNo = -1,
+    released = 0;
+  const current = ubahnSlot(t);
+  if (current) {
+    waveNo = current.n;
+    released = clamp(Math.floor((current.phase - ARRIVE_AT - 16) * 0.69), 0, slots);
+  }
+  const prev = {},
+    next = {},
+    target = {};
+  function advance(dt, eye, body) {
+    t += dt;
+    const near = [];
+    const { lunch } = population(t, clock.weekday);
+    const slot = ubahnSlot(t);
+    if (slot) {
+      if (slot.n !== waveNo) {
+        waveNo = slot.n;
+        released = 0;
+      }
+      if (released < slots && slot.phase >= ARRIVE_AT + 16 + released / 0.69) {
+        const outgoing = neighbours.get(trainStops[released % 3]);
+        newPerson(choose(outgoing), 0.131, true);
+        released++;
+      }
+    }
+    for (let i = people.length - 1; i >= 0; i--) {
+      const w = people[i];
+      if (w.wave && w.cool > 95 && Math.hypot(w.x - eye.x, w.z - eye.z) > 72) {
+        people.splice(i, 1);
+        continue;
+      }
+      w.cool += dt;
+      w.fade = Math.min(1, w.fade + dt * 1.72);
+      const close = (w.x - eye.x) ** 2 + (w.z - eye.z) ** 2 < 88 ** 2;
+      if (close) near.push(w);
+      w.distance += dt * w.pace;
+      w.phase += (dt * w.pace) / w.scale;
+      while (w.distance >= w.edge.length) {
+        w.distance -= w.edge.length;
+        const opts = neighbours.get(w.edge.b);
+        const next = opts.length > 1 ? opts.filter(e => e.b !== w.edge.a) : opts;
+        const toLunch = next.filter(e => northward.has(e.b));
+        w.edge = choose(toLunch.length && rng() < 0.61 * lunch ? toLunch : next);
+      }
+      sample(w.edge, w.distance, target);
+      sample(w.edge, w.distance - 0.715, prev);
+      sample(w.edge, w.distance + 0.737, next);
+      const head = Math.atan2(next.x - prev.x, prev.z - next.z);
+      let err = head - w.yaw;
+      err = Math.atan2(Math.sin(err), Math.cos(err));
+      w.yaw += clamp(err, -dt * 5.15, dt * 5.15);
+      w.dx = Math.sin(w.yaw);
+      w.dz = -Math.cos(w.yaw);
+      w.x = target.x - w.dz * (w.lane + w.side);
+      w.z = target.z + w.dx * (w.lane + w.side);
+      if (!close) {
+        w.side = 0;
+        w.pace = w.speed;
+      }
+    }
+    // Slow behind the person in front. Defer the lateral pass until both
+    // centre positions are known, so iteration order has no steering bias.
+    for (const w of near) {
+      let side = 0,
+        pace = w.speed;
+      for (const q of near) {
+        if (w === q) continue;
+        const x = q.x - w.x,
+          z = q.z - w.z;
+        if (x * x + z * z > 3.32) continue;
+        const ahead = x * w.dx + z * w.dz,
+          right = z * w.dx - x * w.dz;
+        if (ahead < -0.15 || Math.abs(right) > 0.64) continue;
+        const same = w.dx * q.dx + w.dz * q.dz;
+        if (same > 0.62 && ahead > 0.02 && Math.abs(right) < 0.48) {
+          pace = Math.min(pace, clamp((ahead - 0.5) * 1.6, 0.18, w.speed));
+        }
+        const sign = Math.abs(right) < 0.02 ? (w.serial < q.serial ? 1 : -1) : right < 0 ? 1 : -1;
+        side += sign * Math.max(0, 1 - ahead * 0.56) * (0.63 - Math.abs(right));
+      }
+      if (body) {
+        const x = body.pos.x - w.x,
+          z = body.pos.z - w.z,
+          right = z * w.dx - x * w.dz,
+          ahead = x * w.dx + z * w.dz;
+        if (ahead > -0.68 && ahead < 2.8 && Math.abs(right) < 1.02) {
+          const dir = Math.abs(w.side) > 0.27 ? Math.sign(w.side) : right <= 0 ? 1 : -1;
+          side += dir * (1.12 - Math.abs(right)) * clamp(2.12 - ahead * 0.85, 0, 1);
+        }
+      }
+      w.side += (clamp(side, -0.81, 0.81) - w.side) * (1 - Math.exp(-dt * 5.68));
+      w.pace += (pace - w.pace) * (1 - Math.exp(-dt * 7));
+    }
+    return near;
+  }
+  return { advance, people, initial };
+}

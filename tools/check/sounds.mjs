@@ -183,6 +183,14 @@ if (want('ubahn')) {
   const arrivals = cyc.filter(c => c.k === 'ubahn.arrive').map(c => c.at), departs = cyc.filter(c => c.k === 'ubahn.depart').map(c => c.at);
   if (arrivals.join() !== `${ARRIVE_AT},${600 + ARRIVE_AT}` || departs.join() !== `${DEPART_AT},${600 + DEPART_AT}`) report('ubahn', 'the timetable is off');
   const night = at(e.pit.cx, e.pit.cz, { seconds: hms('02:00') + ARRIVE_AT + 5, weekday: 4 }, { y: e.pit.floor });
+  const ear = { x: 251.125, y: -0.35, z: -211.467 };
+  for (const [phase, sound] of [[31, 'ubahn.arrive'], [301, 'ubahn.depart'], [411, undefined]]) {
+    const clock = { seconds: hms('11:00') + phase, weekday: 4 };
+    const f = scene.director().update(DT, { t: 0, ear, player: { ...ear, speed: 1.4 }, platform: true,
+      steps: [{ ...ear, y: -1.94, side: 0 }], landed: 0, clock, gust: 0.5, bike: null });
+    if (f.beds.ubahnTrain?.sound !== sound || !f.beds.ubahnPlatform || f.events[0]?.step !== 'hard' ||
+      Object.keys(f.beds).some(k => !k.startsWith('ubahn'))) report('platform', 'wrong train, footstep or ambience at ' + phase);
+  }
   if (night.beds.ubahnTrain || ubahnSlot(hms('02:00'))) report('ubahn', 'a train at 2:00');
 }
 

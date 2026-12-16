@@ -443,5 +443,6 @@ export const KIT = [
   { name: 'magiBars', color: '#8d979f', rough: 0.45, metal: 0.5 },
   { name: 'slidePlate', color: '#a3aaaf', rough: 0.4, metal: 0.6, pattern: 'panel', p: [0.25, 0.25, 0.004], vary: 0 },
   { name: 'magiHidden', color: '#ff00ff' },
+  { name: 'mensaFloor', color: '#646468', rough: 0.32, tex: ['concrete', 1.85, 0.48], pattern: 'panel', p: [2.607, 2.607, 0.006], vary: 0.04 },
 ];
 export const KIT_INDEX = Object.fromEntries(KIT.map((m, i) => [m.name, i]));

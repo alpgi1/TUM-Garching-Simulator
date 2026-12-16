@@ -18,11 +18,13 @@ export const inPit = (world, x, z) => (world.terrain.holes ?? []).some(o => x > 
  */
 export function wrongSpot(world, b) {
   const { x, y, z } = b.pos, t = world.terrain;
+  const onIsland = world.lower?.contains(x, y, z);
+  if (onIsland && y < world.lower.floor - 0.05) return 'below the platform';
   if (world.indoors(x, y + 0.9, z)) return 'indoors';
-  if (b.grounded && world.isWater(x, z) && y - t.surfaceAt(x, z) < 0.25) return 'in water';
+  if (!onIsland && b.grounded && world.isWater(x, z) && y - t.surfaceAt(x, z) < 0.25) return 'in water';
   const pit = (t.holes ?? []).find(o => x > o.x0 && x < o.x1 && z > o.z0 && z < o.z1);
-  if (pit && y < pit.floor - 0.05) return 'below the landing';
-  if (!pit && y < t.surfaceAt(x, z) - 0.15) return 'below the ground';
+  if (!onIsland && pit && y < pit.floor - 0.05) return 'below the landing';
+  if (!onIsland && !pit && y < t.surfaceAt(x, z) - 0.15) return 'below the ground';
   const up = world.headroom(x, y + 0.05, z, 0.6);
   if (b.grounded && up > 0.1 && up < 0.6 && world.hitNormal.y > 0) return 'inside a solid part';
   if (b.grounded && b.floor(x, z, y + 0.05) < y - 0.3) return 'standing on air';

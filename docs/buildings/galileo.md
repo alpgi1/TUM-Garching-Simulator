@@ -133,7 +133,7 @@ Renders with `tools/check/views.mjs`; the pictures are in the scratch folder of 
 What still differs: the photos have the west front in sun, the model at 11:00 has it in shade, so its white reads grey
 and the contrast is lower; the real glass reflects clouds and sky, brighter blue on sunny days; looking up steeply (the
 Stellaris view) the model still shows ceiling lamps; the window rhythm is drawn, not copied, so single windows do not
-match; the lettering is missing; the roof plant
+match; the original pack omits the lettering (see batch 12 below), the roof plant
 is a set of boxes where the aerial photo shows ducts and rows of fans.
 
 ## Left out or unsure
@@ -146,8 +146,25 @@ is a set of boxes where the aerial photo shows ducts and rows of fans.
 - Courtyard 4: OpenStreetMap shows only a fence round the light well; the stair along its south side is assumed. The two
   escalators in courtyard 5 are fixed steps.
 - Storey heights come from the section drawing, scaled to the laser heights.
-- Left out: lettering ("SCIENCE CONGRESS CENTER", "COURTYARD by MARRIOTT", "STELLARIS Apartment Hotel"); the glass roof and
-  grating along the east edge of the sunken court (photo "Nordende"); the turquoise squares south of the building on the
-  2025 aerial photo (not in the 2022 laser points, probably parasols); furniture, plants and signs in the courtyards.
+- The upper glass roof, the turquoise squares south of the building (2025 aerial, absent from the 2022
+  laser scan) and the interiors of the hotel and congress centre remain out of scope here.
 - The three pits give their own ways down (`routes`), which `npm run check:walk` walks: the flights run along the
   building (u, about north-south).
+
+## Street frontage and lower court · batch 12
+
+The two Walther-von-Dyck-Straße photos above inform the spacing of the metal
+fins, the darker entrance bays, the lettering at the three venues, and the trees
+outside Stellaris. The letters have actual depth. Their stroke paths are drawn
+for the simulator and approximate the originals. The project still uses the
+existing survey for the heights, arcade footprint and stair positions.
+
+The two Nordende views show the paving, metalwork, dark shades, square tables,
+timber seats and planted margins of the sunken terrace. The seats, dishes,
+people, signs, exact planting mix and open or closed parasols are an illustrative
+lunchtime arrangement. In particular the small directory and menu are original
+labels. The eastern grating is modelled in strips. The glass over it remains
+absent. Keep the centre clear for walking from the north stair.
+
+The additions live in `src/autumn/galileo.js`. Street and terrace cull separately.
+They can be compared with the base architecture using `?detail=0`.

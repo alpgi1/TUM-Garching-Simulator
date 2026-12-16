@@ -5,6 +5,7 @@
 // the sun's light, as on a very clear day. The same sky function colours the dome, lights the scene through a PMREM
 // environment map and tints the aerial perspective, so distant buildings and the Alps fade into exactly the horizon
 // colour behind them.
+import { night } from './evening.js';
 import * as THREE from 'three/webgpu';
 import { inkTag, INK } from './ink.js';
 import {
@@ -76,7 +77,7 @@ function skyMaterial(forLight) {
   mat.colorNode = forLight ? mix(sky, vec3(grey), 0.5).mul(1.3).add(vec3(0.1, 0.095, 0.085).mul(smoothstep(0.02, -0.06, dir.y)).mul(up)) : sky;
   if(STYLE.autumn && !forLight && CLOUDS){
     const cloud=skyClouds(dir);
-    mat.colorNode=mix(sky,cloud.rgb.mul(vec3(1.05,.99,.93)),cloud.a.mul(.78));
+    mat.colorNode=mix(sky,cloud.rgb.mul(vec3(1.05,.99,.93)).mul(1 - night * .965),cloud.a.mul(.78));
   }
   mat.fog = false;
   return mat;

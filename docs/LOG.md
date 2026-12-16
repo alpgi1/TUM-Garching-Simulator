@@ -856,3 +856,351 @@ survey, room directory and photographic observations from estimates. No referenc
   [flags](shots/b9-01-flags.jpg), [square](shots/b9-02-square.jpg) and [porch](shots/b9-03-porch.jpg).
   One student moved 30 cm clear of the pole after capture. The daylight reflection approximates
   distant scenery and does not include people.
+
+## Batch 10 · U6 entrances and birds
+
+- The [station notes](buildings/u6.md#street-furniture-and-waiting-areas-batch-10)
+  identify the two exterior photographs and the assumptions. All three exits gained
+  ticket machines, route displays, comb plates, handrail returns and step edges.
+  The southern entrance has a pair of paper boxes. The 17 waiting students retain a
+  clear radius beside the machines, steps and racks.
+- Eight pigeons walk, peck and hop outside A and B. Feet stop during feeding.
+  Above the approach from MI there are 26 circling birds. Their speed, turn and
+  wing beats vary. Three instanced meshes draw the pigeons and two draw the birds
+  overhead. Their updates stop with distance and `&crowd=0` omits both groups.
+- `node tools/check/outside.mjs` checked placements, finite poses over 600 frames,
+  hop heights and culling. `node tools/check/walk.mjs stairs --autumn` returned from all
+  16 flights with machines and parked bicycles in place. The U6 platform remains closed.
+- In-game views at medium with WebGL and SMAA in Chromium
+  [exit A](shots/b10-01-a.jpg), [exit B](shots/b10-02-b.jpg), [exit C](shots/b10-03-c.jpg).
+
+## Batch 11 · Lunch at the Mensa
+
+- Used the [architects' drawings and photographs](buildings/mensa.md#public-rooms-batch-11)
+  for the two public levels and the relationship between the court, grand stair, servery
+  and dining room. After the first render I recounted the upper column axes on the plan
+  and reduced them to eight across the full width. The sign over the stair moved onto
+  the wall to open up the view towards the glazed dining room.
+- Rebuilt the shared model without changing its external footprint. The new geometry
+  opens the southern lobby, east porch, cafe and foyer. The upper glass overlooks
+  the court. The polished floor picks up a broad analytical reflection of the windows.
+  The autumn fittings add 99 indoor tables and yellow chairs, a coffered ceiling,
+  lighting, trays, counters and 107 people across the building and courtyard.
+- `npm run bake:models` reproduced the pack byte for byte. Baked vertex occlusion again,
+  resampled the Mensa after the column change, and verified all 53 position fingerprints.
+  The Mensa now has 21,158 packed triangles. Furniture uses local batches and solid boxes.
+- `node tools/check/dining.mjs` covered 374.3 m through both levels and the three cafe
+  entrances. `node tools/check/walk.mjs approach random --model mensa --runs 28 --seed 11 --autumn`
+  completed 48 approaches and 26,880 random updates. The map and sound checks also passed.
+- Chromium WebGL, medium with SMAA
+  [upstairs](shots/b11-01-dining.jpg), [grand stair](shots/b11-02-stair.jpg)
+  and [lunch in the court](shots/b11-03-court.jpg). The counter trim and register details were added after these views. The walking check passed again.
+
+## Batch 12 · Galileo at street level
+
+- Reviewed the street and Nordende photos linked in [Galileo](buildings/galileo.md).
+  Rebuilt the lettering as shallow metal strokes, fitted lights, doors, signs,
+  benches, tree pots and waiting groups along the street. Added coping, plants,
+  grating, timber chairs, tables, coffee cups, shades and seating groups below.
+  Hotel and conference interiors stay closed.
+- The exterior check covers both zones, the stair landing and the placement of
+  furniture. Walked the 16 tested stair flights down and up and ran 28 random
+  Galileo walks (26,880 updates) with the autumn layout enabled.
+- WebGL medium, SMAA, [at the tables](shots/b12-01-terrace.jpg),
+  [looking down](shots/b12-02-court.jpg) and [the west arcade](shots/b12-03-arcade.jpg).
+  The last view prompted two detail corrections. The lower signs now compensate
+  for the long print aspect and the soffit lights run across the arcade.
+- Revisited the [Mensa counters](shots/b12-04-counter.jpg) after the batch 11 register pass.
+
+## Batch 13 · Between lectures
+
+- Connected 26 stops over 3,797.7 m of walkable route pairs. The A* bake
+  prefers mapped footways and paved squares, tests against stairs, water,
+  furniture and walls, and leaves room for the approach to the station.
+  This is a central network. Many outlying paths still have no pedestrians.
+- At the default Thursday 11 am, 167 students walk between buildings in addition
+  to the groups at the entrances. Sixteen more can emerge over a train cycle.
+  Lunch affects turns, and term-time demand affects population at load. These
+  are illustrative flows. People try to pass on the right. They can still
+  overlap on a tight corner or clip a static group.
+- Close walkers share a pool of eight full rigs with foot placement. The middle
+  range samples a walk from a half-float texture of affine joint transforms.
+  The far meshes use meshoptimizer, up to 640 triangles in the check. The
+  middle skins still reach 18,426 triangles. Use `?walks=0` to isolate the cost.
+- `node tools/check/footways.mjs` checked connectedness, 1,300 time steps,
+  arrivals, finite bone transforms, three distance levels at six stops and
+  ground clearance at 51 cm intervals. A second bake reproduced the file.
+  For an updated export, query Overpass for ways with highway in footway,
+  pedestrian, path, cycleway, living_street, service, residential, unclassified,
+  tertiary or secondary in (48.2575,11.66,48.271,11.681), with `out geom`.
+  Run `node tools/bake/footways.mjs path/to/export.json`. The committed routes
+  carry the OSM timestamp. Source and licence details are in CREDITS.
+- Chromium WebGL, medium with SMAA, [MW crossing](shots/b13-01-crossing.jpg),
+  [MI square](shots/b13-02-square.jpg), [revised lettering](shots/b13-03-galileo.jpg)
+  and [the southern U6 approach](shots/b13-04-south.jpg).
+
+## Batch 14 · Campus guide
+
+- Autumn is the default on the server and in the offline edition. The other
+  looks are still accessible. The loading screen shows a real view of MW.
+- G opens a keyboard and pointer guide with seven playable destinations.
+  It pauses the scene, releases the mouse and puts the walker on the selected
+  floor. It respects the map, the slide and the existing MW tour. Named
+  `?visit=` links also select the correct storey. The offline edition embeds
+  all seven pictures. The browser does not fetch them until the guide opens,
+  apart from the loading image.
+- Checked the [guide](shots/b14-01-guide.jpg) in isolation at 1024×650,
+  800×500, 675×375 and 390×820, with an MW still behind it. The [load
+  screen](shots/b14-02-arrival.jpg) shows a fixed bar position for the layout
+  check. The application drives this from the asset loader.
+- The standalone WebGL test rejects external requests. It checked all seven
+  landings with no drift after 30 steps, Esc, keyboard travel, the map, the
+  three tour update rates and the credits. The test browser uses a local route
+  for the HTML bytes because its policy blocks direct file navigation.
+
+## Batch 15 · Hear both slides
+
+The [listening page](shots/b15-01-sound.jpg) runs the real west and east
+slide paths through the game synthesiser. One ride is seated, the other
+uses a strong push and a lower posture. No additional sample files or server.
+`node tools/check/preview.mjs` covered 15, 30, 60 and 144 Hz. The checks
+count the initial push, hiss, air, tube resonance and a single landing.
+The west landing was at 4.87 s and the faster east landing near 4.22 s at
+60 Hz. Chromium started and completed both scenes. `npm run check:sounds`
+also passed for all 68 sound files. Listening on real headphones is still
+a separate review.
+
+## Batch 16 · After sunset
+
+- October light now falls off with solar elevation. Lowered the brightness of
+  the reflected courtyard, the clouds and the backlit leaves after the first
+  review. Warm and neutral office windows use deterministic room choices.
+  Fewer are lit after 23:00. Outdoor posts light their surroundings from a
+  one-channel field generated at load. At the entrances one short-range light
+  also catches moving characters. It fades before switching between buildings.
+- The daytime render path omits the lamp texture. The shadows of these extra
+  lights are approximate. The sky keeps the initial time while the pedestrian
+  and transit clocks advance. Some local groups are still present all night.
+  Removed the lunch queue and trays outside the weekday lunch scene.
+- `node tools/check/evening.mjs` checked the Munich day and night transition,
+  attenuation and every one of the 800 mapped posts. Chromium WebGL at 19:30
+  with medium quality and SMAA, [MW](shots/b16-01-mw.jpg),
+  [MI](shots/b16-02-mi.jpg), [U6](shots/b16-03-u6.jpg)
+  and [the empty Mensa court](shots/b16-04-mensa.jpg).
+
+## Batch 17 · Open parking lots
+
+- Traced row endpoints and counted pitches on the Bavarian DOP20 aerials.
+  Checked them against the OSM lots listed in [the credits](../CREDITS.md).
+  The JSON stores the two ends of each row, slot count and a relative fill
+  factor. Vehicle mix, colours and the daily attendance curve are estimates.
+  Parked vehicles stay in place for the session.
+- Six instanced bodies have 1,508–1,532 triangles up close and 188 at a
+  distance. Switch at 53 m and hide after 146 m. Each has a solid body.
+  Reject spaces on steep or unsuitable surfaces and around existing objects.
+- [MI lane](shots/b17-01-mi.jpg), [layout](shots/b17-02-rows.jpg),
+  [west](shots/b17-03-west.jpg) and [Physics](shots/b17-04-physics.jpg)
+  show the first pass. Reduced delivery vans to one in nineteen selections
+  after this review. The final weekday test counts 246 parked vehicles.
+- `node tools/check/vehicles.mjs` checks the mesh limits, clearance,
+  occupancy, orientation, collisions and culling. The closest centre to a
+  tested pedestrian route is 3.06 m away. `node tools/check/walk.mjs random
+  --campus --runs 80 --seed 17 --autumn` passed all 76,800 updates.
+
+## Batch 18 · Below Boltzmannstraße
+
+- A second walkable level connects all three existing U6 entrances. Press E
+  at a landing or an exit on the platform. Added the island to G. The camera
+  switches layers below ground so the surface scene can be skipped.
+- [Station notes and sources](buildings/u6.md) describe the reference views,
+  dimensions and the limitations of the transfers. A six-car C2 approaches,
+  opens its doors and departs on the existing sound clock. The audio clock now
+  advances before the first gesture so the sound and train stay in step.
+- [Island](shots/b18-01-platform.jpg), [cab](shots/b18-02-train.jpg),
+  [open doors](shots/b18-03-doors.jpg), [lift](shots/b18-04-lift.jpg) and
+  [south end](shots/b18-05-waiting.jpg) were captured at 11:01 in Chromium
+  WebGL, medium quality with SMAA. The first review caught missing vertex
+  colours on waiting passengers. Preserved the clothing colours and added
+  filtered speckles and soft reflections to the platform floor.
+- `node tools/check/platform.mjs` runs the two edges in both directions,
+  jumps against the edge limits, checks all six landings, the service break,
+  braking and doors. Total walking distance 480 m. The sound check covers
+  arrival, departure, quiet intervals, indoor steps and outdoor ambience.
+- Checked the 51.5 MB standalone bundle in Chromium with other HTTP requests
+  blocked. All eight guide views landed at the expected level and stayed put.
+  Three E-key round trips, the interrupted MW walk, map, credits, sound and
+  furnished MI slide tests passed. Added a regression for hard-floor footsteps
+  under the street.
+
+## Batch 19 · Light in the campus guide
+
+- G now selects the day, dusk or night lighting. Fourteen new WebP stills
+  show the same game viewpoints at 18:30 and 19:30. The enclosed island
+  keeps one view. `tools/check/guideViews.mjs` reproduces the captures with
+  the development server running. Changing time reloads the world, including
+  the initial car density and lunch crowd. Visiting at the current time stays
+  in the same session. An explicit choice returns custom dates to 15 October.
+- [Day](shots/b19-01-guide.jpg) and [night](shots/b19-02-night.jpg).
+  Checked desktop and narrow layouts, mouse, keyboard, cancellation and the
+  reload destination in Chromium. `node tools/check/lighting.mjs` checks the
+  image paths and 48 location and time combinations for web and file URLs.
+  A selected stop stays selected when the pointer crosses other rows.
+
+## Batch 20 · Photo mode
+
+- C pauses game updates at the current camera. Drag or use the arrow keys to
+  reframe, adjust the field of view, toggle a thirds grid or hide the walker.
+  Esc or C restores the original view. The world clock and traffic pause while
+  composing. Shader-driven details can still move when the image redraws.
+- PNG output reads only the canvas on the task that drew the frame. The
+  browser downloads the image locally. The standalone version needs no
+  capture server. Temporal antialiasing gets extra settling frames.
+- [Composing at the U6](shots/b20-01-photo.jpg). In Chromium with WebGL 2
+  and SMAA, a test hid the student, turned the view, zoomed and downloaded
+  a 1024 × 640 PNG. After Escape, camera rotation, field of view and
+  character visibility matched their initial values. Added `--photo` to
+  `tools/check/autumn.mjs` for an optional rendering and download test.
+- Under load the single-file regression missed one E press returning via C.
+  Interaction had shared the 150 ms action buffer. Hold a single interaction
+  until the next update and clear pending presses when focus leaves the game
+  or a panel opens. The regression now deliberately waits 220 ms on this trip.
+- Rebuilt the 53.1 MB bundle and ran the full Chromium check with other
+  network requests blocked. The delayed E test passed, the guide decoded
+  all three lighting sets, and the camera exported an 800 × 500 PNG before
+  returning to exactly the initial state.
+
+## Batch 21 · Bicycles in motion
+
+- Retrieved shared paths and designated cycle routes from OpenStreetMap
+  (Overpass data dated 2026-12-16, IDs in [the credits](../CREDITS.md)).
+  Compared the routes with the aerials west of MW, at the Mensa, by Galileo
+  and along the northern approach. Removed sections where railings, other
+  objects or sharp changes of direction left little room for two bikes.
+  The JSON keeps the centre lines and the start and end distances in metres.
+- Eight stretches total 1,517 m. The weekday scene starts with 30 cyclists,
+  fewer on weekends and none overnight. The closest rider uses the player's
+  articulated bike, steered grips and pedal targets. A 32-frame animation
+  texture drives both wheels, crank, pedals and rider farther away. Fixed the
+  direction of the sampled walking poses on paths running north or south.
+- Routes keep right. Riders slow behind the player and others in the same
+  lane. The streams fade at the ends and beyond the visible area. The flow
+  is illustrative. Riders can still cross through moving pedestrians and
+  they do not have physical collision bodies.
+- `node tools/check/cycling.mjs` checked 15,176 surfaces and clearances, the
+  wrap of the motion texture, the change to live posing, spacing behind the
+  player and six minutes of route updates. Both directions use paths that
+  were checked with the campus props, parked vehicles and tree trunks.
+- Chromium WebGL 2 at medium quality, SMAA. [By the Mensa](shots/b21-01-mensa.jpg),
+  [opposite directions at Galileo](shots/b21-02-galileo.jpg)
+  and [the path between MI and MW](shots/b21-03-path.jpg).
+- Final validation ran the cycling, footways, season, platform, vehicles,
+  evening, lighting, interior, outside and dining suites. The standalone
+  browser check passed with `--standalone --photo` (53.1 MB, 242 embedded
+  files). It served the HTML from memory and blocked other network requests.
+  It included a delayed transfer at C and an 800 × 500 PNG export. No laptop
+  GPU timing was inferred from the software renderer.
+
+### Remaining scope
+
+The busiest locations have received individual passes. Secondary buildings
+retain their existing levels of detail. Full facade coverage, the other
+interior and building waves, through traffic, buses, calendar events and
+streaming are still open in [the backlog](BACKLOG.md). The early-load budget
+does not apply to this single-file packaging test. Real-device measurements
+and owner confirmation of uncertain locations remain separate checks.
+
+## Batch 22 · Student studio
+
+- **K** opens a rotatable portrait of the current student against an original
+  Alpine print. Four starting looks, three jacket cuts, four hairstyles and
+  hats, glasses, headphones and six independent palettes. The preview
+  draws on demand and has its own small WebGL 2 canvas. The main scene
+  stays paused. The choices still work if the second context is unavailable.
+- The jacket placket and zipper follow the spine weights. A catchlight,
+  freckles and a smile travel with the head joint. Applying a look updates
+  the existing meshes in place. Esc leaves both the model and storage alone.
+- [Design research](plans/print.md), [studio](shots/b22-01-studio.jpg)
+  and [portrait](shots/b22-02-portrait.jpg). The Latin subsets of Fraunces
+  and DM Sans and their licences are included in the offline build.
+- Ran the outfits and season checks, the standalone build and Chromium
+  WebGL 2 tests for previews, rotation, cancel, apply and reopen at 1200 ×
+  750, with additional layout checks at 780 × 510 and 390 × 840.
+
+## Batch 23 · Between lectures
+
+- [Arrival](shots/b23-01-cover.jpg) is an original four-plane SVG poster of
+  the MW courtyard. The sky, student and canopy follow the pointer, leaves
+  drift and the scarf flutters. Reduced motion keeps the print still.
+  The loading bar now advances through world building and map preparation.
+  The first 3D view is drawn under the print before the entry button appears.
+  Direct arrivals skip the button.
+- The [walk](shots/b23-02-walk.jpg) has one strip for the primary actions.
+  **H** opens the remaining controls. The [guide](shots/b23-03-guide.jpg),
+  photo controls, [map](shots/b23-04-map.jpg) and help use the same print
+  palette. The narrow map stacks the search and map vertically.
+- Checked the standalone HTML in Chromium with WebGL 2 and a network
+  guard. Enter, guide, camera, menu, map, performance toggles and guided
+  walk worked. Checked the menu and map at 390 × 844. Additional cover
+  layouts included 800 × 420, 1024 × 768 and 1360 × 850.
+  The renderer here uses CPU emulation. Startup time on a real GPU is unmeasured.
+- The extended browser run with `--standalone --cover --photo` also
+  verified outfit changes, timings at three simulation rates, all eight
+  guide landings, all three U6 transfers and an 800 × 500 PNG download.
+
+## Batch 24 · Campus passport
+
+- **J** opens a book of [six small prints](shots/b24-01-passport.jpg).
+  Select one for a lead and a matching picture of the starting point.
+  The selected stop is playable from the book. Each print also has a
+  short note about the place after collection.
+- Checked the actual walk to MW, the ground and upper landings of the
+  Mensa staircase, a transfer at A, a lens adjustment on the Galileo
+  terrace, two rides on the shared cycle path and the west MI slide.
+  The guide alone cannot satisfy the stair or platform tasks. Cuts and
+  mounts are excluded from the distance calculation.
+- The [Summit outfit](shots/b24-02-summit.jpg) adds a woven roll and
+  six enamel pins to the existing bag. The preview camera now orbits the
+  model and coalesces changes into a single draw. This fixes a stale pose
+  when a preset changes the clothes and flips the preview in one click.
+- `node tools/check/journal.mjs`, outfits and season checks, the offline
+  build and Chromium checks. The passport can run in memory when the
+  browser blocks local storage. Progress belongs to this browser and origin.
+
+## Batch 25 · Print shop
+
+- The camera opens a [postcard proof](shots/b25-01-postcard.jpg) from the
+  same rendered photograph. Keep the nearest stop or replace it with a
+  short caption. Stamp the print with the Alpine emblem or a collected
+  illustration. The paper, type and postmark are drawn at export size.
+- Captures, edits and PNG downloads run locally. Esc returns to the
+  camera with its pose, visibility and grid preserved. Closing an unfinished
+  proof invalidates pending work and releases its bitmap.
+- Checked previews at 1200 × 740, 800 × 500 and 390 × 820. The standalone
+  Chromium test with external resources blocked exported an 800 × 500
+  camera frame and a 960 × 754 print on the U6 platform. The test
+  switches the stamp, types a Turkish caption, clears it and checks the
+  original design returns. Run with `--standalone --postcard --passport`.
+
+## Batch 26 · A poster of your own
+
+- The cover now draws the saved jacket colour, scarf, bag, skin, hair,
+  headwear and accessories in the poster's inks. The [Summit
+  illustration](shots/b26-02-summit-cover.jpg) carries the same rolled
+  blanket and six badges as the character. The landscape and framing stay
+  fixed when the student's silhouette changes.
+- **K → Art print** opens [a proof](shots/b26-01-print.jpg) of the
+  current draft. Export a poster, desktop background or phone wallpaper
+  without changing the saved outfit. Each PNG is drawn on demand from
+  vector shapes. The preview releases the full-size canvas on exit.
+- The standalone edition bundles the cover separately so the browser
+  can paint it while reading the game data. The starter illustration
+  can be released after leaving the title.
+- Checked all five illustrated looks, a saved outfit on reload, the
+  390 × 844 phone layout and all three PNG downloads. Ran
+  `node tools/check/poster.mjs` to check the colours, stable background
+  and malformed preference recovery.
+- Ran the combined Chromium check with `--standalone --cover --postcard
+  --passport --print`. It passed with WebGL 2 via SwiftShader and no
+  external resources. The single HTML document was served in memory.
+  This environment's browser policy blocks direct file navigation.
+  Physical device performance remains unmeasured.

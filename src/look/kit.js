@@ -5,6 +5,7 @@
 // than a pixel fade instead of breaking up. Glass shows a room behind it, traced like the facades' windows
 // (facade.js), in the pane's own frame, so it works on leaning and lying glass too, and the sky in front of it: the
 // environment light is a pale, half-grey sky, too dull for the mirror of coated glass.
+import { night, office } from './evening.js';
 import * as THREE from 'three/webgpu';
 import {
   Fn, If, attribute, uniformArray, float, vec2, vec3, vec4, int, texture, floor, fract, mix, smoothstep, step, clamp, max, min, abs, sin, cos, select,
@@ -13,6 +14,7 @@ import {
 import { KIT, KIT_INDEX } from './kitmaterials.js';
 import { drumLight } from './drum.js';
 import { NF } from '../world/magistrale.js';
+import { C, S, O, bay, upper } from '../world/mensa.js';
 import { facadeUniforms } from './facade.js';
 import { skyRadiance } from './sky.js';
 import { GROUND, color, familyColor } from './palette.js';
@@ -124,7 +126,7 @@ export function kitMaterial(facade, ground) {
       // the sky it mirrors, darker towards and below the horizon where trees and buildings stand
       const R = reflect(V, N), env = skyRadiance(normalize(vec3(R.x, max(R.y, 0.02), R.z)), float(0)).mul(mix(0.28, 1, smoothstep(-0.12, 0.3, R.y)));
       const coat = k.w.mul(fres.oneMinus());
-      glow.assign(inside.mul(fu.interior).mul(fres.oneMinus()).mul(coat.oneMinus()).mul(tint).add(env.mul(coat)).mul(bar.oneMinus()));
+      glow.assign(office(inside, h1, h2).mul(fu.interior).mul(fres.oneMinus()).mul(coat.oneMinus()).mul(tint).add(env.mul(coat)).mul(bar.oneMinus()));
       base.assign(mix(select(a.b.greaterThan(0.1), a.rgb.mul(0.55), vec3(0)), b.rgb, bar));
       rough.assign(mix(a.w, float(0.45), bar)); metal.assign(bar.mul(0.3)); ior.assign(mix(glassIor, float(1.5), bar));
       if (STYLE.ink) inkGlass(base, glow, uv, p, w, b.rgb);           // look B: the frames' edges as ink lines (ink.js)
@@ -153,6 +155,29 @@ export function kitMaterial(facade, ground) {
       base.mulAssign(vec3(1,.957,.90).mul(weather.mul(.44).oneMinus()).mul(grit.mul(.22).add(1)));
       rough.assign(rough.add(grit.mul(.17)).add(weather.mul(.21)).sub(metal.mul(.09)).clamp(.05,1));
       If(id.equal(int(KIT_INDEX.miMirror)), () => drumLight(N,base,glow,rough));
+      // The terrazzo picks up broad patches of window light. Intersect
+      // a reflected view ray with the outer facade or the courtyard void,
+      // whichever it reaches first. Keep the tread risers matt.
+      If(id.equal(int(KIT_INDEX.mensaFloor)).and(N.y.greaterThan(.94)), () => {
+        const view = positionWorld.sub(cameraPosition);
+        const frame = d => vec2(dot(d, vec2(C, S)), dot(d, vec2(-S, C)));
+        const uv = frame(positionWorld.xz.sub(vec2(...O)));
+        const d = frame(view.xz);
+        const inv = vec2(float(1).div(safe(d.x)), float(1).div(safe(d.y)));
+        const edge = max(uv.negate().mul(inv), vec2(75.6).sub(uv).mul(inv));
+        const t0 = vec2(5 * bay, 13 * bay).sub(uv).mul(inv);
+        const t1 = vec2(16 * bay, 24 * bay).sub(uv).mul(inv);
+        const entry = min(t0, t1), back = max(t0, t1);
+        const a = max(entry.x, entry.y), b = min(back.x, back.y);
+        const hit = select(a.greaterThan(0).and(a.lessThan(b)), a, min(edge.x, edge.y)).max(0);
+        const height = view.y.negate().mul(hit);
+        const top = smoothstep(upper - .05, upper, positionWorld.y);
+        const aperture = smoothstep(.1, 1, height).mul(smoothstep(3.9, 6.4, height).oneMinus());
+        const fall = smoothstep(2, 18, hit.mul(d.length())).oneMinus();
+        const wash = aperture.mul(fall).mul(top).mul(.82).add(.12);
+        glow.addAssign(base.mul(vec3(.84,.94,1.04)).mul(wash).mul(ao));
+        rough.assign(.325);
+      });
       // Blurred reflection of the skylight between the two rails. Project the
       // reflected view ray onto the roof in the hall frame. At grazing angles
       // the glass gables continue the highlight. Keep the grout visible.
@@ -170,7 +195,7 @@ export function kitMaterial(facade, ground) {
         const aperture = smoothstep(-14, -5, h).mul(smoothstep(-4, 4, south.sub(h)));
         const edge = smoothstep(-11,-5,v).mul(smoothstep(-2,4,u.mul(.091).add(5.2).sub(v)));
         const sky = aperture.mul(.96).add(.04).mul(mix(.29,1,edge)).mul(ao);
-        glow.addAssign(base.mul(vec3(1,.965,.91)).mul(sky.mul(3.9)));
+        glow.addAssign(base.mul(vec3(1,.965,.91)).mul(sky.mul(3.9 - 3.47 * night)));
         rough.assign(.39);
       });
       If(id.equal(int(KIT_INDEX.magiWall)), () => {

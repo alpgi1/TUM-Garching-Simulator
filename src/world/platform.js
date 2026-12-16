@@ -1,0 +1,57 @@
+// Garching-Forschungszentrum. Coordinates in metres, x across the platform
+// to the east and z increasing towards Garching. See docs/buildings/u6.md.
+import { ARRIVE_AT, DEPART_AT, ubahnSlot } from '../audio/director.js';
+export const floorY = -1.94;
+const theta = Math.atan2(29.56, 134.78);
+const c = Math.cos(theta),
+  s = Math.sin(theta);
+export const stationFrame = {
+  deg: (theta * 180) / Math.PI,
+  w: (x, z) => [258.325 + x * c - z * s, -237.53 + x * s + z * c],
+  l: (x, z) => [c * (x - 258.325) + s * (z + 237.53), c * (z + 237.53) - s * (x - 258.325)],
+};
+export const gates = [
+  { id: 'A', x: 261.34, z: -248.51, dir: 1, point: [0.25, 8.6] },
+  { id: 'B', x: 243.23, z: -170.47, dir: 1, point: [-1.85, 57.49] },
+  { id: 'C', x: 220.64, z: -89.6, dir: -1, point: [-0.26, 129.31] },
+];
+export function below(x, y, z) {
+  if (y >= 2.07 || x < 209 || x > 279 || z < -255 || z > -88) return false;
+  const [u, v] = stationFrame.l(x, z);
+  return Math.abs(u) < 10.5 && v > -8 && v < 146;
+}
+export function passage(p) {
+  const inside = below(p.x, p.y, p.z);
+  if (inside) {
+    const [u, v] = stationFrame.l(p.x, p.z);
+    if (v < 10.65) return gates[0];
+    if (v > 127.45) return gates[2];
+    if (v > 48 && v < 59.65 && Math.abs(u) < 3.2) return gates[1];
+  } else if (Math.abs(p.y - 2.344) < 0.24) {
+    return gates.find(g => Math.abs(p.x - g.x) < 2.13 && Math.abs(p.z - g.z) < 1.61);
+  }
+  return null;
+}
+
+export function destination(gate, inward) {
+  if (inward) {
+    const [x, z] = stationFrame.w(...gate.point);
+    return { x, z, y: floorY, yaw: (gate.dir === 1 ? -Math.PI : 0) + theta, pitch: 0.02 };
+  }
+  return { x: gate.x, y: 2.344, z: gate.z, yaw: gate.dir === 1 ? 0 : Math.PI, pitch: 0.06 };
+}
+
+// A terminal working, tied to the same service slot as the audio. An
+// approximate braking curve brings the six cars to rest along the island.
+export function trainAt(seconds) {
+  const slot = ubahnSlot(seconds);
+  if (!slot) return null;
+  const { phase: t } = slot;
+  const arrival = ARRIVE_AT + 13,
+    early = arrival - t;
+  const late = t - DEPART_AT;
+  if (early > 24 || late > 24) return null;
+  const offset = 0.445 * Math.max(0, early, late) ** 2;
+  const open = Math.min(1, Math.max(0, Math.min(-early - 0.9, -late - 2.5) / 1.6));
+  return { z: 69 + offset, doors: open * open * (3 - 2 * open), id: slot.n };
+}

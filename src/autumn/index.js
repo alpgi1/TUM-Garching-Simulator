@@ -1,14 +1,31 @@
-// ?look=autumn • an art-direction trial at the engineering entrance.
+// ?look=autumn • art, movement and the public spaces of Garching.
+import { night, entranceLight } from '../look/evening.js';
 import * as T from 'three/webgpu';
 import { prepareCourtLight } from '../look/courtLight.js';
 import { performancePanel } from './performance.js';
-import { loadPack } from '../data/pack.js';
+import { munichClock } from '../audio/index.js';
+import { cycling } from './cycling.js';
+import { walkers, prepareWalks } from './walkers.js';
+import { loadPack, loadJson } from '../data/pack.js';
 import { doorReflections } from './reflections.js';
 import { buildHall } from './hall.js';
+import { photoMode } from './photo.js';
+import { passport } from './passport.js';
+import { shelf } from './shelf.js';
+import { studio } from './studio.js';
+import { readOutfit } from './outfits.js';
+import { campusGuide } from './guide.js';
 import { guidedWalk } from './walk.js';
 import { contacts, packMotion } from './motion.js';
 import { buildCourt } from './court.js';
 import { student, students } from './students.js';
+import { birds } from './birds.js';
+import { galileo } from './galileo.js';
+import { dining } from './dining.js';
+import { concourse } from './platformHall.js';
+import { transfers } from './transfer.js';
+import { station } from './station.js';
+import { parkedCars } from './parked.js';
 import { parkedBikes } from './parking.js';
 import { miSquare } from './miSquare.js';
 import { prepareDrum } from '../look/drum.js';
@@ -20,9 +37,14 @@ import { miPrint } from './miPrint.js';
 export async function loadAutumn() {
   const loader = new T.TextureLoader();
   const q = new URLSearchParams(location.search);
-  const [pack, maps] = await Promise.all([
+  const travel = q.get('crowd') !== '0' && q.get('walks') !== '0';
+  const [pack, maps, paths, lots, lanes] = await Promise.all([
     loadPack('./assets/character/student.bin.gz'),
     Promise.all([loader.loadAsync('./assets/autumn/court.webp'), loader.loadAsync('./assets/autumn/lounge.webp')]),
+    travel ? loadJson('./assets/autumn/paths.json') : null,
+    q.get('detail') !== '0' && q.get('cars') !== '0' ? loadJson('./assets/autumn/parking-rows.json') : null,
+    travel && q.get('cycles') !== '0' ? loadJson('./assets/autumn/cycleways.json') : null,
+    travel ? prepareWalks() : null,
     prepareDrum(loader),
     !q.has('t') && !q.has('d') && q.get('gi') !== '0' ? prepareCourtLight() : null,
   ]);
@@ -30,14 +52,20 @@ export async function loadAutumn() {
     tex.colorSpace = T.SRGBColorSpace;
     tex.anisotropy = 4;
   }
-  const { avatar, bag } = student(pack, 0);
+  const style = readOutfit();
+  const { avatar, bag } = student(pack, 0, style);
   return {
     avatar,
-    install({ scene, models, world, player, camera, sun, renderer, gradeUniforms, params, propsPack, forest, survey }) {
-      if (!params.has('sun')) sun.intensity = 3.96;
-      sun.color.set(0xffdeba);
-      if (!params.has('env')) scene.environmentIntensity = 0.73;
-      const sky = new T.HemisphereLight(0xa5ccff, 0xffb772, 0.38);
+    install({ scene, models, world, player, camera, sun, renderer, gradeUniforms, params, propsPack, forest, when, survey }) {
+      // With the sun below the horizon, use the sky instead of shining through the ground.
+      const elevation = sun.position.y - sun.target.position.y;
+      if (!params.has('sun')) sun.intensity = 3.96 * T.MathUtils.smoothstep(elevation, 0, 265);
+      if (elevation <= 0) sun.castShadow = false;
+      sun.color.set(0xffdeba).lerp(new T.Color(0xff9967), night);
+      if (!params.has('env')) scene.environmentIntensity = 0.73 + night * 1.18;
+      const sky = new T.HemisphereLight(0xa5ccff, 0xffb772, 0.38 + night * 0.19);
+      sky.color.lerp(new T.Color(0x9ebdff), night);
+      sky.groundColor.lerp(new T.Color(0x924e39), night);
       scene.add(sky);
       gradeUniforms.lift.value.set(0.012, 0.021, 0.047);
       gradeUniforms.gain.value.set(1.035, 1, 0.986);
@@ -60,24 +88,54 @@ export async function loadAutumn() {
         params.get('hall') !== '0' && params.get('detail') !== '0' ? buildMagistrale(scene, world, miPrint(), person) : null;
       const detailed = params.get('detail') !== '0';
       const square = detailed ? miSquare(scene, world, person) : null;
+      const terrace = detailed ? galileo(scene, world, person) : null;
+      const clock = munichClock(when);
+      const lunchCrowd = clock.seconds >= 10 * 3600 && clock.seconds < 15 * 3600 && clock.weekday >= 1 && clock.weekday <= 5;
+      const lunch = detailed ? dining(scene, world, lunchCrowd ? person : null) : null;
+      const entrances = detailed ? station(scene, world, person) : null;
+      const platform = detailed && params.get('platform') !== '0' ? concourse(scene, world, person, clock) : null;
+      if (platform) {
+        player.station = transfers(player);
+        avatar.group.traverse(o => o.layers.enable(1));
+      }
+      const flock = detailed && animate ? birds(scene, world) : null;
       const bikes = detailed && params.get('parking') !== '0' ? parkedBikes(scene, world, propsPack, survey) : null;
+      const cars = lots ? parkedCars(scene, world, lots, clock) : null;
       const falling = detailed && params.get('leaves') !== '0' ? autumnLeaves(scene, world, forest) : null;
+      const traffic = paths ? walkers(scene, pack, world, camera, player, people, paths, clock) : null;
+      const riders = lanes ? cycling(scene, pack, world, lanes, clock, player) : null;
+      const lamps = entranceLight(scene);
       const shade = contacts(scene, people, world, player),
         moveBag = packMotion(avatar, bag);
       let elapsed = 0;
       return {
+        passport,
         performancePanel,
+        shelf,
+        campusGuide,
+        photoMode,
+        studio: app => studio(app, pack, style),
         render() {
           shade();
-          if (!group.visible) return;
+          if (!group.visible || camera.layers.isEnabled(1)) return;
           reflections.update(elapsed, camera.position, people);
           elapsed = 0;
         },
         guide: guidedWalk(player, renderer.domElement),
         update(dt) {
+          player.station?.update();
+          platform?.(dt, camera);
+          lamps?.(camera);
           insideMI?.(camera);
           square?.(camera);
+          terrace?.(camera);
+          traffic?.update(dt);
+          riders?.update(dt, camera);
+          lunch?.(camera);
+          entrances?.(camera);
+          flock?.(dt, camera);
           bikes?.update(camera);
+          cars?.update(camera);
           falling?.(camera, dt, player.body);
           const near = Math.hypot(camera.position.x - 217, camera.position.z + 272) < 110;
           group.visible = near;
