@@ -1,4 +1,5 @@
 // ?look=autumn • art, movement and the public spaces of Garching.
+import { night, entranceLight } from '../look/evening.js';
 import * as T from 'three/webgpu';
 import { prepareCourtLight } from '../look/courtLight.js';
 import { performancePanel } from './performance.js';
@@ -44,10 +45,15 @@ export async function loadAutumn() {
   return {
     avatar,
     install({ scene, models, world, player, camera, sun, renderer, gradeUniforms, params, propsPack, forest, when, survey }) {
-      if (!params.has('sun')) sun.intensity = 3.96;
-      sun.color.set(0xffdeba);
-      if (!params.has('env')) scene.environmentIntensity = 0.73;
-      const sky = new T.HemisphereLight(0xa5ccff, 0xffb772, 0.38);
+      // With the sun below the horizon, use the sky instead of shining through the ground.
+      const elevation = sun.position.y - sun.target.position.y;
+      if (!params.has('sun')) sun.intensity = 3.96 * T.MathUtils.smoothstep(elevation, 0, 265);
+      if (elevation <= 0) sun.castShadow = false;
+      sun.color.set(0xffdeba).lerp(new T.Color(0xff9967), night);
+      if (!params.has('env')) scene.environmentIntensity = 0.73 + night * 1.18;
+      const sky = new T.HemisphereLight(0xa5ccff, 0xffb772, 0.38 + night * 0.19);
+      sky.color.lerp(new T.Color(0x9ebdff), night);
+      sky.groundColor.lerp(new T.Color(0x924e39), night);
       scene.add(sky);
       gradeUniforms.lift.value.set(0.012, 0.021, 0.047);
       gradeUniforms.gain.value.set(1.035, 1, 0.986);
@@ -71,12 +77,15 @@ export async function loadAutumn() {
       const detailed = params.get('detail') !== '0';
       const square = detailed ? miSquare(scene, world, person) : null;
       const terrace = detailed ? galileo(scene, world, person) : null;
-      const lunch = detailed ? dining(scene, world, person) : null;
+      const clock = munichClock(when);
+      const lunchCrowd = clock.seconds >= 10 * 3600 && clock.seconds < 15 * 3600 && clock.weekday >= 1 && clock.weekday <= 5;
+      const lunch = detailed ? dining(scene, world, lunchCrowd ? person : null) : null;
       const entrances = detailed ? station(scene, world, person) : null;
       const flock = detailed && animate ? birds(scene, world) : null;
       const bikes = detailed && params.get('parking') !== '0' ? parkedBikes(scene, world, propsPack, survey) : null;
       const falling = detailed && params.get('leaves') !== '0' ? autumnLeaves(scene, world, forest) : null;
-      const traffic = paths ? walkers(scene, pack, world, camera, player, people, paths, munichClock(when)) : null;
+      const traffic = paths ? walkers(scene, pack, world, camera, player, people, paths, clock) : null;
+      const lamps = entranceLight(scene);
       const shade = contacts(scene, people, world, player),
         moveBag = packMotion(avatar, bag);
       let elapsed = 0;
@@ -91,6 +100,7 @@ export async function loadAutumn() {
         },
         guide: guidedWalk(player, renderer.domElement),
         update(dt) {
+          lamps?.(camera);
           insideMI?.(camera);
           square?.(camera);
           terrace?.(camera);

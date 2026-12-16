@@ -5,6 +5,7 @@
 // than a pixel fade instead of breaking up. Glass shows a room behind it, traced like the facades' windows
 // (facade.js), in the pane's own frame, so it works on leaning and lying glass too, and the sky in front of it: the
 // environment light is a pale, half-grey sky, too dull for the mirror of coated glass.
+import { night, office } from './evening.js';
 import * as THREE from 'three/webgpu';
 import {
   Fn, If, attribute, uniformArray, float, vec2, vec3, vec4, int, texture, floor, fract, mix, smoothstep, step, clamp, max, min, abs, sin, cos, select,
@@ -125,7 +126,7 @@ export function kitMaterial(facade, ground) {
       // the sky it mirrors, darker towards and below the horizon where trees and buildings stand
       const R = reflect(V, N), env = skyRadiance(normalize(vec3(R.x, max(R.y, 0.02), R.z)), float(0)).mul(mix(0.28, 1, smoothstep(-0.12, 0.3, R.y)));
       const coat = k.w.mul(fres.oneMinus());
-      glow.assign(inside.mul(fu.interior).mul(fres.oneMinus()).mul(coat.oneMinus()).mul(tint).add(env.mul(coat)).mul(bar.oneMinus()));
+      glow.assign(office(inside, h1, h2).mul(fu.interior).mul(fres.oneMinus()).mul(coat.oneMinus()).mul(tint).add(env.mul(coat)).mul(bar.oneMinus()));
       base.assign(mix(select(a.b.greaterThan(0.1), a.rgb.mul(0.55), vec3(0)), b.rgb, bar));
       rough.assign(mix(a.w, float(0.45), bar)); metal.assign(bar.mul(0.3)); ior.assign(mix(glassIor, float(1.5), bar));
       if (STYLE.ink) inkGlass(base, glow, uv, p, w, b.rgb);           // look B: the frames' edges as ink lines (ink.js)
@@ -194,7 +195,7 @@ export function kitMaterial(facade, ground) {
         const aperture = smoothstep(-14, -5, h).mul(smoothstep(-4, 4, south.sub(h)));
         const edge = smoothstep(-11,-5,v).mul(smoothstep(-2,4,u.mul(.091).add(5.2).sub(v)));
         const sky = aperture.mul(.96).add(.04).mul(mix(.29,1,edge)).mul(ao);
-        glow.addAssign(base.mul(vec3(1,.965,.91)).mul(sky.mul(3.9)));
+        glow.addAssign(base.mul(vec3(1,.965,.91)).mul(sky.mul(3.9 - 3.47 * night)));
         rough.assign(.39);
       });
       If(id.equal(int(KIT_INDEX.magiWall)), () => {

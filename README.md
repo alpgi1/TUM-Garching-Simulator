@@ -51,6 +51,10 @@ Run `node tools/check/interior.mjs` to check the instanced poses and furniture l
   The courtyard has a baked first diffuse bounce for the chosen sun angle. Use `&gi=0` for comparison.
   An explicit time or date such as `&t=11:00` or `&d=2026-10-15` restores the calculated sun angle and skips the bake.
 
+Try [MW after sunset](http://localhost:5391/?t=19:30) and [MI square at dusk](http://localhost:5391/?visit=square&t=18:30).
+The sky, office lights and outdoor lighting use Munich local time at load. Travel and station sounds continue
+from that time. The lunch crowd appears on weekdays from 10 am to 3 pm. These hours are staging choices.
+
 Run `node tools/standalone/autumn.mjs` to build `dist/Garching-Campus.html` with art, campus data, sound and licences
 embedded. Run `node tools/check/season.mjs` for light, clothing, motion, leaf and frame statistics checks.
 With Playwright and Chromium installed, run `node tools/check/autumn.mjs` against the dev server or add

@@ -1,3 +1,4 @@
+import { night } from './evening.js';
 import * as T from 'three/webgpu';
 import {
   cameraPosition,
@@ -45,7 +46,7 @@ export function drumLight(N, base, glow, rough) {
   const sky = mix(vec3(0.69, 0.78, 0.85), vec3(0.205, 0.316, 0.48), smoothstep(0.1, 2.1, pitch));
   const fill = mix(vec3(0.23, 0.197, 0.16), sky, smoothstep(-0.4, 0.4, pitch));
   const light = mix(field, fill, smoothstep(0.71, 1, abs(pitch)));
-  glow.assign(base.mul(light).mul(vec3(2.42, 2.4, 2.51)));
+  glow.assign(base.mul(1 - night * .88).mul(light).mul(vec3(2.42, 2.4, 2.51)));
   base.mulAssign(0.29);
   rough.assign(0.21);
 }
