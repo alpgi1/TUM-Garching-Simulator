@@ -9,6 +9,7 @@
 // Every smoothing here is the exact solution of "move towards the target at a rate", so the camera behaves the same at
 // any frame rate.
 import * as THREE from 'three';
+import { CameraShell } from './cameraShell.js';
 
 const clamp = THREE.MathUtils.clamp;
 export const FOV = 62, RUN_FOV = 68;
@@ -22,6 +23,7 @@ export class FollowCamera {
     Object.assign(this, { camera, world, yaw: 0, pitch: -0.14, want: 3.7, dist: 3.7, idle: 9, fov: FOV, shake: 0, shakeT: 0 });
     this.shoulder = 0.22; this.restPitch = -0.14;
     this.swing = 0; this.sway = 0; this.stride = 0; this.contact = 0;
+    this.shell = new CameraShell();
     this.pivot = new THREE.Vector3();
     this.target = new THREE.Vector3();
     this.from = new THREE.Vector3();
@@ -89,10 +91,11 @@ export class FollowCamera {
       eye.z += Math.sin(this.yaw) * drift;
       eye.y += this.sway * this.contact * (0.009 + 0.007 * running) * Math.sin(2 * this.stride);
     }
+    orient(this.camera, this.yaw, this.pitch);
+    this.shell.keepShoulder(this.world, this.target, eye, this.camera, dir);
     const room = this.world.clearance(eye, dir, this.want * (1 + 0.12 * running) * (1 + (RIDE_DIST - 1) * on) + sw * (0.5 + air));
     this.dist = dt === 0 || room < this.dist ? room : this.dist + (room - this.dist) * (1 - Math.exp(-3.5 * dt));
     this.camera.position.copy(eye).addScaledVector(dir, this.dist);
-    orient(this.camera, this.yaw, this.pitch);
 
     // --- a knock shakes it: a few centimetres and a degree, fading out
     if (this.shake > 1e-3) {
@@ -107,6 +110,7 @@ export class FollowCamera {
     const want = (FOV + (RUN_FOV - FOV) * running) * (1 - on) + (RIDE_FOV + (RIDE_FOV_MAX - RIDE_FOV) * fast / Math.max(on, 1e-6)) * on;
     this.fov += (want + (FOV + (RIDE_FOV_MAX - FOV) * air - want) * sw - this.fov) * (1 - Math.exp(-4 * dt));
     setFov(this.camera, this.fov);
+    this.dist = this.shell.keepFrame(this.world, this.target, this.camera, dir, this.dist);
   }
 }
 

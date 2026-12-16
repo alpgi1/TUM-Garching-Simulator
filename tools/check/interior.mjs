@@ -43,6 +43,47 @@ assert.equal(hit(...NF.w(-36, -5.43)).length, 2);
 for (let u = -47; u <= 47; u += 0.25) assert.equal(hit(...NF.w(u, -10.6)).length, 0);
 for (const b of boxes) assert.ok(b.y0 >= FLOOR && b.y1 > b.y0);
 const hall = root.children[0];
+// Inspect what a viewer sees in the actual instanced geometry. These
+// apertures also need visual clearance where the collision mesh is open.
+hall.updateMatrixWorld(true);
+const section = hall.getObjectByName('MI • north').children.filter(o => o.geometry?.type === 'BoxGeometry');
+function line(a, b) {
+  const point = ([u, y, v]) => {
+    const [x, z] = NF.w(u, v);
+    return new T.Vector3(x, y, z);
+  };
+  const eye = point(a),
+    delta = point(b).sub(eye);
+  return new T.Raycaster(eye, delta.clone().normalize(), 0, delta.length()).intersectObjects(section, false).length;
+}
+for (const y of [FLOOR + 0.18, FLOOR + 0.94, FLOOR + 1.85])
+  for (const offset of [-0.79, 0, 0.79]) {
+    assert.equal(line([57.8 + offset, y, -10], [57.8 + offset, y, -15]), 0, 'north portal obstructed');
+    assert.equal(line([-73, y, -6.65 + offset], [-80, y, -6.65 + offset]), 0, 'west portal obstructed');
+    assert.equal(line([75, y, 9.87 + offset], [78, y, 9.87 + offset]), 0, 'east portal obstructed');
+  }
+for (const x of [49, 52, 61, 65, 68]) {
+  assert.ok(line([x, FLOOR + 0.023, -11.92], [x, FLOOR + 0.023, -12.86]), 'gap below north glazing');
+}
+assert.ok(line([72.91, 7, -12.12], [72.91, 7, -12.8]), 'open joint between inclined glazing and lecture hall');
+assert.ok(line([74, 13.43, 1], [77, 13.43, 1]), 'missing drum return');
+assert.ok(line([-76, 22.26, -10.51], [-78, 22.26, -10.51]), 'missing west gable return');
+assert.ok(line([13.36, FLOOR + 1.5, -11], [13.36, FLOOR + 1.5, -12.29]), 'meeting room has no backing');
+assert.ok(hit(...NF.w(15.43, -11.48)).length);
+assert.ok(hit(...NF.w(-18, -8.18)).length);
+for (const [key, x] of [
+  ['room7024', 15.43],
+  ['room7014', -11.01],
+  ['room9022', -20.08],
+  ['room5011', 22.79],
+  ['room5011', 31.82],
+]) {
+  assert.ok(
+    signs.some(s => s.key === key && Math.abs(s.x - x) < 0.01),
+    'missing room ' + key,
+  );
+}
+
 const entrance = signs.filter(s => s.key === 'ixQuadrat');
 assert.equal(entrance.length, 1);
 assert.ok(Math.hypot(entrance[0].x + 47.36, entrance[0].z + 11.69) < 0.12);

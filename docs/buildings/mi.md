@@ -293,3 +293,52 @@ with silver struts and fine tension lines. Its icosahedral arrangement, height, 
 to adjacent roof beams are approximate. The test in `tools/check/interior.mjs` walks the
 50 m return route past both the map and the exhibition. The mapped points use the same
 OpenStreetMap extract, projection and attribution as M11 above.
+
+## Batch 39 · Glass walls, the north frontage and the slide run-outs
+
+The hall's roof and glazed ends already had clear inner faces in `mi-hall`. From indoors
+the exterior kit's window pattern is invisible. The roof photographs and the views from
+the galleries show a steel grid within the glass. The new `src/autumn/miEnvelope.js`
+follows the surveyed NF and SF roof slopes, including the inclined walls. It adds
+mullions, transoms, perimeter caps and opaque returns above the drum and beside the
+library. The sill bridges the gap between the model floor at 6.55 and the north
+glazing at 6.60. The lecture drum meets the inclined glass near u 72.60 on
+the roof but recedes to u 73.22 at ground level. A slanted metal closure seals the
+resulting tapered opening. The east entrance is the middle 2.4 m of the bay between the
+drum and the south wing. All three original entrances keep their clear passage.
+The interior layer is visible in the furnished autumn hall and uses the existing
+instanced section meshes. The panes still transmit daylight.
+
+The [meeting room projection](https://www.openstreetmap.org/way/106374238)
+extends from NF u 12.17 to 18.51 on the north side of the hall, with a height tag
+of 4.18 m and its [door](https://www.openstreetmap.org/node/1224163326) at
+(15.43, −11.26). OSM calls it bits@work. The [TUM directory](https://nav.tum.de/api/locations/5607.EG.024)
+calls 00.07.024 a meeting room. The sign follows the directory. The green glazed
+bay and adjacent colour-coded waste cabinets draw on the
+[ground floor at right in this gallery photograph](https://commons.wikimedia.org/wiki/File:MI-Geb%C3%A4ude_der_TU_M%C3%BCnchen_Magistrale2.JPG).
+The visible work surfaces, screens and whiteboards give depth behind the glass.
+They are an interpretation of a closed room, not an inventory.
+
+The north ground-floor panels use the door positions along the
+[mapped corridor](https://www.openstreetmap.org/way/104405158), projected onto
+the simulator's existing wall. The two entrances to the
+[large computer room](https://nav.tum.de/api/locations/5605.EG.011) are at
+u 22.79 and 31.82. The two exercise rooms
+[00.07.014](https://nav.tum.de/api/locations/5607.EG.014) and
+[00.09.022](https://nav.tum.de/api/locations/5609.EG.022) have plaques at
+u −11.01 and −20.08. Widths, signage designs and notice contents are illustrative.
+
+The [reverse view](https://commons.wikimedia.org/wiki/File:MI-Geb%C3%A4ude_der_TU_M%C3%BCnchen_Magistrale1.JPG)
+shows the narrow gallery uprights continuing to the next soffit, metal lips below the
+railings, and short markings across the floor lines. The
+[view from the slides](https://commons.wikimedia.org/wiki/File:TUM_MI_slides.jpg)
+shows two rows of desks on the north side. The added short row leaves the west
+stair approach clear. Floor divisions are decorative, with no change to slide physics.
+The gauge of the steelwork, grille pattern, number of tables, exact spacing of the
+marks and positions of the cabinets are approximations. The plan sources use the
+same OSM extract and attribution as M11. No photos or notice text are packaged.
+
+`node tools/check/interior.mjs` casts sightlines through the actual instanced geometry
+at three heights across each portal and checks the north sill, upper returns, new
+frontage, room positions and meeting-room backing. The furnished route, railing
+and bike tests remain in `tools/check/slide.mjs`.

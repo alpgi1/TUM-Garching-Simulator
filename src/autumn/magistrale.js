@@ -18,6 +18,8 @@ import {
 } from '../world/magistrale.js';
 import { point as p, random } from './shapes.js';
 import { BISTRO, SOUTH_BAY } from '../world/miBistro.js';
+import { foyer } from './miFoyer.js';
+import { hallEnvelope } from './miEnvelope.js';
 import { exhibition } from './ixQuadrat.js';
 import { fittings } from './fittings.js';
 import { positionWorld, vec2, vec3, dot } from 'three/tsl';
@@ -97,7 +99,7 @@ function galleries(kit, north) {
     for (let i = 0, q = 1.5; q + 6 < len; q += 7.2, i++) {
       const u = start - dir * (q + 0.55),
         w = u - dir * 3.25;
-      if (north && !floor && ((u > -51.9 && w < -41.26) || Math.abs(w + 59.41) < 2)) continue;
+      if (north && !floor && (u > -38 || (u > -51.9 && w < -41.26) || Math.abs(w + 59.41) < 2)) continue;
       if (!north && ((floor && u > -17 && u < 16) || (!floor && u > -21 && u < 11.6))) continue;
       // Match the exact openings emitted by the model bake. The inset glass
       // remains visible around the pinboard and across the transom.
@@ -118,6 +120,7 @@ function galleries(kit, north) {
       if (!floor && i % 4 === 0) sign('exit', u, y + 2.51, v(0.025), 0.72, 0.35, face);
     }
     for (const [u, id] of bays) {
+      if (north && !floor && id !== 11) continue;
       const col = id % 3 === 0 ? 0xdfaa2b : 0x146e9c;
       // The room directory places the wing, the baked openings fix the
       // nearest door. Never draw a second door over a window.
@@ -452,6 +455,8 @@ export function buildMagistrale(scene, world, atlas, person) {
   scene.add(hall);
   const n = fittings(hall, world, 'MI • north', NF, atlas),
     s = fittings(hall, world, 'MI • south', SF, atlas);
+  hallEnvelope(n, s);
+  foyer(n, s);
   galleries(n, true);
   galleries(s, false);
   exhibition(n);
@@ -464,6 +469,9 @@ export function buildMagistrale(scene, world, atlas, person) {
   for (const x of [-14, -11, -8, -5, -2, 3, 9, 12, 15, 20, 23, 26, 29, 32, 35]) desk(s, x, 2.58, index++, person);
   for (const x of [-39, -36, -33, -30, -24, -21, -18, -15]) desk(n, x, -5.43, index++, person, northWood);
   for (const x of [40, 43, 46, 49, 52]) desk(s, x, -1.23, index++, person);
+  // Two rows seen under the north gallery in the reverse slide view.
+  // Stop short of the through aisle at NF v = -10.6.
+  for (const x of [-24, -21, -18, -15]) desk(n, x, -8.18, index++, person, northWood);
   tree(n, -27, -5.35, 94);
   tree(s, 18, 3.06, 22);
   tree(s, -20.1, 4.9, 14);
@@ -487,10 +495,19 @@ export function buildMagistrale(scene, world, atlas, person) {
     const x = (s, d) => u + s * Math.cos(a) - d * Math.sin(a),
       z = (s, d) => v + s * Math.sin(a) + d * Math.cos(a);
     for (const d of [-0.54, 0.54]) n.box(0xdcd2af, x(2.1, d), F + 0.008, z(2.1, d), 4.19, 0.006, 0.026, -a);
+    // A cross line and smaller divisions alongside the two run-out rails.
+    // These are visual markings. They do not change landing or scoring.
+    n.box(0xdcd2af, x(0.028, 0.014), F + 0.009, z(0.028, 0.014), 0.023, 0.007, 1.076, -a);
+    for (let j = 1; j <= 16; j++) {
+      const d = i ? 0.54 : -0.54;
+      const len = j % 4 === 0 ? 0.164 : j % 2 === 0 ? 0.097 : 0.056;
+      const off = d + (Math.sign(d) * len) / 2;
+      n.box(0xdcd2af, x(j * 0.25, off), F + 0.009, z(j * 0.25, off), 0.016, 0.006, len, -a);
+    }
     n.shadow(x(-2.6, 0), F, z(-2.6, 0), 10.6, 1.84, -a);
   }
-  n.sign('exit', 57.8, F + 3.26, -12.24, 1.02, 0.49);
-  n.sign('exit', -75.68, F + 3.02, -6.65, 1.05, 0.51, Math.PI / 2);
+  n.sign('exit', 57.8, 9.655, -12.039, 0.815, 0.396);
+  n.sign('exit', -75.648, 9.49, -6.65, 1.05, 0.51, Math.PI / 2);
   n.sign('hs1', 69.32, F + 1.83, -5.98, 2.18, 1.06, -Math.PI / 2);
   for (const [id, x, z, a] of [
     [7, 54, 1.52, 0.25],

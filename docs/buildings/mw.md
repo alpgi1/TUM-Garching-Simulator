@@ -133,3 +133,54 @@ historical images do not verify a continuous public upstairs route.
 
 Run `node tools/check/avenue.mjs` to walk from the forecourt through both western doors to the footway
 and back with the furnishings solid. See [public routes](public-routes.md) for the other checks.
+
+## The east foyer and gallery details, batch 39
+
+The opening through the court wall is centred at (202, -275.55). Its floor guide now bends
+from (185, -275.55) to (175, -272.45) to meet the street line. The first 15 m of the south
+wall are a return in front of the drum at z -270.71. The regular south gallery stops at x 187.
+The door approach at (189.75, -273.05) is free of columns, tables and casework.
+
+**What the photographs establish**
+
+| Reference | Detail carried across |
+|---|---|
+| HENN [0112_n1068](https://www.henn.com/sites/default/files/styles/content__zoomed/public/oamedia/node/14/0112_n1068_website.jpg?itok=OYReV6g2) | The line of light wooden seats, white atrium corners, overhead crossings and dark longitudinal floor stripe |
+| HENN [0112_n1066](https://www.henn.com/sites/default/files/styles/content__zoomed/public/oamedia/node/14/0112_n1066_website.jpg?itok=AzohVCPC) | Thin horizontal railings and dark uprights on the bridge edges, white reveals, people on the gallery |
+| HENN [0112_n1062](https://www.henn.com/sites/default/files/styles/content__zoomed/public/oamedia/node/14/0112_n1062_website.jpg?itok=MPgUy9RB) | Stacked open flights, rounded projecting steel landings, blue-grey lower wall and white panel joints, continuous bands of high windows |
+| HENN [0112_n1063](https://www.henn.com/sites/default/files/styles/content__zoomed/public/oamedia/node/14/0112_n1063_website.jpg?itok=h_W4IUrj) | Reading room furniture. Pale shelf with round spacers, silver task lamp, blue chair shell and bent sled base. The street tables deliberately borrow this design |
+| Commons [wide view](https://commons.wikimedia.org/wiki/File:Forschungs-Campus_Garching_-_der_Versuch_in_der_Fakult%C3%A4t_f%C3%BCr_Maschinenwesen.jpg) and [detail](https://commons.wikimedia.org/wiki/File:Forschungs-Campus_Garching_-_der_Versuch_in_der_Fakult%C3%A4t_f%C3%BCr_Maschinenwesen_-_(1).jpg) | Three visible illuminated vessels at different heights, dark flange pairs, graduations, silver frame and the INFORMATION / START panel. The display is static scenery, with no simulated readouts |
+
+The photos establish appearances only. Exact dimensions, occupancy, lighting, notice designs and positions
+of the seats, desks and experiment remain interpretations. The small labels and graphics are drawn at run time.
+
+**Positions and limits**
+
+The TUM directory records [Magistrale](https://nav.tum.de/api/locations/5509.EG.901) and
+[Galerie](https://nav.tum.de/api/locations/5509.01.901) as distinct spaces. The three east-going runs
+use OpenStreetMap x extents from [1474166511](https://www.openstreetmap.org/way/1474166511),
+[1474165150](https://www.openstreetmap.org/way/1474165150) and
+[1474137871](https://www.openstreetmap.org/way/1474137871), rounded to about 130.93–133.80,
+75.24–78.12 and 19.14–22.01 m. The existing pack has a continuous north gallery with no stair wells.
+The visible flights therefore shift about 3–4 m into the hall to meet its front edge, with rounded
+half-landings and 11 treads per flight inferred from the photograph. The three full landings
+line up with the tops of the baked slabs at 10.24, 14.21 and 18.18. A low strap at each foot marks
+the simulated access limit. Only the ground floor can be explored here.
+
+The entrance label for the [Fachschaft Maschinenbau](https://www.openstreetmap.org/way/1459277987)
+uses the mapped name and 0101 reference. Its x position is within the recorded 166.34–173.76 frontage
+and its depth follows the existing south wall. Map data © OpenStreetMap contributors, ODbL.
+
+**Reproducible checks**
+
+Run `node tools/check/mwStreet.mjs` to test the entrance, drum approach, display and student council
+round trip with collision at 30, 60 and 120 Hz. The check also counts fitted stair parts, verifies
+clearances and exercises distant-bay culling. Suggested standing views with `sim.go([x, y, z], {yaw, pitch})`
+in metres and degrees follow.
+
+| View | x | y | z | yaw | pitch |
+|---|---:|---:|---:|---:|---:|
+| Into the street from the court doors | 198.7 | 7.7 | -274 | 260 | 11 |
+| Illuminated case | 194.8 | 7.4 | -274.15 | 183 | -6 |
+| First bridge and Fachschaft | 174.25 | 7.7 | -270 | 244 | 11 |
+| Rounded landings and green frame | 143.2 | 7.8 | -271.2 | 292 | 20 |

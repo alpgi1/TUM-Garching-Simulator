@@ -1,3 +1,4 @@
+import { foyerPrints } from './miFoyer.js';
 import { exhibitPrint } from './ixQuadrat.js';
 import { printShop } from './fittings.js';
 import { random } from './shapes.js';
@@ -45,6 +46,7 @@ function notices(i) {
 export function miPrint() {
   const designs = [
     exhibitPrint,
+    ...foyerPrints,
     [
       'cafeteria',
       '#21414a',

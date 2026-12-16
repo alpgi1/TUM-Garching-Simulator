@@ -1,17 +1,19 @@
 // HENN's 1997 faculty road. The eight bays use the same local fittings as the MI galleries.
 // Heights and sight lines follow the model pack. See docs/buildings/mw.md for inferred details.
 import { fittings, printShop } from './fittings.js';
-import { point as p, random } from './shapes.js';
+import { point as p } from './shapes.js';
+import { night } from '../look/evening.js';
+import { exhibit } from './mwExhibit.js';
+import { landings, stairTower, stairs } from './mwLandings.js';
 
 const F = 6.01,
   white = 0xecefe9,
   steel = 0x5c6e78,
   ink = 0x263e48,
   maple = 0xdeaa6e;
-const levels = [10.08, 14.05, 18.02];
 const centre = -272.45;
 
-function drawings() {
+export function facultyPrint() {
   return printShop([
     [
       'road',
@@ -41,6 +43,61 @@ function drawings() {
         for (let j = 0; j < 7; j++) {
           c.beginPath();
           for (let x = 0; x < 420; x++) c.lineTo(x + 26, 119 + 30 * Math.cos(0.039 * x + j * 0.27));
+          c.stroke();
+        }
+      },
+    ],
+    [
+      'readout',
+      '#cccbbd',
+      (c, text) => {
+        text('INFORMATION', 58, 38, 51, '#263648');
+        c.fillStyle = '#075792';
+        for (const x of [30, 387]) {
+          c.fillRect(x, 84, 83, 85);
+          text('i', x + 34, 128, 62);
+          c.fillStyle = '#075792';
+        }
+        c.fillStyle = '#faffff';
+        c.fillRect(150, 84, 198, 85);
+        text('START', 173, 211, 43, '#263648');
+      },
+    ],
+    [
+      'council',
+      '#025f77',
+      (c, text) => {
+        text('0101', 18, 56, 88);
+        text('Fachschaft', 21, 136, 58);
+        text('Maschinenbau', 21, 201, 60);
+      },
+    ],
+    [
+      'eastExit',
+      '#146048',
+      (c, text) => {
+        text('Ausgang', 28, 71, 79);
+        text('Boltzmannstraße', 29, 173, 49);
+      },
+    ],
+    [
+      'studio',
+      '#f4e3bf',
+      (c, text) => {
+        text('Maschinenbau', 17, 44, 49, '#162d40');
+        text('Konstruktion', 18, 85, 30, '#aa492c');
+        for (let j = 0; j < 5; j++) {
+          c.strokeStyle = j % 2 ? '#0c4856' : '#be452a';
+          c.lineWidth = 6;
+          c.beginPath();
+          for (let n = 0; n <= 80; n++) {
+            const t = (n * Math.PI) / 40;
+            const radius = n % 4 < 2 ? 52 : 42;
+            c.lineTo(48 + j * 98 + radius * Math.sin(t), (j % 2 ? 216 : 164) + radius * Math.cos(t));
+          }
+          c.stroke();
+          c.beginPath();
+          c.arc(48 + j * 98, j % 2 ? 216 : 164, 12, 0, Math.PI * 2);
           c.stroke();
         }
       },
@@ -80,9 +137,9 @@ function bridges(k, x) {
   for (const y of [10.08, 14.05]) {
     for (const d of [-1, 1]) {
       const u = x + d * 1.11;
-      box(steel, u, y + 0.69, centre, 0.058, 1.14, 8.35);
-      box(0x263943, u + d * 0.039, y + 1.25, centre, 0.064, 0.06, 8.35);
-      for (let j = -10; j <= 10; j++) box(0xa6b6bf, u + d * 0.034, y + 0.67, centre + j * 0.4, 0.043, 1.05, 0.026);
+      for (let j = -2; j <= 2; j++) box(steel, u, y + 0.72, centre + j * 2.042, 0.045, 1.13, 0.038);
+      for (let j = 1; j <= 7; j++)
+        box(j === 7 ? ink : steel, u, y + 0.16 + j * 0.16, centre, j === 7 ? 0.059 : 0.031, 0.03, 8.29);
     }
   }
   for (const d of [-1, 1]) {
@@ -97,15 +154,43 @@ function station(k, x, person, i) {
   shadow(x, F, z, 4.8, 2.45);
   solid(x, z + 0.24, 3.66, 1.43, F, 0.78);
   box(maple, x, F + 0.744, z, 3.67, 0.074, 0.83);
+  // Library study carrels (HENN 0112_n1063). The shelf rises on small
+  // cylindrical spacers, with a folded silver task light above each seat.
+  const blue = 0x215784,
+    chrome = 0xa2adb2;
+  box(0xeedabb, x, F + 0.768, z, 3.65, 0.021, 0.81);
+  box(maple, x, F + 1.016, z - 0.248, 3.64, 0.043, 0.282);
+  box(0xf4e1c3, x, F + 1.041, z - 0.248, 3.62, 0.009, 0.268);
+  for (const a of [x - 1.74, x, x + 1.74]) pole(chrome, p(a, F + 0.78, z - 0.24), p(a, F + 1, z - 0.24), 0.033);
   for (const d of [-1, 1]) {
-    box(steel, x + d * 1.58, F + 0.352, z, 0.061, 0.705, 0.69);
-    const a = x + d * 0.84;
-    box(0x94613c, a, F + 0.441, z + 0.73, 0.48, 0.053, 0.49);
-    for (const s of [-1, 1]) box(ink, a + s * 0.195, F + 0.221, z + 0.73, 0.029, 0.44, 0.385);
-    box(0xd0d5ce, a, F + 0.79, z + 0.06, 0.43, 0.024, 0.293);
-    box(ink, a, F + 0.926, z - 0.09, 0.43, 0.29, 0.026);
-    box(0x718e97, a, F + 0.926, z - 0.07, 0.4, 0.256, 0.013);
-    pole(d === 1 ? 0xab5432 : white, p(a + 0.33, F + 0.78, z), p(a + 0.33, F + 0.92, z), 0.053);
+    const a = x + d * 0.84,
+      side = a + d * 0.482;
+    for (const s of [-1, 1]) {
+      box(chrome, x + d * 1.68, F + 0.365, z + s * 0.34, 0.058, 0.73, 0.058);
+      box(ink, a + s * 0.193, F + 0.023, z + 0.735, 0.025, 0.03, 0.433);
+      box(ink, a + s * 0.193, F + 0.22, z + 0.522, 0.025, 0.43, 0.023);
+      box(ink, a + s * 0.193, F + 0.618, z + 0.979, 0.025, 0.36, 0.023);
+    }
+    box(blue, a, F + 0.438, z + 0.726, 0.471, 0.045, 0.501);
+    box(blue, a, F + 0.78, z + 0.986, 0.476, 0.23, 0.035);
+    pole(chrome, p(side, F + 1.045, z - 0.213), p(side, F + 1.414, z - 0.213), 0.019);
+    pole(chrome, p(side, F + 1.414, z - 0.213), p(side, F + 1.414, z + 0.116), 0.019);
+    box(chrome, side - d * 0.212, F + 1.417, z + 0.118, 0.502, 0.068, 0.117);
+    k.lamp(0xffedc4, side - d * 0.212, F + 1.376, z + 0.118, 0.46, 0.018, 0.094);
+    if ((i + d + 2) % 3) {
+      box(0xd0d5ce, a, F + 0.79, z + 0.121, 0.43, 0.024, 0.293);
+      box(ink, a, F + 0.926, z - 0.031, 0.43, 0.29, 0.026);
+      k.lamp(0x73949e, a, F + 0.926, z - 0.013, 0.398, 0.253, 0.013);
+    } else {
+      box(0x994330, a, F + 0.798, z + 0.12, 0.531, 0.031, 0.309, 0.09);
+      for (const s of [-1, 1]) box(0xfff4e3, a + s * 0.126, F + 0.823, z + 0.12 - 0.011 * s, 0.248, 0.025, 0.292, 0.09);
+    }
+    for (let b = 0; b < (i + d + 3) % 4; b++) {
+      const by = F + 1.071 + 0.052 * b;
+      box([0x4f706b, 0xb24528, 0x253d55][b], a, by, z - 0.24, 0.277, 0.051, 0.215, b * 0.13);
+      box(0xffedcd, a, by, z - 0.233, 0.27, 0.036, 0.209, b * 0.13);
+    }
+    pole(d === 1 ? 0xab5432 : white, p(a + 0.33, F + 0.78, z + 0.115), p(a + 0.33, F + 0.92, z + 0.115), 0.053);
     if ((i + d + 3) % 3) person?.(k, (i + d + 4) % 7, a, F, z + 0.79, Math.PI / 2, 0.96);
   }
   box(0xe4c36e, x, F + 0.8, z + 0.13, 0.34, 0.047, 0.245, 0.31);
@@ -123,23 +208,132 @@ function station(k, x, person, i) {
   }
 }
 
-// A display inspired by the documented glass and metal experimental apparatus.
-function display(k, x) {
-  const { box, solid, shadow, pole, sign } = k,
-    z = -271.43;
-  solid(x, z, 3.52, 1.03, F, 2.17);
-  shadow(x, F, z, 5.6, 2.4);
-  box(ink, x, F + 0.24, z, 3.53, 0.48, 1);
-  for (const d of [-1, 1]) {
-    box(steel, x + d * 1.69, F + 1.32, z, 0.07, 1.7, 0.76);
-    pole(0xc8873c, p(x + d * 0.66, F + 0.51, z), p(x + d * 0.66, F + 1.65, z), 0.3);
-    for (const h of [0.61, 1.28, 1.63]) pole(white, p(x + d * 0.66, F + h, z), p(x + d * 0.66, F + h + 0.052, z), 0.33);
-    pole(0xb59667, p(x + d * 0.66, F + 1.63, z), p(x + d * 0.66, F + 1.93, z), 0.054);
+// The long ledge seats at the white atrium wall in HENN 0112_n1068.
+function bench(k, x, person, i) {
+  const { box, solid, shadow } = k,
+    z = -268.54;
+  for (let j = -2; j <= 2; j++) {
+    box(maple, x, F + 0.432, z + 0.112 * j, 4.29, 0.066, 0.1);
+    box(0xb67848, x, F + 0.652 + 0.104 * j, z + 0.289, 4.29, 0.091, 0.052);
   }
-  pole(0xb59667, p(x - 0.66, F + 1.93, z), p(x + 0.66, F + 1.93, z), 0.054);
-  box(ink, x, F + 2.18, z, 3.49, 0.14, 0.95);
-  k.lamp(0xffde9d, x, F + 2.09, z, 3.15, 0.048, 0.8);
-  sign('display', x, F + 0.24, z - 0.51, 0.94, 0.46, Math.PI);
+  for (const d of [-1, 0, 1]) {
+    box(steel, x + d * 1.82, F + 0.208, z, 0.096, 0.406, 0.437);
+    box(steel, x + d * 1.82, F + 0.58, z + 0.328, 0.064, 0.649, 0.047);
+  }
+  shadow(x, F, z, 6, 1.79);
+  solid(x, z, 4.29, 0.68, F, 0.89);
+  person?.(k, i % 7, x + 0.944, F, z, Math.PI / 2, 0.96);
+  if (i % 3 === 0) person?.(k, (i + 2) % 7, x + 0.119, F, z, Math.PI / 2, 0.96);
+}
+
+// The last 15 m of the south gallery stop at the drum. Keep the two
+// returns independent of the regular module, especially at ground level.
+function returns(k) {
+  const { box, lamp, sign } = k;
+  for (const [x, z, width, rot] of [
+    [194.5, -270.83, 15, Math.PI],
+    [186.86, -268.49, 4.65, -Math.PI / 2],
+  ]) {
+    const d = Math.sin(rot),
+      c = Math.cos(rot);
+    const panel = (color, along, depth, y, w, h, t) =>
+      box(color, x + along * c + d * depth, y, z - along * d + c * depth, w, h, t, rot);
+    // White box overhanging a blue-grey base. Breaks on the reveal match
+    // the horizontal cladding seams visible behind the green frame in view 7.
+    panel(0xcdcec6, 0, 0, 15.74, width, 11.46, 0.045);
+    for (let j = 0; j < 10; j++) panel(white, 0, 0.103, 10.588 + j * 1.142, width, 1.126, 0.173);
+    for (let n = 1; n < width / 4; n++) panel(0xc8cdcd, -width / 2 + n * 4, 0.198, 15.73, 0.017, 11.42, 0.019);
+    panel(0xacc0ca, 0, 0, F + 1.98, width, 3.96, 0.05);
+    panel(steel, 0, 0.033, F + 0.08, width, 0.16, 0.04);
+    panel(steel, 0, 0.043, 9.91, width, 0.2, 0.194);
+  }
+  // Cover the corner between perpendicular reveals.
+  box(0xacc0ca, 186.93, F + 1.98, -270.83, 0.162, 3.96, 0.052);
+  box(white, 186.93, 15.73, -270.93, 0.242, 11.45, 0.24);
+  // Readable through the glass. The open centre remains free of extra posts.
+  for (let j = 0; j < 6; j++) box(steel, 202 - 0.2 - j * 0.322, F + 0.017, -275.55, 0.048, 0.009, 1.785);
+  box(0x454947, 201, F + 0.009, -275.55, 1.942, 0.014, 1.819);
+  box(ink, 201.905, 8.86, -275.55, 0.108, 0.781, 1.594);
+  sign('eastExit', 201.845, 8.86, -275.55, 1.554, 0.744, -Math.PI / 2);
+  lamp(0xffedce, 201.88, 8.436, -275.55, 0.112, 0.053, 1.741);
+  // Technical display against the closed end, clear of the teaching-room door.
+  exhibit(k, 194.5, -271.47);
+}
+
+const crossings = [165, 110, 55, 0];
+function gallery(k, i, x, d) {
+  const { box, lamp, sign, solid, shadow } = k;
+  const start = i === 7 ? -36.9 : x - 15,
+    end = i === 0 && d === -1 ? 187 : x + 15,
+    middle = (start + end) / 2,
+    len = end - start,
+    z = d === 1 ? -278.7 : -266.2,
+    fence = z + d * 2.062;
+  // Daylight band beneath the roof, with mullions on the room side.
+  lamp(night > 0.5 ? 0x283f52 : 0xb9cbd2, middle, 23.016, z + d * 0.076, len, 2.587, 0.073);
+  box(white, middle, 21.64, z + d * 0.153, len, 0.264, 0.223);
+  for (let j = start; j < end - 0.01; j += 2.5) box(white, j, 23.086, z + d * 0.181, 0.08, 2.74, 0.14);
+  for (const y of landings) {
+    // At upper levels bridges and stairs actually meet the gallery,
+    // instead of running into a solid railing.
+    const gaps = [];
+    if (y < 18) for (const a of crossings) gaps.push([a - 1.07, a + 1.07]);
+    if (d === 1) for (const [a] of stairs) gaps.push([a - 1.41, a]);
+    gaps.sort(([a], [b]) => a - b);
+    const fenceLine = (a, b) => {
+      if (b <= a) return;
+      const n = Math.ceil((b - a) / 2.11);
+      for (let m = 0; m <= n; m++) box(steel, a + ((b - a) * m) / n, y + 0.517, fence, 0.046, 1.045, 0.042);
+      for (let j = 1; j <= 6; j++)
+        box(j === 6 ? ink : steel, (a + b) / 2, y + j * 0.172, fence, b - a, j === 6 ? 0.048 : 0.021, 0.043);
+    };
+    let cursor = start;
+    for (const [a, b] of gaps) {
+      if (a >= end || b <= start) continue;
+      fenceLine(cursor, a);
+      cursor = b;
+    }
+    fenceLine(cursor, end);
+    box(white, middle, y - 0.15, fence + 0.049 * d, len, 0.344, 0.058);
+    box(0xacb8bd, middle, y - 0.33, fence + 0.04 * d, len, 0.048, 0.084);
+  }
+  for (let j = -2; j <= 2; j++) {
+    const a = x + j * 6;
+    if (a - 2.58 < start || a + 2.58 > end) continue;
+    const depth = z + d * 0.14;
+    const doorway = a === 169 && d === -1;
+    for (let l = 0; l < 4; l++) {
+      const y = l ? landings[l - 1] : F;
+      const col = [0x6e8791, 0x879eaa, 0x405f70, 0x89a1a4][(i + j + l + 2) % 4];
+      box(col, a, y + 1.718, depth, 5.13, 2.915, 0.112);
+      for (let m = -2; m <= 2; m++) box(white, a + m * 1.275, y + 1.74, depth + d * 0.066, 0.078, 3, 0.064);
+      box(white, a, y + 2.59, depth + d * 0.067, 5.18, 0.088, 0.08);
+      box(white, a, y + 0.24, depth + d * 0.066, 5.18, 0.12, 0.08);
+      // Illuminated transom and vertical blinds in alternate rooms.
+      if ((j + i + l) % 3 === 0) {
+        lamp(0xf0dfbb, a + 1.275, y + 2.89, depth + d * 0.06, 2.45, 0.498, 0.018);
+        for (let b = 0; b < 6; b++)
+          box(0xc4cccc, a + 1.38 + b * 0.201, y + 1.41, depth + d * 0.084, 0.144, 2.168, 0.021);
+      }
+      if (l === 0) {
+        box(steel, a - 1.91, y + 1.34, depth + d * 0.125, 1.19, 2.48, 0.06);
+        box(white, a - 1.49, y + 1.12, depth + d * 0.177, 0.058, 0.49, 0.091);
+        if (doorway) {
+          box(ink, a - 1.5, y + 2.9, depth - 0.212, 1.91, 0.91, 0.193);
+          sign('council', a - 1.5, y + 2.9, depth - 0.314, 1.847, 0.869, Math.PI);
+        }
+      }
+    }
+    const u = a + 2.88;
+    box(white, u, 13.99, z + d * 1.71, 0.31, 16, 0.33);
+    solid(u, z + d * 1.71, 0.31, 0.33, F, 15);
+    shadow(u, F, z + d * 1.71, 1.1, 1.12);
+    lamp(0xfff0ce, a, 9.86, z + d * 1.14, 3.64, 0.071, 0.165);
+    if (j === 0 || doorway) {
+      box(ink, a + 0.4, 7.63, z + d * 0.293, 2.921, 1.45, 0.062);
+      sign((i + d) % 2 ? 'pin' : 'studio', a + 0.4, 7.63, z + d * 0.33, 2.85, 1.38, d === 1 ? 0 : Math.PI);
+    }
+  }
 }
 
 // Windfang West. Thin visual trims follow the solid portals in the pack.
@@ -164,49 +358,14 @@ function westPortal({ box, lamp, sign }) {
   box(0x535655, -23.45, F + 0.005, -273.155, Math.hypot(4.9, 1.41), 0.008, 0.075, -Math.atan2(1.41, 4.9));
 }
 
-export function faculty(scene, world, person, atlas = drawings()) {
-  const bays = [],
-    rng = random(9712);
+export function faculty(scene, world, person, atlas = facultyPrint()) {
+  const bays = [];
   for (let i = 0; i < 8; i++) {
     const x = 187 - 30 * i;
     const k = fittings(scene, world, 'MW • Faculty Street ' + (i + 1), null, atlas);
-    const { box, pole, lamp, sign, shadow, solid } = k;
-    const z0 = i === 0 ? -270.71 : -266.2;
-    for (const d of [-1, 1]) {
-      const z = d === 1 ? -278.7 : z0;
-      const mid = x,
-        len = i === 7 ? 27.7 : 29.98;
-      for (const y of levels) {
-        if (i === 0 && d === -1) continue;
-        box(steel, mid, y + 0.705, z + d * 2.07, len, 0.043, 0.039);
-        box(ink, mid, y + 1.23, z + d * 2.07, len, 0.074, 0.07);
-        for (let j = 0; j < 42; j++) box(steel, mid - len / 2 + ((j + 0.5) * len) / 42, y + 0.705, z + d * 2.07, 0.037, 1.12, 0.04);
-      }
-      for (let j = -2; j <= 2; j++) {
-        const a = mid + j * 6;
-        if (i === 7 && j === -2) continue;
-        if (i === 0 && d === -1 && a < 187) continue;
-        for (let l = 0; l < 4; l++) {
-          const y = F + l * 3.97;
-          const col = [0x304453, 0x4a6977, 0x516e72, 0x304055][Math.floor(rng() * 4)];
-          const depth = z + d * 0.127;
-          box(col, a, y + 1.74, depth, 5.13, 2.92, 0.116);
-          for (let m = -2; m <= 2; m++) box(white, a + m * 1.275, y + 1.74, depth + d * 0.066, 0.078, 3, 0.064);
-          box(white, a, y + 2.59, depth + d * 0.067, 5.18, 0.088, 0.08);
-          box(white, a, y + 0.24, depth + d * 0.066, 5.18, 0.12, 0.08);
-          if (l === 0) {
-            box(steel, a - 1.91, y + 1.34, depth + d * 0.125, 1.19, 2.48, 0.06);
-            box(white, a - 1.49, y + 1.12, depth + d * 0.177, 0.058, 0.49, 0.091);
-          }
-        }
-        const u = a + 2.88;
-        box(white, u, 13.99, z + d * 1.71, 0.31, 16, 0.33);
-        solid(u, z + d * 1.71, 0.31, 0.33, F, 15);
-        shadow(u, F, z + d * 1.71, 1.1, 1.12);
-        lamp(0xfff0ce, a, 9.86, z + d * 1.14, 3.64, 0.071, 0.165);
-        if (j === 0) sign('pin', a + 0.4, 7.63, z + d * 0.33, 2.85, 1.38, d === 1 ? 0 : Math.PI);
-      }
-    }
+    const { box, pole, lamp } = k;
+    for (const d of [-1, 1]) gallery(k, i, x, d);
+    for (const flight of stairs) if (Math.abs(flight[0] - x) < 15) stairTower(k, flight);
     for (let j = 0; j < 6; j++) {
       const a = x - 12.5 + j * 5;
       box(white, a, 21.73, centre, 0.105, 0.148, 12.41);
@@ -218,10 +377,17 @@ export function faculty(scene, world, person, atlas = drawings()) {
       }
     }
     if (i === 7) westPortal(k);
-    else box(0x535655, x, F + 0.005, i ? centre : -275.55, 29.99, 0.008, 0.075);
+    else if (!i) {
+      returns(k);
+      box(0x535655, 193.5, F + 0.005, -275.55, 17, 0.008, 0.075);
+      box(0x535655, 180, F + 0.005, -274, Math.hypot(10, 3.1), 0.008, 0.075, Math.atan2(3.1, 10));
+      box(0x535655, 173.5, F + 0.005, centre, 3, 0.008, 0.075);
+    } else box(0x535655, x, F + 0.005, centre, 30, 0.008, 0.075);
     frame(k, i === 7 ? x + 3 : x - 3, i ? centre : -274.75, i % 3 === 2 ? 0x126550 : 0xd1262c);
-    if (i === 0) display(k, 192.95);
     if (i % 2 === 1) bridges(k, 165 - (i - 1) * 27.5);
+    if (i % 2 === 0) bench(k, x - 9, person, i);
+    if (i > 0 && i < 7)
+      person?.(k, 7 + (i % 5), x + 1.345, landings[i % 2], -277.24, i % 2 ? Math.PI - 0.26 : -0.13, 0.98);
     station(k, x + 6, person, i);
     station(k, x - 6, person, i + 2);
     if (i > 0) {
