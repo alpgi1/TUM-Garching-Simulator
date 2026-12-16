@@ -18,6 +18,8 @@ for (const [title, path] of [
   ['Simulator', 'LICENSE'],
   ['DM Sans', 'assets/autumn/fonts/dmsans-OFL.txt'],
   ['Fraunces', 'assets/autumn/fonts/fraunces-OFL.txt'],
+  ['D-DIN Exp', 'assets/autumn/fonts/d-din-OFL.txt'],
+  ['TeX Gyre Heros', 'assets/autumn/fonts/heros-GUST.txt'],
   ['three.js', 'node_modules/three/LICENSE'],
   ['three-mesh-bvh', 'node_modules/three-mesh-bvh/LICENSE'],
 ]) {

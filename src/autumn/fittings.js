@@ -1,3 +1,4 @@
+import { hasLettering, glyphMesh } from './wayfinding.js';
 // Locally batched fittings. Positive yaw rotates +x towards -z (Three's convention).
 // A frame can follow a surveyed building, including its collision shapes.
 import * as T from 'three/webgpu';
@@ -113,7 +114,7 @@ export function printShop(designs) {
     c.clip();
     c.translate(6, 6);
     c.textBaseline = 'middle';
-    draw(c, (s, x, y, px, color = '#fff', weight = 600) => {
+    if (!hasLettering(key)) draw(c, (s, x, y, px, color = '#fff', weight = 600) => {
       c.fillStyle = color;
       c.font = weight + ' ' + px + 'px Arial, sans-serif';
       c.fillText(s, x, y, 490 - x);
@@ -156,6 +157,8 @@ export function printShop(designs) {
       g.computeVertexNormals();
       const o = new T.Mesh(g, surface);
       o.name = 'Printed panels';
+      const letters = glyphMesh(signs);
+      if (letters) o.add(letters);
       o.receiveShadow = true;
       return o;
     },

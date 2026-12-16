@@ -1,3 +1,4 @@
+import { prepareLetters } from './wayfinding.js';
 // ?look=autumn • art, movement and the public spaces of Garching.
 import { night, entranceLight } from '../look/evening.js';
 import * as T from 'three/webgpu';
@@ -47,6 +48,7 @@ export async function loadAutumn() {
     travel && q.get('cycles') !== '0' ? loadJson('./assets/autumn/cycleways.json') : null,
     travel ? prepareWalks() : null,
     prepareDrum(loader),
+    prepareLetters(loader),
     !q.has('t') && !q.has('d') && q.get('gi') !== '0' ? prepareCourtLight() : null,
   ]);
   for (const tex of maps) {

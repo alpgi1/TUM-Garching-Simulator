@@ -1236,3 +1236,15 @@ the Mensa stairs and floor circuit over 374 m separately. Added a reconstructed 
 a pointer to MPIC in wing 6 and a continuous rim up to the exact tip of each slide. The floor
 marks follow the simulated run-outs. Checks in `avenue.mjs`, `dining.mjs`, `interior.mjs` and
 `slide.mjs routes ride edges bike --furnished`. See [MI](buildings/mi.md) for what the photos establish.
+
+## Batch 30 · Reading the campus
+
+[Sign register](../tools/sites/signs.json), [reference audit](buildings/photo-audit.md),
+[MI counter](shots/b30-01-cafe.jpg) and [curved MW inscription](shots/b30-02-letters.jpg).
+The shots are Chromium WebGPU on software, low settings during the occlusion rebuild.
+The runtime sheet has 69 MSDF glyphs and 25 typeset layouts. Rendered nine sample panels
+with WebGL 2 and WebGPU at 5.5, 11 and 22 m. Mean absolute RGB differences were 0.219, 0.187
+and 0.087 on the 0–255 scale. This measures agreement, not human reading distance.
+The curved capitals add 3,920 triangles and the straight ones add 816 before removing the old strokes.
+The Boltzmannstraße platform has a two-sided historical board and a newspaper box based on the
+photograph and [OSM way](https://www.openstreetmap.org/way/392233400). No bus service is simulated.

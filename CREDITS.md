@@ -220,3 +220,14 @@ alignments against the Bavarian DOP20 imagery credited above.
 - Fraunces by Undercase Type, Phaedra Charles and Flavia Zimbardi. Copyright 2018 The Fraunces Project Authors. [Source](https://github.com/google/fonts/tree/main/ofl/fraunces) · [SIL OFL 1.1](assets/autumn/fonts/fraunces-OFL.txt).
 
 Local Latin subsets prepared with FontTools. DM Sans uses optical size 14 at weights 400–800. Fraunces uses optical size 110, weight 575, softness 42 and wonk 1.
+
+### Type and directional signs
+
+Distance fields generated with [msdfgen](https://github.com/Chlumsky/msdfgen).
+The regular [TeX Gyre Heros](https://ctan.org/pkg/tex-gyre) outlines by the TeX Gyre project
+are used under the [GUST Font License](assets/autumn/fonts/heros-GUST.txt).
+D-DIN Exp © 2017 Datto Inc., via [typeface-d-din 0.0.67](https://www.npmjs.com/package/typeface-d-din/v/0.0.67),
+[SIL Open Font License 1.1](assets/autumn/fonts/d-din-OFL.txt). Only the glyph artwork is distributed.
+[Boltzmannstraße platform](https://www.openstreetmap.org/way/392233400), newspaper dispenser and route facts
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0.
+Photographs used for reference are linked in the [audit](docs/buildings/photo-audit.md).
