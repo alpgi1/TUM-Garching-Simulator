@@ -722,6 +722,9 @@ export function parkedGeometry(far, p) {
   const hidden = new Set([KIND.standUp, KIND.disc]);
   for (let t = 0; t < idx.length; t += 3) if (!hidden.has(Math.round(am.getZ(idx[t])))) keep.push(idx[t], idx[t + 1], idx[t + 2]);
   src.setIndex(keep);
+  // Posing above writes world coordinates into the attribute arrays. A
+  // standalone parked bike can no longer use the template's origin bounds.
+  src.boundingBox = src.boundingSphere = null;
   return src;
 }
 

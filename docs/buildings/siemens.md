@@ -1,4 +1,4 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+The autumn model includes the aluminium grid and window reveals. See [batch 36 coverage and open questions](city-details.md).
 
 # Siemens Technology Center Garching (TUM building 5932)
 

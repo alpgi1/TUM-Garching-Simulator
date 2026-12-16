@@ -231,6 +231,8 @@ export function facadeNodes(infoTex, facScale, set) {
     wallAlbedo = wallAlbedo.mul(vec3(1).add(vec3(1,.91,.76).mul(tone))).mul(mix(vec3(1),vec3(.7,.86,.61),moss));
   }
   if (STYLE.autumn) {
+    const plinth = smoothstep(.29,.335,v).oneMinus().mul(select(hasWindows,1,0));
+    wallAlbedo = mix(wallAlbedo, wallAlbedo.mul(.55).add(vec3(.062,.066,.059)), plinth);
     // Auditorium boards bow in and out in a long wave. Fade out the 12 cm joints before they can alias.
     const rib = float(1).sub(band(fract(u.div(.12)), .025, .975)).mul(smoothstep(.03, .12, fwidth(u)).oneMinus());
     const wave = u.mul(1.13).add(v.mul(.39)).sin().mul(.19);

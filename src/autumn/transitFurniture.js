@@ -179,7 +179,7 @@ export function directory(kit, terrain, x, z, turn, archive = false) {
   kit.sign(archive ? 'history11' : 'guideU6', x + 0.059 * sn, y + 1.48, z + 0.059 * cs, w, h, turn);
 }
 
-export function vending(kit, terrain, x=274.65,z=-254.29) {
+export function vending(kit, terrain, x = 274.65, z = -254.29) {
   const y = terrain.surfaceAt(x, z);
   const piece = (color, u, v, d, w, h, b) => kit.box(color, x - d, y + v, z + u, w, h, b, -Math.PI / 2);
   piece(0x213437, 0, 0.92, 0, 1.03, 1.84, 0.78);

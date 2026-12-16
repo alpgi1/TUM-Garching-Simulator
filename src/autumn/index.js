@@ -12,6 +12,7 @@ import { loadPack, loadJson } from '../data/pack.js';
 import { doorReflections } from './reflections.js';
 import { buildHall } from './hall.js';
 import { photoMode } from './photo.js';
+import { afterClass } from './afterClass.js';
 import { passport } from './passport.js';
 import { shelf } from './shelf.js';
 import { studio } from './studio.js';
@@ -32,6 +33,7 @@ import { parkedBikes } from './parking.js';
 import { miSquare } from './miSquare.js';
 import { prepareDrum } from '../look/drum.js';
 import { autumnLeaves } from './leaffall.js';
+import { planting } from './planting.js';
 import { extras, prepareExtraShadows } from './extras.js';
 import { servingLunch } from './flow.js';
 import { roadTraffic } from './traffic.js';
@@ -43,12 +45,13 @@ export async function loadAutumn() {
   const loader = new T.TextureLoader();
   const q = new URLSearchParams(location.search);
   const travel = q.get('crowd') !== '0' && q.get('walks') !== '0';
-  const [pack, maps, paths, lots, lanes] = await Promise.all([
+  const [pack, maps, paths, lots, lanes, plantingData] = await Promise.all([
     loadPack('./assets/character/student.bin.gz'),
     Promise.all([paintedTexture(loader, './assets/autumn/court.webp'), paintedTexture(loader, './assets/autumn/lounge.webp')]),
     travel ? loadJson('./assets/autumn/paths.json') : null,
     q.get('detail') !== '0' && q.get('cars') !== '0' ? loadJson('./assets/autumn/parking-rows.json') : null,
     travel && q.get('cycles') !== '0' ? loadJson('./assets/autumn/cycleways.json') : null,
+    q.get('detail') !== '0' ? loadJson('./assets/autumn/planting.json') : null,
     travel ? prepareWalks() : null,
     prepareDrum(loader),
     prepareLetters(loader),
@@ -109,6 +112,7 @@ export async function loadAutumn() {
       const bikes = detailed && params.get('parking') !== '0' ? parkedBikes(scene, world, propsPack, survey) : null;
       const cars = lots ? parkedCars(scene, world, lots, clock) : null;
       const falling = detailed && params.get('leaves') !== '0' ? autumnLeaves(scene, world, forest) : null;
+      const gardens = plantingData ? planting(scene, world, plantingData) : null;
       const traffic = paths ? walkers(scene, pack, world, camera, player, people, paths, clock) : null;
       const riders = lanes ? cycling(scene, pack, world, lanes, clock, player) : null;
       const roadUsers = traffic && params.get('cars') !== '0' && params.get('traffic') !== '0'
@@ -151,6 +155,7 @@ export async function loadAutumn() {
       return {
         activity,
         passport,
+        afterClass,
         performancePanel,
         shelf,
         campusGuide,
@@ -175,6 +180,7 @@ export async function loadAutumn() {
           entrances?.(camera);
           flock?.(dt, camera);
           falling?.(camera, dt, player.body);
+          gardens?.(camera);
           const near = Math.hypot(camera.position.x - 217, camera.position.z + 272) < 110;
           group.visible = near;
           activity.step(dt);

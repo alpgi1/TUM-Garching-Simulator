@@ -1348,3 +1348,55 @@ work. Physical GPU time and the Mac target remain unverified.
 Checks in a clean index export covered wallDissolve, exteriors, actors,
 traffic, signs, season, interior, platform, outside, cycling, vehicles, dining,
 footways, lighting and avenue. The longest MW return route was 519.7 m.
+
+## Batch 36 · After class
+
+![A shot from the basketball court](shots/b36-01-court.jpg)
+![The MI hall and entrance to FMI Bistro](shots/b36-02-mi.jpg)
+
+**L** opens two [games and five dated campus visits](ACTIVITIES.md).
+The dash crosses the U6 plaza to MW through four ordered checkpoints. The
+court uses substeps at 240 Hz or faster, separate rim and board contacts,
+a two-handed release and local records. The deterministic runner completed
+the course in 19.05–19.07 simulation seconds with 30, 60 and 120 updates/s.
+
+All 36 city tiles receive the [exterior pass](buildings/city-details.md).
+A [repeatable planting pass](buildings/planting.md) uses 80 tiles and
+25,590 instances. [Blender](BLENDER.md) generates the optional prop library,
+an updated MW light field and two additional grids for MI and Mensa. The
+[Amber](AMBER.md) grade is opt-in. The `?warehouse` inspection view compares
+20 objects. A visual check revealed an out-of-date bicycle bounding sphere.
+The automated check now verifies frustum visibility for both detail levels.
+
+For [line 230](buildings/traffic.md) the operator is confirmed. The paint
+follows the MVV 2026 study. U6 entrances A and C lead to the last 11 steps
+with views of the train. Press E at the landing to transfer between levels.
+The [63 return walks](buildings/public-routes.md) separate public passages
+from approaches and unverified connections.
+
+The [quick MW sample](measurements/mw-b36-1920.json) at low quality measured
+445 calls, 4,057,721 triangles, and 319.876 MiB in tracked textures. The
+isolated activity update had a 1.9 ms median over 75 samples. One paired
+software GPU sample cannot resolve the GPU cost. Use P to compare graphics
+profiles on real hardware. The web build transfers 36,890,320 bytes for all
+assets and restores all 82 late tiles. The offline build embeds 246 files.
+
+Run `node tools/check/backlog.mjs` to reconcile priorities with all 113
+tracked rows. The 64 originally active items include six closed in batches
+27–33. Batches 34–36 close a further 33. The 25 remaining active rows
+include work with unresolved photographic, listening and device checks.
+Conditional experiments are tracked separately.
+
+For O4, `tools/check/listen.mjs --port 5391` accepts `--scene walk`, `--scene west` and
+`--scene east`. The latter two use the slide logic from the audition page. The walk
+triggered 51 one-shots with a maximum of ten active voices. The west and east
+previews measured −24.4 and −23.6 LUFS respectively. None of the three PCM
+renders clipped or triggered the click heuristic. Listening remains open.
+
+The full autumn walk passed the stair cases, 2,544 approaches and 400
+random walks of 16 s each. The swing check ran 1,132 trials. The furnished
+MI test covered six approaches and 379 railing trials. Map, ride, platform,
+journal and the single-file browser test including `--swing --passport
+--activities --low` passed. The progressive Chromium run reached the first
+playable frame at 3,865,210 encoded bytes. The local ZIP was unpacked and
+served independently. All 395 downloaded resources matched the build.

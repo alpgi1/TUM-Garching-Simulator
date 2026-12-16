@@ -422,6 +422,26 @@ export class Avatar {
     });
   }
 
+  /** Cup a ball between both palms and follow it through release. */
+  holdBall(center, yaw, lift, release = 0) {
+    _right.set(Math.cos(yaw), 0, Math.sin(yaw));
+    _fwd.set(_right.z, 0, -_right.x);
+    this.arms.forEach((arm, i) => {
+      const side = i ? 1 : -1;
+      const wrist = _to[i].copy(center)
+        .addScaledVector(_right, side * (0.117 + release * 0.045))
+        .addScaledVector(_fwd, -0.084 + release * 0.06)
+        .addScaledVector(_up, -0.042 - lift * (i ? 0.065 : 0.02) + release * 0.31);
+      _pole.copy(_right).multiplyScalar(side * (0.42 - 0.22 * lift))
+        .addScaledVector(_up, -0.9).addScaledVector(_fwd, -0.38);
+      this.#arm(arm, wrist, _pole);
+      arm.knuckle.getWorldPosition(_a);
+      arm.end.getWorldPosition(_b);
+      _c.copy(_fwd).addScaledVector(_right, -side * 0.21).addScaledVector(_up, lift * 0.69 - release * 1.15);
+      aim(arm.end, _a.sub(_b), _c);
+    });
+  }
+
   /** Bend an arm so its wrist meets `to` (world), the elbow towards `pole`. */
   #arm({ upper, lower, end }, to, pole) {
     upper.updateWorldMatrix(true, false); lower.updateWorldMatrix(false, false); end.updateWorldMatrix(false, false);

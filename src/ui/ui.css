@@ -617,3 +617,46 @@ body:has(.overlay.open) :is(#swing-guide,#webAim,#webMark), body:has(#swing-guid
 #device-test::backdrop { background: #071522a6; }
 #stream-status { position:fixed; z-index:90; left:50%; top:1.6rem; translate:-50% 0; border-radius:12px; background:#1b2b35; color:#fff9ed; padding:12px 18px; font:500 14px DM,sans-serif; }
 #stream-status button { color:inherit; margin-left:12px; background:transparent; border:1px solid currentColor; padding:4px 8px; border-radius:6px; cursor:pointer; }
+
+/* The two intramural cards and in-world score strip. */
+#after-class .panel { box-sizing:border-box; height:auto; width:min(660px,100%); max-height:100%; overflow:auto; padding:clamp(18px,3vw,34px); }
+#after-class .close { position:absolute; top:14px; right:14px; border-radius:50%; width:36px; height:36px; font-size:24px; }
+#after-class small { font:800 10px var(--body); letter-spacing:.13em; }
+#after-class .panel > small { color:var(--fire); }
+#after-class h2 { margin:5px 0 18px; }
+#after-class .duo { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+#after-class .challenge { display:flex; flex-direction:column; align-items:start; gap:5px; text-align:left; padding:18px; background:#0f4e50; color:var(--paper); border-radius:16px; }
+#after-class .challenge:nth-child(2) { background:#98351d; }
+#after-class .game-icon { align-self:center; color:#ffcb78; margin:0 0 8px; }
+#after-class svg { width:82px; height:54px; }
+#after-class .challenge b { font:575 clamp(18px,2.4vw,25px)/1.07 var(--title); letter-spacing:-.03em; }
+#after-class .challenge span { font:500 14px/1.35 var(--body); }
+#after-class .challenge em { margin-top:auto; padding-top:8px; font:750 14px var(--body); }
+#after-class .challenge em,#after-class .challenge small { color:#ffda91; }
+#after-class .term,#after-class .date { display:flex; align-items:baseline; gap:9px; }
+#after-class .term { justify-content:space-between; margin:21px 0 7px; }
+#after-class h3 { margin:0; font:575 21px var(--title); }
+#after-class .date { width:100%; border-radius:0; background:none; padding:9px 0; border-top:1px solid #163b4530; text-align:left; }
+#after-class .date:hover,#after-class .end,#after-class .date b { color:var(--fire); }
+#after-class .date b { width:76px; font:800 12px var(--body); }
+#after-class .date span,#after-class .term span,#after-class p { font:500 12px var(--body); opacity:.82; }
+#after-class .date span { margin-left:auto; }
+#after-class .end { margin-top:12px; }
+#after-class p { margin:9px 0 0; }
+#match { position:fixed; z-index:12; left:50%; top:max(22px,env(safe-area-inset-top)); transform:translateX(-50%); background:#103340f5; color:var(--paper); padding:12px 22px; border-radius:18px; font:550 14px/1.35 var(--body); text-align:center; box-shadow:0 6px 24px #0e201f38; pointer-events:none; white-space:nowrap; }
+#match:not([hidden]) { display:flex; align-items:center; gap:15px; }
+body:has(.overlay.open) #match { display:none; }
+#match strong { display:block; font-size:18px; font-variant-numeric:tabular-nums; }
+#match span { color:#ffdc91; }
+#match .pointer { font:700 29px var(--body); }
+#match .charge { position:relative; margin:9px 0 3px; height:7px; background:linear-gradient(to right,#51737b 69%,#ffc554 69% 75%,#51737b 75%); border-radius:12px; }
+#match .charge i { position:absolute; top:50%; transform:translate(-50%,-50%); width:4px; height:15px; border-radius:2px; background:white; box-shadow:0 1px 3px #0006; }
+@media (max-width:560px) {
+  #after-class .challenge { padding:13px; }
+  #after-class .challenge span { font-size:12px; }
+  #after-class .date span,#after-class .term span { display:none; }
+  #after-class .date { font-size:13px; }
+  #after-class .date b { width:69px; font-size:11px; }
+  #after-class small { font-size:9px; }
+  #match { top:64px; }
+}

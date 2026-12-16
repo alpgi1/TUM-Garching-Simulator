@@ -16,6 +16,16 @@ This is a fan project. It is not made or endorsed by the Technical University of
 
 ![MI and the campus from 230 m](docs/shots/b2-03-mi-aerial.jpg)
 
+## After class
+
+Press **L** for [two games and a campus calendar](docs/ACTIVITIES.md). Race from U6 to MW before the bell, or hold **Z** and release in the gold band to shoot five baskets. Personal bests stay in this browser.
+
+![A shot on the outdoor court](docs/shots/b36-01-court.jpg)
+
+Enter [FMI Bistro](docs/buildings/mi.md) in the MI hall, or cross [Faculty Street](docs/buildings/mw.md) to the western footway. At the U6, use **E** on a lower landing. You can board and leave through an open train door. The train returns you to the platform before departure.
+
+![MI and the FMI Bistro](docs/shots/b36-02-mi.jpg)
+
 ## Above the court
 
 Aim towards a roof and hold **X** or **right click** to cast a web. Start at MW facing the entrance.

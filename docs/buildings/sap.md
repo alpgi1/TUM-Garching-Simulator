@@ -1,4 +1,4 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+The autumn model adds two fin spacings, white bands and the upper crown. See [batch 36 coverage and open questions](city-details.md).
 
 # SAP Labs Munich (TUM building 5933)
 

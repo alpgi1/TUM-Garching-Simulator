@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import * as T from 'three/webgpu';
 import { GROUND } from '../../src/look/palette.js';
 import { streetFlow, publicRoads, acceleration, busTimes } from '../../src/autumn/trafficFlow.js';
-import { roadTraffic } from '../../src/autumn/traffic.js';
+import { roadTraffic, line230 } from '../../src/autumn/traffic.js';
 import { loadWorld } from './world.mjs';
 import { extras } from '../../src/autumn/extras.js';
 import { readFileSync } from 'node:fs';
@@ -99,6 +99,24 @@ for (let id = 0; id < 3; id++) {
   for (let k = 0; k < 140; k++) isolated.advance(dt);
   assert.ok(v.s > s + 5);
 }
+
+// Inspect the outermost painted surface, including the continuous offside belt
+// behind the doorways. MVV 2026 Anlage A 05 specifies these two sRGB colours.
+const shell = line230(new T.Group()).root.getObjectByName('230 • coachwork');
+function paint(origin, direction) {
+  const ray = new T.Raycaster(new T.Vector3(...origin), new T.Vector3(...direction));
+  const [hit] = ray.intersectObject(shell);
+  return new T.Color().fromBufferAttribute(shell.geometry.attributes.color, hit.face.a).getHex();
+}
+for (const d of [-1, 1]) {
+  const inward = [0, 0, -d];
+  assert.equal(paint([1, 0.6, d * 2], inward), 0x003057);
+  assert.equal(paint([1, 0.93, d * 2], inward), 0xc4d600);
+  assert.equal(paint([1, 2.77, d * 2], inward), 0xc4d600);
+}
+assert.equal(paint([4.65, 0.93, -2], [0, 0, 1]), 0xc4d600);
+assert.equal(paint([-7, 1.16, 0], [1, 0, 0]), 0x003057);
+assert.equal(paint([7, 0.89, 0], [-1, 0, 0]), 0xc4d600);
 
 const scene = new T.Group(),
   camera = { position: new T.Vector3(225, 6, -144) },

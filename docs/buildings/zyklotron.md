@@ -1,4 +1,4 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+The cyclotron has a metal ridge and a revised finish. The auxiliary buildings have new trim. See [batch 36 coverage and open questions](city-details.md).
 
 # 5202 Zyklotron (FRM II "Flachbau 3 / Zyklotron")
 

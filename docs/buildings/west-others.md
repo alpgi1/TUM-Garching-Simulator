@@ -1,4 +1,4 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+The autumn model adds bands on Newton and shared trim on the western buildings. See [batch 36 coverage and open questions](city-details.md).
 
 # Unnamed buildings in the west of the campus (x < -100)
 

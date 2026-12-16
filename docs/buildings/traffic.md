@@ -52,9 +52,28 @@ GTFS bay IDs for the bus, retaining street geometry from OSM. Passenger
 exchange, the assignment of trips to the same vehicle, and 20, 27 and 30 s
 minimum dwells are illustrative. The bus waits off the traffic lane between
 arrival and departure. Traffic delays can shift the simulated departure.
-The 12.19 × 2.55 × 3.06 m low-floor bus uses the design envelope in the
-project plan. The exact dispatched model and paint scheme remain unconfirmed.
-Its blue and green bands are an artistic interpretation.
+
+## Vehicle reference
+
+[MVV's operator directory](https://www.mvv-muenchen.de/mvv-im-ueberblick/der-verkehrsverbund/verkehrsunternehmen-im-mvv/)
+lists Busbetrieb Josef Ettenhuber GmbH for line 230. The operator assigns
+[230 to its Feldkirchen contact](https://www.linienbus-ettenhuber.de/#verlust)
+and describes a [mixed fleet](https://www.linienbus-ettenhuber.de/#busflotte).
+The [depot photograph](https://www.linienbus-ettenhuber.de/bilder/busflotte/2.jpg)
+and [front view](https://www.linienbus-ettenhuber.de/bilder/busflotte/5.jpg)
+show an older blue, white and green scheme. Neither identifies a 230 trip.
+
+The model depicts the **2026 MVV regional bus design study**. See
+[MVV procurement documents](https://www.mvv-muenchen.de/mvv-im-ueberblick/die-gesellschaft/ausschreibungen/)
+and the [public document folder](https://cloud.mvv-muenchen.de/index.php/s/6KAwZNqYB2MnBD3),
+“Muster LB 2026 Anlage A (04 - 17)” → “Muster 2026 LB Anl A 05
+Fahrzeugdesign+Ausstattung.pdf”, pp. 1–2. The 12 m elevation shows a
+cobalt skirt and rear panel (`#003057`), a lime belt and roof edge
+(`#C4D600`), black window surrounds and two double doors on the kerb side.
+The simulation approximates those proportions within the project’s
+12.19 × 2.55 × 3.06 m envelope. Badges and logos are omitted. The tender
+calls this an example. The exact vehicle and paint on a given 230 trip
+remain unconfirmed. No source artwork or photos ship with the model.
 
 ## Check
 
@@ -62,4 +81,4 @@ View `?at=233,-143,-90,0&t=11:16` and wait 35 seconds for boarding at stand 3, o
 `?at=213,-33,-90,0&t=11:03` for the arrival. Use `&traffic=0` to
 remove moving vehicles independently. Run `node tools/check/traffic.mjs`
 for lane support, crossing decisions, timetable, passenger animation,
-culling and rectangle separation over a 21-minute drive.
+paint placement, culling and rectangle separation over a 21-minute drive.

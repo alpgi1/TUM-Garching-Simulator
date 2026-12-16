@@ -248,7 +248,7 @@ try {
       },
       { x, z },
     );
-    for (const level of [-1.94, 2.344]) {
+    for (const level of [x === 243.23 ? -1.94 : -0.224, 2.344]) {
       assert.ok(await page.isVisible('#platform-note'));
       await page.keyboard.press('e');
       // The C landing regression occurred on frames longer than 150 ms.
@@ -405,6 +405,35 @@ try {
     await page.keyboard.press('Escape');
     assert.ok(await page.evaluate(() => !sim.app.paused));
     console.log('Poster, desktop and phone PNGs passed');
+  }
+  if (process.argv.includes('--activities')) {
+    await page.keyboard.press('h');
+    await page.locator('#campus-menu nav button').filter({ hasText: 'After class' }).click();
+    assert.equal(await page.locator('#after-class .date').count(), 5);
+    await page.locator('#after-class .challenge').nth(1).click();
+    await page.evaluate(() => sim.step(3));
+    for (let shot = 1; shot <= 5; shot++) {
+      await page.keyboard.down('z');
+      await page.evaluate(() => sim.step(43));
+      await page.keyboard.up('z');
+      assert.equal(await page.evaluate(() => sim.app.activities.play.shots), shot);
+      await page.evaluate(() => sim.step(190));
+      if (shot < 5) assert.equal(await page.evaluate(() => sim.app.activities.play.points), 2 * shot);
+    }
+    assert.match(await page.locator('#match').innerText(), /10 pts/);
+    await page.keyboard.press('l');
+    assert.match(await page.locator('#after-class .challenge').nth(1).innerText(), /10 pts/);
+    await page.locator('#after-class .challenge').first().click();
+    await page.evaluate(() => sim.step(2));
+    assert.equal(await page.evaluate(() => sim.app.activities.run.next), 0);
+    await page.keyboard.press('l');
+    const before = await page.evaluate(() => sim.app.activities.run.time);
+    await page.evaluate(() => sim.step(3));
+    assert.equal(await page.evaluate(() => sim.app.activities.run.time), before);
+    await page.locator('#after-class .date').nth(2).click();
+    assert.equal(await page.evaluate(() => sim.app.activities.run), null);
+    assert.ok(await page.evaluate(() => sim.where().z > 75 && sim.where().z < 90));
+    console.log('After class, basketball, local score, dash pause and calendar visits passed');
   }
   await page.evaluate(() => sim.app.ui.credits.open());
   await page.waitForFunction(() => document.getElementById('creditspanel').textContent.includes('MW autumn prototype'));

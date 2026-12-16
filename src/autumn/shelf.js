@@ -28,6 +28,7 @@ export function shelf(app, hint) {
     ['T', 'Guided walk · 30 s', () => walk.click()],
     ['P', 'Graphics & performance', () => stats.click()],
     ['B', 'Web swing • aim', () => app.swing.toggle()],
+    ['L', 'After class • games', () => app.activities.open()],
     ['', 'Credits', () => ui.credits.open()],
   ];
   const destinations = actions.map(([key, label, go]) =>
@@ -75,6 +76,7 @@ export function shelf(app, hint) {
     content,
     onOpen() {
       destinations[3].firstChild.textContent = player.webAim ? 'Hide web aim' : 'Show web aim';
+      destinations[4].disabled = !!player.input.override || !!player.slide?.active || player.free;
       destinations[1].disabled = player.state !== 'walk' || !!player.slide?.active || player.free;
     },
   });

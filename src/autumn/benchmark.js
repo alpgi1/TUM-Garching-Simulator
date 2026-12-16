@@ -1,6 +1,7 @@
 // Run from the P panel. Size the drawing buffer independently of display scale.
 // WebGL readback is a wall-clock fence. Only hardware timestamps can supply GPU milliseconds.
 import { el } from '../ui/panel.js';
+import { graphics } from '../look/style.js';
 
 const round = n => +n.toFixed(3);
 export function distribution(values) {
@@ -133,6 +134,7 @@ export async function measure(app, preset, quick, progress = () => {}, signal) {
       await frame(i % 2 === 0, true);
       await frame(i % 2 !== 0, true);
     }
+    signal?.throwIfAborted();
     return {
       version: 1,
       date: new Date().toISOString(),
@@ -141,7 +143,7 @@ export async function measure(app, preset, quick, progress = () => {}, signal) {
       platform: navigator.userAgentData?.platform || navigator.platform,
       preset,
       size: [r.domElement.width, r.domElement.height],
-      aa: new URLSearchParams(location.search).get('aa') || 'preset',
+      aa: new URLSearchParams(location.search).get('aa') || graphics.aa,
       eye: camera.position.toArray().map(round),
       quick,
       warm,
@@ -227,13 +229,7 @@ export async function showBenchmark(app, preset, quick = false) {
         'button',
         {
           type: 'button',
-          onclick: () => {
-            const link = el('a', { download: 'garching-' + preset + '.json' });
-            const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
-            link.href = url;
-            link.click();
-            setTimeout(() => URL.revokeObjectURL(url), 2000);
-          },
+          onclick: () => saveMeasurements(report, preset),
         },
         'Save measurements',
       ),
@@ -249,4 +245,12 @@ export async function showBenchmark(app, preset, quick = false) {
     stop.textContent = 'Close';
     stop.onclick = () => panel.remove();
   }
+}
+
+export function saveMeasurements(report, name) {
+  const link = el('a', { download: 'garching-' + name + '.json' });
+  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' }));
+  link.href = url;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
 }

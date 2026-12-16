@@ -70,3 +70,22 @@ CHROMIUM_PATH=/usr/bin/chromium node tools/check/signs.mjs --browser
   typeset myRadl lettering. The station stele at U6 repeats the rental label. Other virtual bays
   retain simple pavement markings. Use `?marks=0` for blank inserts. No official artwork is
   bundled. Confirm trademark permissions separately before distribution.
+
+## Street details
+
+The OSM map extracts for the main campus, MI and the northern and western
+approaches were checked for small roadside features. [Street pieces](../../src/autumn/streetPieces.js)
+retains the identifiers of 36 bollards, their recorded kinds and any recorded
+colours. Retractable and folding posts are static in the upright position.
+The roof spans for [Boltzmannstraße](https://www.openstreetmap.org/way/294716192)
+and the [western site](https://www.openstreetmap.org/way/1359378161) follow
+covered parking outlines with existing stands. At the [northern site](https://www.openstreetmap.org/way/1289405436)
+the model covers only one row inside a larger mapped area. Heights, steel supports
+and joints are estimated. Do not duplicate the roofs at stands already under
+an entrance canopy.
+
+The two mapped stone artworks use placeholder volumes. The three western
+poles have bare halyards. The current appearance of artworks and flags,
+locations of temporary cones and places with traffic mirrors all need photos.
+For side-by-side inspection use `?warehouse`, or e.g. `?warehouse=benchBack&lod=far`
+to compare a simplified mesh under the same game lighting.

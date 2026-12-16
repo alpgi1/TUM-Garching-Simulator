@@ -1,4 +1,4 @@
-Status: researched in batch 5b for a later wave; not modelled yet.
+The autumn model adds timber waves, upper windows, roof fields and coping. See [batch 36 coverage and open questions](city-details.md).
 
 # Interim Audimax (Interimshörsäle I)
 
