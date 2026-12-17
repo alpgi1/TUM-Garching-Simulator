@@ -72,10 +72,11 @@ export function serve(root = resolve('dist/web'), intercept) {
     const variants = entries.get(index ? '/index.html' : path);
     if (!variants) return res.writeHead(404).end();
     const coding = negotiate(req.headers['accept-encoding'], variants);
-    res.setHeader('Vary', 'Accept-Encoding');
+    const restricted = res.hasHeader('Vary');
+    res.appendHeader('Vary', 'Accept-Encoding');
     if (!coding) return res.writeHead(406).end();
     const { file, size, data } = variants.get(coding);
-    if (!index) res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    if (!index) res.setHeader('Cache-Control', restricted ? 'private, no-cache' : 'public, max-age=31536000, immutable');
     res.setHeader('Content-Type', types[index ? '.html' : extname(path)] || 'application/octet-stream');
     res.setHeader('Content-Length', size);
     if (coding !== 'identity') res.setHeader('Content-Encoding', coding);

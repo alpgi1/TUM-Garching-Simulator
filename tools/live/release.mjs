@@ -21,7 +21,7 @@ await build({
   entryPoints:['tools/live/server.mjs'], bundle:true, platform:'node', format:'esm',
   external:['ws'], outfile:dest+'/server.mjs',
 });
-for (const name of ['node_modules/ws','LICENSE','CREDITS.md','docs/ONLINE.md','docs/ERSTI.md','docs/MENSA-MEETUP.md','docs/PGDP-CONNECTED.md','docs/PASSPORT.md'])
+for (const name of ['node_modules/ws','LICENSE','CREDITS.md','docs/ONLINE.md','docs/RENDER.md','docs/ERSTI.md','docs/MENSA-MEETUP.md','docs/PGDP-CONNECTED.md','docs/PASSPORT.md'])
   await cp(name,dest+'/'+name,{recursive:true});
 await writeFile(dest+'/package.json', JSON.stringify({private:true,type:'module',scripts:{start:'node server.mjs'},
   dependencies:JSON.parse(readFileSync('package.json','utf8')).dependencies},null,2));

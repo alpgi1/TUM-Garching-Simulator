@@ -1,12 +1,14 @@
 // Run against the built site. Time advances in the real Node server. Only the
 // expensive presentation loop is stopped, not the two browsers' game physics.
+import { randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { liveServer } from '../live/server.mjs';
 import { courses } from '../../src/online/courses.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const server = liveServer().listen(0, '127.0.0.1');
+const betaCode = randomBytes(20).toString('base64url');
+const server = liveServer({ origin: '', betaCode }).listen(0, '127.0.0.1');
 await once(server, 'listening');
 const root = 'http://127.0.0.1:' + server.address().port + '/';
 const browser = await chromium.launch({
@@ -22,7 +24,7 @@ const browser = await chromium.launch({
 const errors = [];
 async function launch() {
   const page = await browser.newPage({ viewport: { width: 980, height: 680 } });
-  page.setDefaultTimeout(200000);
+  page.setDefaultTimeout(480000);
   page.on('pageerror', (e) => {
     errors.push(e.message);
     console.error(e.message, e.stack?.slice(0, 350));
@@ -37,6 +39,12 @@ async function launch() {
     }),
   );
   await page.goto(root + '?preset=low&webgl&debug&sound=0&dpr=.55');
+  await page.getByLabel('Beta pass').fill(betaCode);
+  await Promise.all([
+    page.waitForResponse(r => r.request().isNavigationRequest() && r.request().method() === 'GET' && r.ok(), { timeout: 30000 }),
+    page.getByRole('button', { name: /Enter campus/ }).click(),
+  ]);
+  console.log('Browser admitted');
   await page.waitForFunction(() => window.sim && !document.querySelector('#loading'));
   page.setDefaultTimeout(40000);
   await page.evaluate(() => {

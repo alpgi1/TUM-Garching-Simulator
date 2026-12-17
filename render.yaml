@@ -1,0 +1,22 @@
+# Single process. A room and its resume keys belong to this instance.
+services:
+  - type: web
+    name: garching-campus-beta
+    runtime: node
+    region: frankfurt
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev --no-audit --no-fund && npm run build:release && npm run check:delivery && npm run check:live && npm run check:host
+    startCommand: cd dist/release && node server.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: CAMPUS_ACCESS
+        value: beta
+      - key: BETA_CODE
+        sync: false

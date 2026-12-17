@@ -22,7 +22,7 @@ This is a fan project. It is not made or endorsed by the Technical University of
 
 ## Play together
 
-Press **O** to meet other players in public or private rooms, collect the team passport and race on foot or by bike. See [running the multiplayer edition](docs/ONLINE.md).
+Press **O** to meet other players in public or private rooms, collect the team passport and race on foot or by bike. See [running the multiplayer edition](docs/ONLINE.md) and [closed beta hosting](docs/RENDER.md).
 
 ## Student life
 
