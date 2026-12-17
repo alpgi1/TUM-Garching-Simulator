@@ -6,6 +6,9 @@ student's hoodie shows the kind of hoodie students wear there; the name and logo
 
 ## Data
 
+Mensa Meetup reads weekly menu data from [TUM-Dev eat-api](https://github.com/TUM-Dev/eat-api) on demand. See the [menu notes](docs/MENSA-MEETUP.md).
+The [parabola slide](https://www.cit.tum.de/en/cit/school/locations/parabola-slide/) fact comes from TUM CIT. Images in the quiz and Life menu are rendered in this project.
+
 Bus 230 operating times and stop locations adapted from [Münchner Verkehrs- und Tarifverbund GmbH (MVV)](https://www.mvv-muenchen.de/fahrplanauskunft/fuer-entwickler/opendata/index.html),
 [CC BY](https://opendefinition.org/licenses/cc-by/), feed version 20261210, retrieved 2026-12-16.
 Winter week samples, illustrative dwell and vehicle allocation.
@@ -27,6 +30,8 @@ The attribution shown in the app: "Bayerische Vermessungsverwaltung – www.geod
 verändert); © OpenStreetMap contributors (ODbL)".
 
 ## Code
+
+The optional room server uses [ws](https://github.com/websockets/ws) under the MIT licence. Its licence ships in the release under node_modules/ws/LICENSE.
 
 | Library | Licence |
 |---|---|

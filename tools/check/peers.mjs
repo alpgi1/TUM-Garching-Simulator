@@ -1,0 +1,116 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import * as T from 'three/webgpu';
+import { decodePack } from '../../src/data/pack.js';
+import { BikeModel } from '../../src/world/bike.js';
+import { createPeers, localPose } from '../../src/online/peers.js';
+import { auditoriumPosition } from '../../src/autumn/lectureVisit.js';
+import { lecturePlan } from '../../src/autumn/mw2001.js';
+
+const body = { shown: new T.Vector3(1, 2, 3), speed: 0, yaw: Math.PI - 0.1 };
+const p = { body, web: { on: false }, station: { underground: () => false } };
+assert.deepEqual(localPose(p), { x: 1, y: 2, z: 3, yaw: body.yaw, mode: 'idle', layer: 0 });
+body.speed = 2;
+assert.equal(localPose(p).mode, 'walk');
+body.speed = 6;
+assert.equal(localPose(p).mode, 'run');
+p.station.underground = () => true;
+assert.equal(localPose(p).layer, 1);
+p.lecture = { inside: true, seated: true };
+assert.equal(localPose(p).layer, 2);
+assert.equal(localPose(p).mode, 'sit');
+p.lecture = null;
+p.station = null;
+p.riding = true;
+p.bike = { pos: { x: 7, y: 8, z: 9 }, yaw: 2 };
+assert.deepEqual(localPose(p), { x: 7, y: 8, z: 9, yaw: 2, mode: 'bike', layer: 0 });
+p.riding = false;
+p.web = { on: true, anchor: new T.Vector3(2, 15, 8) };
+assert.deepEqual(localPose(p).anchor, [2, 15, 8]);
+assert.equal(localPose(p).mode, 'swing');
+p.web.on = false;
+p.slide = { active: true };
+assert.equal(localPose(p).mode, 'slide');
+
+const pack = decodePack(new Uint8Array(gunzipSync(readFileSync('assets/character/student.bin.gz'))).buffer);
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(58, 1, .2, 500);
+camera.position.set(1, 1.5, 6);
+const bikeModel = new BikeModel();
+const peers = createPeers({ scene, camera, bikeModel, world: { support: () => 0 } }, pack);
+globalThis.innerHeight = 760;
+const texts = [];
+// Leave canvas painting to the browser. Exercise the real models, scene graph,
+// screen-facing labels, updates and ownership of GPU resources here.
+const ctx = {
+  clearRect() {}, beginPath() {}, roundRect() {}, arc() {}, stroke() {}, fill() {},
+  fillText(s) { texts.push(s); }, measureText(s) { return { width: s.length * 22 }; },
+};
+globalThis.document = { createElement: () => ({ getContext: () => ctx }) };
+const message = { id: 'guest', color: 3, name: 'Sina', x: 0, y: 0, z: 0, yaw: body.yaw, layer: 0, mode: 'idle', emote: '' };
+const sync = props => peers.sync([{ ...message, ...props }]);
+sync();
+peers.update(0.01);
+const guest = scene.getObjectByName('Online • guest');
+const actor = guest.getObjectByName('player');
+const label = guest.getObjectByName('Online • name');
+assert.ok(label.material.depthTest && !label.material.depthWrite);
+assert.ok(actor.getObjectByName('student').isSkinnedMesh);
+sync({ x: 0.6, yaw: -Math.PI + 0.1, mode: 'run', emote: 'Hi!' });
+peers.update(.05);
+assert.ok(Math.abs(actor.position.x - 0.3) < 1e-5);
+assert.ok(Math.abs(Math.cos(actor.rotation.y) - 1) < 1e-5);
+assert.deepEqual(texts, ['Sina', 'Sina', 'Hi!']);
+peers.update(.05);
+assert.ok(Math.abs(actor.position.x - 0.6) < 1e-5);
+const bone = actor.getObjectByName('Foot.L'), current = bone.position.clone();
+sync({ x: 1, mode: 'walk' });
+peers.update(.07);
+assert.ok(current.distanceTo(bone.position) > 1e-5);
+
+function frame(data) {
+  sync(data);
+  for (let i = 0; i < 9; i++) peers.update(1 / 60);
+  scene.updateMatrixWorld(true);
+  guest.traverse(o => assert.ok(o.matrixWorld.elements.every(Number.isFinite), o.name));
+}
+frame({ x: 1.3, mode: 'bike' });
+const bike = guest.getObjectByName('Online • MyRadl');
+assert.ok(bike.visible);
+assert.ok(bike.children.some(o => o.geometry === bikeModel.lods[0].mesh.geometry));
+frame({ x: 2, y: 1.2, mode: 'swing', anchor: [1, 10, 4] });
+assert.ok(!bike.visible && guest.getObjectByName('web').visible);
+frame({ x: 2.7, y: 1.5, mode: 'swing' });
+assert.ok(!guest.getObjectByName('web').visible);
+frame({ mode: 'slide' });
+frame({ x: 49, layer: 1 });
+assert.ok(!guest.visible);
+camera.layers.set(1);
+peers.update(.02);
+assert.ok(guest.visible && !label.visible);
+const spot = auditoriumPosition(lecturePlan.goal);
+camera.position.copy(spot).addScalar(3);
+camera.layers.set(2);
+frame({ ...spot, layer: 2, mode: 'sit' });
+assert.ok(guest.visible && label.visible && label.layers.isEnabled(2));
+assert.ok(actor.position.distanceTo(spot) < 2.1);
+const finisher = { ...message, ...spot, layer: 2, mode: 'sit' };
+peers.sync([finisher, { ...finisher, id: 'guest2' }]);
+peers.update(.02);
+const second = scene.getObjectByName('Online • guest2').getObjectByName('player');
+assert.ok(second.position.distanceTo(actor.position) > 1, 'Separate seats at the finish');
+peers.sync([finisher]);
+assert.equal(scene.getObjectByName('Online • guest2'), undefined);
+camera.position.set(1, 1.6, 6);
+camera.layers.set(0);
+frame({ x: 45 });
+sync({ x: 80 });
+peers.update(.01);
+assert.ok(Math.abs(actor.position.x - 80) < 1e-4, 'No interpolation on map jumps');
+let released = false;
+label.material.map.addEventListener('dispose', () => { released = true; });
+peers.clear();
+assert.ok(released);
+assert.equal(scene.children.length, 0);
+console.log('Peers • load, layers, interpolation, gait, bike, web, slide, chair, emotes and teardown passed.');

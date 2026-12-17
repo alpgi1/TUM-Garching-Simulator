@@ -108,7 +108,8 @@ export function pgdp(app, { onWin, onQuit } = {}) {
       <footer>
         <button class="pg-run" aria-keyshortcuts="Control+Enter Meta+Enter">${icon('M6 4l13 8-13 8Z')} Run examples <kbd>Ctrl ↵</kbd></button>
         <button class="pg-submit">Submit ${icon('M3 12h17M13 5l7 7-7 7')}</button>
-        <button class="pg-finish" hidden>Back to the lab ${tick}</button>
+        <button class="pg-finish" hidden>Back to lab ${tick}</button>
+        <button class="pg-visit" hidden>See MW 2001 ↗</button>
       </footer>
     </div>`;
   const find = name => content.querySelector(name);
@@ -116,7 +117,8 @@ export function pgdp(app, { onWin, onQuit } = {}) {
     reset = find('.pg-reset'),
     run = find('.pg-run'),
     submit = find('.pg-submit'),
-    finish = find('.pg-finish');
+    finish = find('.pg-finish'),
+    visit = find('.pg-visit');
   const input = find('textarea'),
     syntax = find('pre'),
     editor = find('.pg-editor'),
@@ -159,8 +161,13 @@ export function pgdp(app, { onWin, onQuit } = {}) {
   function ready() {
     input.readOnly = passed;
     finish.hidden = !passed;
+    visit.hidden = !passed || !app.connected;
     run.hidden = submit.hidden = help.hidden = reset.hidden = passed;
-    message('Your turn', 'Fix the method body. Run the examples before submitting.');
+    if (app.connected) {
+      message('PGdP Connected', app.connected.linked
+        ? 'Your last submission runs the MW 2001 seat counter. Submit again to update it.'
+        : 'MW 2001 shows −27 free seats for 921 bookings. Fix the method to update the display.');
+    } else message('Your turn', 'Fix the method body. Run the examples before submitting.');
     updateText();
   }
   function updateText() {
@@ -189,11 +196,20 @@ export function pgdp(app, { onWin, onQuit } = {}) {
     } else if (!all) {
       message(count + ' examples passed', 'Submit to check the remaining cases.', 'ok');
     } else {
+      const reading = app.connected?.submit(input.value);
+      if (reading?.error) {
+        message('Check MW 2001', reading.error, 'fail');
+        reveal(output);
+        return;
+      }
       passed = true;
       ready();
-      message('Practice passed', 'Your solution passed all ' + total + ' tests.', 'won');
+      const result = reading
+        ? 'MW 2001 now shows ' + reading.free + ' free seats for ' + reading.students + ' bookings. Watch it change in the hall.'
+        : 'Your solution passed all ' + total + ' tests.';
+      message('Practice passed', result, 'won');
       output.prepend(el('span.pg-stamp', {}, el('small', {}, 'PGdP'), el('b', {}, count)));
-      finish.focus({ preventScroll: true });
+      (visit.hidden ? finish : visit).focus({ preventScroll: true });
       app.audio?.ui?.('go', 0.32);
     }
     reveal(find('footer'));
@@ -201,6 +217,11 @@ export function pgdp(app, { onWin, onQuit } = {}) {
   run.onclick = () => check(false);
   submit.onclick = () => check(true);
   finish.onclick = close.onclick = panel.close;
+  visit.onclick = () => {
+    if (!passed) return;
+    panel.close();
+    app.connected?.visit();
+  };
   find('.pg-hint').onclick = () => {
     message('Hint', exercise.hint);
     reveal(output);

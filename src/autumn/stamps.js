@@ -1,5 +1,59 @@
-// Six small souvenir prints. Every stamp is also readable without colour.
+// Small souvenir prints. Every stamp is also readable without colour.
 const prints = {
+  // Hidden places, a second set of cuts for the two-colour frames.
+  beads: [
+    '#613723', '#3c716e', '#ffedca',
+    `<path fill="#f3c07d" d="M31 27H109V99H31Z"/><path d="M35 31H105V95H35Z"/>
+    <path d="M45 31V95M62 31V95M79 31V95M96 31V95" fill="none" stroke="#fddc97" stroke-width="2"/>
+    ${[2,1,3,2].map((n,i)=>[0,1,2,3,4].map(j=>`<circle cx="${45+i*17}" cy="${37+j*10+(j>=n?12:0)}" r="5" fill="${j>=n?'#ffcd68':'#ff7242'}"/>`).join('')).join('')}
+    <path fill="#ecac5f" d="M31 47H109V50H31Z"/>`,
+  ],
+  glow: [
+    '#213953', '#507287', '#fff1cb',
+    `<path d="M29 31H111V99H29Z"/><path stroke="#baddda" stroke-width="4" d="M27 29h86M27 100h86"/>
+    ${[26,40,32].map((h,i)=>`<g transform="translate(${37+i*24},0)">
+    <path fill="#74a2b3" d="M5 34h8v9l5 4v38q0 7-9 7t-9-7V47l5-4Z"/>
+    <rect x="2" y="${90-h}" width="14" height="${h}" rx="4" fill="#ffb843"/>
+    <ellipse cx="9" cy="${91-h}" rx="7" ry="3" fill="#fff3a2"/>
+    <path stroke="#fff9dd" d="M4 49v35M12 76h6m-4-7h4m-6-7h6m-4-7h4"/></g>`).join('')}`,
+  ],
+  shade: [
+    '#284f4b', '#93cbc6', '#fff4db',
+    `<circle cx="92" cy="46" r="18" fill="#fff19c"/>
+    <path d="M24 64l20 9 72-13v47H24Z" fill="#689371"/><path d="M24 83h92v24H24Z" fill="#ffc16c"/>
+    <ellipse cx="71" cy="96" rx="33" ry="5" fill="#904b37"/>
+    <path fill="none" stroke="#8f3824" stroke-width="4" d="M34 70l6 17h15M103 70l-6 17H82M46 86v10m44-10v10"/>
+    <path stroke="#183848" stroke-width="4" d="M70 31v64M52 73h36"/>
+    <path d="M27 55l43-22 43 22v6H27Z"/><path fill="#f37343" d="M47 61v-6l23-22 23 22v6Z"/>
+    <path fill="#fff1cd" d="M27 54h86v3H27Z"/>`,
+  ],
+  stars: [
+    '#183661', '#294a77', '#ffe6ad',
+    `<path d="M24 92L70 56 116 92v15H24Z"/>
+    <path d="M34 105l25-36h22l25 36Z" fill="#ffb956"/>
+    <path d="M44 97h52m-46-8h40m-36-7h32m-28-6h24" stroke="#5d3345" stroke-width="3"/>
+    <rect x="59" y="46" width="22" height="17" rx="2" fill="#5aada3"/>
+    <path fill="none" stroke="#fff4dd" stroke-width="3" d="M75 51q-10-4-10 4t10 4"/>
+    ${[[42,40],[70,32],[99,45],[91,64],[46,64]].map(([x,y])=>`<path transform="translate(${x},${y})" fill="#ffefbe" d="M0-10 2-2 8 0 2 2 0 10-2 2-8 0-2-2Z"/>`).join('')}`,
+  ],
+  trays: [
+    '#8f3628', '#eda94d', '#fff2d6',
+    `<rect x="32" y="30" width="76" height="68" rx="6" fill="#bd582f"/>
+    <circle cx="63" cy="64" r="26" fill="#fff6da"/><circle cx="63" cy="64" r="20" fill="#f5dbad"/>
+    <path stroke="#57837a" stroke-width="4" fill="none" d="M80 54q-7-13-19-9M49 78q10 9 20 4"/>
+    <path fill="#f4b15a" d="M50 61l18-9 9 15-16 7Z"/>
+    <path stroke="#fff1ca" stroke-width="3" fill="none" d="M96 40v46m-4-46v14h8V40"/>
+    <circle cx="58" cy="56" r="4"/><circle cx="67" cy="70" r="3" fill="#ed722f"/>`,
+  ],
+  prism: [
+    '#553164', '#756599', '#ffedda',
+    `<path d="M24 86l46-48 46 48v21H24Z"/>
+    <path fill="none" stroke-linejoin="round" stroke="#ffcd5c" stroke-width="4" d="M32 43l32 21-32 19Zm76 0L76 64l32 19Z"/>
+    <path stroke="#fff2cd" stroke-width="3" d="M70 31v64" stroke-dasharray="4"/>
+    <path stroke="#f09769" stroke-width="3" d="M41 88h13m32 0h13M29 97h82"/>
+    <circle cx="70" cy="64" r="4" fill="#fb865a"/>`,
+  ],
+
   maple: [
     '#b93721',
     '#ffad35',
@@ -94,4 +148,30 @@ export function printStamp(task) {
  ${scene}
  <text x="70" y="125" fill="${ink}" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="13" letter-spacing="2">${task.code}</text>
  </g></svg>`;
+}
+
+// A self-contained, scalable print for the completed collection. All labels
+// come from the six authored targets, never from browser storage.
+export function hiddenSheet(targets) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1450" width="1200" height="1450">
+  <title>Garching • Hidden places</title>
+  <rect width="1200" height="1450" fill="#fff9ec"/>
+  <rect x="38" y="38" width="1124" height="1374" rx="14" fill="none" stroke="#ac5531" stroke-width="4"/>
+  <g fill="#18384a" font-family="Georgia,serif">
+  <text x="95" y="142" font-family="sans-serif" font-size="26" letter-spacing="6">GARCHING   /   CAMPUS PASSPORT</text>
+  <text x="88" y="278" font-size="118" letter-spacing="-5">Hidden places.</text>
+  <path d="M94 331H1106M94 1288H1106" stroke="#93764d" stroke-width="3" stroke-dasharray="9 8"/>
+  ${targets.map((t,i) => {
+    const x = 263 + (i % 3) * 337, y = 565 + Math.floor(i / 3) * 448;
+    return `<g transform="translate(${x},${y})"><g transform="rotate(${i % 2 ? 5 : -5}) translate(-145 -153)">
+    ${printStamp(t).replace('<svg ', '<svg width="290" height="306" ')}
+    </g><text text-anchor="middle" y="212" font-size="38">${t.title}</text></g>`;
+  }).join('')}
+  <text x="95" y="1360" font-family="sans-serif" font-size="24" letter-spacing="4">BETWEEN LECTURES</text>
+  <text x="1105" y="1360" font-family="sans-serif" font-size="24" letter-spacing="4" text-anchor="end">06 / 06</text>
+  <g transform="translate(980,198) rotate(-12)" fill="#b63f24" stroke="#b63f24">
+  <circle r="91" fill="none" stroke-width="4"/><circle r="81" fill="none" stroke-width="2"/>
+  <path d="M-70 -12H70M-70 15H70" stroke-width="2"/>
+  <g font-size="21" font-family="sans-serif" text-anchor="middle" letter-spacing="2"><text y="-30">TUM</text>
+  <text y="8" font-size="16">GARCHING</text><text y="45">2026</text></g></g></g></svg>`;
 }
