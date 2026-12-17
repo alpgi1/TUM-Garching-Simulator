@@ -12,7 +12,7 @@ const names = new Set(['index.html','_headers',...Object.values(files),...index.
 await mkdir(dest + '/dist/web/res',{recursive:true});
 for (const name of names) {
   if (!/^(index\.html|_headers|res\/[a-f0-9]{20}\.[a-z0-9]+)$/.test(name)) throw Error('Unexpected asset ' + name);
-  for (const suffix of ['', '.br']) {
+  for (const suffix of ['', '.br', '.gzip']) {
     const source=web+'/'+name+suffix;
     if (!suffix || existsSync(source)) await cp(source,dest+'/dist/web/'+name+suffix);
   }

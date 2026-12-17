@@ -35,15 +35,20 @@ ground edge distances and the original high-resolution texture data. Initial
 images occupy their final texture dimensions. This reduces network transfer.
 It does not reduce the steady-state GPU texture allocation.
 
+On a progressive launch the 69 ground and facade previews share one WebP
+sheet. The index contains byte ranges, so each image can be decoded without
+resampling. If decoding fails, the client can fetch its original texture.
+An early manifest preload overlaps the WebGPU or WebGL initialization.
+
 ## Cache behaviour
 
 - Serve the root and `index.html` with `Cache-Control: no-store`. The HTML maps
   logical paths to content-addressed resources under `res/`.
 - Files in `res/` use a SHA-256 prefix and a one-year immutable cache policy.
-  Keep older assets available during a rollout for sessions loading late tiles.
+  Static hosts can keep older assets for sessions loading late tiles. The Node server indexes one release at startup. Restart it after rebuilding and refresh tabs when switching releases.
   A new build in an empty output folder contains the current revision alone.
-- Serve precompressed JavaScript, CSS, JSON and Markdown with Brotli when
-  accepted. The included server supplies `Vary: Accept-Encoding`. On other
+- Serve precompressed HTML, JavaScript, CSS, JSON and Markdown with Brotli
+  or gzip when accepted. The included server supplies `Vary: Accept-Encoding`. On other
   hosts configure compression separately. The app inflates the binary .gz
   packs itself. Serve these verbatim without a Content-Encoding header.
 - All resource URLs are relative. Hosting under a path ending in a slash works.
@@ -51,11 +56,11 @@ It does not reduce the steady-state GPU texture allocation.
 ## Verification
 
 ```sh
-node tools/check/stream.mjs
+npm run check:delivery
 CHROMIUM_PATH=/usr/bin/chromium node tools/check/web.mjs
 ```
 
-The first check compares rebuilt typed arrays byte for byte with the original
+The first check verifies the encoding choices and preview contents, then compares rebuilt typed arrays byte for byte with the original
 bakes, checks fingerprinted URLs, simulates a jump to MI and verifies a single
 failed tile can be requested again. The second runs an ephemeral loopback
 server in Chromium. It holds the refinement queue, checks the interactive
@@ -69,3 +74,19 @@ The production web builder uses Meshopt vertex coding for quantised triples
 and kit attributes, plus index sequence coding to preserve the solid prefix.
 It retains the original bakes for the offline file. The decoder ships inside
 the bundle. A site serving the progressive edition needs WebAssembly enabled.
+
+## Batch 45 delivery check
+
+The same 720 × 450 Chromium WebGL test on both builds held back refinement until
+the player could swing. Counts include the initial HTML and exclude HTTP headers.
+
+| At first play | Requests | Encoded bytes |
+| --- | ---: | ---: |
+| Original | 175 | 4,066,694 |
+| Packed materials and precompressed index | 107 | 4,025,709 |
+
+The improvement is 68 fewer requests. Time to first frame also depends on
+shader compilation, the device and network conditions. Full texture resolution
+and the 82 deferred regions are unchanged. The Node process keeps small files
+in memory and serves larger ones as cancellable streams so multiplayer updates
+can continue during downloads.
