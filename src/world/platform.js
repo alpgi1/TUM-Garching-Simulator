@@ -1,15 +1,8 @@
 // Garching-Forschungszentrum. Coordinates in metres, x across the platform
 // to the east and z increasing towards Garching. See docs/buildings/u6.md.
 import { ARRIVE_AT, DEPART_AT, ubahnSlot } from '../audio/director.js';
-export const floorY = -1.94;
-const theta = Math.atan2(29.56, 134.78);
-const c = Math.cos(theta),
-  s = Math.sin(theta);
-export const stationFrame = {
-  deg: (theta * 180) / Math.PI,
-  w: (x, z) => [258.325 + x * c - z * s, -237.53 + x * s + z * c],
-  l: (x, z) => [c * (x - 258.325) + s * (z + 237.53), c * (z + 237.53) - s * (x - 258.325)],
-};
+import { floorY, stationFrame, theta } from './frames.js';
+export { floorY, stationFrame };
 export const gates = [
   { id: 'A', x: 261.34, z: -248.51, dir: 1, point: [0.25, 8.6] },
   { id: 'B', x: 243.23, z: -170.47, dir: 1, point: [-1.85, 57.49] },

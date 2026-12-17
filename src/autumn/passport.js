@@ -181,12 +181,18 @@ export function passport(app) {
 
   return {
     panel, book, hidden,
-    open() {
+    open(placeId) {
       if (player.slide?.active || player.free) return;
       exploring = true;
       selected = nextIndex();
       if (panel.isOpen) refresh();
       else panel.open();
+      const requested = hiddenPlaces.findIndex(t => t.id === placeId);
+      if (requested >= 0) {
+        exploring = true;
+        selected = requested;
+        refresh();
+      }
     },
     update(dt) {
       book.update(dt);

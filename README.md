@@ -16,6 +16,10 @@ This is a fan project. It is not made or endorsed by the Technical University of
 
 ![MI and the campus from 230 m](docs/shots/b2-03-mi-aerial.jpg)
 
+## Play together
+
+Press **O** to meet other players in public or private rooms, collect the team passport and race on foot or by bike. See [running the multiplayer edition](docs/ONLINE.md).
+
 ## Student life
 
 Choose **Life** in the dock or press **U**. The first-day story, the Java challenge and the two passport collections work without an account.

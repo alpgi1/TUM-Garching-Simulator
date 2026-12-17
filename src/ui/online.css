@@ -1,0 +1,53 @@
+#online .panel { width:min(820px,100%);height:auto;max-height:100%;display:grid;grid-template-columns:42% 58%;overflow:auto; }
+#online * { box-sizing:border-box; }
+#online .live-cover { background:linear-gradient(155deg,#193951,#123344 60%,#125457);color:var(--paper); }
+#online .live-cover,#online .live-side { padding:clamp(21px,3vw,34px); }
+#online .live-side { padding-top:42px; }
+#online .close { background:#17324812; }
+#online .live-cover small { color:#ffcb6b; }
+#online h2 { margin:13px 0 17px; }
+#online h3 { margin:0 0 8px; font:575 23px/1.1 var(--title); letter-spacing:-.03em; }
+#online p { font:510 14px/1.46 var(--body); white-space:pre-line; margin:4px 0; }
+#online .live-actions,#online .live-games { display:grid;gap:8px; }
+#online .live-games:not(:empty) { padding-top:20px; margin-top:14px; border-top:1px solid #12334440; }
+#online input { font:550 16px var(--body);padding:11px 15px;border:1px solid #31517555;border-radius:12px;width:100%;background:#fffcf4;color:#123344;user-select:all; }
+#online .live-side button { font:670 14px var(--body);background:#ede7d7;padding:12px;border-radius:15px; }
+#online .live-side :is(.public,.start,.accept) { background:#123344;color:#fff7eb; }
+#online .live-side :is(.invite,.create,.join,.offer-foot,.offer-bike) { background:#ffcb6b;color:#153342; }
+#online .live-side .quiet { background:transparent;font-size:12px;padding:4px 8px;width:fit-content; }
+#online .live-row { display:flex; flex-wrap:wrap; gap:6px; }
+#online .live-row button { flex:auto; }
+#online .live-side .signals button { padding:8px 10px;font-size:13px; }
+#online .live-actions h3:not(:first-child) { margin-top:14px; }
+#online .guests { overflow:auto;max-height:32vh; margin-top:18px; }
+#online .guest { font:630 13px var(--body);padding:9px 0;border-top:1px solid #ffffff34;display:flex;align-items:center;gap:6px; }
+#online .guest i { width:13px;height:13px;border-radius:50%;border:1.5px solid white; }
+#online .guest small { margin-left:auto; }
+#online .guest button { color:white;font:650 11px var(--body);padding:5px 7px;background:#ffffff20; }
+.live-notice { user-select:text;overflow-wrap:anywhere;white-space:pre-line;color:#ffe1a0;font-size:14px; }
+#desk .live { background:#205950; }
+#desk .live .icon { color:#86ffcd; }
+#race-label { position:fixed; z-index:6;left:50%;transform:translateX(-50%); top:22px;border:1px solid #ffffff3b;
+  color:#ffe3a2;background:#0b2836f5;box-shadow:0 4px 24px #05182455;padding:12px 22px;max-width:68vw;
+  border-radius:20px;cursor:pointer;font:680 15px var(--body);font-variant-numeric:tabular-nums; }
+body:has(.overlay.open) #race-label,body:is(.guided,.photograph) #race-label,body.online-race :is(#placecard,#hint,#new-stamp,#stamp-trail,#lecture-hint) {display:none!important}
+@media(min-width:1059px) and (max-width:1195px) {body.autumn #desk kbd { display:none; }}
+@media(max-width:850px) {body.autumn #desk button,body.autumn #desk #guide-button { padding-inline:6px;gap:4px; }}
+@media(max-width:756px) {body.autumn #desk button,body.autumn #desk #guide-button { min-width:0; flex-direction:column; padding:5px 6px; font-size:10px; }}
+@media(max-width:670px) {
+  #online .panel { display:block; }
+  #online .live-side {padding-top:20px;}
+  #online .live-cover h2 {font-size:29px;margin:6px 0;}
+  #online .live-cover { padding:16px 21px; }
+  #online .close { background:var(--paper); }
+  #online .guests { max-height:136px; }
+  #race-label {font-size:13px; max-width:90vw; width:max-content; top:10px;}
+  body.online-race #minimap { display:none; }
+}
+@media(max-width:450px) { body.autumn #desk button,body.autumn #desk #guide-button {padding-inline:3px;} }
+@media(max-width:416px) { body.autumn #desk button span.label { display:none; } body.autumn #desk button,body.autumn #desk #guide-button {padding-inline:6px;} }
+
+#online .shared { margin-top:20px; }
+#online .shared p { font-size:13px; color:#e7f2eb; margin:9px 0 12px; }
+#online .shared button { color:#fff9eb; background:#fff1; border:1px solid #fff3; font:620 12px var(--body); padding:7px; }
+#online .shared button.found { background:#ffcb6b;color:#153342; }

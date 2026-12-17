@@ -31,6 +31,8 @@ verändert); © OpenStreetMap contributors (ODbL)".
 
 ## Code
 
+The optional room server uses [ws](https://github.com/websockets/ws) under the MIT licence. Its licence ships in the release under node_modules/ws/LICENSE.
+
 | Library | Licence |
 |---|---|
 | [three.js](https://threejs.org) | MIT |

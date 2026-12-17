@@ -2,9 +2,8 @@
 // placing triggers inside the models. Each starting point is a guide stop.
 import { NF, FLOOR } from '../world/magistrale.js';
 import { RECHNER } from '../world/rechner.js';
-import { stationFrame, floorY } from '../world/platform.js';
+import { stationFrame, floorY, galFrame } from '../world/frames.js';
 import { W, upper } from '../world/mensa.js';
-import { galFrame } from './galileo.js';
 
 function spot([x, z], y, radius) {
   return { x, y, z, radius };
