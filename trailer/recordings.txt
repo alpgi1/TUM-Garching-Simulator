@@ -1,0 +1,40 @@
+GARCHING CAMPUS SIMULATOR   /   Alternative Transportation
+Voice recording sheet • dry takes, no music or effects • WAV or MP3
+One track per voice is fine. Please leave a second of silence between takes.
+
+ENGLISH  /  narrator_01 through narrator_14
+Deep and completely serious. Read the whole word “time”. It gets cut in the edit.
+Read “Garching” as in German. Keep the last four syllables of PGdP distinct.
+
+01   In twenty twenty-six…
+02   One student dared to do the impossible.
+03   Get to Garching… on time.
+04   Welcome… to Garching.
+05   Explore the campus.
+06   Discover new shortcuts.
+07   Break the laws of physics.
+08   But there is one thing… every first-semester student fears.
+09   For some, it’s their first semester.
+10   For others…
+11   Their last.
+12   Peh. Geh. Deh. Peh.
+13   And finally…
+14   Find a seat.
+
+DEUTSCH  /  announcement_01 through announcement_05
+Ruhige, sachliche Durchsage. Kein Hall. Auch bei der vierten Ansage völlig neutral bleiben.
+
+01   Sehr geehrte Fahrgäste, aufgrund einer technischen Störung kommt es auf der Linie U sechs zu erheblichen Verzögerungen.
+02   Die nächste U sechs fällt leider aus.
+03   Bitte nutzen Sie alternative Verkehrsmittel.
+04   Wir weisen darauf hin, dass das Deutschlandticket im Flugverkehr nicht gültig ist.
+05   Nächster Halt… Erdgeschoss.
+
+ENGLISH  /  final_line.wav
+Relaxed and conversational, like telling a friend.
+
+Actually, it’s live right now.
+
+EFFECTS ALREADY COVERED — no recording needed
+cough.wav      One short, dry, unaccompanied cough.
+marker.wav     One quick felt-tip marker stroke.

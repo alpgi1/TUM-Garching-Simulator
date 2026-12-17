@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garching ◦ Kurgu masası</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--dim:#9aa5ae;--edge:#2e3439;--paper:#f5f1e9;--accent:#ffbf6b}
+body{margin:auto;background:#0c0e10;color:var(--paper);font:15px/1.45 system-ui,sans-serif;max-width:1820px;padding:3.3vw}
+header,section{display:flex;align-items:baseline;justify-content:space-between;gap:18px}
+header{border-bottom:1px solid var(--edge);padding-bottom:14px}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,3vw,56px);letter-spacing:-.048em;font-weight:650}
+h2{font-size:19px;font-weight:550}p{color:var(--dim)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(325px,27%);gap:3vw;margin-top:2.4vw}
+video{display:block;aspect-ratio:16/9;width:100%;background:#000}
+section{margin:18px 0 10px}time,b,small,em,header p{font:13px ui-monospace,monospace;letter-spacing:.03em}
+time,b{color:var(--accent)}em,small{color:var(--dim)}em{float:right}small{font-size:11px}
+button{font:inherit;text-align:left;background:none;border:none;cursor:pointer;color:inherit}
+button:hover,button:focus-visible{background:#202529}
+nav{display:grid;grid-template-columns:repeat(4,1fr);margin-top:18px;border-top:1px solid var(--edge)}
+nav button{padding:13px 7px;border-bottom:1px solid var(--edge);font-size:14px}
+aside>div{height:min(68vh,54vw);overflow:auto;margin-top:12px;scrollbar-width:thin}
+aside button{display:block;border-top:1px solid var(--edge);width:100%;padding:15px}
+aside button span{font-size:13px}strong{display:block;font-size:16px;font-weight:500;margin:7px 0}
+aside button.on{box-shadow:inset 3px 0 var(--accent);background:#242423}nav .on{color:var(--accent)}
+@media(max-width:900px){main{grid-template-columns:1fr}article{position:sticky;top:0;z-index:1;background:#0c0e10;padding-top:6px}
+header{display:block}header p{margin-top:5px}nav{grid-template-columns:repeat(2,1fr)}nav button{padding:6px;font-size:13px}aside>div{height:53vh}section{margin:8px 0}section p{font-size:12px}}
+</style>
+<header><h1>Alternative Transportation</h1><p>GARCHING　 /　 ÖNİZLEME　 /　 TIME_TOTAL sn</p></header>
+<main>
+<article>
+<video controls playsinline preload="metadata" src="data:video/mp4;base64,FILM_DATA"></video>
+<section><p>Bir sahneyi veya repliği seçerek o ana geçebilirsin.</p><time>00:00.00</time></section>
+<nav><!--chapters--></nav>
+</article>
+<aside><h2>Ses kayıtları</h2><p>NUMBER_MISSING dosya bekleniyor. Süreler kurguda her repliğe ayrılan yeri gösteriyor.</p>
+<div><!--lines--></div>
+</aside></main>
+<script>
+const film=document.querySelector('video'), clock=document.querySelector('time');
+const chapters=[...document.querySelectorAll('nav button')], lines=[...document.querySelectorAll('aside button')];
+for(const button of [...chapters,...lines]) button.onclick=()=>{
+  film.currentTime=Math.max(0,Number(button.dataset.at)-.05);film.play();
+};
+function paint(){
+  const t=film.currentTime;
+  clock.textContent=String(Math.floor(t/60)).padStart(2,'0')+':'+(t%60).toFixed(2).padStart(5,'0');
+  for(const [i,chapter] of chapters.entries())chapter.classList.toggle('on',t>=+chapter.dataset.at&&(!chapters[i+1]||t<+chapters[i+1].dataset.at));
+  for(const line of lines){
+    const on=t>=+line.dataset.at&&t<+line.dataset.end;
+    if(on&&!line.classList.contains('on')&&!line.parentElement.matches(':hover')){
+      const box=line.parentElement;
+      box.scrollTo({top:box.scrollTop+line.getBoundingClientRect().top-box.getBoundingClientRect().top-box.clientHeight*.22,behavior:'smooth'});
+    }
+    line.classList.toggle('on',on);
+  }
+}
+film.addEventListener('timeupdate',paint);paint();
+</script></html>
