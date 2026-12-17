@@ -4,6 +4,9 @@ from pathlib import Path
 import os
 import sys
 from playwright.sync_api import sync_playwright
+from cut import SHOTS
+
+lengths = dict(SHOTS)
 
 root = Path(sys.argv[1])
 samples = '--samples' in sys.argv
@@ -59,7 +62,7 @@ with sync_playwright() as pw:
         panel.insertAdjacentHTML('beforeend','<svg id="pointer" viewBox="0 0 28 36"><path d="M2 2L25 20H15L20 31L14 34L9 23L2 30Z" stroke="#092434" stroke-width="2" fill="#fffdf3"/></svg>');
         await document.fonts.ready;
     }""")
-    photograph(p, 'exam', 96, [0, 15, 41, 58, 70, 72, 81, 95], """n=>{
+    photograph(p, 'exam', lengths['exam'], [0, 15, 41, 58, 70, 72, 81, 95], """n=>{
         const solution='return Math.max(0, seats - students);';
         const ease=(a,b)=>{const u=Math.max(0,Math.min(1,(n-a)/(b-a)));return u*u*(3-2*u)};
         if(n===4)field.select();
@@ -88,21 +91,23 @@ with sync_playwright() as pw:
       main svg {position:absolute;inset:0;height:100%}
       strong {font:575 184px/.98 Fraunces;letter-spacing:-.075em;padding-right:15px}
       b {font:750 24px/1 DM;letter-spacing:.42em;color:#ffca76;margin:38px 0 26px 13px}
-      footer {position:absolute;bottom:22px;left:0;right:0;font:500 14px/1.3 DM;color:#b1c7c7}
+      footer {position:absolute;bottom:0;left:0;right:0;font:500 15px/1.35 DM;color:#b1c7c7;
+        background:#0b2836;padding:14px 0 16px}
+      footer div {color:#fff7e2;font:500 18px/1.45 DM;margin-bottom:4px}
       span {color:#ffb955}
     """)
     p.evaluate("""async ()=>{
-      document.body.innerHTML='<main><svg viewBox="0 0 1280 720" fill="none" stroke-linecap="round"><path stroke="#265869" stroke-width="23" d="M -35 423 Q 333 892 1101 530 T 1545 -20"/><path stroke="#347577" stroke-width="10" d="M -40 48 Q 510 817 1385 -2" transform="translate(-20 -242)"/><path stroke="#ffa758" stroke-width="8" d="M -34 505 C 475 748 1200 619 1320 48"/><circle fill="#ffbf6e" r="13"/></svg><strong>Garching<span>.</span></strong><b>CAMPUS SIMULATOR</b><footer>Bayerische Vermessungsverwaltung – www.geodaten.bayern.de (CC BY 4.0, Daten verändert)　·　© OpenStreetMap contributors (ODbL)</footer></main>';
+      document.body.innerHTML='<main><svg viewBox="0 0 1280 720" fill="none" stroke-linecap="round"><path stroke="#265869" stroke-width="23" d="M -35 423 Q 333 892 1101 530 T 1545 -20"/><path stroke="#347577" stroke-width="10" d="M -40 48 Q 510 817 1385 -2" transform="translate(-20 -242)"/><path stroke="#ffa758" stroke-width="8" d="M -34 479 C 475 693 1200 581 1320 48"/><circle fill="#ffbf6e" r="13"/></svg><strong>Garching<span>.</span></strong><b>CAMPUS SIMULATOR</b><footer><div>“Funkorama” by Kevin MacLeod (incompetech.com)　·　CC BY 4.0　·　creativecommons.org/licenses/by/4.0/　·　Edited excerpt</div>Bayerische Vermessungsverwaltung – www.geodaten.bayern.de (CC BY 4.0, Daten verändert)　·　© OpenStreetMap contributors (ODbL)</footer></main>';
       await document.fonts.ready;
     }""")
-    photograph(p, 'title', 48, [0, 5, 14, 33, 47], """n=>{
+    photograph(p, 'title', lengths['title'], [0, 14, 47, 74, 113], """n=>{
         const logo=document.querySelector('strong'), sub=document.querySelector('b');
         const ease=(a,b)=>1-Math.pow(1-Math.min(1,Math.max(0,(n-a)/(b-a))),3);
-        logo.style.transform='translateY('+((1-ease(-2,13))*82-4)+'px) scale('+(1+n*.00074)+')';
+        logo.style.transform='translateY('+((1-ease(-2,13))*82-4)+'px) scale('+(1+n*.00034)+')';
         sub.style.transform='translateY('+((1-ease(3,19))*25)+'px)';
         sub.style.opacity=ease(1,17);
         const path=document.querySelector('path:nth-child(3)'), dot=document.querySelector('circle');
-        const l=path.getTotalLength(), travel=l*ease(-2,41);
+        const l=path.getTotalLength(), travel=l*ease(-2,87);
         const pt=path.getPointAtLength(travel);
         path.style.strokeDasharray=travel+' '+(l+1);
         dot.setAttribute('cx',pt.x);

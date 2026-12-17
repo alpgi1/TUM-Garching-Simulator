@@ -8,7 +8,7 @@ photo; the rest of the campus follows building by building.
 
 This is a fan project. It is not made or endorsed by the Technical University of Munich.
 
-[Watch the 24-second campus film](docs/film/Garching-LinkedIn-44.mp4) · [How the film was made](docs/FILM.md)
+[Watch the 47.5-second campus film](docs/film/Garching-LinkedIn-44-v2.mp4) · [How the film was made](docs/FILM.md)
 
 ![Galileo across Boltzmannstraße, from the forecourt of the U6 station](docs/shots/b5b-01-galileo-across-boltzmannstrasse.jpg)
 
