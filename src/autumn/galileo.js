@@ -5,14 +5,8 @@ import { fittings, printShop } from './fittings.js';
 import { random, point as p } from './shapes.js';
 import { leafLibrary } from './canopy.js';
 
-const deg = -81.58,
-  c = Math.cos((deg * Math.PI) / 180),
-  s = Math.sin((deg * Math.PI) / 180);
-export const galFrame = {
-  deg,
-  w: (u, v) => [270.9 + u * c - v * s, -156.1 + u * s + v * c],
-  l: (x, z) => [c * (x - 270.9) + s * (z + 156.1), -s * (x - 270.9) + c * (z + 156.1)],
-};
+import { galFrame } from '../world/frames.js';
+export { galFrame };
 const tau = 2 * Math.PI;
 const zinc = 0x9ea5a4,
   iron = 0x32383e,

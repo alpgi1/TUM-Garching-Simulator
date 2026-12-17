@@ -2,6 +2,9 @@ import { el } from '../ui/panel.js';
 import { deskPanel } from './desk.js';
 
 const symbols = {
+  O: 'M15 20v-2a6 6 0 00-12 0v2m10-13a4 4 0 1 1-8 0 4 4 0 1 1 8 0m3-4a4 4 0 0 1 0 8m5 9v-2a6 6 0 0 0-4-5',
+  U: 'M12 3 2 8l10 5 10-5-10-5zm-6 7v6q6 6 12 0v-6m3-1v8',
+
   G: 'M3 19V5l6-2 6 2 6-2v14l-6 2-6-2-6 2zm6-16v14m6-12v14',
   K: 'M8 3Q12 10 16 3l6 3-2 6-3-1v10H7V11l-3 1-2-6z',
   C: 'M2 9a2 2 0 012-2h3l2-3h6l2 3h3a2 2 0 012 2v9a2 2 0 01-2 2H4a2 2 0 01-2-2zm14 4a4 4 0 11-8 0 4 4 0 018 0',
@@ -30,6 +33,8 @@ export function shelf(app, hint) {
     ['P', 'Graphics & performance', () => stats.click()],
     ['B', 'Web swing • aim', () => app.swing.toggle()],
     ['L', 'After class • games', () => app.activities.open()],
+    ['U', 'Student life', () => app.life.open()],
+    ['O', 'Play together', () => app.online.open()],
     ['', 'Credits', () => ui.credits.open()],
   ];
   const destinations = actions.map(([key, label, go]) =>
@@ -82,7 +87,7 @@ export function shelf(app, hint) {
     },
   });
   const story = el('button', { 'aria-keyshortcuts': 'L', onclick: () => app.activities.open() }, 'Story');
-  desk.prepend(guide, story);
+  desk.prepend(guide, app.life.trigger, app.online.trigger, story);
   desk.insertBefore(camera, desk.lastElementChild);
   for (const button of desk.children) {
     const key = button.getAttribute('aria-keyshortcuts');

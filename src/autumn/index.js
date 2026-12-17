@@ -157,6 +157,8 @@ export async function loadAutumn() {
       };
       return {
         activity,
+        fullCast,
+        pack,
         passport,
         afterClass(app) {
           player.lecture = lectureVisit(app, fullCast);
