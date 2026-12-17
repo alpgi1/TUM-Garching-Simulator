@@ -4,6 +4,14 @@ TUM Garching Simulator is an unofficial fan project. It is not made, endorsed or
 of Munich. Names of buildings and institutions are used only to say where things are. The TUM lettering on the
 student's hoodie shows the kind of hoodie students wear there; the name and logo belong to the university.
 
+## On Time
+
+The [cinematic trailer](docs/ON-TIME.md) uses an original score composed with [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE),
+CC0. The keys and graphite stroke use CC0 recordings from [Unicae Games](https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes)
+and [NachtmahrTV](https://freesound.org/s/571800/) via [AntumDeluge](https://opengameart.org/content/pencil-sounds).
+The synthetic narrator was generated locally with Kokoro-82M. Anton and Open Sans are used under the SIL Open Font License.
+See [film credits and mix details](docs/ON-TIME.md#voice-and-audio). The original campus, maps and transit recordings are credited below.
+
 ## Campus film
 
 The [extended cut](docs/FILM.md) uses [“Funkorama”](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3)
