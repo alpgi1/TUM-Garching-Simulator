@@ -4,6 +4,13 @@ TUM Garching Simulator is an unofficial fan project. It is not made, endorsed or
 of Munich. Names of buildings and institutions are used only to say where things are. The TUM lettering on the
 student's hoodie shows the kind of hoodie students wear there; the name and logo belong to the university.
 
+## Campus film
+
+The [extended cut](docs/FILM.md) uses [“Funkorama”](https://incompetech.com/music/royalty-free/mp3-royaltyfree/Funkorama.mp3)
+by Kevin MacLeod (incompetech.com), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The film mixes the first 47.5 seconds with sound effects, adjusts levels and fades out.
+See [music credits](docs/film/MUSIC.txt) for the source and licence.
+
 ## Data
 
 Mensa Meetup reads weekly menu data from [TUM-Dev eat-api](https://github.com/TUM-Dev/eat-api) on demand. See the [menu notes](docs/MENSA-MEETUP.md).

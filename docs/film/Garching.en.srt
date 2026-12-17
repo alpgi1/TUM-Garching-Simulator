@@ -1,39 +1,56 @@
 1
-00:00:00,000 --> 00:00:02,650
-[Footsteps in time with the music]
-[A web snaps taut]
+00:00:00,000 --> 00:00:04,250
+[Train brakes squeal]
+[Funkorama by Kevin MacLeod plays]
 
 2
-00:00:04,720 --> 00:00:06,750
-[Piano swells, then softens]
-[A desk chair rolls]
+00:00:04,800 --> 00:00:06,750
+[Running footsteps]
+[A web snaps taut]
 
 3
-00:00:07,300 --> 00:00:09,700
-[Rapid typing]
+00:00:07,810 --> 00:00:10,600
+[The web releases with a twang]
+[A soft thud on landing]
 
 4
-00:00:10,000 --> 00:00:11,000
-[Click, then three rising notes]
+00:00:12,600 --> 00:00:15,550
+[Café chatter and clinking cutlery]
 
 5
-00:00:11,300 --> 00:00:13,250
-[A mat rattles down the slide]
+00:00:16,625 --> 00:00:18,450
+[Footsteps echo in the computer lab]
 
 6
-00:00:13,410 --> 00:00:15,820
-[Metallic echoes build to a thump]
+00:00:18,920 --> 00:00:21,400
+[Fast typing]
 
 7
-00:00:16,630 --> 00:00:18,690
-[Bicycle gears tick]
-[A bell rings twice]
+00:00:21,625 --> 00:00:23,820
+[Mouse click and confirmation tones]
 
 8
-00:00:19,170 --> 00:00:20,880
-[Another bell answers]
+00:00:26,790 --> 00:00:29,040
+[A mat rattles over the slide joints]
 
 9
-00:00:21,490 --> 00:00:23,900
-[Finish chime]
-[The last chord rings out]
+00:00:29,050 --> 00:00:31,890
+[Metallic echoes build to a thump]
+
+10
+00:00:32,350 --> 00:00:34,400
+[Bicycle gears tick]
+[A bell rings]
+
+11
+00:00:34,950 --> 00:00:37,650
+[Another bell answers]
+[Tyres rumble on the paving]
+
+12
+00:00:38,450 --> 00:00:42,300
+[Birds chirp over the bass line]
+
+13
+00:00:45,450 --> 00:00:47,400
+[Music fades]
