@@ -1,4 +1,8 @@
 // main.js: load the baked campus and show it.
+import { mensa } from './autumn/mensa.js';
+import { ersti } from './autumn/ersti.js';
+import { studentLife } from './autumn/life.js';
+import { connected } from './autumn/connected.js';
 import { updateWallDissolve } from './look/wallDissolve.js';
 import { delivery } from './data/stream.js';
 import { lightWalks } from './look/evening.js';
@@ -290,6 +294,8 @@ async function main() {
       app.ui?.update(dt);
       app.passport?.update(dt);
       app.activities?.update(dt);
+      app.connected?.update(dt);
+      app.ersti?.update(dt);
     },
     render() {
       sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); leaves?.update(camera);
@@ -317,6 +323,10 @@ async function main() {
     app.studio = courtyard.studio(app);
     app.passport = courtyard.passport(app);
     app.activities = courtyard.afterClass(app);
+    app.connected = connected(app);
+    app.ersti = ersti(app, courtyard.fullCast);
+    app.mensa = mensa(app);
+    app.life = studentLife(app);
   }
   if (params.has('warehouse')) app.warehouse = (await import('./autumn/warehouse.js')).warehouse(app, params, facadeSet);
   const sim = installDebug(app);
@@ -380,6 +390,9 @@ async function main() {
   requestAnimationFrame(() => requestAnimationFrame(() => fitShadows()));   // the cascades exist after the first frame
   progress(0.97, 'Lighting the campus');
   arrive(app, ui.loading, params, autumn);
+  if (params.has('meet')) app.mensa?.open();
+  else if (params.has('quiz')) app.life?.quiz();
+  else if (params.has('life')) app.life?.open();
   if (delivery?.fast) {
     // Let the first interactive frame reach the display before starting refinements.
     requestAnimationFrame(() => requestAnimationFrame(() => delivery.start({
