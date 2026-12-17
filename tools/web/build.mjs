@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
-import { brotliCompressSync, constants } from 'node:zlib';
+import { brotliCompressSync, gzipSync, constants } from 'node:zlib';
 import { uiStyle } from '../ui-style.mjs';
 import { build } from 'esbuild';
 import sharp from 'sharp';
@@ -18,6 +18,17 @@ const read = name => readFileSync(name, 'utf8');
 const files = {},
   small = {},
   sizes = {};
+// A browser can start decoding the initial texture arrays from a single fetch.
+const swatches = [];
+const sheet = 'boot/materials.bin';
+let cursor = 0;
+
+function compress(url, bytes) {
+  const br = brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 8 } });
+  writeFileSync(resolve(root, url + '.br'), br);
+  writeFileSync(resolve(root, url + '.gzip'), gzipSync(bytes));
+  return br.length;
+}
 function save(name, data) {
   const bytes = Buffer.from(data);
   const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 20);
@@ -26,9 +37,7 @@ function save(name, data) {
   sizes[url] = bytes.length;
   writeFileSync(resolve(root, url), bytes);
   if (/\.(js|css|json|md)$/.test(url)) {
-    const br = brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 6 } });
-    writeFileSync(resolve(root, url + '.br'), br);
-    sizes[url] = br.length;
+    sizes[url] = compress(url, bytes);
   }
   return url;
 }
@@ -50,11 +59,18 @@ for (const dir of ['assets', 'data/pack']) {
       .resize({ width: edge, height: edge, fit: 'inside' })
       .webp({ quality: 79, alphaQuality: 95 })
       .toBuffer();
+    if (/^assets\/textures\/(ground|facade)\//.test(name)) {
+      small[name] = { path: sheet, offset: cursor, bytes: compressed.length };
+      swatches.push(compressed);
+      cursor += compressed.length;
+      continue;
+    }
     const path = 'boot/' + name + '.webp';
     save(path, compressed);
     small[name] = { path, w, h };
   }
 }
+save(sheet, Buffer.concat(swatches));
 for (const { image } of stops) save(image, readFileSync(image));
 let credits = read('CREDITS.md');
 for (const file of [
@@ -121,6 +137,9 @@ const scriptURL = save('campus.js', script.outputFiles[0].contents);
 const css = uiStyle().replace(/\.\.\/\.\.\/(assets\/autumn\/fonts\/\w+\.woff2)/g, (_, name) => files[name].slice(4));
 const cssURL = save('campus.css', css);
 const html = read('index.html')
+  .replace('</head>', `  <link rel="modulepreload" href="${scriptURL}">
+  <link rel="preload" as="fetch" href="${files['data/pack/manifest.json']}" crossorigin>
+</head>`)
   .replace('./src/ui/ui.css', cssURL)
   .replace('./src/ui/opening.js', openingURL)
   .replace(
@@ -133,7 +152,7 @@ writeFileSync(
   resolve(root, '_headers'),
   '/\n  Cache-Control: no-store\n/index.html\n  Cache-Control: no-store\n/res/*\n  Cache-Control: public, max-age=31536000, immutable\n',
 );
-const total = Object.values(sizes).reduce((a, b) => a + b, Buffer.byteLength(html));
+const total = Object.values(sizes).reduce((a, b) => a + b, compress('index.html', Buffer.from(html)));
 console.log(
   'Full campus including sounds, guide stills, first-pass textures and licences • ' + (total / 1e6).toFixed(3) + ' MB with Brotli',
 );
