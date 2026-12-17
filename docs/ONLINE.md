@@ -35,3 +35,6 @@ A room code is a bearer invitation. Keep it private. There is no account databas
 - `node tools/check/courses.mjs` walks and rides the real collision courses in all eight lanes.
 - `node tools/check/peers.mjs` checks guest rendering, motion, layers and cleanup.
 - After the web build, run `node tools/check/online.mjs` with Playwright available and CHROMIUM_PATH set if needed. Two separate browser contexts switch rooms, reconnect and finish both races. The test drives game physics on a timer and samples frames separately for software renderers.
+
+For a private test session, see the [playtest procedure and local results](BETA.md)
+and the [offline organizer in Turkish](BETA.html).
