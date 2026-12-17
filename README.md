@@ -8,6 +8,8 @@ photo; the rest of the campus follows building by building.
 
 This is a fan project. It is not made or endorsed by the Technical University of Munich.
 
+[On Time · Cinematic trailer, 45 seconds](docs/film/on-time/Garching-On-Time-Proof.mp4) · [Production notes and release URL](docs/ON-TIME.md)
+
 [Watch the 47.5-second campus film](docs/film/Garching-LinkedIn-44-v2.mp4) · [How the film was made](docs/FILM.md)
 
 ![Galileo across Boltzmannstraße, from the forecourt of the U6 station](docs/shots/b5b-01-galileo-across-boltzmannstrasse.jpg)
