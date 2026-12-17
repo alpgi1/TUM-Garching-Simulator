@@ -27,7 +27,9 @@
     "dev": "node tools/serve.mjs 5391",
     "fetch": "node tools/fetch.mjs",
     "sounds": "node tools/sounds.mjs",
-    "textures": "node tools/textures.mjs"
+    "textures": "node tools/textures.mjs",
+    "start": "node tools/live/server.mjs",
+    "check:live": "node tools/check/live.mjs"
   },
   "devDependencies": {
     "@dgreenheck/ez-tree": "^1.1.0",
@@ -49,5 +51,8 @@
     "three": "^0.187.0",
     "three-mesh-bvh": "^0.10.1",
     "wasm-media-encoders": "^0.7.0"
+  },
+  "dependencies": {
+    "ws": "8.23.3"
   }
 }
