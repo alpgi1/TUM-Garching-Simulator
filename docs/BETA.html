@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Garching · Arkadaşlarla kapalı beta</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;background:#f4efdf;color:#163842;font:16px/1.52 system-ui,sans-serif;max-width:1050px;padding:clamp(18px,5vw,60px)}
+h1,h2,p{margin:0 0 12px}
+h1{font-size:clamp(45px,7.3vw,86px);line-height:.97;letter-spacing:-.068em}
+h2{font-size:24px;line-height:1.2;letter-spacing:-.04em}
+strong{color:#133b41}
+aside,footer,header{display:flex;gap:14px;align-items:center;justify-content:space-between}
+header,footer,.caps,output{font:650 12px/1.48 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase}
+header{padding-bottom:13px;border-bottom:2px solid}
+header:before{content:'U6';color:white;background:#174e84;letter-spacing:0;padding:3px 7px;font:bold 18px/1.1 system-ui}
+header span:first-child{margin-right:auto}
+aside{padding:36px 0 25px}
+aside svg{width:32%;max-height:170px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:6%}
+section{min-width:0;border-top:1px solid;padding-top:19px}
+p,small{color:#405452}
+small{display:block;margin-top:8px}
+label{display:block;font-weight:650;margin:14px 0 6px}
+input,textarea,button{font:inherit;padding:12px;border:1px solid #536b6a;border-radius:3px;color:inherit;max-width:100%}
+input,textarea{width:100%;background:#fffdf4}
+textarea{resize:vertical}
+button{background:#143941;border:0;color:#fffdf2;cursor:pointer;font-weight:600;padding:12px 18px}
+button:hover{background:#205663}
+:focus-visible{outline:3px solid #be4725;outline-offset:3px}
+#checks{padding:0;margin-bottom:16px}
+#checks label{display:flex;font-size:15px;font-weight:430;gap:12px;border-bottom:1px solid #c1c5af;align-items:flex-start;padding-bottom:12px}
+input[type=checkbox]{flex:none;width:21px;height:21px;margin:0;accent-color:#19564d}
+#checks label:has(:checked) span{opacity:.64}
+output,.caps{color:#a73618}
+summary{cursor:pointer}
+[role=status]{min-height:26px;margin:8px 0;color:#963714;font-weight:550}
+footer{margin-top:54px;border-top:1px solid;flex-wrap:wrap;padding:14px 0 0}
+@media(max-width:730px){main{display:block}aside{display:block;padding:25px 0 18px}aside svg{display:none}section+section{margin-top:22px}footer{margin-top:28px}}
+</style>
+<header><span>Garching &nbsp; / &nbsp; Kapalı beta</span><span>2–8 kişi</span></header>
+<aside>
+<div><h1>Kampüste<br>buluşalım.</h1><p>Bir özel oda, iki yarış ve altı gizli durak.</p></div>
+<svg viewBox="0 0 330 160" aria-hidden="true">
+<circle cx="246" cy="61" r="57" fill="#d54a24"/>
+<path d="M0 160V45h21v98H2M53 160V14h20v134H53" fill="#305954"/>
+<path fill="#b8d3ce" d="M0 95L80 48l49 33 34-24 95 61 72-51v93H0Z"/>
+<path fill="#f9f4e7" d="M0 68h330v15H0"/>
+<path stroke="#163842" fill="none" stroke-width="6" d="M0 69h330M0 87h330M18 160V91m32 69V91m211 69V92m40 68V91"/>
+<path d="M91 18Q160 282 232 18M77 12Q160 303 246 12" stroke="#163842" fill="none" stroke-width="8"/>
+</svg></aside>
+<main>
+<section>
+<p class="caps">01 &nbsp; Odayı aç</p>
+<h2>Arkadaşlarını çağır</h2>
+<p>Bilgisayarda oyuna gir. <strong>O → Create private room → Copy invitation link</strong> yolunu izle. Odada kal. Davet bağlantısını aşağıya yapıştır.</p>
+<label for="room">Özel oda bağlantısı</label>
+<input id="room" type="url" autocomplete="off" placeholder="Oyundan kopyaladığın bağlantı">
+<small>Beta giriş kodunu buraya yazma. Kodu arkadaşlarına ayrı ve özel olarak ilet.</small>
+<label for="message">Davet metni</label>
+<textarea id="message" rows="6" readonly>Özel oda bağlantısını eklediğinde davetin burada hazır olacak.</textarea>
+<button type="button" id="copy">Daveti kopyala</button>
+<p id="status" role="status"></p>
+<details><summary>Arkadaşım bağlanamıyor</summary>
+<p>Servis uykudaysa açılmasını bekle. Oda davetini açıp beta kodunu girdikten sonra <strong>Join private room</strong> seç. Menü otomatik açılmazsa <strong>O</strong> tuşuna basıp davet bağlantısını yapıştır. Oda doluysa en fazla sekiz kişi katılabilir. Sunucu yeniden başladıysa yeni oda aç.</p></details>
+</section>
+<section>
+<p class="caps">02 &nbsp; Birlikte dene</p>
+<h2>Tur kontrolü &nbsp; <output id="progress"></output></h2>
+<div id="checks"></div>
+<label for="notes">Oyun notu</label>
+<textarea id="notes" rows="4" placeholder="Cihaz ve tarayıcı, konum, ne bekledin, ne oldu? Kişisel bilgi ya da kod ekleme."></textarea>
+<button type="button" id="save">Test raporunu indir</button>
+<small>Rapor yalnızca test sonuçlarını ve yazdığın notu içerir. Davet bağlantısı rapora eklenmez.</small>
+</section></main>
+<footer><span>Garching Campus Simulator</span><span>Bu sayfa çevrimdışı çalışır ve veri göndermez.</span></footer>
+<script>
+const $ = id => document.getElementById(id);
+const tasks = [
+  'Herkes aynı odada mı? G ile aynı noktaya gidin. Yaklaşıp birbirinize “Hi!” gönderin.',
+  'O → Run ile U6’dan MW 2001 asansörüne koşun. Diğerleri Join race seçsin. Odayı açan Start together ile başlatsın.',
+  'O → Bike ile 150 metrelik sprinti başlatın. Shift + W ile hızlanıp beş halkadan geçin. Sonuçları karşılaştırın.',
+  'Team passport ekranında iki farklı ipucunu paylaşın. Yeni damgalar herkeste görünüyor mu?',
+  'Bir oyuncu oyunu yenilemeden birkaç saniye bağlantısını kapatıp açsın. Aynı isimle dönebiliyor mu?',
+  'Leave room ile ayrılın. Diğer oyuncuların listesinde adınız kayboldu mu?'
+];
+const checks = tasks.map(text => {
+  const label = document.createElement('label'), field = document.createElement('input'), span = document.createElement('span');
+  field.type = 'checkbox';
+  span.textContent = text;
+  label.append(field, span);
+  $('checks').append(label);
+  return field;
+});
+const update = () => $('progress').textContent = checks.filter(field => field.checked).length + ' / ' + checks.length;
+$('checks').onchange = update;
+update();
+function invite() {
+  const value = $('room').value.trim();
+  const valid = /^https:\/\/[a-z0-9-]+\.onrender\.com\/\?skip=1#room=[a-zA-Z0-9_-]{16}$/.test(value);
+  $('message').value = valid ? 'Garching’de ufak bir test yapıyoruz. Önce U6’dan derse yetişmeye çalışacağız, sonra bisiklet yarışı var. Bilgisayardan girip Join private room’a basarsan aynı odada buluşuruz.\n\n' + value : '';
+  $('status').textContent = !valid && value ? 'Render’daki özel odanın Copy invitation link düğmesini kullan.' : '';
+  return valid;
+}
+$('room').oninput = invite;
+$('copy').onclick = async () => {
+  if (!invite()) return $('room').focus();
+  try {
+    await navigator.clipboard.writeText($('message').value);
+    $('status').textContent = 'Davet kopyalandı. Sadece odadaki arkadaşlarınla paylaş.';
+  } catch {
+    $('message').select();
+    $('status').textContent = 'Seçili metni Ctrl+C veya ⌘C ile kopyala.';
+  }
+};
+$('save').onclick = () => {
+  const entries = tasks.map((text, i) => (checks[i].checked ? '[x] ' : '[ ] ') + text);
+  const report = ['Garching · Kapalı beta', new Date().toISOString(), ...entries, '', $('notes').value].join('\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([report], {type:'text/plain;charset=utf-8'}));
+  link.download = 'Garching-Beta.txt';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1500);
+};
+</script>
+</html>
