@@ -16,6 +16,18 @@ This is a fan project. It is not made or endorsed by the Technical University of
 
 ![MI and the campus from 230 m](docs/shots/b2-03-mi-aerial.jpg)
 
+## Student life
+
+Choose **Life** in the dock or press **U**. The first-day story, the Java challenge and the two passport collections work without an account.
+
+- [Ersti Simulator](docs/ERSTI.md) follows the first lecture from the U6 to a choice of two meetups.
+- [PGdP Connected](docs/PGDP-CONNECTED.md) links the Java exercise in MI to a working board inside MW 2001.
+- [Campus Passport](docs/PASSPORT.md) has six classic stamps and six hidden places with an illustrated print.
+- **Real or invented?** pairs five game views with campus facts. Share your score and a link without revealing the answers. Use `?quiz=en`, `?quiz=de` or `?quiz=tr`. The best score stays on this device.
+- [Mensa Meetup](docs/MENSA-MEETUP.md) builds a lunch invitation from the published Garching menu, a meeting point and a time in Munich.
+
+Use `?life` to open the collection directly. To check the five entries after building the web app, run `node tools/check/life.mjs` with Playwright available. You can point CHROMIUM_PATH at an installed browser.
+
 ## The 08:00 demo
 
 Select **Story** or press **L** for [three chapters, a Java exercise, basketball and a campus calendar](docs/ACTIVITIES.md).

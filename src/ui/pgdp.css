@@ -201,3 +201,19 @@ body.pg-seated :is(#desk,#hint,#minimap,#placecard,#new-stamp,#match) { display:
   #pg-route strong { font-size:15px; }
   body:has(#pg-route:not([hidden])) #minimap { display:none; }
 }
+
+#pgdp .pg-visit {background:var(--amber);color:#082236}
+#pgdp .pg-visit:hover {background:#ffe5a7}
+#pgdp footer:has(.pg-visit:not([hidden])) .pg-finish {
+  margin-left:0;background:transparent;color:var(--jade);border:1px solid #628498;
+}
+#pg-board {
+  position:fixed;z-index:10;left:50%;transform:translateX(-50%);top:max(22px,env(safe-area-inset-top));
+  width:max-content;max-width:92vw;box-sizing:border-box;pointer-events:none;
+  background:#102f40ef;color:var(--paper);border-radius:16px;box-shadow:0 6px 24px #0e201f38;
+  text-align:center;padding:11px 18px;font:550 14px/1.35 var(--body);
+}
+#pg-board strong {display:block;font-size:17px}
+#pg-board span {color:#b3efd5}
+body:is(.photograph,.guided,:has(.overlay.open)) #pg-board {display:none!important}
+@media (max-width:740px) {#pg-board {top:65px;font-size:12px;padding:8px 12px}}

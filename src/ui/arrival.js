@@ -11,7 +11,7 @@ export function arrive(app, loading, params, autumn) {
     }, 800);
     app.ui?.start();
   }
-  if (!autumn || ['suite', 'warehouse', 'benchmark', 'debug', 'visit', 'p', 'at', 'perf', 't', 'd', 'skip'].some(key => params.has(key))) return go();
+  if (!autumn || ['quiz', 'life', 'meet', 'suite', 'warehouse', 'benchmark', 'debug', 'visit', 'p', 'at', 'perf', 't', 'd', 'skip'].some(key => params.has(key))) return go();
   const enter = loading.querySelector('button');
   const controller = new AbortController();
   const signal = controller.signal;
@@ -31,7 +31,7 @@ export function arrive(app, loading, params, autumn) {
         return;
       }
       const key = e.code;
-      if (painted && !e.repeat && /^(Enter|Space|Escape|Key[WASDEMGCTKPHJXBL]|Arrow(Left|Right|Up|Down))$/.test(key)) {
+      if (painted && !e.repeat && /^(Enter|Space|Escape|Key[WASDEMGCTKPHJXBLU]|Arrow(Left|Right|Up|Down))$/.test(key)) {
         play();
         if (!['Enter', 'Space', 'Escape'].includes(key)) return;
       }

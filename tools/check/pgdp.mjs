@@ -86,6 +86,8 @@ export async function checkExam(page) {
   assert.match(await results.innerText(), /3\/3 examples passed/);
   await page.locator('.pg-submit').click();
   assert.match(await results.innerText(), /10\/10/);
+  assert.equal(await page.evaluate(() => sim.app.connected.linked), true);
+  assert.match(await results.innerText(), /0 free seats for 921 bookings/);
   await page.locator('.pg-finish').click();
   await step(3);
   assert.ok(
@@ -105,5 +107,22 @@ export async function checkExam(page) {
   await page.locator('#after-class .end').click();
   await step(2);
   assert.ok(await page.evaluate(() => !sim.app.player.study.guided && !sim.app.player.input.blocked));
-  console.log('MI café, walk to PGdP, laptop camera, controls, drafts, examples, submission, return and replay passed');
+  // Once linked, the Life shortcut opens the front row, with the player's
+  // seat included. Five seconds later, standing up frees one more seat.
+  await page.evaluate(() => sim.app.connected.open());
+  await step(2);
+  assert.deepEqual(await page.evaluate(() => sim.app.connected.reading), { seats: 894, students: 921, free: 0, linked: true });
+  assert.ok(await page.evaluate(() => {
+    const { scene, camera } = sim.app;
+    const board = scene.getObjectByName('MW 2001 • PGdP Connected');
+    return board?.layers.test(camera.layers) && board.children[0].material.map.isCanvasTexture;
+  }));
+  await step(300);
+  assert.equal(await page.evaluate(() => sim.app.connected.reading.students), 877);
+  await press('e');
+  await step(2);
+  assert.equal(await page.evaluate(() => sim.app.connected.reading.free), 18);
+  assert.ok(await page.locator('#pg-board').isHidden());
+  await page.evaluate(() => sim.app.player.lecture.leave());
+  console.log('MI café, walk to PGdP, laptop, submission, replay and the MW 2001 reservation display passed');
 }
