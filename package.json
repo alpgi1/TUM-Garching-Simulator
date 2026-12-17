@@ -31,7 +31,8 @@
     "start": "node tools/live/server.mjs",
     "check:live": "node tools/check/live.mjs",
     "check:delivery": "node tools/check/delivery.mjs && node tools/check/stream.mjs",
-    "build:release": "npm run build:web && node tools/live/release.mjs"
+    "build:release": "npm run build:web && node tools/live/release.mjs",
+    "check:host": "node tools/check/host.mjs"
   },
   "devDependencies": {
     "@dgreenheck/ez-tree": "^1.1.0",
