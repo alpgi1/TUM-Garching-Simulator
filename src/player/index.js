@@ -353,7 +353,7 @@ export class Player {
     }
     let push = 0, steer = 0, run = false, hop = false;
     if (this.state === 'ride') {
-      const m = input.move, k = !input.override && m.x && m.y ? Math.SQRT2 : 1;   // a diagonal on the keys is full on both
+      const m = input.move, k = !input.override && !input.touch && m.x && m.y ? Math.SQRT2 : 1;   // a diagonal on the keys is full on both
       push = Math.max(-1, Math.min(1, m.y * k)); steer = Math.max(-1, Math.min(1, m.x * k));
       run = input.run; hop = input.pressed('jump');
       if (this.leaving) { push = -1; if (bike.speed < SLOW && bike.grounded) this.#startDismount(); }

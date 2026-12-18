@@ -682,3 +682,77 @@ body:has(.overlay.open) #match { display:none; }
   #after-class small { font-size:9px; }
   #match { top:64px; }
 }
+
+/* Phone landing page and portrait intermission. */
+#phone-entry { font:550 15px/1.35 var(--body); max-width:320px; }
+#phone-entry strong { font-weight:800; font-size:17px; }
+#phone-entry p { margin:5px 0 12px; }
+#phone-entry input { width:100%; box-sizing:border-box; padding:8px; font:16px system-ui; }
+#phone-entry [hidden] { display:none !important; }
+#phone-entry .copy { display:inline-flex; padding:0 8px; min-height:42px; font:700 14px var(--body);
+  color:inherit; background:none; border:0; box-shadow:none; text-decoration:underline; text-underline-offset:4px; }
+#loading #phone-entry { margin:2vh 0 0; padding:12px 18px; color:#163243; background:#fff6dfef;
+  border-radius:18px; box-shadow:0 5px 20px #0c213527; }
+#loading #phone-entry .play { display:inline-flex; }
+body > #phone-entry { position:fixed; inset:0; max-width:none; z-index:999; place-content:center; justify-items:center;
+  background:#102e3f; color:#fff5de; padding:24px; text-align:center; }
+body > #phone-entry:not([hidden]) { display:grid; }
+body > #phone-entry strong { font:550 30px var(--title); max-width:420px; }
+body > #phone-entry p { max-width:295px; }
+body > #phone-entry .copy { color:#ffd184; }
+@media (orientation:portrait) {
+  #loading #phone-entry { margin:3vh auto 0; width:75vw; }
+  .touch-play #loading .imprint { top:6%; }
+}
+@media (orientation:landscape) {
+  .touch-play #loading .imprint { top:5%; left:5%; }
+  .touch-play #loading h1 { font-size:min(10vw,18vh); }
+  .touch-play #loading .edition { display:none; }
+  #loading #phone-entry { width:min(58vw,350px); max-width:none; font-size:13px; padding:10px 14px; }
+  #loading #phone-entry strong { font-size:14px; }
+  #loading #phone-entry p { margin:3px 0 5px; }
+  #loading #phone-entry .play { min-height:42px; font-size:13px; gap:8px; }
+  #loading #phone-entry .copy { font-size:12px; }
+}
+@media (max-height:350px) and (orientation:landscape) {
+  .touch-play #loading :is(.sub,.series) { display:none; }
+  .touch-play #loading h1 { margin-top:0; }
+}
+.touch-play #app canvas, #touch-pad, #touch-pad * { touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; }
+.touch-play body #hint, .touch-play #touch-pad [hidden],
+.touch-play body:is(.photograph,.guided,.pg-seated,:has(.overlay.open)) #touch-pad { display:none!important; }
+#touch-pad { position:fixed; inset:0; pointer-events:none; z-index:6; --right:max(18px,env(safe-area-inset-right));
+  --floor:max(15px,env(safe-area-inset-bottom)); }
+#touch-pad button, #stick { position:absolute; pointer-events:auto; border:1.5px solid #fff9; color:#fff8e3;
+  font:700 13px var(--body); background:#0b293ed6; border-radius:50%; box-shadow:0 3px 14px #061d3438; }
+#stick { width:clamp(95px,26vh,132px); aspect-ratio:1; background:#122e4480; left:max(22px,env(safe-area-inset-left));
+  bottom:var(--floor); display:grid; place-items:center; }
+#stick i { width:40%; aspect-ratio:1; border-radius:50%; background:#fff8df; box-shadow:0 1px 6px #08223855; }
+#stick.pressed i { background:#ffcc6f; }
+#touch-pad button { height:54px; width:54px; padding:0; }
+#touch-pad .cast { height:70px; width:70px; background:#ffce77; border-color:#ffedbb; color:#112d40;
+  right:var(--right); bottom:calc(var(--floor) + 44px); }
+#touch-pad .jump { bottom:var(--floor); right:calc(var(--right) + 70px); }
+#touch-pad .use { bottom:calc(var(--floor) + 67px); right:calc(var(--right) + 85px); }
+#touch-pad button.pressed { transform:scale(.93); background:#fff4d5; color:#153240; }
+.touch-play body.autumn #desk { bottom:max(10px,env(safe-area-inset-bottom)); padding:3px; }
+.touch-play body.autumn #desk :is(button,#guide-button) { width:42px; height:42px; min-width:0; padding:0; justify-content:center; }
+.touch-play body.autumn #desk :is(kbd,span.label) { display:none; }
+.touch-play body.autumn #minimap { transform:scale(.55); left:max(9px,env(safe-area-inset-left)); top:9px; }
+.touch-play #swing-guide { bottom:72px; max-width:40vw; padding:6px 10px; white-space:normal; }
+.touch-play #placecard { bottom:auto; top:8px; max-width:43vw; padding:5px 12px; }
+.touch-play #placecard .name { font-size:17px; }
+@media(max-width:730px) {
+  .touch-play body.autumn #desk button:is([aria-keyshortcuts="K"],[aria-keyshortcuts="C"],[aria-keyshortcuts="J"]) { display:none; }
+}
+.touch-play #campus-menu nav kbd { display:none; }
+.touch-play :is(#platform-note,#slideprompt,#lecture-hint) { bottom:76px; font-size:12px; max-width:42vw; white-space:normal; text-align:center; }
+.touch-play :is(#lecture-hint,#platform-note) kbd { width:auto; padding-inline:7px; }
+@media (max-height:430px) and (orientation:landscape) {
+  .touch-play .overlay { padding:8px; }
+  .touch-play #guide header { display:none; }
+  .touch-play #guide section { padding:14px; }
+  .touch-play #guide p { margin:6px 0 10px; font-size:13px; }
+  .touch-play #guide .arrive { padding:9px 15px; }
+  .touch-play #match { font-size:13px; top:6px; padding:8px 12px; }
+}

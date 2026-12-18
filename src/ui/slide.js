@@ -12,7 +12,10 @@ const KEEP = 10;                                       // runs kept per slide
 
 /** The local records: per slide, the best runs (time in seconds, when). storage: localStorage or a stand-in. */
 export class Records {
-  constructor(storage = globalThis.localStorage ?? null) {
+  constructor(storage) {
+    if (storage === undefined) {
+      try { storage = globalThis.localStorage; } catch { storage = null; }
+    }
     this.storage = storage;
     try { this.data = JSON.parse(storage?.getItem(KEY) ?? '{}') ?? {}; } catch { this.data = {}; }
   }
@@ -55,6 +58,10 @@ export function createSlideUI({ records = new Records() } = {}) {
     /** parts: [['E'], 'take a mat', ...]: arrays are keys, strings are words; null hides it. */
     prompt(parts) {
       if (performance.now() < flashUntil) return;
+      if (parts && document.documentElement.classList.contains('touch-play')) {
+        parts = parts[0]?.[0] === 'W' ? [['Go'], 'push off', ['Stick ↓'], 'brake', ['Exit'], 'climb out'] :
+          parts.map(p => Array.isArray(p) && p[0] === 'E' ? ['Use'] : p);
+      }
       const key = parts ? JSON.stringify(parts) : '';
       if (key === lastPrompt) return;
       lastPrompt = key;

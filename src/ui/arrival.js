@@ -11,6 +11,12 @@ export function arrive(app, loading, params, autumn) {
     }, 800);
     app.ui?.start();
   }
+  if (document.documentElement.classList.contains('touch-play')) {
+    app.render();
+    if (document.documentElement.classList.contains('phone-failed')) return;
+    dispatchEvent(new Event('campus-ready'));
+    return go();
+  }
   if (!autumn || app.online?.invited || ['quiz', 'life', 'meet', 'suite', 'warehouse', 'benchmark', 'debug', 'visit', 'p', 'at', 'perf', 't', 'd', 'skip'].some(key => params.has(key))) return go();
   const enter = loading.querySelector('button');
   const controller = new AbortController();

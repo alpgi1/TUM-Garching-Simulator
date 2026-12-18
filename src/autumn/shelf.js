@@ -79,7 +79,15 @@ export function shelf(app, hint) {
       el('kbd', {}, key || '↗'),
     ),
   );
-  const shortcuts = [
+  const shortcuts = document.documentElement.classList.contains('touch-play') ? [
+    ['Stick', 'Move or steer'],
+    ['Full tilt', 'Run or sprint'],
+    ['Drag', 'Look around'],
+    ['Use', 'Interact or ride'],
+    ['Hold Swing', 'Aim at a roof'],
+    ['Release', 'Glide'],
+    ['Leap', 'Jump off the web'],
+  ] : [
     ['WASD', 'Move'],
     ['Mouse', 'Look around'],
     ['Shift', 'Run'],

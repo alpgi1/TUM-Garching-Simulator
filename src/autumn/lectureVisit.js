@@ -205,8 +205,8 @@ export function lectureVisit(app, person) {
     hint.hidden = !action || input.blocked || !!app.activities?.run || !!app.activities?.showingResult;
     if (action && hint.dataset.action !== action) {
       hint.dataset.action = action;
-      hint.replaceChildren(el('kbd', {}, 'E'), ' ' + action);
-      if (seated) hint.append('　', el('kbd', {}, 'Z'), ' Light lab');
+      hint.replaceChildren(el('kbd', {}, input.touch ? 'Use' : 'E'), ' ' + action);
+      if (seated && !input.touch) hint.append('　', el('kbd', {}, 'Z'), ' Light lab');
     }
   }
   return {
