@@ -8,7 +8,7 @@ import { updateWallDissolve } from './look/wallDissolve.js';
 import { delivery } from './data/stream.js';
 import { lightWalks } from './look/evening.js';
 import * as THREE from 'three/webgpu';
-import { STYLE, graphics, preset } from './look/style.js';
+import { STYLE, graphics, preset, touchPlay } from './look/style.js';
 import { loadJson, loadPack } from './data/pack.js';
 import { Terrain, groundTexture, outerRing } from './world/terrain.js';
 import { detailCity } from './autumn/cityDetails.js';
@@ -40,6 +40,7 @@ import { installDebug } from './debug.js';
 import { MapData } from './ui/map/vectors.js';
 import { createPainter } from './ui/map/paint.js';
 import { BaseTiles } from './ui/map/tiles.js';
+import { touchControls } from './ui/touch.js';
 import { arrive } from './ui/arrival.js';
 import { createUI } from './ui/index.js';
 import { createAudio } from './audio/index.js';
@@ -80,9 +81,9 @@ async function main() {
   // --- renderer, scene, camera
   const renderer = new THREE.WebGPURenderer({
     antialias: false, powerPreference: 'high-performance',
-    forceWebGL: params.has('webgl'), trackTimestamp: params.has('debug') && !params.has('webgl'),
+    forceWebGL: touchPlay || params.has('webgl'), trackTimestamp: params.has('debug') && !params.has('webgl'),
   });
-  const maxDpr = Math.min(devicePixelRatio, +(params.get('dpr') || graphics.dpr));
+  const maxDpr = Math.min(devicePixelRatio, touchPlay ? 1 : Infinity, +(params.get('dpr') || graphics.dpr));
   renderer.setPixelRatio(maxDpr);
   renderer.setSize(innerWidth, innerHeight);
   renderer.toneMapping = { agx: THREE.AgXToneMapping, aces: THREE.ACESFilmicToneMapping }[params.get('tm')] ?? THREE.NeutralToneMapping;
@@ -90,7 +91,19 @@ async function main() {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   document.getElementById('app').appendChild(renderer.domElement);
+  if (touchPlay) {
+    renderer.debug.onShaderError = () => dispatchEvent(new Event('campus-failed'));
+    renderer.domElement.addEventListener('webglcontextlost', () => {
+      renderer.setAnimationLoop(null);
+      dispatchEvent(new Event('campus-failed'));
+    }, { once: true });
+  }
   await renderer.init();
+  if (touchPlay) {
+    const gl = renderer.backend.gl;
+    if (!gl?.getExtension('EXT_color_buffer_float') && !gl?.getExtension('EXT_color_buffer_half_float'))
+      throw Error('Floating-point render targets unavailable');
+  }
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FOV, innerWidth / innerHeight, 0.2, 9000);
@@ -106,7 +119,7 @@ async function main() {
   const aoPack = sites ? sites.then(s => s.ao) : (MAKET && MAKET_OPT.bakedAO) || autumn ? fetchOcclusion(DATA + 'ao.bin.gz') : null;   // baked occlusion
   // batch 6, the small ground detail (decals, fallen leaves, worn grass): ?detail=0 turns all of it off, ?decals=0 the
   // decals and the aged road paint, ?leaves=0 the litter and the leaf cards, ?wear=0 the worn grass
-  const off = k => params.get(k) === '0' || params.get('detail') === '0';
+  const off = k => touchPlay || params.get(k) === '0' || params.get('detail') === '0';
   const want = { decals: !off('decals'), leaves: !off('leaves'), wear: !off('wear') };
   const withDetail = manifest.detail && (want.decals || want.leaves || want.wear);
   const [avatar, groundSet, facadeSet, alpsPack, propsPack, heights, ground, streetPack, modelPack, treePack, treeModels, info, mapJson, detailPack, decalAtlas, ...chunks] = await Promise.all([
@@ -191,8 +204,8 @@ async function main() {
   const props = createProps(propsPack, facadeSet);
   scene.add(props);
   const detailFns = detailMask && detailFunctions(detailMask, detailPack.meta.runtime);
-  const grass = createGrass(terrain, groundTex, { wear: detailFns && want.wear ? detailFns.grassWear : null });
-  if (params.get('grass') !== '0') scene.add(grass);
+  const grass = touchPlay ? null : createGrass(terrain, groundTex, { wear: detailFns && want.wear ? detailFns.grassWear : null });
+  if (grass && params.get('grass') !== '0') scene.add(grass);
   const leaves = detailMask && want.leaves ? createLeaves(terrain, groundTex, detailMask, detailPack.meta.runtime, decalAtlas) : null;
   if (leaves) scene.add(leaves);
   scene.environmentIntensity = +(params.get('env') || 1.0);
@@ -299,9 +312,10 @@ async function main() {
       app.ersti?.update(dt);
       app.online?.update(dt);
       app.shelf?.update();
+      app.touch?.update();
     },
     render() {
-      sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); leaves?.update(camera);
+      sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass?.update(camera); props.update(camera); leaves?.update(camera);
       bikeModel.update(camera, player.bike.speed); stations.update(camera);
       if (autumn) updateWallDissolve(player, camera);
       if (courtyard) courtyard.render();
@@ -371,8 +385,13 @@ async function main() {
 
   const performanceFrame = courtyard && courtyard.performancePanel(app, preset);
   if (app.ui && courtyard) app.shelf = courtyard.shelf(app, ui.hint);
+  if (touchPlay) app.touch = touchControls(app);
   let last = performance.now(), frames = 0, acc = 0;
   renderer.setAnimationLoop(now => {
+    if (touchPlay && (innerWidth <= innerHeight || document.documentElement.classList.contains('phone-failed'))) {
+      last = now;
+      return;
+    }
     const real = (now - last) / 1000, dt = Math.min(Math.max(real, 0), 0.1);   // the first frame's time can come before `last`
     last = now;
     if (app.paused) performanceFrame && performanceFrame(0);
@@ -436,6 +455,7 @@ async function main() {
 
 main().catch(err => {
   console.error(err);
+  if (touchPlay) return dispatchEvent(new Event('campus-failed'));
   progress(0, `Could not load the campus: ${err.message}`);
   ui.loading.classList.add('error');
 });

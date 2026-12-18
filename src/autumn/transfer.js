@@ -37,7 +37,7 @@ export function transfers(player) {
     if (!hint.hidden) {
       const label = trainHint || (underground() ? 'Up to exit ' + go.id : 'Down to the U6 platform');
       if (hint.dataset.label !== label) {
-        hint.replaceChildren(el('kbd', {}, 'E'), ' ' + label);
+        hint.replaceChildren(el('kbd', {}, player.input.touch ? 'Use' : 'E'), ' ' + label);
         hint.dataset.label = label;
       }
     }

@@ -32,7 +32,7 @@ export class Input {
     let drag = false;
 
     // Click to hold the mouse; where the browser will not (an embedded view), dragging looks around as well.
-    dom.addEventListener('pointerdown', e => { if (e.button !== 0 || this.blocked) return; drag = true; if (e.pointerType === 'mouse') dom.requestPointerLock?.()?.catch?.(() => {}); });
+    dom.addEventListener('pointerdown', e => { if (e.button !== 0 || e.pointerType === 'touch' || this.blocked) return; drag = true; if (e.pointerType === 'mouse') dom.requestPointerLock?.()?.catch?.(() => {}); });
     addEventListener('pointerup', () => { drag = false; });
     addEventListener('mousemove', e => {
       if (document.pointerLockElement !== dom && !drag) return;
@@ -60,6 +60,7 @@ export class Input {
     if (this.override) return { x: this.override.x ?? 0, y: this.override.y ?? 0 };
     let x = 0, y = 0;
     for (const code of this.held) { const k = KEYS[code]; if (k) k[0] === 'x' ? x += k[1] : y += k[1]; }
+    if (!x && !y && this.touch && !this.blocked) return { x: this.touch.x, y: this.touch.y };
     x = Math.sign(x); y = Math.sign(y);                // W and the up arrow together are still one step forward
     return x && y ? { x: x * Math.SQRT1_2, y: y * Math.SQRT1_2 } : { x, y };
   }
@@ -69,13 +70,14 @@ export class Input {
 
   /** While a panel is open the keys are its own: nothing held, nothing looked at. */
   block(on) {
+    this.touch?.reset();
     this.blocked = on; this.mouseWeb = false;
     this.held.clear(); this.once.clear();
     this.look = { x: 0, y: 0 }; this.zoom = 0;
   }
 
-  get web() { return !this.blocked && (this.override ? !!this.override.web : this.mouseWeb || this.held.has('KeyX')); }
-  get run() { return this.override ? !!this.override.run : this.held.has('ShiftLeft') || this.held.has('ShiftRight'); }
+  get web() { return !this.blocked && (this.override ? !!this.override.web : this.mouseWeb || !!this.touch?.web || this.held.has('KeyX')); }
+  get run() { return this.override ? !!this.override.run : !!this.touch?.run || this.held.has('ShiftLeft') || this.held.has('ShiftRight'); }
   has(code) { return this.held.has(code); }
   press(name) { this.once.set(name, performance.now()); }
 

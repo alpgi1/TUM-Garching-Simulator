@@ -6,7 +6,7 @@ import { delivery } from '../data/stream.js';
 // shaders rebuild z), and ambient occlusion and roughness.
 import * as THREE from 'three/webgpu';
 
-import { STYLE, preset } from './style.js';
+import { STYLE, preset, touchPlay } from './style.js';
 
 const KINDS = ['color', 'normal', 'orm'];
 
@@ -34,7 +34,7 @@ export async function loadTextureSet(base, name, onBytes = () => {}) {
   const meta = await (await fetch(`${base}${name}.json`)).json();
   // The compact profile caps only array layers. Decals, placards and
   // close-up character art keep their original resolution.
-  const S = STYLE.autumn && preset === 'low' ? Math.min(meta.size, 512) : meta.size, n = meta.layers.length;
+  const S = STYLE.autumn && preset === 'low' ? Math.min(meta.size, touchPlay ? 256 : 512) : meta.size, n = meta.layers.length;
   const canvas = new OffscreenCanvas(S, S);
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   const set = { meta, index: id => meta.layers.findIndex(l => l.name === id) };
