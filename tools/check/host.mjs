@@ -17,6 +17,8 @@ if (remote && ((!open && !pass) || new URL(remote).origin !== remote || !remote.
 const origin = remote || 'https://test.invalid';
 const env = { ...process.env, HOST: '127.0.0.1', PORT: '0', NODE_ENV: 'production', CAMPUS_ACCESS: open ? 'public' : 'beta',
   RENDER_EXTERNAL_HOSTNAME: 'test.invalid', PUBLIC_ORIGIN: '', BETA_CODE: pass };
+// Local release checks must never access an operator's database.
+for (const key of Object.keys(env)) if (key.startsWith('ANALYTICS_')) delete env[key];
 let child, base;
 const guests = [];
 const signal = AbortSignal.timeout(35000);

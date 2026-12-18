@@ -5,6 +5,7 @@ import { admission, settings } from './access.mjs';
 import { serve } from '../web/http.mjs';
 import { cleanPose, roomCode, signals } from '../../src/online/protocol.js';
 import { hiddenPlaces } from '../../src/autumn/passportTrail.js';
+import { metrics } from './metrics.mjs';
 import { Race } from './race.mjs';
 
 const key = (n = 12) => randomBytes(n).toString('base64url');
@@ -33,8 +34,9 @@ const refuse = (ws, message) => ws.close(4003, message);
 
 // One process owns the rooms. A private room is accessible only by its random code.
 // The invite and the shorter lived reconnection token never appear in HTTP logs.
-export function liveServer({ root, clock = () => performance.now(), origin = process.env.PUBLIC_ORIGIN, betaCode } = {}) {
+export function liveServer({ root, clock = () => performance.now(), origin = process.env.PUBLIC_ORIGIN, betaCode, analytics } = {}) {
   const gate = admission(betaCode, origin);
+  const stats = !gate && analytics ? metrics({ ...analytics, origin }) : null;
   let draining = false;
   function sameOrigin(req) {
     const from = req.headers.origin;
@@ -52,11 +54,12 @@ export function liveServer({ root, clock = () => performance.now(), origin = pro
       res.end(JSON.stringify({ ok: true, access: gate ? 'beta' : 'open', protocol: 1 }));
       return true;
     }
+    if (stats?.handle(req, res, sameOrigin(req))) return true;
     if (gate) {
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       return gate.handle(req, res, sameOrigin(req));
     }
-  });
+  }, stats ? html => html.replace('</head>', '<meta name="campus-metrics" content="enabled"></head>') : undefined);
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
   const rooms = new Map(),
     attempts = new Map();
@@ -270,6 +273,7 @@ export function liveServer({ root, clock = () => performance.now(), origin = pro
   }, 20000);
   server.on('close', () => {
     gate?.close();
+    stats?.close();
     clearInterval(loop);
     clearInterval(heartbeat);
     sockets.close();
@@ -292,7 +296,11 @@ export function liveServer({ root, clock = () => performance.now(), origin = pro
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   const config = settings(process.env);
-  const server = liveServer(config);
+  const server = liveServer({ ...config, analytics: {
+    key: process.env.ANALYTICS_KEY,
+    redisURL: process.env.ANALYTICS_REDIS_URL,
+    redisToken: process.env.ANALYTICS_REDIS_TOKEN,
+  } });
   for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, server.shutdown);
   server.listen(config.port, config.host, () => console.log('Garching web + live listening on port', server.address().port));
 }

@@ -4,6 +4,17 @@ TUM Garching Simulator is an unofficial fan project. It is not made, endorsed or
 of Munich. Names of buildings and institutions are used only to say where things are. The TUM lettering on the
 student's hoodie shows the kind of hoodie students wear there; the name and logo belong to the university.
 
+## Optional usage statistics
+
+A host may enable a private report to understand loading issues and game usage. To opt out for this visit,
+open the game with `?stats=off` or enable Global Privacy Control or Do Not Track. The game works the same way.
+
+With reporting enabled, a random number for this page opening helps count each activity once. The game reports
+whether the visit used touch controls or came from LinkedIn, whether the campus loaded, active play time, selected
+campus stops and activities, including exam submission and success. No analytics cookie or persistent player ID is set.
+The report contains only counts and durations. It excludes Java code, names, room codes, coordinates, IP addresses
+and raw links. The host may process network information separately when serving the game.
+
 ## On Time
 
 The [cinematic trailer](docs/ON-TIME.md) uses an original score composed with [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE),
