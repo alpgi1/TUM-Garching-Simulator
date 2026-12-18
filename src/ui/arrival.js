@@ -10,6 +10,7 @@ export function arrive(app, loading, params, autumn) {
       loading.replaceChildren();
     }, 800);
     app.ui?.start();
+    dispatchEvent(new CustomEvent('campus-entered', { detail: app }));
   }
   if (document.documentElement.classList.contains('touch-play')) {
     app.render();

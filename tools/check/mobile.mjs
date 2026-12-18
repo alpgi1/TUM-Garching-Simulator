@@ -1,11 +1,12 @@
 // CHROMIUM_PATH=/usr/bin/chromium node tools/check/mobile.mjs after build:release.
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { liveServer } from '../../dist/release/server.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
-const server = liveServer({ origin: '' }).listen(0, '127.0.0.1');
+const server = liveServer({ origin: '', analytics: { key: randomBytes(24).toString('hex') } }).listen(0, '127.0.0.1');
 await once(server, 'listening');
 const url = 'http://127.0.0.1:' + server.address().port;
 const portrait = { width: 390, height: 844 }, landscape = { width: 844, height: 390 };
@@ -18,6 +19,10 @@ try {
   const options = { viewport: portrait, hasTouch: true, isMobile: true, deviceScaleFactor: 2 };
   const page = await browser.newPage(options);
   const errors = [];
+  const events = [];
+  page.on('request', req => {
+    if (req.url() === url + '/events') events.push(req.postDataJSON());
+  });
   page.on('pageerror', e => { errors.push(e.message); console.error(e.message, e.stack?.slice(0,200)); });
   page.on('console', m => { if (m.type()==='error') console.error(m.text().slice(0,200)); });
   page.setDefaultTimeout(12000);
@@ -31,7 +36,9 @@ try {
       queueMicrotask(() => v.app.renderer.setAnimationLoop(null));
     },
   }));
-  await page.goto(url);
+  await page.goto(url + '/?utm_source=linkedin');
+  await page.waitForLoadState('networkidle');
+  assert.deepEqual(events[0]?.flags, ['touch', 'linkedin']);
   const gate = page.locator('#phone-entry'), play = gate.locator('.play');
   await gate.waitFor();
   await capture('portrait');
@@ -70,6 +77,7 @@ try {
     await gate.locator('.copy').tap();
     assert(await gate.locator('input').isVisible() || (await gate.innerText()).includes('Link copied'));
     assert.equal(await page.locator('#app canvas').count(), 0);
+    assert(events.some(e => e.flags.includes('failed')));
     console.log('Mobile gating and unsupported device passed');
   } else {
     await play.tap();
@@ -78,6 +86,7 @@ try {
     assert(!await gate.isVisible(), await gate.innerText());
     assert.equal(await page.evaluate(() => sim.app.renderer.getPixelRatio()), 1);
     await capture('mobile');
+    assert(events.some(e => e.flags.includes('play')));
     console.log('Mobile frame and DPR passed');
     const step = n => page.evaluate(n => sim.step(n), n);
     const cdp = await page.context().newCDPSession(page);
