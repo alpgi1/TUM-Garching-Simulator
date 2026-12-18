@@ -5,3 +5,18 @@ data/cache
 dist/
 .DS_Store
 *.log
+
+# Local credentials, private notes and owner exports
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.local.md
+/private/
+/attachments/
+HANDOVER.md
+/*[Pp]rompt*.md
+/[Pp]asted*.txt
+/Garching-Beta-Code.txt
+campus-analytics-*.json
