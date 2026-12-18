@@ -1,8 +1,8 @@
 # Single process. A room and its resume keys belong to this instance.
 services:
   - type: web
-    name: garching-campus-beta
-    branch: batch-48-public-launch
+    name: tum-simulator
+    branch: tum-simulator
     runtime: node
     region: frankfurt
     plan: free
