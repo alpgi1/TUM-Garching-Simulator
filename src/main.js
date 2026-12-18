@@ -298,6 +298,7 @@ async function main() {
       app.connected?.update(dt);
       app.ersti?.update(dt);
       app.online?.update(dt);
+      app.shelf?.update();
     },
     render() {
       sky.position.copy(camera.position); alps.position.copy(camera.position); forest.update(camera); grass.update(camera); props.update(camera); leaves?.update(camera);
@@ -430,7 +431,7 @@ async function main() {
     removeEventListener('keydown', walked);
     setTimeout(() => ui.hint.classList.add('done'), 2500);
   };
-  addEventListener('keydown', walked);
+  if (!app.shelf) addEventListener('keydown', walked);
 }
 
 main().catch(err => {

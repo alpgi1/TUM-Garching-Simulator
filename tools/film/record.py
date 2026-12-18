@@ -53,7 +53,7 @@ def film(pw, out):
     })""")
     page.on('pageerror', lambda e: log(str(e)[:230], e.stack[:250]))
     page.on('console', lambda e: log(e.type, e.text[:170]) if e.type == 'error' else None)
-    page.goto('http://127.0.0.1:5391/?debug&webgl&sound=0&dpr=1&quality=fixed&preset=low')
+    page.goto('http://127.0.0.1:5391/?debug&webgl&sound=0&dpr=1&quality=fixed&preset=low' + ('&t=17:38' if '--evening' in sys.argv else ''))
     page.wait_for_function('window.sim || document.getElementById("loading")?.classList.contains("error")')
     if not page.evaluate('!!window.sim'):
         raise RuntimeError(page.evaluate('document.body.innerText'))

@@ -1,0 +1,7 @@
+assets/
+__pycache__/
+*.mp4
+*.srt
+*.wav
+*.mp3
+*.flac
