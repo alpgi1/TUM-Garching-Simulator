@@ -1,8 +1,11 @@
+import { startMetrics } from './metrics.js';
+
 // Keep phones on the illustrated cover until the visitor opts into the 3D scene.
 // This module runs before Three, including in embedded browsers without WebGL.
 export function start(load) {
   const touch = matchMedia('(pointer: coarse)').matches ||
     (navigator.maxTouchPoints > 0 && /Android|iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent));
+  try { startMetrics(touch); } catch { /* Optional, including on older browsers. */ }
   if (!touch) return load();
 
   const root = document.documentElement;
@@ -47,9 +50,10 @@ export function start(load) {
       portrait ? 'Rotate to play, or copy the link for desktop.' :
       'Move with the left stick. Drag to look. Hold Swing to fly.';
   }
-  function fail() {
+  function fail(event) {
     if (state === 'failed') return;
     state = 'failed';
+    if (!event) dispatchEvent(new Event('campus-failed'));
     root.classList.add('phone-failed');
     if (!cover.isConnected || cover.inert) document.body.append(gate);
     screen();
