@@ -135,7 +135,9 @@ export function swingView(player, scene, camera, params) {
       marks.update(player.aim, player.miss > 0, camera, show && !web.on);
       label.hidden = !show;
       if (!show) return;
-      const text = web.on ? Math.round(body.vel.length() * 3.6) + ' km/h   ·   Shift  reel in   ·   Space  leap   ·   Release to glide'
+      const text = player.input.touch
+        ? (web.on ? 'Release Swing to glide' : player.miss > 0 ? 'Look up at a nearby roof and try again' : 'Hold Swing to catch a roof')
+        : web.on ? Math.round(body.vel.length() * 3.6) + ' km/h   ·   Shift  reel in   ·   Space  leap   ·   Release to glide'
         : player.miss > 0 ? 'Aim higher at a nearby roof   ·   Release and hold X again'
         : body.flying ? 'In flight   ·   Hold X to catch another edge'
         : 'Aim at a roof   ·   Hold X to swing   ·   B  hide aim';

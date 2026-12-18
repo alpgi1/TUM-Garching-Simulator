@@ -1,5 +1,6 @@
 // The static site injects a catalogue. Development and the all-in-one HTML
 // keep reading their original packs without any second-stage requests.
+import { touchPlay } from '../look/style.js';
 import { loadPack } from './pack.js';
 
 export let delivery;
@@ -21,14 +22,22 @@ export function startDelivery(previews, expandTile) {
 // texture in place keeps its format, binding, mip count and dependent shaders.
 export async function paintedTexture(loader, url) {
   const p = delivery?.preview(url);
-  if (!p) return loader.loadAsync(url);
-  const t = await loader.loadAsync(p.path);
-  const canvas = new OffscreenCanvas(p.w, p.h);
-  canvas.getContext('2d').drawImage(t.image, 0, 0, p.w, p.h);
+  if (!p && !touchPlay) return loader.loadAsync(url);
+  const t = await loader.loadAsync(p ? p.path : url);
+  const { w, h } = p ?? { w: t.image.width, h: t.image.height };
+  // Avoid allocating a full-size canvas and GPU texture for every bark/leaf
+  // layer on phones. Keep the same dimensions when the real images arrive.
+  const limit = url.includes('autumn/') ? 1024 : 256;
+  const scale = touchPlay ? Math.min(1, limit / Math.max(w, h)) : 1;
+  const canvas = new OffscreenCanvas(Math.round(w * scale), Math.round(h * scale));
+  const paint = image => canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+  paint(t.image);
   t.image = canvas;
+  if (!p) return t;
   delivery.defer(async () => {
     const full = await loader.loadAsync(url);
-    t.image = full.image;
+    if (touchPlay) paint(full.image);
+    else t.image = full.image;
     t.needsUpdate = true;
   });
   return t;
@@ -194,7 +203,7 @@ export class Delivery {
         await wait(16);
       }
     };
-    await Promise.all([worker(), worker(), worker(), details(), details()]);
+    await Promise.all(touchPlay ? [worker(), worker(), details()] : [worker(), worker(), worker(), details(), details()]);
     this.done = true;
   }
 }

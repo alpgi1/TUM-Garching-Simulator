@@ -193,20 +193,26 @@ export function afterClass(app, hasRechnerhalle) {
   addEventListener('keydown', e => {
     if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input,textarea,select,[contenteditable]')) return;
     pages.keys(e);
-    if (e.code !== 'KeyZ' || e.repeat || app.paused || player.input.blocked) return;
-    if (player.lecture.seated && !pages.pending) return start('lab');
-    if (allowed()) held = 0;
+    if (e.code === 'KeyZ' && !e.repeat) beginAction();
   });
   addEventListener('keyup', e => {
-    if (e.code !== 'KeyZ' || held === null) return;
-    if (allowed()) {
+    if (e.code === 'KeyZ') endAction();
+  });
+  function beginAction() {
+    if (app.paused || player.input.blocked) return;
+    if (player.lecture.seated && !pages.pending) return start('lab');
+    if (allowed()) held = 0;
+  }
+  function endAction(cancel = false) {
+    if (held === null) return;
+    if (!cancel && allowed()) {
       const p = player.body.pos;
       const goal = court.targets[courtLocal(p)[1] < 0 ? 0 : 1];
       shot = shoot(p, goal, charge(held), court.ball.position);
       play.shots++;
     }
     held = null;
-  });
+  }
   addEventListener('blur', () => {
     held = null;
   });
@@ -301,7 +307,7 @@ export function afterClass(app, hasRechnerhalle) {
       if (held !== null) held += dt;
       b.position.copy(pose(held === null ? 0 : T.MathUtils.smoothstep(held, 0, 0.32)));
       line.textContent = 'Shot ' + (play.shots + 1) + ' / 5　·　' + play.points + ' pts';
-      sub.textContent = held === null ? 'Hold Z　·　release in gold' : 'Release Z in the gold band';
+      sub.textContent = player.input.touch ? 'Hold Shoot · release in gold' : held === null ? 'Hold Z　·　release in gold' : 'Release Z in the gold band';
       fill.style.left = charge(held || 0) * 100 + '%';
     }
   }
@@ -312,6 +318,8 @@ export function afterClass(app, hasRechnerhalle) {
     reset,
     court,
     study,
+    beginAction,
+    endAction,
     get showingResult() {
       return pages.pending;
     },
