@@ -55,6 +55,14 @@ try {
       assert.equal(h.headers['content-length'], r.headers['content-length']);
     }
   }
+  if (process.env.CAMPUS_ACCESS === 'public' && (process.env.PUBLIC_ORIGIN || process.env.RENDER_EXTERNAL_HOSTNAME)) {
+    const url = new URL(html.toString().match(/property="og:image" content="([^"]+)"/)[1]);
+    assert.equal(url.origin, process.env.PUBLIC_ORIGIN || 'https://' + process.env.RENDER_EXTERNAL_HOSTNAME);
+    assert.equal(url.pathname, '/' + files['share.jpg']);
+    const cover = await get(url.pathname, 'identity');
+    assert.equal(cover.headers['content-type'], 'image/jpeg');
+    assert(cover.body.equals(read(files['share.jpg'])));
+  }
   const pack = files['data/pack/surface.bin.gz'];
   const raw = await get('/' + pack, 'gzip,br');
   assert.equal(raw.headers['content-encoding'], undefined);

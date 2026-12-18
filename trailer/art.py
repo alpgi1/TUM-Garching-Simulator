@@ -1,6 +1,7 @@
 """Graphics for the U6 inserts, release interruption and computer lab."""
 
 import math
+import os
 from functools import lru_cache
 
 import cv2 as cv
@@ -37,7 +38,10 @@ def card(name, n):
         im = black()
         flat(im, "Actually, it’s live right now.", 64, 373, face="Regular")
         flat(im, DISPLAY_URL, 126, 548, rgb=(251, 239, 211), maxwidth=1630)
-        flat(im, "Play it in your browser.", 47, 722, face="Semibold", rgb=(195, 201, 206))
+        if os.getenv("LAUNCH_CONTROLS") == "1":
+            flat(im, "Hold X to swing   ·   Press O to play together", 48, 715, face="Semibold", rgb=(199, 204, 209))
+        else:
+            flat(im, "Play it in your browser.", 47, 722, face="Semibold", rgb=(195, 201, 206))
         return im
     if name in ("date", "strike"):
         t = n if name == "date" else L["date"]
