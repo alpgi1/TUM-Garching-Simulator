@@ -29,7 +29,13 @@
     "sounds": "node tools/sounds.mjs",
     "textures": "node tools/textures.mjs",
     "start": "node tools/live/server.mjs",
-    "check:live": "node tools/check/live.mjs"
+    "check:live": "node tools/check/live.mjs",
+    "check:delivery": "node tools/check/delivery.mjs && node tools/check/stream.mjs",
+    "build:release": "npm run build:web && node tools/live/release.mjs",
+    "check:host": "node tools/check/host.mjs",
+    "check:load": "node tools/check/load.mjs",
+    "check:online": "node tools/check/online.mjs",
+    "check:invite": "node tools/check/invite.mjs"
   },
   "devDependencies": {
     "@dgreenheck/ez-tree": "^1.1.0",

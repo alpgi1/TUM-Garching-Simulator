@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { WebSocketServer, WebSocket } from 'ws';
+import { admission, settings } from './access.mjs';
 import { serve } from '../web/http.mjs';
 import { cleanPose, roomCode, signals } from '../../src/online/protocol.js';
 import { hiddenPlaces } from '../../src/autumn/passportTrail.js';
@@ -32,8 +33,30 @@ const refuse = (ws, message) => ws.close(4003, message);
 
 // One process owns the rooms. A private room is accessible only by its random code.
 // The invite and the shorter lived reconnection token never appear in HTTP logs.
-export function liveServer({ root, clock = () => performance.now(), origin = process.env.PUBLIC_ORIGIN } = {}) {
-  const server = serve(root);
+export function liveServer({ root, clock = () => performance.now(), origin = process.env.PUBLIC_ORIGIN, betaCode } = {}) {
+  const gate = admission(betaCode, origin);
+  let draining = false;
+  function sameOrigin(req) {
+    const from = req.headers.origin;
+    const host = req.headers.host;
+    if (!host || !from) return false;
+    return origin ? from === origin : from === 'https://' + host || from === 'http://' + host;
+  }
+  const server = serve(root, (req, res) => {
+    if (draining) {
+      res.writeHead(503, { 'Retry-After': '10' }).end();
+      return true;
+    }
+    if (req.url === '/healthz' && ['GET', 'HEAD'].includes(req.method)) {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ ok: true, access: gate ? 'beta' : 'open', protocol: 1 }));
+      return true;
+    }
+    if (gate) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+      return gate.handle(req, res, sameOrigin(req));
+    }
+  });
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 2048, perMessageDeflate: false });
   const rooms = new Map(),
     attempts = new Map();
@@ -56,10 +79,8 @@ export function liveServer({ root, clock = () => performance.now(), origin = pro
     room.dirty = true;
   }
   server.on('upgrade', (req, socket, head) => {
-    const from = req.headers.origin;
-    const host = req.headers.host;
-    const allowed = origin ? from === origin : from === 'https://' + host || from === 'http://' + host;
-    if (req.url !== '/live' || !allowed || !host || sockets.clients.size >= 256) return socket.destroy();
+    if (draining || req.url !== '/live' || !sameOrigin(req) || sockets.clients.size >= 256) return socket.destroy();
+    if (gate && !gate.allowed(req)) return socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
     const addr = socket.remoteAddress;
     let rate = attempts.get(addr);
     if (!rate || Date.now() > rate.until) {
@@ -248,6 +269,7 @@ export function liveServer({ root, clock = () => performance.now(), origin = pro
     for (const [k, v] of attempts) if (Date.now() > v.until) attempts.delete(k);
   }, 20000);
   server.on('close', () => {
+    gate?.close();
     clearInterval(loop);
     clearInterval(heartbeat);
     sockets.close();
@@ -255,11 +277,22 @@ export function liveServer({ root, clock = () => performance.now(), origin = pro
   server.disconnectAll = () => {
     for (const ws of sockets.clients) ws.terminate();
   };
+  server.shutdown = () => {
+    if (draining) return;
+    draining = true;
+    for (const ws of sockets.clients) ws.close(1012, 'Server restarting');
+    server.close();
+    setTimeout(() => {
+      server.disconnectAll();
+      server.closeAllConnections();
+    }, 4500).unref();
+  };
   return server;
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  const host = process.env.HOST || '127.0.0.1';
-  const port = Number(process.env.PORT || 5395);
-  liveServer().listen(port, host, () => console.log('Garching web + live at http://' + host + ':' + port));
+  const config = settings(process.env);
+  const server = liveServer(config);
+  for (const signal of ['SIGTERM', 'SIGINT']) process.once(signal, server.shutdown);
+  server.listen(config.port, config.host, () => console.log('Garching web + live listening on port', server.address().port));
 }

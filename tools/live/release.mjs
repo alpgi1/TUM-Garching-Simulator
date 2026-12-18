@@ -12,7 +12,7 @@ const names = new Set(['index.html','_headers',...Object.values(files),...index.
 await mkdir(dest + '/dist/web/res',{recursive:true});
 for (const name of names) {
   if (!/^(index\.html|_headers|res\/[a-f0-9]{20}\.[a-z0-9]+)$/.test(name)) throw Error('Unexpected asset ' + name);
-  for (const suffix of ['', '.br']) {
+  for (const suffix of ['', '.br', '.gzip']) {
     const source=web+'/'+name+suffix;
     if (!suffix || existsSync(source)) await cp(source,dest+'/dist/web/'+name+suffix);
   }
@@ -21,7 +21,7 @@ await build({
   entryPoints:['tools/live/server.mjs'], bundle:true, platform:'node', format:'esm',
   external:['ws'], outfile:dest+'/server.mjs',
 });
-for (const name of ['node_modules/ws','LICENSE','CREDITS.md','docs/ONLINE.md','docs/ERSTI.md','docs/MENSA-MEETUP.md','docs/PGDP-CONNECTED.md','docs/PASSPORT.md'])
+for (const name of ['node_modules/ws','LICENSE','CREDITS.md','docs/ONLINE.md','docs/RENDER.md','docs/BETA.md','docs/BETA.html','docs/ERSTI.md','docs/MENSA-MEETUP.md','docs/PGDP-CONNECTED.md','docs/PASSPORT.md'])
   await cp(name,dest+'/'+name,{recursive:true});
 await writeFile(dest+'/package.json', JSON.stringify({private:true,type:'module',scripts:{start:'node server.mjs'},
   dependencies:JSON.parse(readFileSync('package.json','utf8')).dependencies},null,2));

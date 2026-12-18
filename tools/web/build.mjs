@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve, extname } from 'node:path';
-import { brotliCompressSync, constants } from 'node:zlib';
+import { brotliCompressSync, gzipSync, constants } from 'node:zlib';
 import { uiStyle } from '../ui-style.mjs';
 import { build } from 'esbuild';
 import sharp from 'sharp';
@@ -18,6 +18,17 @@ const read = name => readFileSync(name, 'utf8');
 const files = {},
   small = {},
   sizes = {};
+// A browser can start decoding the initial texture arrays from a single fetch.
+const swatches = [];
+const sheet = 'boot/materials.bin';
+let cursor = 0;
+
+function compress(url, bytes) {
+  const br = brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 8 } });
+  writeFileSync(resolve(root, url + '.br'), br);
+  writeFileSync(resolve(root, url + '.gzip'), gzipSync(bytes));
+  return br.length;
+}
 function save(name, data) {
   const bytes = Buffer.from(data);
   const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 20);
@@ -26,9 +37,7 @@ function save(name, data) {
   sizes[url] = bytes.length;
   writeFileSync(resolve(root, url), bytes);
   if (/\.(js|css|json|md)$/.test(url)) {
-    const br = brotliCompressSync(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 6 } });
-    writeFileSync(resolve(root, url + '.br'), br);
-    sizes[url] = br.length;
+    sizes[url] = compress(url, bytes);
   }
   return url;
 }
@@ -50,11 +59,18 @@ for (const dir of ['assets', 'data/pack']) {
       .resize({ width: edge, height: edge, fit: 'inside' })
       .webp({ quality: 79, alphaQuality: 95 })
       .toBuffer();
+    if (/^assets\/textures\/(ground|facade)\//.test(name)) {
+      small[name] = { path: sheet, offset: cursor, bytes: compressed.length };
+      swatches.push(compressed);
+      cursor += compressed.length;
+      continue;
+    }
     const path = 'boot/' + name + '.webp';
     save(path, compressed);
     small[name] = { path, w, h };
   }
 }
+save(sheet, Buffer.concat(swatches));
 for (const { image } of stops) save(image, readFileSync(image));
 let credits = read('CREDITS.md');
 for (const file of [
@@ -120,7 +136,27 @@ const openingURL = save('cover.js', opening.outputFiles[0].contents);
 const scriptURL = save('campus.js', script.outputFiles[0].contents);
 const css = uiStyle().replace(/\.\.\/\.\.\/(assets\/autumn\/fonts\/\w+\.woff2)/g, (_, name) => files[name].slice(4));
 const cssURL = save('campus.css', css);
+// Social crawlers need absolute URLs before JavaScript loads. Leave local and
+// invitation-only builds portable, and never include an invitation fragment.
+function socialPreview() {
+  const host = process.env.RENDER_EXTERNAL_HOSTNAME;
+  const origin = process.env.PUBLIC_ORIGIN || (host && 'https://' + host);
+  if (process.env.CAMPUS_ACCESS !== 'public' || !origin) return '';
+  if (!origin.startsWith('https://') || new URL(origin).origin !== origin) throw Error('Invalid public origin');
+  const cover = save('share.jpg', readFileSync('docs/film/Garching-Transport-Cover.jpg'));
+  return `  <meta property="og:type" content="website">
+  <meta property="og:title" content="Garching Campus Simulator">
+  <meta property="og:description" content="Race friends, ride the MI slides and take a Java exam in an unofficial browser game set on TUM’s Garching campus.">
+  <meta property="og:url" content="${origin}/">
+  <meta property="og:image" content="${origin}/${cover}">
+  <meta property="og:image:alt" content="A student swings past the buildings of Garching Campus Simulator.">
+`;
+}
 const html = read('index.html')
+  .replace('  <title>', socialPreview() + '  <title>')
+  .replace('</head>', `  <link rel="modulepreload" href="${scriptURL}">
+  <link rel="preload" as="fetch" href="${files['data/pack/manifest.json']}" crossorigin>
+</head>`)
   .replace('./src/ui/ui.css', cssURL)
   .replace('./src/ui/opening.js', openingURL)
   .replace(
@@ -133,7 +169,7 @@ writeFileSync(
   resolve(root, '_headers'),
   '/\n  Cache-Control: no-store\n/index.html\n  Cache-Control: no-store\n/res/*\n  Cache-Control: public, max-age=31536000, immutable\n',
 );
-const total = Object.values(sizes).reduce((a, b) => a + b, Buffer.byteLength(html));
+const total = Object.values(sizes).reduce((a, b) => a + b, compress('index.html', Buffer.from(html)));
 console.log(
   'Full campus including sounds, guide stills, first-pass textures and licences • ' + (total / 1e6).toFixed(3) + ' MB with Brotli',
 );

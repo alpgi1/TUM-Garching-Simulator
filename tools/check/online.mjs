@@ -1,18 +1,21 @@
 // Run against the built site. Time advances in the real Node server. Only the
 // expensive presentation loop is stopped, not the two browsers' game physics.
+import { randomBytes } from 'node:crypto';
 import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { liveServer } from '../live/server.mjs';
 import { courses } from '../../src/online/courses.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
-const server = liveServer().listen(0, '127.0.0.1');
+const betaCode = randomBytes(20).toString('base64url');
+const server = liveServer({ origin: '', betaCode }).listen(0, '127.0.0.1');
 await once(server, 'listening');
 const root = 'http://127.0.0.1:' + server.address().port + '/';
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH,
   args: [
-    '--use-angle=swiftshader',
+    '--use-angle=' + (process.env.ANGLE || 'swiftshader'),
+    '--disable-gpu-compositing',
     '--enable-unsafe-swiftshader',
     '--ignore-gpu-blocklist',
     '--disable-background-timer-throttling',
@@ -22,10 +25,13 @@ const browser = await chromium.launch({
 const errors = [];
 async function launch() {
   const page = await browser.newPage({ viewport: { width: 980, height: 680 } });
-  page.setDefaultTimeout(200000);
+  page.setDefaultTimeout(480000);
   page.on('pageerror', (e) => {
     errors.push(e.message);
     console.error(e.message, e.stack?.slice(0, 350));
+  });
+  page.on('console', m => {
+    if (m.text().startsWith('Race sample:')) console.log(m.text());
   });
   await page.addInitScript(() =>
     Object.defineProperty(window, 'sim', {
@@ -37,9 +43,16 @@ async function launch() {
     }),
   );
   await page.goto(root + '?preset=low&webgl&debug&sound=0&dpr=.55');
+  await page.getByLabel('Beta pass').fill(betaCode);
+  await Promise.all([
+    page.waitForResponse(r => r.request().isNavigationRequest() && r.request().method() === 'GET' && r.ok(), { timeout: 30000 }),
+    page.getByRole('button', { name: /Enter campus/ }).click(),
+  ]);
+  console.log('Browser admitted');
   await page.waitForFunction(() => window.sim && !document.querySelector('#loading'));
   page.setDefaultTimeout(40000);
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
+    await sim.app.renderer.setAnimationLoop(null);
     window.o = sim.app.online;
   });
   return page;
@@ -107,7 +120,7 @@ try {
         const { player } = sim.app;
         player.input.held.add('KeyW');
         player.input.held.add('ShiftLeft');
-        let last = performance.now();
+        let last = performance.now(), elapsed = 0, nextLog = 0;
         const timer = setInterval(() => {
           const race = o.state.race;
           const r = race?.runners.find((p) => p.id === o.state.id);
@@ -120,7 +133,13 @@ try {
             p = player.body.pos;
           if (!player.riding) player.follow.yaw = Math.atan2(t.x - p.x, p.z - t.z);
           const now = performance.now();
-          sim.app.update(Math.min(0.1, (now - last) / 1000));
+          const dt = Math.min(0.1, (now - last) / 1000);
+          sim.app.update(dt);
+          elapsed += dt;
+          if (now > nextLog) {
+            console.log('Race sample:', race.kind, r.next, Math.round(elapsed), p.x.toFixed(1), p.z.toFixed(1), player.state, player.input.held.has('KeyW'));
+            nextLog = now + 5000;
+          }
           last = now;
         }, 33);
       }, courses[kind].points),

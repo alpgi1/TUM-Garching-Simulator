@@ -10,10 +10,19 @@ import { STYLE, preset } from './style.js';
 
 const KINDS = ['color', 'normal', 'orm'];
 
-async function decode(url) {
+const bitmap = blob => createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+
+async function decode(url, preview = null) {
+  if (preview) {
+    try {
+      return await bitmap(await delivery.swatch(preview));
+    } catch {
+      // Missing or damaged preview. The original texture remains independently addressable.
+    }
+  }
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-  return createImageBitmap(await res.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  return bitmap(await res.blob());
 }
 
 /**
@@ -31,8 +40,8 @@ export async function loadTextureSet(base, name, onBytes = () => {}) {
   const set = { meta, index: id => meta.layers.findIndex(l => l.name === id) };
   for (const kind of KINDS) {
     const urls = meta.layers.map(l => `${base}${name}/${l.name}_${kind}.jpg`);
-    const previews = urls.map(url => delivery?.preview(url)?.path || url);
-    const images = await Promise.all(previews.map(decode));
+    const previews = urls.map(url => delivery?.preview(url));
+    const images = await Promise.all(urls.map((url, i) => decode(url, previews[i])));
     const ch = kind === 'color' ? 4 : 2, data = new Uint8Array(S * S * ch * n);
     function paint(img, i) {
       ctx.clearRect(0, 0, S, S);
@@ -55,9 +64,9 @@ export async function loadTextureSet(base, name, onBytes = () => {}) {
     t.anisotropy = 8;
     t.needsUpdate = true;
     set[kind] = t;
-    if (urls.some((url, i) => url !== previews[i])) delivery.defer(async () => {
+    if (previews.some(Boolean)) delivery.defer(async () => {
       for (let i = 0; i < urls.length; i += 3) {
-        const batch = await Promise.all(urls.slice(i, i + 3).map(decode));
+        const batch = await Promise.all(urls.slice(i, i + 3).map(url => decode(url)));
         batch.forEach((img, j) => paint(img, i + j));
         await new Promise(resolve => setTimeout(resolve, 0));
       }

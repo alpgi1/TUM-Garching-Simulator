@@ -47,6 +47,14 @@ export class Delivery {
   preview(url) {
     return this.fast ? this.previews[url.replace(/^\.\//, '')] : null;
   }
+  async swatch({ path, offset, bytes }) {
+    this.materials ??= retry(async () => {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error('Material previews: HTTP ' + response.status);
+      return response.blob();
+    });
+    return (await this.materials).slice(offset, offset + bytes, 'image/webp');
+  }
   defer(job) {
     this.jobs.push(job);
   }

@@ -8,7 +8,9 @@ photo; the rest of the campus follows building by building.
 
 This is a fan project. It is not made or endorsed by the Technical University of Munich.
 
-[Watch the 24-second campus film](docs/film/Garching-LinkedIn-44.mp4) · [How the film was made](docs/FILM.md)
+[On Time · Cinematic trailer, 45 seconds](docs/film/on-time/Garching-On-Time-Proof.mp4) · [Production notes and release URL](docs/ON-TIME.md)
+
+[Watch the 47.5-second campus film](docs/film/Garching-LinkedIn-44-v2.mp4) · [How the film was made](docs/FILM.md)
 
 ![Galileo across Boltzmannstraße, from the forecourt of the U6 station](docs/shots/b5b-01-galileo-across-boltzmannstrasse.jpg)
 
@@ -20,7 +22,7 @@ This is a fan project. It is not made or endorsed by the Technical University of
 
 ## Play together
 
-Press **O** to meet other players in public or private rooms, collect the team passport and race on foot or by bike. See [running the multiplayer edition](docs/ONLINE.md).
+Press **O** to meet other players in public or private rooms, collect the team passport and race on foot or by bike. See [running the multiplayer edition](docs/ONLINE.md) and [Render deployment](docs/RENDER.md).
 
 ## Student life
 

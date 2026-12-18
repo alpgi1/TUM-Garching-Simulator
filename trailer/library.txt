@@ -1,0 +1,9 @@
+horizon 0-41
+race 0-23
+sprint 0-21
+atrium 0-17
+tube 0-22
+abacus 0-20
+entry 0-35
+counter 0-51
+reveal 0-35

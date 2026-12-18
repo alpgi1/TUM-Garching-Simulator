@@ -19,6 +19,12 @@ The single HTML download works offline for solo play. Multiplayer needs the serv
 
 ## Hosting
 
+The [closed beta on Render](RENDER.md) uses one WebSocket service with a pass
+for site access. In production set CAMPUS_ACCESS to beta with a strong
+BETA_CODE. The host name comes from Render or PUBLIC_ORIGIN. For development,
+`npm start` without production variables remains local and open.
+
+
 Use one long-running Node process with HTTP and WebSocket upgrade support on the same origin. Serve the root path. The default bind address is 127.0.0.1 and port 5395. Set HOST to 0.0.0.0 inside a container and PORT to your service's port. For public access, terminate TLS at the host, forward WebSocket upgrades for /live and set PUBLIC_ORIGIN to the exact HTTPS origin without a trailing slash. The proxy should keep connections open for at least 60 seconds. Configure per-client rate limits at the edge if using a reverse proxy. The in-process handshake limit uses the immediate peer address. Run one replica until rooms are coordinated across processes.
 
 A room code is a bearer invitation. Keep it private. There is no account database, open chat, real-world geolocation, public ranking or saved network history. Room positions and a temporary reconnection key live in server memory. A disconnected player has about 12 seconds to resume. Empty private rooms expire about a minute later. A server restart clears rooms. Infrastructure providers may log network metadata. The server checks payloads, progression, movement bounds and deadlines. Clients still simulate their own movement. Times are for friendly games, and connections or low frame rates can affect them. Test latency and capacity on the intended host before announcing a link.
@@ -29,3 +35,6 @@ A room code is a bearer invitation. Keep it private. There is no account databas
 - `node tools/check/courses.mjs` walks and rides the real collision courses in all eight lanes.
 - `node tools/check/peers.mjs` checks guest rendering, motion, layers and cleanup.
 - After the web build, run `node tools/check/online.mjs` with Playwright available and CHROMIUM_PATH set if needed. Two separate browser contexts switch rooms, reconnect and finish both races. The test drives game physics on a timer and samples frames separately for software renderers.
+
+For a private test session, see the [playtest procedure and local results](BETA.md)
+and the [offline organizer in Turkish](BETA.html).
