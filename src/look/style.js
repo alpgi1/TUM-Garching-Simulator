@@ -19,5 +19,10 @@ const profiles = {
   ultra:  { dpr: 2,    shadow: 3072, aa: 'traa', ao: true, bloom: true, density: 1.22 },
 };
 export const touchPlay = globalThis.document?.documentElement?.classList.contains('touch-play') ?? false;
-export const preset = touchPlay ? 'low' : STYLE.autumn && Object.hasOwn(profiles, q.get('preset')) ? q.get('preset') : 'high';
+// Chrome reports the device's RAM in GB, rounded down to a power of two and capped at 8; other browsers report nothing and
+// keep the default. A machine that reports 4 GB or less cannot hold the high profile next to the browser and the system
+// without swapping, which shows as stutter, so it starts one or two steps lighter. ?preset= always decides.
+const memory = globalThis.navigator?.deviceMemory;
+const byMemory = memory <= 2 ? 'low' : memory <= 4 ? 'medium' : 'high';
+export const preset = touchPlay ? 'low' : STYLE.autumn && Object.hasOwn(profiles, q.get('preset')) ? q.get('preset') : STYLE.autumn ? byMemory : 'high';
 export const graphics = profiles[preset];

@@ -146,9 +146,10 @@ export class Delivery {
     this.reload.hidden = !failed;
     return true;
   }
-  async start({ where, install, groundTex, forest }) {
+  async start({ where, install, groundTex, forest, upload }) {
     if (this.started || !this.fast) return;
     this.started = true;
+    this.upload = upload;
     const refine = async () => {
       const fringe = (await loadPack(base + 'fringe.bin.gz')).arrays.edge;
       const d = groundTex.image.data;

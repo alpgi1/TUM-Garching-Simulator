@@ -24,6 +24,7 @@ import {
 } from 'three/tsl';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { tnoise, tnoise4 } from '../look/noise.js';
+import { splitByGrid } from './split.js';
 import { skyUniforms } from '../look/sky.js';
 
 const KINDS = ['lamp', 'bench', 'bin', 'bike', 'picnic', 'block', 'benchBack', 'benchBlock'];
@@ -569,12 +570,18 @@ export function createProps(pack, facade) {
 
   // hedges and low walls
   const L = pack.arrays.lines;
+  // The hedges (207 000 triangles over the whole campus) go in tiles of 64 m, so a view or a shadow cascade draws the
+  // hedges near it and not all of them. The walls are 17 000 triangles in all and stay one mesh: a tile would cost
+  // more in draw calls than it saves.
   const hedge = hedgeGeometry(L, 0);
   if (hedge) {
-    const mesh = new THREE.Mesh(hedge, hedgeMaterial());
-    mesh.castShadow = mesh.receiveShadow = true;
-    mesh.name = 'props-hedges';
-    group.add(mesh);
+    const material = hedgeMaterial();
+    for (const part of splitByGrid(hedge, 64)) {
+      const mesh = new THREE.Mesh(part, material);
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.name = 'props-hedges';
+      group.add(mesh);
+    }
   }
   const wall = hedgeGeometry(L, 1);
   if (wall) {

@@ -48,7 +48,7 @@ The map can copy a link to your position. For multiplayer, use the invitation fr
 
 Sound starts on the first click or key press. Press **M** for volume, mute, effects, ambience and wind. Turning down **Wind** leaves birds, trains, the Mensa and movement audible. Use `?sound=0` to disable audio or `?sounds` to open the [listening desk](AUDIO.md).
 
-Press **P** for frame pacing, draw calls, triangles and tracked textures. **Test this device** runs the [performance comparison](PERFORMANCE.md). Changing a preset reloads the scene. Desktop defaults to high and touch devices use low with WebGL 2.
+Press **P** for frame pacing, draw calls, triangles and tracked textures. **Test this device** runs the [performance comparison](PERFORMANCE.md). Changing a preset reloads the scene. Desktop defaults to high, except that Chrome reporting 4 GB of memory or less defaults to medium and 2 GB or less to low. Touch devices use low with WebGL 2. `?preset=` always decides. Memory and draw numbers for each preset are in [PERFORMANCE.md](PERFORMANCE.md), and `npm run check:footprint` measures them on your machine.
 
 | Options | Use |
 | --- | --- |

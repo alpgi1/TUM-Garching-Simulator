@@ -10,6 +10,14 @@ import { STYLE, preset, touchPlay } from './style.js';
 
 const KINDS = ['color', 'normal', 'orm'];
 
+// Drop a texture's CPU copy once the GPU has it. Detaching the buffer returns its memory at once: letting the garbage
+// collector find it can take tens of seconds, and until it does the browser holds the old and the new data together.
+const release = t => {
+  const buffer = t.image.data?.buffer;
+  t.image.data = null;
+  buffer?.transfer?.(0);
+};
+
 const bitmap = blob => createImageBitmap(blob, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
 
 async function decode(url, preview = null) {
@@ -42,8 +50,8 @@ export async function loadTextureSet(base, name, onBytes = () => {}) {
     const urls = meta.layers.map(l => `${base}${name}/${l.name}_${kind}.jpg`);
     const previews = urls.map(url => delivery?.preview(url));
     const images = await Promise.all(urls.map((url, i) => decode(url, previews[i])));
-    const ch = kind === 'color' ? 4 : 2, data = new Uint8Array(S * S * ch * n);
-    function paint(img, i) {
+    const ch = kind === 'color' ? 4 : 2;
+    function paint(data, img, i) {
       ctx.clearRect(0, 0, S, S);
       ctx.drawImage(img, 0, 0, S, S);
       const px = ctx.getImageData(0, 0, S, S).data, o = i * S * S * ch;
@@ -53,8 +61,9 @@ export async function loadTextureSet(base, name, onBytes = () => {}) {
       // Rows run down the picture. Flip the green channel of each OpenGL normal tile once.
       if (kind === 'normal') for (let k = o + 1; k < o + S * S * ch; k += 2) data[k] = 255 - data[k];
     }
-    images.forEach(paint);
-    const t = new THREE.DataArrayTexture(data, S, S, n);
+    // No closure may capture this array: it must be unreachable once the GPU has it.
+    const t = new THREE.DataArrayTexture(new Uint8Array(S * S * ch * n), S, S, n);
+    for (let i = 0; i < n; i++) paint(t.image.data, images[i], i);
     if (ch === 2) t.format = THREE.RGFormat;
     t.colorSpace = kind === 'color' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
@@ -63,16 +72,25 @@ export async function loadTextureSet(base, name, onBytes = () => {}) {
     t.generateMipmaps = true;
     t.anisotropy = 8;
     t.needsUpdate = true;
+    // Nothing on the CPU reads these layers. Once the GPU has them the typed array is released, which returns
+    // 20 to 52 MiB per array to the browser (184 MiB for the ground and facade sets at 1024 px).
+    t.onUpdate = () => release(t);
     set[kind] = t;
     if (previews.some(Boolean)) delivery.defer(async () => {
+      // The full images replace every layer, so they go into a fresh array that is released after its upload.
+      const full = new Uint8Array(S * S * ch * n);
       for (let i = 0; i < urls.length; i += 3) {
         const batch = await Promise.all(urls.slice(i, i + 3).map(url => decode(url)));
-        batch.forEach((img, j) => paint(img, i + j));
+        batch.forEach((img, j) => paint(full, img, i + j));
         await new Promise(resolve => setTimeout(resolve, 0));
       }
+      t.image.data = full;
       t.needsUpdate = true;
+      // Send it to the GPU now. Waiting for a frame would keep every refined array in memory until the visitor leaves
+      // the cover, since no frame is drawn before then, and put all nine uploads into the first frame of play.
+      delivery.upload?.(t);
     });
-    onBytes(data.byteLength);
+    onBytes(S * S * ch * n);
   }
   return set;
 }
