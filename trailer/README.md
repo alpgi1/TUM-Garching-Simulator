@@ -70,6 +70,8 @@ bash trailer/render.sh review
 bash trailer/render.sh release
 ```
 
+For the public launch card, set `export LAUNCH_CONTROLS=1` before both commands. The closing shot then shows the X and O controls beneath the address. Omit the variable for the original card.
+
 The release command rejects a missing URL, incomplete stems and a stale sound mix. The credentials for a closed beta do not belong in the address. Nothing publishes automatically. The launch line is scripted copy pending confirmation that the game is publicly playable.
 
 ## Verification and credits

@@ -20,6 +20,35 @@ const mark = key =>
       '"/></svg>',
   });
 
+// Share the existing hint slot with nearby doors, slides and the swing guide.
+// Only rebuild it on a change of activity, never on movement or pointer lock.
+function keyStrip(player, hint) {
+  const key = (name, label, style = '') =>
+    el('span' + style, {}, el('kbd', {}, name), label);
+  const walk = [
+    key('WASD', 'Move'), key('Drag', 'Look', '.extra'), key('Shift', 'Run', '.extra'),
+    key('Space', 'Jump', '.extra'), key('E', 'Interact / bike'),
+  ];
+  const swing = [
+    el('span.cast', {}, 'Hold', el('kbd', {}, 'X'), 'Web swing'),
+    key('B', 'Aim'),
+  ];
+  const bike = [
+    key('W', 'Pedal'), key('A D', 'Steer'), key('S', 'Brake'),
+    key('Shift', 'Sprint', '.extra'), key('Space', 'Hop', '.extra'), key('Q', 'Bell'), key('E', 'Get off'),
+  ];
+  hint.classList.add('controls');
+  let last;
+  return () => {
+    const mode = player.free || player.slide?.active || player.slide?.carrying || player.input.override
+      ? 'hidden' : player.riding ? 'bike' : player.canSwing ? 'swing' : 'walk';
+    if (last === mode) return;
+    last = mode;
+    hint.hidden = mode === 'hidden';
+    if (!hint.hidden) hint.replaceChildren(...(mode === 'bike' ? bike : walk), ...(mode === 'swing' ? swing : []));
+  };
+}
+
 export function shelf(app, hint) {
   const { player, ui } = app;
   const desk = document.getElementById('desk');
@@ -57,9 +86,10 @@ export function shelf(app, hint) {
     ['Space', 'Jump'],
     ['E', 'Interact or ride'],
     ['Q', 'Bike bell'],
-    ['Hold X', 'Swing on a web'],
-    ['Right click', 'Swing on a web'],
-    ['F', 'Change camera'],
+    ['Hold X', 'Swing from a roof'],
+    ['B', 'Toggle web aim'],
+    ['Right click', 'Hold to swing'],
+    ...(player.debug ? [['F', 'Free camera']] : []),
     ['Hold R', 'Get unstuck'],
   ];
   const content = el(
@@ -96,9 +126,7 @@ export function shelf(app, hint) {
     button.title = name + ' (' + key + ')';
     button.setAttribute('aria-label', name);
   }
-  hint.replaceChildren(el('kbd', {}, 'WASD'), ' to walk   ·   Drag to look   ·   ', el('kbd', {}, 'H'), ' for controls');
-  const hide = () => hint.classList.add('done');
-  desk.addEventListener('click', hide, { once: true });
-  app.renderer.domElement.addEventListener('pointerdown', hide, { once: true });
-  return { panel };
+  const update = keyStrip(player, hint);
+  update();
+  return { panel, update };
 }

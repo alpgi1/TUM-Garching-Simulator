@@ -1,63 +1,46 @@
 # Garching on Render
 
-The Blueprint creates one Frankfurt Free web service. The HTTPS page, assets and
-WSS endpoint share one origin. The service starts in closed beta mode. No player
-database, persistent volume, external queue or paid instance is required.
+One Frankfurt Free web service serves the game and its WebSocket rooms at the same origin. A public launch opens the game to anyone with the URL. Players still choose **O → Online** to join multiplayer. Private invitation links still work.
 
-## Create the service
+## Upgrade the existing service
 
-1. Sign in to Render. Give the Render GitHub integration access to this repository.
-   Choose **New → Blueprint**, the repository and the tested deployment branch.
-   Confirm the branch contains `render.yaml`. The default branch can be older.
-2. Check **Frankfurt**, **Free**, one instance and automatic deploys off.
-   Supply a new random **BETA_CODE** when prompted. Use 16–96 printable ASCII
-   characters without spaces. Generate one locally with
-   `node -p "require('node:crypto').randomBytes(18).toString('base64url')"`.
-   Keep this secret in Render and share it privately with testers.
-3. Apply the Blueprint. Wait for **Live** and open the service URL assigned by
-   Render. The hostname is supplied automatically in `RENDER_EXTERNAL_HOSTNAME`.
-   Use that host for both the page and multiplayer. A custom domain needs
-   `PUBLIC_ORIGIN` set to its exact HTTPS origin without a trailing slash.
-4. Verify `/healthz` reports `ok: true`, `access: beta` and `protocol: 1`. In a
-   fresh browser, the root page should show the illustrated pass form. A health
-   response alone does not confirm live multiplayer. To run the two-device
-   smoke test on your deployment, set `BETA_URL` to the origin and `BETA_CODE`
-   privately in your shell, then run `npm run check:host`. Clear both afterwards.
+1. Open the existing **garching-campus-beta** service. Keep the service name and URL so that current links keep working. In **Settings → Build & Deploy**, select branch **batch-48-public-launch**. Keep automatic deploys off.
+2. In **Environment**, set **CAMPUS_ACCESS** to **public** and remove the **BETA_CODE** variable in the same edit. Save and deploy the latest commit from that branch. The server refuses conflicting settings. Leave the hostname, port and other unrelated settings alone.
+3. If the service is managed by a Blueprint, point the existing Blueprint at this branch and review its sync plan. It should update the existing service in place. A previously supplied secret can survive a Blueprint sync. Confirm the environment contains no BETA_CODE before deploying.
+4. Verify **Live** and run the checks below. During deployment existing rooms can close. Players should re-create them after a restart.
 
-The pass is sent by form submission, never as part of an invitation URL. The
-server checks a signed, host-only HttpOnly cookie on the game, assets and socket
-upgrade. Cookies last 24 hours. Change BETA_CODE in Render and restart to revoke
-access. Previously downloaded assets cannot be recalled. Never put the pass in
-Git, a URL, a screenshot or the public trailer. This shared pass is for a small
-trusted group. No individual accounts or identity checks are involved.
+For a fresh install, use **New → Blueprint** with this repository and branch. Review the Frankfurt Free plan, one instance, and automatic deploys off. Render supplies RENDER_EXTERNAL_HOSTNAME and PORT. A custom domain needs PUBLIC_ORIGIN set to its exact HTTPS origin without a trailing slash.
+
+## Verify the release
+
+- Open the service in a new private window. The illustrated campus cover should appear immediately after startup without a pass. Enter the game. Check **Hold X** at MW, press **B** to aim and **O** to meet a friend.
+- Confirm that the health response contains `{"ok":true,"access":"open","protocol":1}`. The configuration value is `public`, the health label is `open`.
+- Test a private invitation and a signal with two anonymous clients on the deployed host. This command needs direct HTTPS and WSS connectivity. It creates no traffic in players' public rooms.
+
+```sh
+CAMPUS_URL=https://garching-campus-beta.onrender.com npm run check:host -- --public
+```
+
+With CAMPUS_URL and BETA_URL unset, run the following checks locally. The public test uses the actual packaged server, six guests in an open room and two in a separate invitation room. The beta test uses a temporary random pass.
+
+```sh
+npm ci --include=dev
+npm run build:release
+npm run check:delivery
+npm run check:live
+npm run check:host
+npm run check:host -- --public
+```
+
+To exercise the HUD with Playwright and Chromium installed, run
+`CHROMIUM_PATH=/usr/bin/chromium node tools/check/controls.mjs`.
 
 ## Operations
 
-- The build uses locked dependencies, the checked-in baked pack, and a small
-  release directory with just the current assets and runtime. It checks
-  compressed responses, 3D data, rooms, the beta pass and shutdown before startup.
-  Node listens on the platform's PORT. HTTPS terminates at Render.
-- Keep one instance. Rooms, participants and results live in memory. Healthy
-  clients retry brief interruptions. Recreate private rooms after a deploy,
-  sleeping instance or process restart. Render can sleep after 15 minutes with
-  no inbound HTTP or WebSocket traffic. Allow for a cold start before a session.
-- The server caps private rooms at 8, open rooms at 16 and network connections
-  at 256. These are limits, not measured capacity. Proxy peers can share the
-  same handshake budget. Test on the actual service before promoting the link.
-- For a bad deployment, roll back to a known good deployment from the Render
-  dashboard. If none exists, suspend the service. Recheck health and the form.
-  Use the same environment values. A pass rotation invalidates old cookies.
-- Public access is a separate release. Keep the current Blueprint gated during
-  beta. A public deployment needs CAMPUS_ACCESS set to public and BETA_CODE
-  removed. Do not publish the trailer while visitors still need an invitation.
-
-## Local verification
-
-Run `npm ci --include=dev`, `npm run build:release`, `npm run check:delivery`,
-`npm run check:live` and `npm run check:host` with BETA_URL unset. The last
-command launches the packaged server locally with an ephemeral pass and simulates
-the proxy origin. It does not use public TLS. The optional browser test in
-[ONLINE.md](ONLINE.md) exercises the form and both races using Chromium.
+- Keep a single process. Rooms, participants and results live in memory. Render can sleep after 15 minutes with no inbound HTTP or WebSocket traffic. Allow for a cold start before a session.
+- The server caps private rooms at 8, open rooms at 16 and connections at 256. These are limits. The actual throughput depends on the host and network.
+- To reinstate the [private playtest](BETA.md), change CAMPUS_ACCESS to beta and supply a fresh random BETA_CODE in one edit. Generate one locally with `node -p "require('node:crypto').randomBytes(18).toString('base64url')"`. Never commit or include the pass in a URL. After redeploying verify the pass form in a fresh window and check that health reports beta. Publicly downloaded assets cannot be recalled.
+- To restore an earlier build, roll back to a known good deployment with matching environment settings. Verify the expected access mode and WebSocket connectivity after the rollback.
 
 See [Render Blueprints](https://render.com/docs/blueprint-spec),
 [WebSockets](https://render.com/docs/websocket) and [Free instances](https://render.com/docs/free).
