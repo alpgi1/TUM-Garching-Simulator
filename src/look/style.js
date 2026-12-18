@@ -18,5 +18,6 @@ const profiles = {
   high:   { dpr: 1.5,  shadow: 2048, aa: 'traa', ao: true, bloom: true, density: 1 },
   ultra:  { dpr: 2,    shadow: 3072, aa: 'traa', ao: true, bloom: true, density: 1.22 },
 };
-export const preset = STYLE.autumn && Object.hasOwn(profiles, q.get('preset')) ? q.get('preset') : 'high';
+export const touchPlay = globalThis.document?.documentElement?.classList.contains('touch-play') ?? false;
+export const preset = touchPlay ? 'low' : STYLE.autumn && Object.hasOwn(profiles, q.get('preset')) ? q.get('preset') : 'high';
 export const graphics = profiles[preset];

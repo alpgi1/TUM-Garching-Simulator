@@ -122,6 +122,10 @@ export function pgdpVisit(app, store, available, say) {
     if (intro >= 1.05) exam.open();
   }
   function prompt(label, hint, target) {
+    if (input.touch) {
+      label = label.replace(/^E　/, 'Use　');
+      hint = hint.replace(/^E　/, 'Use　');
+    }
     if (title.textContent !== label) title.textContent = label;
     if (detail.textContent !== hint) detail.textContent = hint;
     cue.hidden = false;

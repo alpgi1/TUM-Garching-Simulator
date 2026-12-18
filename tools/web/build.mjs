@@ -106,6 +106,7 @@ const metadata = { ...index, tiles, survey, files: packFiles, bootBytes };
 console.log('Spawn geometry and scene data', bootBytes);
 save('data/pack/manifest.json', JSON.stringify(metadata));
 const base = { bundle: true, minify: true, write: false, format: 'iife' };
+const launcher = await build({ ...base, format: 'esm', target: 'es2019', entryPoints: ['src/start.js'] });
 const opening = await build({ ...base, entryPoints: ['src/ui/opening.js'] });
 const script = await build({
   ...base,
@@ -118,7 +119,7 @@ const script = await build({
  import { startDelivery } from './src/data/stream.js';
  DefaultLoadingManager.setURLModifier(webPath);
  startDelivery(previews, expandTile);
- import('./src/main.js');
+ import('./src/main.js').catch(error => { console.error(error); dispatchEvent(new Event('campus-failed')); });
 `,
   },
   keepNames: true,
@@ -132,6 +133,7 @@ const script = await build({
     },
   ],
 });
+const launcherURL = save('start.js', launcher.outputFiles[0].contents);
 const openingURL = save('cover.js', opening.outputFiles[0].contents);
 const scriptURL = save('campus.js', script.outputFiles[0].contents);
 const css = uiStyle().replace(/\.\.\/\.\.\/(assets\/autumn\/fonts\/\w+\.woff2)/g, (_, name) => files[name].slice(4));
@@ -154,8 +156,8 @@ function socialPreview() {
 }
 const html = read('index.html')
   .replace('  <title>', socialPreview() + '  <title>')
-  .replace('</head>', `  <link rel="modulepreload" href="${scriptURL}">
-  <link rel="preload" as="fetch" href="${files['data/pack/manifest.json']}" crossorigin>
+  .replace('</head>', `  <link rel="modulepreload" href="${scriptURL}" media="(pointer: fine)">
+  <link rel="preload" as="fetch" href="${files['data/pack/manifest.json']}" media="(pointer: fine)" crossorigin>
 </head>`)
   .replace('./src/ui/ui.css', cssURL)
   .replace('./src/ui/opening.js', openingURL)
@@ -163,7 +165,8 @@ const html = read('index.html')
     /<script type="importmap">[\s\S]*?<\/script>/,
     () => '<script type="application/json" id="delivery">' + JSON.stringify({ files, small }).replaceAll('<', '\\u003c') + '</script>',
   )
-  .replace('./src/main.js', scriptURL);
+  .replace('./src/start.js', './' + launcherURL)
+  .replace('./src/main.js', './' + scriptURL);
 writeFileSync(resolve(root, 'index.html'), html);
 writeFileSync(
   resolve(root, '_headers'),

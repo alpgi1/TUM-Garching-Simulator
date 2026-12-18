@@ -20,6 +20,14 @@ This is a fan project. It is not made or endorsed by the Technical University of
 
 ![MI and the campus from 230 m](docs/shots/b2-03-mi-aerial.jpg)
 
+## Playing on a phone
+
+Rotate the phone to landscape and tap **Play in landscape**. Drag the stick to move and push it to the edge to run. Drag the scene to look around. Aim at a nearby roof and hold **Swing**, then release it to glide. **Use** interacts with doors, bikes, slides and laptops. The map icon opens the campus guide.
+
+Phones use a reduced graphics profile and WebGL 2. When an embedded browser blocks 3D, **Copy game link** lets you open the campus in Safari, Chrome or on a computer. Some activities still have keyboard shortcuts.
+
+After `npm run build:release`, run `node tools/check/mobile.mjs --gate` for the landing screens and `node tools/check/mobile.mjs` for a touch playthrough with Playwright and Chromium. Set CHROMIUM_PATH to use a local browser.
+
 ## Play together
 
 Press **O** to meet other players in public or private rooms, collect the team passport and race on foot or by bike. See [running the multiplayer edition](docs/ONLINE.md) and [Render deployment](docs/RENDER.md).

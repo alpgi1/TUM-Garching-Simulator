@@ -43,7 +43,7 @@ const bundle = await build({
     contents: `import { DefaultLoadingManager } from 'three/webgpu';
       import { imageUrl } from './tools/standalone/files.js';
       DefaultLoadingManager.setURLModifier(imageUrl);
-      import('./src/main.js');`,
+      import { start } from './src/start.js'; start(() => import('./src/main.js'));`,
   },
   bundle: true,
   minify: true,
@@ -67,7 +67,7 @@ const html = read('index.html')
   .replace('<link rel="stylesheet" href="./src/ui/ui.css">', () => `<style>${css}</style>`)
   .replace(/<script type="importmap">[\s\S]*?<\/script>/, '')
   .replace(
-    '<script type="module" src="./src/main.js"></script>',
+    `<script type="module">import { start } from './src/start.js'; start(() => import('./src/main.js'));</script>`,
     () =>
       `<script type="application/json" id="campus-files">${JSON.stringify(files).replaceAll('<', '\\u003c')}</script>
     <script>${bundle.outputFiles[0].text}</script>`,
