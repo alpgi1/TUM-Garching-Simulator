@@ -19,7 +19,7 @@ conditional experiments are tracked separately. New open IDs are included
 in the active count automatically. Check the newest numbered note in each
 row for the current result. The opening text records the original request.
 
-## 1. The owner's decisions behind this list (2026-12-15)
+## 1. Project direction (2026-12-15)
 
 - **Look:** a stylized, game-like look instead of realism. Build look **A** ("Föhn model": a painted light ramp, cool
   coloured shadows, painted clouds, baked ambient occlusion) as the base, and look **B** (A plus ink outlines) beside
@@ -32,16 +32,13 @@ row for the current result. The opening text records the original request.
 - **Logos:** the TUM logo and the MyRadl logo may be used (a non-profit app; removed at once if anyone objects).
 - **U-Bahn:** a visible train will come, later.
 - **Load:** the first playable frame within about 5 MB, the whole campus within 30-40 MB, streamed.
-- **Frame rate:** measured on the owner's Mac; the lowest target is a 4-5 year old laptop with integrated graphics at
+- **Frame rate:** the lowest target is a 4-5 year old laptop with integrated graphics at
   30 fps on low quality.
-- **Photos:** the owner may take campus photos on 2026-12-16; until then work without them.
 - **Order:** the look prototype (A and B), the slide ride, ground detail, signs and parked bikes in parallel; the MI
   interior after the look decision; then people and vehicles.
 
-**MW prototype update.** The owner identified four problems with the previous looks. Surfaces feel flat and
-plastic, campus feels empty, colour and light look artificial, and the character and drawing style need work.
-They approved a small autumn prototype first. Compare the player views and walk in `?look=autumn` before extending it.
-The earlier A/B questions below remain on record. The owner selected autumn for the next stage.
+**MW prototype update.** The autumn prototype addresses material detail, campus activity, lighting,
+character design and illustration. Compare player views in `?look=autumn`.
 
 **Batch 7.** The owner chose the MW autumn direction and approved 7A (light, materials, glass and diagnostics),
 7B (characters, motion and camera) and 7C (plants, wind and atmosphere) together. Keep the older paths for comparison.
@@ -217,7 +214,7 @@ Street furniture and dressing:
 
 | id | | item |
 |---|---|---|
-| O7 | [x] (7) | The owner is not satisfied with the current look (A and B, 2026-12-15): find out what exactly they dislike before more look work (`docs/HANDOVER.md`, section 5). **7.** The owner selected the autumn prototype and approved the MW route for 7A–7C. This resolves the original feedback question. |
+| O7 | [x] (7) | Compare the original looks with the autumn prototype. The MW autumn route was selected for 7A–7C. |
 | O1 | [x] (30) | Ranked photo gaps, reference links and views to take in the [audit](buildings/photo-audit.md). |
 | O2 | [ ] | Choose look A or B from the screenshots (B4). |
 | O3 | [~] (35) | Mac run pending. The [device test](PERFORMANCE.md) defaults to autumn. Historical A and B comparisons are optional. **35.** Comparable software render recorded. A physical Mac run remains open. |
