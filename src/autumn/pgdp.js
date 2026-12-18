@@ -182,6 +182,7 @@ export function pgdp(app, { onWin, onQuit } = {}) {
   }
   function check(all) {
     if (passed) return;
+    if (all) dispatchEvent(new Event('campus-exam'));
     const { ok, error, results, passed: n, total } = checkJava(input.value, all);
     const count = n + '/' + total;
     if (error) {
@@ -203,6 +204,7 @@ export function pgdp(app, { onWin, onQuit } = {}) {
         return;
       }
       passed = true;
+      dispatchEvent(new Event('campus-passed'));
       ready();
       const result = reading
         ? 'MW 2001 now shows ' + reading.free + ' free seats for ' + reading.students + ' bookings. Watch it change in the hall.'

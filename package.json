@@ -35,7 +35,8 @@
     "check:host": "node tools/check/host.mjs",
     "check:load": "node tools/check/load.mjs",
     "check:online": "node tools/check/online.mjs",
-    "check:invite": "node tools/check/invite.mjs"
+    "check:invite": "node tools/check/invite.mjs",
+    "check:analytics": "node tools/check/analytics.mjs"
   },
   "devDependencies": {
     "@dgreenheck/ez-tree": "^1.1.0",

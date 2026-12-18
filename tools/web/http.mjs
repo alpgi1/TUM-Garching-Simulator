@@ -1,5 +1,6 @@
 // Index one release at startup. The event loop also runs the 10 Hz room clock,
 // so avoid synchronous disk reads while serving a burst of new visitors.
+import { brotliCompressSync, gzipSync } from 'node:zlib';
 import { createServer } from 'node:http';
 import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { extname, resolve } from 'node:path';
@@ -19,13 +20,21 @@ const types = {
 };
 
 // A gzip pack is application data, never a Content-Encoding variant.
-function catalogue(root) {
+function catalogue(root, indexTransform) {
   const entries = new Map();
   const html = readFileSync(resolve(root, 'index.html'), 'utf8');
   const files = new Set(['index.html', ...(html.match(/res\/[a-f0-9]{20}\.[a-z0-9]+/g) ?? [])]);
   if (files.size < 2) throw Error('Run npm run build:web before starting the web server.');
   for (const path of files) {
     const variants = new Map();
+    if (path === 'index.html' && indexTransform) {
+      // Generate variants once so runtime settings never enter the static release.
+      const raw = Buffer.from(indexTransform(html));
+      for (const [coding, data] of [['identity', raw], ['br', brotliCompressSync(raw)], ['gzip', gzipSync(raw)]])
+        variants.set(coding, { data, size: data.length });
+      entries.set('/index.html', variants);
+      continue;
+    }
     for (const [coding, suffix] of [['br', '.br'], ['gzip', '.gzip'], ['identity', '']]) {
       const file = resolve(root, path + suffix);
       const stat = statSync(file, { throwIfNoEntry: !suffix });
@@ -58,8 +67,8 @@ function negotiate(header = '', variants) {
   if ((weights.get('identity') ?? weights.get('*')) !== 0) return 'identity';
 }
 
-export function serve(root = resolve('dist/web'), intercept) {
-  const entries = catalogue(root);
+export function serve(root = resolve('dist/web'), intercept, indexTransform) {
+  const entries = catalogue(root, indexTransform);
   return createServer((req, res) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
