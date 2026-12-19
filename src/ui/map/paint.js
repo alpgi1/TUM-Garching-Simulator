@@ -23,11 +23,15 @@ const TREE = { crown: [139, 176, 112], shade: [86, 112, 72], alpha: 0.62, shadeA
 export const hexRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 
 /**
- * @param {{ meta, arrays: { cls, edge } }} ground   the ground pack
+ * @param {{ meta, arrays: { cls, edge } | { rg } }} ground   the ground pack, or its raster already interleaved as
+ *   class, edge, class, edge... (the ground texture's own data, so the browser keeps one copy of the raster)
  * @param {{ arrays: { xyz, h } }} [trees]           the tree pack (crowns are left out without it)
  */
 export function createPainter(ground, trees) {
-  const g = ground.meta, cls = ground.arrays.cls, edge = ground.arrays.edge, q = 1 / g.edgeQ;
+  const g = ground.meta, q = 1 / g.edgeQ, rg = ground.arrays.rg;
+  const { cls, edge } = ground.arrays;
+  const clsAt = rg ? k => rg[k * 2] : k => cls[k];
+  const edgeAt = rg ? k => rg[k * 2 + 1] : k => edge[k];
   const names = g.classes, n = names.length;
   const col = new Float32Array(n * 3), dark = new Float32Array(n * 3), kerb = new Uint8Array(n * n);
   names.forEach((name, i) => {
@@ -60,12 +64,12 @@ export function createPainter(ground, trees) {
     for (let j = j0; j < j0 + s; j++) for (let i = i0; i < i0 + s; i++) {
       const k = cell(i, j);
       if (k < 0) { r += paper[0]; gg += paper[1]; b += paper[2]; w++; continue; }
-      const c = cls[k];
+      const c = clsAt(k);
       // a cell on the line between two covers that get one is drawn dark, so the line survives the averaging
       let src = col;
-      if (edge[k] * q < 0.3 && s <= 2) {
+      if (edgeAt(k) * q < 0.3 && s <= 2) {
         const o2 = [cell(i - 1, j), cell(i + 1, j), cell(i, j - 1), cell(i, j + 1)];
-        for (const k2 of o2) if (k2 >= 0 && cls[k2] !== c && kerb[c * n + cls[k2]]) { src = dark; break; }
+        for (const k2 of o2) if (k2 >= 0 && clsAt(k2) !== c && kerb[c * n + clsAt(k2)]) { src = dark; break; }
       }
       r += src[c * 3]; gg += src[c * 3 + 1]; b += src[c * 3 + 2]; w++;
     }
@@ -79,7 +83,7 @@ export function createPainter(ground, trees) {
     let any = false;
     for (let a = 0; a < 4; a++) {
       const k = cell(fi + (a & 1), fj + (a >> 1));
-      ck[a] = k < 0 ? -1 : cls[k]; cd[a] = k < 0 ? 0 : edge[k] * q;
+      ck[a] = k < 0 ? -1 : clsAt(k); cd[a] = k < 0 ? 0 : edgeAt(k) * q;
       cw[a] = (a & 1 ? fx : 1 - fx) * (a >> 1 ? fz : 1 - fz);
       any ||= k >= 0;
     }

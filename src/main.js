@@ -7,6 +7,7 @@ import { connected } from './autumn/connected.js';
 import { updateWallDissolve } from './look/wallDissolve.js';
 import { delivery } from './data/stream.js';
 import { lightWalks } from './look/evening.js';
+import { castsFar, shapeCascades } from './look/shadowcast.js';
 import * as THREE from 'three/webgpu';
 import { STYLE, graphics, preset, touchPlay } from './look/style.js';
 import { loadJson, loadPack } from './data/pack.js';
@@ -158,6 +159,7 @@ async function main() {
   const survey = manifest.survey ?? modelPack.meta.models;
   const holes = survey.flatMap(m => m.holes).map(({ poly, floor }) => { const xs = poly.map(p => p[0]), zs = poly.map(p => p[1]); return { x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs), floor }; });
   scene.add(terrain.buildMeshes(groundMat, { step: 2, chunks: 4, holes }));
+  castsFar(models.group.children);
   scene.add(models.group);
   scene.add(buildStreet(streetPack, terrain, groundMat, { aged: !!detailPack && want.decals }));
   const decals = detailPack && want.decals ? createDecals(detailPack, decalAtlas, terrain) : null;
@@ -171,6 +173,7 @@ async function main() {
   if (sites) chunks.push(...(await sites).chunks);
   const cityMesh = pack => {
     const mesh = chunkMesh(pack, bmat);
+    castsFar([mesh]);
     if (autumn) detailCity(mesh, info.buildings, terrain, propsPack.arrays.entrances);
     return mesh;
   };
@@ -186,9 +189,13 @@ async function main() {
   if (mapJson) {
     progress(0.8, 'Painting the map');
     mapData = new MapData({ manifest, buildings: info.buildings, map: { ...mapJson, bikes: mapStations(mapJson.bikes) } });
-    tiles = new BaseTiles(createPainter(ground, treePack), mapJson.box);
+    // the painter reads the ground texture's own raster, so the pack's separate class and edge arrays can go
+    tiles = new BaseTiles(createPainter({ meta: ground.meta, arrays: { rg: groundTex.image.data } }, treePack), mapJson.box);
     await tiles.prepare(f => progress(0.8 + f * 0.14));
   } else console.warn('no map in this pack: run npm run bake');
+  // the raster lives on in groundTex: free the pack's 30 MB buffer now instead of when the collector gets to it
+  ground.arrays.cls.buffer.transfer?.(0);
+  ground.arrays = null;
 
   // --- light: a clear October morning, the sun in the south-east
   const when = munichTime(params.get('d') || '2026-10-15', params.get('t') || '11:00');
@@ -229,6 +236,7 @@ async function main() {
     customSplitsCallback: (n, near, far, breaks) => breaks.push(...ranges.slice(0, -1).map(d => d / far), 1),
   });
   csm.fade = true;
+  const farShadows = shapeCascades(csm, preset === 'low' ? 1 : 2);
   sun.shadow.shadowNode = csm;
   scene.add(sun, sun.target);
   // The cascades are cut to the camera's view. Running widens it, so they are cut for the widest view once (and again
@@ -241,6 +249,7 @@ async function main() {
     const fov = camera.fov;
     camera.fov = wide; camera.updateProjectionMatrix();
     csm.updateFrustums();
+    farShadows.invalidate();
     camera.fov = fov; camera.updateProjectionMatrix();
     // Each cascade is biased by its own texel size: one bias for all would cut the feet off the player's shadow.
     for (const { shadow } of csm.lights) {
@@ -420,12 +429,13 @@ async function main() {
   if (delivery?.fast) {
     // Let the first interactive frame reach the display before starting refinements.
     requestAnimationFrame(() => requestAnimationFrame(() => delivery.start({
-      where: () => player.body.pos, groundTex, forest,
+      where: () => player.body.pos, groundTex, forest, upload: texture => renderer.initTexture(texture),
       install(tile, pack) {
         if (!tile.model) {
           const mesh = cityMesh(pack);
           world.addMeshes([mesh]);
           buildings.add(mesh);
+          farShadows.invalidate();
           return;
         }
         const stamp = pack.meta.shade;
@@ -433,7 +443,9 @@ async function main() {
         const batch = buildModels(pack, facadeSet, groundSet, shading, models.materials);
         if (!hall) for (const o of batch.group.children) if (inHall(o)) o.visible = false;
         world.addMeshes(batch.solids.filter(o => hall || !inHall(o)));
+        castsFar(batch.group.children);
         models.group.add(...batch.group.children);
+        farShadows.invalidate();
       },
     })));
   }
